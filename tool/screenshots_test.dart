@@ -1,0 +1,93 @@
+// Renders key screens with real fonts to PNG for visual review:
+//   SHOT_DIR=build/shots flutter test tool/screenshots_test.dart
+// Not part of `flutter test` (lives outside test/).
+
+// ignore_for_file: invalid_use_of_visible_for_testing_member
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mitr/app.dart';
+import 'package:mitr/core/demo/demo_session.dart';
+import 'package:mitr/core/providers.dart';
+import 'package:mitr/core/routing/app_router.dart';
+import 'package:mitr/data/mock/mock_repository.dart';
+import 'package:mitr/data/mock/seed.dart';
+import 'package:mitr/data/models/people.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> loadFont(String family, List<String> paths) async {
+  final l = FontLoader(family);
+  for (final p in paths) {
+    l.addFont(Future.value(ByteData.view(File(p).readAsBytesSync().buffer)));
+  }
+  await l.load();
+}
+
+void main() {
+  final out = Platform.environment['SHOT_DIR'] ?? 'build/shots';
+  Directory(out).createSync(recursive: true);
+  final shots = [
+    (UserRole.patient, '/onboarding', 'onboarding'),
+    (UserRole.patient, '/patient/home', 'home'),
+    (UserRole.patient, '/patient/wishes', 'wishes'),
+    (UserRole.patient, '/patient/wishes/contacts', 'contacts'),
+    (UserRole.caregiver, '/caregiver/today', 'caregiver'),
+    (UserRole.clinician, '/clinic/patients/pt-001', 'clinic'),
+  ];
+  for (final size in const [Size(390, 844), Size(1366, 860)]) {
+    testWidgets('shots ${size.width}', (tester) async {
+      await tester.runAsync(() async {
+        await loadFont('Anuphan', ['assets/fonts/Anuphan-Variable.ttf']);
+        await loadFont('PlexMono', ['assets/fonts/IBMPlexMono-Regular.ttf']);
+        await loadFont('MaterialIcons', [
+          '${Platform.environment['FLUTTER_ROOT'] ?? '/opt/homebrew/share/flutter'}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+        ]);
+      });
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      tester.view.physicalSize = size * 2;
+      tester.view.devicePixelRatio = 2;
+      SharedPreferences.setMockInitialValues({'mitr_onboarding_done': true});
+      final prefs = await SharedPreferences.getInstance();
+      final store = MockStore.memory();
+      await MockRepository(store, latency: Duration.zero).updateAccess(
+        DemoIds.patient,
+        DemoIds.caregiver,
+        {ShareScope.careWishes, ShareScope.symptoms, ShareScope.treatment},
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            prefsProvider.overrideWithValue(prefs),
+            mockStoreProvider.overrideWithValue(store),
+            mockLatencyProvider.overrideWithValue(Duration.zero),
+          ],
+          child: const RepaintBoundary(key: Key('root'), child: MitrApp()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final c = ProviderScope.containerOf(tester.element(find.byType(MitrApp)));
+      for (final (role, path, name) in shots) {
+        c.read(sessionProvider.notifier).switchRole(role);
+        c.read(routerProvider).go(path);
+        await tester.pumpAndSettle();
+        final ro = tester.renderObject<RenderRepaintBoundary>(
+          find.byKey(const Key('root')),
+        );
+        await tester.runAsync(() async {
+          final img = await ro.toImage(pixelRatio: 2);
+          final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+          File(
+            '$out/${name}_${size.width.toInt()}.png',
+          ).writeAsBytesSync(bytes!.buffer.asUint8List());
+        });
+      }
+    });
+  }
+}
