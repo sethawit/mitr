@@ -1,1 +1,12 @@
 .DS_Store
+
+# Flutter generated files
+**/build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/.gradle/
+
+# Generated Android artifacts
+*.apk
+*.aab
