@@ -112,10 +112,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <p className="text-lg font-semibold text-teal">
             {t.brand} <span className="font-normal text-muted">· {t.admin}</span>
           </p>
-          <span className="ml-auto rounded-full bg-peach-soft px-2.5 py-1 text-xs font-medium text-peach-ink">
-            {t.demo}
-          </span>
-          <span className="md:hidden">
+          <span className="ml-auto md:hidden">
             <LangSwitch />
           </span>
         </header>

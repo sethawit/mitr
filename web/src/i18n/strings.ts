@@ -3,7 +3,6 @@ import type { RequestKind, RequestStatus, ShopKind } from '../data/types'
 const th = {
   brand: 'มิตร — Mitr',
   admin: 'แอดมิน',
-  demo: 'DEMO · ข้อมูลสมมติ',
   navRequests: 'คำขอ',
   navShops: 'ร้านค้า',
   navChat: 'แชต',
@@ -92,7 +91,6 @@ export type Strings = typeof th
 const en: Strings = {
   brand: 'Mitr',
   admin: 'Admin',
-  demo: 'DEMO · fictional data',
   navRequests: 'Requests',
   navShops: 'Shops',
   navChat: 'Chat',
