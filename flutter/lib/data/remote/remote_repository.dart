@@ -4,6 +4,7 @@ import '../mock/templates.dart';
 import '../models/care.dart';
 import '../models/people.dart';
 import '../models/wishes.dart';
+import '../../l10n/l10n.dart';
 import '../repositories/repositories.dart';
 
 /// FastAPI-backed implementation. Paths come from [ApiPaths]; field names
@@ -143,7 +144,10 @@ class RemoteRepository
       return SummaryResult(j['summary'] as String? ?? '', 'ai');
     } on ApiException {
       // Endpoint optional: fall back to an explicitly labeled local template.
-      return SummaryResult(templateWishSummary(rawAnswers), 'template');
+      return SummaryResult(
+        templateWishSummary(rawAnswers, api.languageCode),
+        'template',
+      );
     }
   }
 
@@ -386,10 +390,7 @@ class RemoteRepository
         ),
       );
     } on ApiException {
-      return const GuideAnswer(
-        text:
-            'ระบบตอบคำถามยังไม่พร้อม กรุณาสอบถามทีมรักษาของคุณ (Please ask your care team.)',
-      );
+      return GuideAnswer(text: l10nFor(api.languageCode).guideNotReady);
     }
   }
 
@@ -603,9 +604,7 @@ class RemoteRepository
 
   @override
   Future<PatientSummary> clearSimulatedDeath(String patientId) async =>
-      throw ApiException(
-        'ยังไม่มี endpoint สำหรับยกเลิกเหตุการณ์จำลองในโหมด remote',
-      );
+      throw ApiException(l10nFor(api.languageCode).remoteNoUndoDeath);
 
   @override
   Future<void> resetDemo() async => _guard(() => api.post(ApiPaths.demoReset));

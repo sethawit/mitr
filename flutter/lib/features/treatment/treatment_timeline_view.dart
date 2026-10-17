@@ -8,14 +8,15 @@ import '../../core/widgets/common.dart';
 import '../../data/models/care.dart';
 import '../../data/models/people.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
-const _filters = {
-  'all': 'ทั้งหมด',
-  'chemotherapy': 'เคมีบำบัด',
-  'radiotherapy': 'รังสีรักษา',
-  'targeted': 'ยามุ่งเป้า',
-  'symptoms': 'อาการ',
-  'labs': 'ผลแล็บ',
+Map<String, String> _filters(AppLocalizations tr) => {
+  'all': tr.filterAll,
+  'chemotherapy': tr.txChemotherapy,
+  'radiotherapy': tr.txRadiotherapy,
+  'targeted': tr.txTargeted,
+  'symptoms': tr.navSymptoms,
+  'labs': tr.labs,
 };
 
 /// One combined, READ-ONLY treatment timeline: administered/planned meds,
@@ -32,10 +33,13 @@ class TreatmentTimelineView extends ConsumerStatefulWidget {
 }
 
 class _TreatmentTimelineViewState extends ConsumerState<TreatmentTimelineView> {
+  AppLocalizations get tr => context.l10n;
+
   String _filter = 'all';
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final pid = widget.patientId;
     final patient = ref.watch(patientProvider(pid));
     final events = ref.watch(timelineProvider(pid));
@@ -62,7 +66,7 @@ class _TreatmentTimelineViewState extends ConsumerState<TreatmentTimelineView> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final e in _filters.entries)
+            for (final e in _filters(tr).entries)
               FilterChip(
                 key: Key('tx-filter-${e.key}'),
                 label: Text(e.value),
@@ -92,12 +96,12 @@ class _TreatmentTimelineViewState extends ConsumerState<TreatmentTimelineView> {
                     leading: const Icon(Icons.science_outlined),
                     title: Text('${l.name} ${l.value} ${l.unit}'),
                     subtitle: Text(
-                      '${fmtDate(l.measuredAt)} • ช่วงอ้างอิง ${l.referenceRange ?? '—'}',
+                      '${fmtDate(l.measuredAt)} • ${tr.referenceRange(l.referenceRange ?? '—')}',
                     ),
                     trailing: l.flag == null
                         ? const StatusChip('Mock FHIR')
                         : StatusChip(
-                            l.flag == 'low' ? 'ต่ำ' : 'สูง',
+                            l.flag == 'low' ? tr.low : tr.high,
                             color: AppColors.warning,
                           ),
                   ),
@@ -114,9 +118,9 @@ class _TreatmentTimelineViewState extends ConsumerState<TreatmentTimelineView> {
                           ? Icons.family_restroom
                           : Icons.person,
                     ),
-                    title: Text('อาการ: ${s.symptom.labelTh}'),
+                    title: Text(tr.symptomValue(s.symptom.label(tr))),
                     subtitle: Text(
-                      '${fmtDate(s.when)} • ${reporterSourceLabels[s.reporterSource]}',
+                      '${fmtDate(s.when)} • ${reporterSourceLabel(tr, s.reporterSource)}',
                     ),
                     trailing: StatusChip(
                       s.reporterRole == UserRole.caregiver
@@ -129,7 +133,7 @@ class _TreatmentTimelineViewState extends ConsumerState<TreatmentTimelineView> {
             }
             rows.sort((a, b) => b.$1.compareTo(a.$1));
             if (rows.isEmpty) {
-              return const EmptyState('ไม่มีรายการในตัวกรองนี้');
+              return EmptyState(tr.nothingForFilter);
             }
             return Card(child: Column(children: [for (final r in rows) r.$2]));
           },
@@ -154,9 +158,9 @@ class _TreatmentTimelineViewState extends ConsumerState<TreatmentTimelineView> {
       title: Text(e.title),
       subtitle: Text(
         [
-          treatmentTypeLabels[e.type] ?? e.type,
-          if (e.plannedAt != null) 'วางแผน ${fmtDate(e.plannedAt)}',
-          if (e.administeredAt != null) 'ให้จริง ${fmtDate(e.administeredAt)}',
+          treatmentTypeLabel(tr, e.type),
+          if (e.plannedAt != null) tr.plannedDate(fmtDate(e.plannedAt)),
+          if (e.administeredAt != null) tr.givenOn(fmtDate(e.administeredAt)),
         ].join(' • '),
       ),
       trailing: StatusChip(sourceLabels[e.source] ?? e.source),
@@ -206,22 +210,21 @@ class _TreatmentTimelineViewState extends ConsumerState<TreatmentTimelineView> {
               ],
             ),
             const SizedBox(height: 12),
-            KeyValueRow('ประเภท', treatmentTypeLabels[e.type]),
-            KeyValueRow('รอบที่', e.cycle?.toString()),
-            KeyValueRow('วันที่วางแผน', fmtDate(e.plannedAt)),
-            KeyValueRow('วันที่ให้จริง', fmtDate(e.administeredAt)),
+            KeyValueRow(tr.type, treatmentTypeLabel(tr, e.type)),
+            KeyValueRow(tr.cycle, e.cycle?.toString()),
+            KeyValueRow(tr.plannedDateLabel, fmtDate(e.plannedAt)),
+            KeyValueRow(tr.givenDateLabel, fmtDate(e.administeredAt)),
             if (e.plannedAt != null && e.administeredAt != null)
               KeyValueRow(
-                'ต่างจากแผน',
-                '${e.administeredAt!.difference(e.plannedAt!).inDays} วัน',
+                tr.diffFromPlan,
+                tr.daysN(
+                  '${e.administeredAt!.difference(e.plannedAt!).inDays}',
+                ),
               ),
-            KeyValueRow('ขนาดยา', e.dose),
-            KeyValueRow('รายละเอียด', e.details),
+            KeyValueRow(tr.dose, e.dose),
+            KeyValueRow(tr.details, e.details),
             const Divider(),
-            Text(
-              'ผลแล็บใกล้เคียง (±7 วัน)',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
+            Text(tr.nearbyLabs, style: Theme.of(context).textTheme.titleSmall),
             if (relLabs.isEmpty) const Text('—'),
             for (final l in relLabs)
               Text(
@@ -229,18 +232,16 @@ class _TreatmentTimelineViewState extends ConsumerState<TreatmentTimelineView> {
               ),
             const SizedBox(height: 8),
             Text(
-              'อาการที่รายงานใกล้เคียง (±7 วัน)',
+              tr.nearbySymptoms,
               style: Theme.of(context).textTheme.titleSmall,
             ),
             if (relSym.isEmpty) const Text('—'),
             for (final s in relSym)
               Text(
-                '${fmtDate(s.when)} ${s.symptom.labelTh} — ${reporterSourceLabels[s.reporterSource]}',
+                '${fmtDate(s.when)} ${s.symptom.label(tr)} — ${reporterSourceLabel(tr, s.reporterSource)}',
               ),
             const SizedBox(height: 12),
-            const InfoBanner(
-              'ข้อมูลอ่านอย่างเดียว แอปไม่คำนวณขนาดยาหรืออนุมัติการรักษา',
-            ),
+            InfoBanner(tr.readOnlyNoDose),
           ],
         ),
       ),
@@ -256,6 +257,7 @@ class _Overview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final now = DateTime.now();
     const main = ['chemotherapy', 'radiotherapy', 'targeted'];
     final given =
@@ -274,26 +276,26 @@ class _Overview extends StatelessWidget {
             .toList()
           ..sort((a, b) => a.when.compareTo(b.when));
     return SectionCard(
-      title: 'ภาพรวมการรักษา',
+      title: tr.treatmentOverview,
       icon: Icons.medical_information_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          KeyValueRow('การวินิจฉัย', patient.diagnosis),
-          KeyValueRow('ระยะ', patient.stage ?? 'ไม่ทราบ'),
+          KeyValueRow(tr.diagnosis, patient.diagnosis),
+          KeyValueRow(tr.stage, patient.stage ?? tr.unknown),
           KeyValueRow(
-            'ประเภทการรักษา',
-            treatmentTypeLabels[patient.treatmentType],
+            tr.treatmentType,
+            treatmentTypeLabel(tr, patient.treatmentType),
           ),
-          KeyValueRow('สูตร / รอบปัจจุบัน', patient.regimen),
+          KeyValueRow(tr.regimenCycle, patient.regimen),
           KeyValueRow(
-            'ให้ล่าสุด',
+            tr.lastGiven,
             given.isEmpty
                 ? null
                 : '${given.first.title} • ${fmtDate(given.first.administeredAt)}',
           ),
           KeyValueRow(
-            'ครั้งถัดไป (วางแผน)',
+            tr.nextPlanned,
             next.isEmpty
                 ? null
                 : '${next.first.title} • ${fmtDate(next.first.plannedAt)}',
@@ -311,13 +313,16 @@ class _LabPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final anc = labs.where((l) => l.name == 'ANC').toList();
     if (anc.isEmpty) return const SizedBox.shrink();
     final max = anc.map((l) => l.value).reduce((a, b) => a > b ? a : b);
     return SectionCard(
-      title: 'แนวโน้ม ANC (Mock FHIR)',
+      title: tr.ancTrend,
       icon: Icons.bar_chart,
-      subtitle: 'ช่วงอ้างอิง ${anc.first.referenceRange} ${anc.first.unit}',
+      subtitle: tr.referenceRange(
+        '${anc.first.referenceRange} ${anc.first.unit}',
+      ),
       child: SizedBox(
         height: 136,
         child: Row(
@@ -367,36 +372,37 @@ Future<void> showTreatmentExport(
   final symptoms =
       ref.read(symptomsProvider((patientId: patientId, days: 90))).value ??
       const [];
+  final tr = context.l10n;
   final b = StringBuffer()
-    ..writeln('สรุปการรักษาและอาการ — ข้อมูลสมมติ (DEMO) ห้ามใช้ทางการแพทย์')
-    ..writeln('สร้างเมื่อ ${fmtDateTime(DateTime.now())}')
+    ..writeln(tr.exportHeading)
+    ..writeln(tr.generatedAt(fmtDateTime(DateTime.now())))
     ..writeln();
   if (patient != null) {
-    b.writeln('ผู้ป่วย: ${patient.displayName} (${patient.demoHn})');
+    b.writeln(tr.exportPatient(patient.displayName, '${patient.demoHn}'));
     b.writeln(
-      'การวินิจฉัย: ${patient.diagnosis ?? '—'} ${patient.stage ?? ''}',
+      tr.exportDiagnosis('${patient.diagnosis ?? '—'} ${patient.stage ?? ''}'),
     );
-    b.writeln('สูตรการรักษา: ${patient.regimen ?? '—'}');
+    b.writeln(tr.exportRegimen(patient.regimen ?? '—'));
     b.writeln();
   }
-  b.writeln('ไทม์ไลน์การรักษา:');
+  b.writeln(tr.exportTimeline);
   for (final e in [...events]..sort((a, b) => a.when.compareTo(b.when))) {
     b.writeln(
-      '- ${e.title} | วางแผน ${fmtDate(e.plannedAt)} | ให้จริง ${fmtDate(e.administeredAt)} | ${sourceLabels[e.source] ?? e.source}',
+      '- ${e.title} | ${tr.plannedDate(fmtDate(e.plannedAt))} | ${tr.givenOn(fmtDate(e.administeredAt))} | ${sourceLabels[e.source] ?? e.source}',
     );
   }
   b.writeln();
-  b.writeln('อาการ 90 วันล่าสุด:');
+  b.writeln(tr.exportSymptoms90);
   for (final s in symptoms) {
     b.writeln(
-      '- ${fmtDate(s.when)} ${s.symptom.labelTh} (${reporterSourceLabels[s.reporterSource]}): ${s.freeText}',
+      '- ${fmtDate(s.when)} ${s.symptom.label(tr)} (${reporterSourceLabel(tr, s.reporterSource)}): ${s.freeText}',
     );
   }
   final text = b.toString();
   await showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('ส่งออกสรุป (ข้อความ)'),
+      title: Text(tr.exportTitle),
       content: SizedBox(
         width: 560,
         child: SingleChildScrollView(child: SelectableText(text)),
@@ -404,7 +410,7 @@ Future<void> showTreatmentExport(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('ปิด'),
+          child: Text(tr.close),
         ),
         FilledButton.icon(
           key: const Key('export-copy'),
@@ -412,15 +418,13 @@ Future<void> showTreatmentExport(
             await Clipboard.setData(ClipboardData(text: text));
             if (context.mounted) {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('คัดลอกสรุปแล้ว — นำไปวางเพื่อแชร์ได้'),
-                ),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(tr.copiedSummary)));
             }
           },
           icon: const Icon(Icons.copy),
-          label: const Text('คัดลอกเพื่อแชร์'),
+          label: Text(tr.copyToShare),
         ),
       ],
     ),

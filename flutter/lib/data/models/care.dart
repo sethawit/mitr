@@ -2,36 +2,20 @@ import 'json.dart';
 import 'people.dart';
 
 enum SymptomType {
-  fever('fever', 'ไข้ / หนาวสั่น'),
-  pain('pain', 'ปวด'),
-  nausea('nausea', 'คลื่นไส้ / อาเจียน'),
-  fatigue('fatigue', 'อ่อนเพลีย'),
-  diarrhea('diarrhea', 'ท้องเสีย'),
-  dyspnea('shortness_of_breath', 'หายใจลำบาก / หอบเหนื่อย'),
-  other('other', 'อื่น ๆ (เล่าเพิ่มเติม)');
+  fever('fever'),
+  pain('pain'),
+  nausea('nausea'),
+  fatigue('fatigue'),
+  diarrhea('diarrhea'),
+  dyspnea('shortness_of_breath'),
+  other('other');
 
-  const SymptomType(this.code, this.labelTh);
+  const SymptomType(this.code);
   final String code;
-  final String labelTh;
 
   static SymptomType fromCode(String? c) =>
       values.firstWhere((v) => v.code == c, orElse: () => other);
 }
-
-const severityLabels = {
-  'mild': 'เล็กน้อย',
-  'moderate': 'ปานกลาง',
-  'severe': 'รุนแรง',
-};
-
-const trendLabels = {'better': 'ดีขึ้น', 'same': 'เท่าเดิม', 'worse': 'แย่ลง'};
-
-/// `patient_self_report`, `caregiver_observed`, `caregiver_relayed`.
-const reporterSourceLabels = {
-  'patient_self_report': 'ผู้ป่วยรายงานเอง',
-  'caregiver_observed': 'ผู้ดูแลสังเกตเห็น',
-  'caregiver_relayed': 'ผู้ดูแลรายงานแทนผู้ป่วย',
-};
 
 class SymptomReport {
   const SymptomReport({
@@ -137,12 +121,6 @@ class SymptomSubmitResult {
   final Alert? alert;
 }
 
-const checkInLabels = {
-  'comfortable': 'สบายดี',
-  'some_symptoms': 'มีอาการบ้าง',
-  'need_help': 'ต้องการความช่วยเหลือ',
-};
-
 class CheckIn {
   const CheckIn({
     required this.id,
@@ -182,19 +160,6 @@ class CheckIn {
     'recordedAt': dateToJson(recordedAt),
   };
 }
-
-const treatmentTypeLabels = {
-  'chemotherapy': 'เคมีบำบัด',
-  'radiotherapy': 'รังสีรักษา',
-  'targeted': 'ยามุ่งเป้า',
-  'supportive_med': 'ยาประคับประคอง',
-  'lab': 'ผลแล็บ',
-  'adr': 'อาการไม่พึงประสงค์จากยา',
-  'delay': 'เลื่อน/พักการรักษา',
-  'dose_change': 'ปรับขนาดยา (ประวัติ)',
-  'visit': 'มาโรงพยาบาล',
-  'symptom': 'อาการที่รายงาน',
-};
 
 const sourceLabels = {
   'mock_fhir': 'Mock FHIR',
@@ -308,13 +273,6 @@ class LabResult {
     'flag': flag,
   };
 }
-
-const alertStatusLabels = {
-  'new': 'ใหม่',
-  'acknowledged': 'รับทราบแล้ว',
-  'reviewed': 'ทบทวนแล้ว',
-  'closed': 'ปิดแล้ว',
-};
 
 class Alert {
   const Alert({
@@ -590,13 +548,6 @@ class FuneralQuote {
     'submittedAt': dateToJson(submittedAt),
   };
 }
-
-const funeralRequestStatusLabels = {
-  'requested': 'ส่งคำขอแล้ว',
-  'quoted': 'ได้รับใบเสนอราคา',
-  'interested': 'ครอบครัวสนใจ',
-  'declined': 'ปฏิเสธ',
-};
 
 /// Minimal inquiry shared with an organizer. Never contains diagnosis,
 /// symptoms, medication, insurance or private documents.

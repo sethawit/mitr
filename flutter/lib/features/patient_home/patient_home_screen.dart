@@ -7,16 +7,17 @@ import '../../core/format.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/motion.dart';
-import '../../data/models/care.dart';
 import '../../theme/app_theme.dart';
 import '../symptoms/check_in_card.dart';
 import '../wishes/wishes_progress.dart';
+import '../../l10n/l10n.dart';
 
 class PatientHomeScreen extends ConsumerWidget {
   const PatientHomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final patient = ref.watch(patientProvider(pid));
     final checkIns = ref.watch(checkInsProvider(pid));
@@ -31,7 +32,7 @@ class PatientHomeScreen extends ConsumerWidget {
           Eyebrow(fmtDate(DateTime.now())),
           const SizedBox(height: 6),
           Text(
-            'สวัสดีค่ะ ${p.displayName.split(' ').take(1).join()}',
+            tr.greeting(p.displayName.split(' ').take(1).join()),
             style: t.headlineSmall,
           ),
         ],
@@ -39,17 +40,17 @@ class PatientHomeScreen extends ConsumerWidget {
     );
 
     final status = SectionCard(
-      title: 'สถานะล่าสุด',
+      title: tr.latestStatus,
       icon: Icons.self_improvement,
       child: AsyncBody(
         value: checkIns,
         builder: (list) => list.isEmpty
-            ? Text('ยังไม่มีการเช็กอิน', style: t.bodyMedium)
+            ? Text(tr.noCheckIns, style: t.bodyMedium)
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    checkInLabels[list.first.status] ?? '',
+                    checkInLabel(tr, list.first.status),
                     style: t.titleLarge,
                   ),
                   const SizedBox(height: 2),
@@ -76,14 +77,14 @@ class PatientHomeScreen extends ConsumerWidget {
                 .toList()
               ..sort((a, b) => a.when.compareTo(b.when));
         return SectionCard(
-          title: 'นัดและการรักษาครั้งถัดไป',
+          title: tr.nextAppointments,
           icon: Icons.event_outlined,
           trailing: TextButton(
             onPressed: () => context.go('/patient/treatment'),
-            child: const Text('ดูทั้งหมด'),
+            child: Text(tr.seeAll),
           ),
           child: upcoming.isEmpty
-              ? Text('ไม่มีนัดที่วางแผนไว้', style: t.bodyMedium)
+              ? Text(tr.noPlannedVisits, style: t.bodyMedium)
               : Column(
                   children: [
                     for (var i = 0; i < upcoming.take(3).length; i++) ...[
@@ -127,18 +128,18 @@ class PatientHomeScreen extends ConsumerWidget {
         FilledButton.icon(
           onPressed: () => context.go('/patient/symptoms/new'),
           icon: const Icon(Icons.edit_note, size: 20),
-          label: const Text('รายงานอาการ'),
+          label: Text(tr.reportSymptom),
         ),
         OutlinedButton.icon(
           onPressed: () => context.go('/patient/guide/articles'),
           icon: const Icon(Icons.menu_book_outlined, size: 20),
-          label: const Text('คู่มือดูแลตัวเอง'),
+          label: Text(tr.careGuideTitle),
         ),
       ],
     );
 
     return DemoScaffold(
-      title: 'หน้าหลัก',
+      title: tr.navHome,
       maxWidth: 1120,
       children: [
         greeting,
@@ -194,8 +195,9 @@ class _WishesHero extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    final steps = wishesSteps(ref, patientId);
+    final steps = wishesSteps(ref, patientId, tr);
     return Container(
       decoration: BoxDecoration(
         color: AppColors.hero,
@@ -225,15 +227,12 @@ class _WishesHero extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Eyebrow(
-                    'My Wishes · ความประสงค์ของฉัน',
-                    color: AppColors.heroMuted,
-                  ),
+                  Eyebrow(tr.heroEyebrow, color: AppColors.heroMuted),
                   const SizedBox(height: 14),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
                     child: Text(
-                      'แม้วันที่พูดไม่ได้ ความประสงค์ของคุณจะไม่หายไป',
+                      tr.promise,
                       style: t.headlineSmall?.copyWith(
                         color: AppColors.heroInk,
                       ),
@@ -241,7 +240,7 @@ class _WishesHero extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'บันทึกเมื่อพร้อม ไม่บังคับ แก้ไขได้เสมอ',
+                    tr.heroBody,
                     style: t.bodyMedium?.copyWith(color: AppColors.heroMuted),
                   ),
                   const SizedBox(height: 22),
@@ -252,7 +251,7 @@ class _WishesHero extends ConsumerWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          'เปิดความประสงค์ของฉัน',
+                          tr.openMyWishes,
                           style: t.labelLarge?.copyWith(
                             color: AppColors.heroInk,
                           ),

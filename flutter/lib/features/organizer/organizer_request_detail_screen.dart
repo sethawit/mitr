@@ -7,6 +7,7 @@ import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/care.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 class OrganizerRequestDetailScreen extends ConsumerStatefulWidget {
   const OrganizerRequestDetailScreen({super.key, required this.requestId});
@@ -20,6 +21,8 @@ class OrganizerRequestDetailScreen extends ConsumerStatefulWidget {
 
 class _OrganizerRequestDetailScreenState
     extends ConsumerState<OrganizerRequestDetailScreen> {
+  AppLocalizations get tr => context.l10n;
+
   final _formKey = GlobalKey<FormState>();
   final _amount = TextEditingController();
   final _items = TextEditingController();
@@ -48,23 +51,24 @@ class _OrganizerRequestDetailScreenState
           submittedAt: DateTime.now(),
         ),
       ),
-      success: 'ส่งใบเสนอราคาตัวอย่างแล้ว',
+      success: tr.sampleQuoteSent,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final me = ref.watch(currentUserProvider);
     final requests = ref.watch(organizerRequestsProvider(me.id));
 
     return DemoScaffold(
-      title: 'รายละเอียดคำขอ',
+      title: tr.requestDetail,
       children: [
         AsyncBody(
           value: requests,
           builder: (list) {
             final r = list.where((x) => x.id == widget.requestId).firstOrNull;
-            if (r == null) return const EmptyState('ไม่พบคำขอนี้');
+            if (r == null) return EmptyState(tr.requestNotFound);
             final q = r.quote;
             if (!_prefilled && q != null) {
               _prefilled = true;
@@ -77,33 +81,34 @@ class _OrganizerRequestDetailScreenState
               children: [
                 SectionCard(
                   key: const Key('org-minimal-details'),
-                  title: 'ข้อมูลที่ครอบครัวแบ่งปัน (ขั้นต่ำ)',
+                  title: tr.familySharedMinimal,
                   icon: Icons.local_florist_outlined,
                   trailing: StatusChip(
-                    funeralRequestStatusLabels[r.status] ?? r.status,
+                    funeralRequestStatusLabel(tr, r.status),
                     color: AppColors.wishes,
                   ),
                   child: r.detailsWithheld
-                      ? const InfoBanner(
-                          'ผู้ป่วย/ครอบครัวถอนสิทธิ์การแบ่งปันความประสงค์งานศพแล้ว รายละเอียดจึงถูกซ่อน',
+                      ? InfoBanner(
+                          tr.detailsWithdrawn,
                           icon: Icons.lock_outline,
                         )
                       : Column(
                           children: [
                             for (final e in r.minimalDetails.entries)
-                              KeyValueRow(e.key, e.value),
+                              KeyValueRow(
+                                funeralDetailLabel(tr, e.key),
+                                funeralDetailValue(tr, e.key, e.value),
+                              ),
                           ],
                         ),
                 ),
                 const SizedBox(height: 12),
                 SectionCard(
-                  title: q == null
-                      ? 'ส่งใบเสนอราคาตัวอย่าง'
-                      : 'แก้ไขใบเสนอราคา',
+                  title: q == null ? tr.sendSampleQuote : tr.editQuote,
                   icon: Icons.request_quote_outlined,
                   subtitle: q == null
                       ? null
-                      : 'ส่งล่าสุด ${fmtDateTime(q.submittedAt)}',
+                      : tr.lastSent(fmtDateTime(q.submittedAt)),
                   child: Form(
                     key: _formKey,
                     child: Column(
@@ -113,15 +118,15 @@ class _OrganizerRequestDetailScreenState
                           key: const Key('quote-amount-field'),
                           controller: _amount,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'ราคารวมโดยประมาณ (บาท)',
+                          decoration: InputDecoration(
+                            labelText: tr.estimatedTotal,
                           ),
                           validator: (v) {
                             final n = double.tryParse(
                               (v ?? '').replaceAll(',', '').trim(),
                             );
                             return (n == null || n <= 0)
-                                ? 'กรุณากรอกจำนวนเงิน'
+                                ? tr.enterAmount
                                 : null;
                           },
                         ),
@@ -131,25 +136,21 @@ class _OrganizerRequestDetailScreenState
                           controller: _items,
                           minLines: 2,
                           maxLines: 5,
-                          decoration: const InputDecoration(
-                            labelText: 'รายการ',
-                            hintText: 'เช่น สวดอภิธรรม 3 คืน, ดอกไม้, รถ',
+                          decoration: InputDecoration(
+                            labelText: tr.items,
+                            hintText: tr.itemsHint,
                           ),
                           validator: (v) => (v == null || v.trim().isEmpty)
-                              ? 'กรุณากรอกรายการ'
+                              ? tr.enterItems
                               : null,
                         ),
                         const SizedBox(height: 8),
                         TextFormField(
                           controller: _note,
-                          decoration: const InputDecoration(
-                            labelText: 'หมายเหตุ',
-                          ),
+                          decoration: InputDecoration(labelText: tr.remark),
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'ใบเสนอราคาเป็นตัวอย่าง ไม่ใช่สัญญา ไม่มีการชำระเงิน',
-                        ),
+                        Text(tr.quoteNotContract),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
@@ -158,9 +159,7 @@ class _OrganizerRequestDetailScreenState
                               key: const Key('quote-submit'),
                               onPressed: r.detailsWithheld ? null : _submit,
                               child: Text(
-                                q == null
-                                    ? 'ส่งใบเสนอราคา'
-                                    : 'อัปเดตใบเสนอราคา',
+                                q == null ? tr.sendQuote : tr.updateQuote,
                               ),
                             ),
                             if (r.status == 'requested')
@@ -173,9 +172,9 @@ class _OrganizerRequestDetailScreenState
                                     'declined',
                                     me,
                                   ),
-                                  success: 'ปฏิเสธคำขอแล้ว',
+                                  success: tr.requestDeclined,
                                 ),
-                                child: const Text('ไม่สามารถรับงานได้'),
+                                child: Text(tr.cannotTakeJob),
                               ),
                           ],
                         ),

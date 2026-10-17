@@ -204,7 +204,7 @@ void main() {
     );
     await tapVisible(tester, find.byKey(const Key('symptom-submit')));
     expect(
-      find.textContaining('Contact your oncology team immediately'),
+      find.textContaining('ติดต่อทีมรักษามะเร็งของคุณทันที'),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const Key('red-flag-ok')));

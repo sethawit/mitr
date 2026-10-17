@@ -6,11 +6,13 @@ import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/people.dart';
 import '../../data/models/wishes.dart';
+import '../../l10n/l10n.dart';
 
 class InsuranceScreen extends ConsumerWidget {
   const InsuranceScreen({super.key});
 
   Future<void> _add(BuildContext context, WidgetRef ref, String pid) async {
+    final tr = context.l10n;
     final c = {
       for (final k in [
         'provider',
@@ -21,17 +23,17 @@ class InsuranceScreen extends ConsumerWidget {
       ])
         k: TextEditingController(),
     };
-    const labels = {
-      'provider': 'บริษัทประกัน (สมมติ)',
-      'nickname': 'ชื่อเรียกกรมธรรม์',
-      'number': 'เลขกรมธรรม์ (สมมติ)',
-      'beneficiary': 'ผู้รับผลประโยชน์',
-      'contact': 'ตัวแทน / ผู้ติดต่อ',
+    final labels = {
+      'provider': tr.insProviderFictional,
+      'nickname': tr.insNickname,
+      'number': tr.insNumberFictional,
+      'beneficiary': tr.insBeneficiary,
+      'contact': tr.insAgentContact,
     };
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('เพิ่มกรมธรรม์ (DEMO)'),
+        title: Text(tr.addPolicyDemo),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -50,11 +52,11 @@ class InsuranceScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('ยกเลิก'),
+            child: Text(tr.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('บันทึก'),
+            child: Text(tr.save),
           ),
         ],
       ),
@@ -75,7 +77,7 @@ class InsuranceScreen extends ConsumerWidget {
             contact: v('contact'),
           ),
         ),
-        success: 'เพิ่มกรมธรรม์แล้ว',
+        success: tr.policyAdded,
       );
     }
     for (final x in c.values) {
@@ -85,28 +87,26 @@ class InsuranceScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final user = ref.watch(currentUserProvider);
     final pid = user.patientId!;
     final list = ref.watch(insuranceProvider(pid));
 
     return DemoScaffold(
-      title: 'ประกัน',
+      title: tr.scopeInsurance,
       floatingActionButton: user.role == UserRole.patient
           ? FloatingActionButton.extended(
               onPressed: () => _add(context, ref, pid),
               icon: const Icon(Icons.add),
-              label: const Text('เพิ่มกรมธรรม์'),
+              label: Text(tr.addPolicy),
             )
           : null,
       children: [
-        const InfoBanner(
-          'รายการนี้ช่วยให้ครอบครัวรู้ว่ามีกรมธรรม์อะไรบ้าง แอปไม่ได้เชื่อมต่อบริษัทประกัน '
-          'ไม่คำนวณสินไหม และไม่ยื่นเคลมแทน',
-        ),
+        InfoBanner(tr.insuranceBanner),
         AsyncBody(
           value: list,
           builder: (items) => items.isEmpty
-              ? const EmptyState('ยังไม่มีกรมธรรม์')
+              ? EmptyState(tr.noPolicies)
               : Column(
                   children: [
                     for (final i in items)
@@ -116,25 +116,22 @@ class InsuranceScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            KeyValueRow('บริษัท', i.provider),
-                            KeyValueRow('เลขกรมธรรม์', i.policyNumber),
-                            KeyValueRow('ผู้รับผลประโยชน์', i.beneficiary),
-                            KeyValueRow('ผู้ติดต่อ', i.contact),
+                            KeyValueRow(tr.company, i.provider),
+                            KeyValueRow(tr.policyNumber, i.policyNumber),
+                            KeyValueRow(tr.insBeneficiary, i.beneficiary),
+                            KeyValueRow(tr.fdContact, i.contact),
                             const SizedBox(height: 8),
                             DropdownButtonFormField<String>(
                               isExpanded: true,
                               initialValue: i.claimStatus,
-                              decoration: const InputDecoration(
-                                labelText: 'สถานะเอกสารเคลม (ติดตามเอง)',
+                              decoration: InputDecoration(
+                                labelText: tr.claimStatusField,
                               ),
                               items: [
-                                for (final e
-                                    in InsuranceRecord
-                                        .claimStatusLabels
-                                        .entries)
+                                for (final code in claimStatusCodes)
                                   DropdownMenuItem(
-                                    value: e.key,
-                                    child: Text(e.value),
+                                    value: code,
+                                    child: Text(claimStatusLabel(tr, code)),
                                   ),
                               ],
                               onChanged: (v) {
@@ -147,7 +144,7 @@ class InsuranceScreen extends ConsumerWidget {
                                     i.id,
                                     v,
                                   ),
-                                  success: 'อัปเดตสถานะแล้ว',
+                                  success: tr.statusUpdated,
                                 );
                               },
                             ),

@@ -5,6 +5,7 @@ import '../../core/format.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 /// "What matters to me" summary. Shared with caregivers/clinicians only when
 /// the patient grants `care_wishes`; others see a permission notice.
@@ -15,17 +16,18 @@ class WhatMattersCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final wish = ref.watch(wishProvider(patientId));
     return SectionCard(
       key: const Key('what-matters-card'),
-      title: 'สิ่งที่สำคัญกับฉัน (What matters to me)',
+      title: tr.whatMattersTitle,
       icon: Icons.favorite,
       color: AppColors.wishesSoft,
       child: AsyncBody(
         value: wish,
         builder: (w) {
           if (w == null || w.summary.isEmpty) {
-            return const Text('ยังไม่มีสรุปที่ยืนยันแล้ว');
+            return Text(tr.noConfirmedSummary);
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,18 +39,18 @@ class WhatMattersCard extends ConsumerWidget {
                 runSpacing: 4,
                 children: [
                   StatusChip(
-                    w.isConfirmed ? 'ยืนยันโดยผู้ป่วยแล้ว' : 'ฉบับร่าง',
+                    w.isConfirmed ? tr.confirmedByPatient : tr.statusDraft,
                     color: AppColors.wishes,
                   ),
-                  StatusChip('ฉบับที่ ${w.version}'),
+                  StatusChip(tr.versionN('${w.version}')),
                   StatusChip(
-                    w.summarySource == 'ai' ? 'ร่างจาก AI' : 'สรุปจากแม่แบบ',
+                    w.summarySource == 'ai' ? tr.aiDraft : tr.templateSummary,
                   ),
                 ],
               ),
               const SizedBox(height: 4),
               Text(
-                'อัปเดต ${fmtDateTime(w.updatedAt)}',
+                tr.updatedAt(fmtDateTime(w.updatedAt)),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],

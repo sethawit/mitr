@@ -1,26 +1,20 @@
 import '../../core/format.dart';
+import '../../l10n/l10n.dart';
 import '../models/care.dart';
 import '../models/wishes.dart';
 import 'care_guide_content.dart';
 
 /// Local TEMPLATE summary (not AI). Only restates what the patient typed.
-String templateWishSummary(Map<String, String> answers) {
+String templateWishSummary(Map<String, String> answers, String lang) {
+  final l = l10nFor(lang);
   final lines = <String>[];
   for (final p in WishPrompt.all) {
     final a = answers[p.key]?.trim();
     if (a == null || a.isEmpty) continue;
-    final label = switch (p.key) {
-      'matters_most' => 'สิ่งที่สำคัญที่สุด',
-      'comfort_beliefs' => 'ความสบายและความเชื่อ',
-      'who_to_involve' => 'บุคคลที่อยากให้ติดต่อ/ร่วมตัดสินใจ',
-      'questions_for_doctor' => 'คำถามที่อยากคุยกับแพทย์',
-      'if_cannot_communicate' => 'ความประสงค์หากสื่อสารไม่ได้',
-      _ => p.key,
-    };
-    lines.add('• $label: $a');
+    lines.add('• ${p.summaryLabel(l)}: $a');
   }
   if (lines.isEmpty) return '';
-  return 'สิ่งที่ฉันอยากให้คนสำคัญรู้\n${lines.join('\n')}';
+  return '${l.tplWishHeading}\n${lines.join('\n')}';
 }
 
 /// Local draft visit summary assembled only from actual mock records.
@@ -30,24 +24,24 @@ VisitSummary templateVisitSummary({
   required List<SymptomReport> reports,
   required List<TreatmentEvent> events,
   required List<CheckIn> checkIns,
+  required String lang,
 }) {
+  final l = l10nFor(lang);
   final b = StringBuffer();
   final ids = <String>[];
   final missing = <String>[];
-  b.writeln(
-    'ร่างสรุปก่อนพบแพทย์ (TEMPLATE — ไม่ใช่ AI, ต้องตรวจทาน) ช่วง $days วัน',
-  );
+  b.writeln(l.tplVisitHeading('$days'));
   if (reports.isEmpty) {
-    missing.add('ไม่มีรายงานอาการในช่วงนี้');
+    missing.add(l.tplVisitNoReports);
   } else {
-    b.writeln('\nอาการที่รายงาน (${reports.length} รายการ):');
+    b.writeln('\n${l.tplVisitReports('${reports.length}')}');
     for (final r in reports) {
       ids.add(r.id);
       b.writeln(
-        '- ${fmtDate(r.when)} ${r.symptom.labelTh}'
-        '${r.severity != null ? ' (${severityLabels[r.severity]})' : ''}'
+        '- ${fmtDate(r.when, lang: lang)} ${r.symptom.label(l)}'
+        '${r.severity != null ? ' (${severityLabel(l, r.severity)})' : ''}'
         '${r.temperatureC != null ? ' ${r.temperatureC}°C' : ''}'
-        ' — ${reporterSourceLabels[r.reporterSource]} [${r.id}]',
+        ' — ${reporterSourceLabel(l, r.reporterSource)} [${r.id}]',
       );
     }
   }
@@ -55,18 +49,18 @@ VisitSummary templateVisitSummary({
       .where((e) => e.administeredAt != null || e.status == 'planned')
       .toList();
   if (tx.isEmpty) {
-    missing.add('ไม่มีข้อมูลการรักษาในช่วงนี้');
+    missing.add(l.tplVisitNoTreatment);
   } else {
-    b.writeln('\nการรักษา:');
+    b.writeln('\n${l.tplVisitTreatment}');
     for (final e in tx) {
       ids.add(e.id);
       b.writeln(
-        '- ${e.title}: วางแผน ${fmtDate(e.plannedAt)} / ให้จริง ${fmtDate(e.administeredAt)} [${e.id}]',
+        '- ${e.title}: ${l.tplPlannedGiven(fmtDate(e.plannedAt, lang: lang), fmtDate(e.administeredAt, lang: lang))} [${e.id}]',
       );
     }
   }
-  if (checkIns.isEmpty) missing.add('ไม่มีการเช็กอินรายวัน');
-  missing.add('ไม่มีผลตรวจร่างกาย — ระบบไม่สร้างผลตรวจขึ้นเอง');
+  if (checkIns.isEmpty) missing.add(l.tplVisitNoCheckIns);
+  missing.add(l.tplVisitNoExam);
   return VisitSummary(
     patientId: patientId,
     days: days,
@@ -80,34 +74,33 @@ VisitSummary templateVisitSummary({
 
 /// Draft subjective section from selected reports. Never invents exam
 /// findings or medication administration.
-String draftSubjective(List<SymptomReport> reports) {
-  if (reports.isEmpty) return 'ยังไม่ได้เลือกรายงานอาการ';
+String draftSubjective(List<SymptomReport> reports, String lang) {
+  final l = l10nFor(lang);
+  if (reports.isEmpty) return l.tplNoReportsSelected;
   return reports
       .map(
         (r) =>
-            '${fmtDate(r.when)} [${r.id}] ${reporterSourceLabels[r.reporterSource]}: '
-            '${r.symptom.labelTh} — "${r.freeText}"',
+            '${fmtDate(r.when, lang: lang)} [${r.id}] ${reporterSourceLabel(l, r.reporterSource)}: '
+            '${r.symptom.label(l)} — "${r.freeText}"',
       )
       .join('\n');
 }
 
-GuideAnswer keywordGuideAnswer(String question) {
+/// Keyword match over both languages' keywords, so a question in either
+/// language finds the article; the answer is returned in [lang].
+GuideAnswer keywordGuideAnswer(String question, String lang) {
   final q = question.toLowerCase();
-  CareGuideArticle? best;
+  String? bestId;
   var bestScore = 0;
-  for (final a in careGuideArticles) {
+  for (final a in [...careGuideArticles('th'), ...careGuideArticles('en')]) {
     final score = a.keywords.where((k) => q.contains(k.toLowerCase())).length;
     if (score > bestScore) {
       bestScore = score;
-      best = a;
+      bestId = a.id;
     }
   }
-  if (best == null) {
-    return const GuideAnswer(
-      text:
-          'ยังไม่พบเนื้อหาที่ตรงกับคำถามนี้ในคู่มือ กรุณาสอบถามทีมรักษาของคุณ (Please ask your care team.)',
-    );
-  }
+  if (bestId == null) return GuideAnswer(text: l10nFor(lang).guideFallback);
+  final best = careGuideArticles(lang).firstWhere((a) => a.id == bestId);
   return GuideAnswer(
     text: best.body,
     sourceArticleId: best.id,

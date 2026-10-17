@@ -4,13 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/queries.dart';
 import '../../data/models/people.dart';
 import '../../data/models/wishes.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
 /// The four pieces that make up a documented wishes plan, derived from
 /// repository data (never stored separately).
 typedef WishesStep = ({String label, bool done});
 
-List<WishesStep>? wishesSteps(WidgetRef ref, String pid) {
+List<WishesStep>? wishesSteps(WidgetRef ref, String pid, AppLocalizations tr) {
   final wish = ref.watch(wishProvider(pid));
   final lw = ref.watch(livingWillProvider(pid));
   final funeral = ref.watch(funeralProvider(pid));
@@ -19,14 +20,14 @@ List<WishesStep>? wishesSteps(WidgetRef ref, String pid) {
     return null;
   }
   return [
-    (label: 'สิ่งที่สำคัญกับฉัน', done: wish.value?.isConfirmed ?? false),
+    (label: tr.stepValues, done: wish.value?.isConfirmed ?? false),
     (
       label: 'Living Will',
       done: lw.value!.status.index >= LivingWillStatus.readyToDiscuss.index,
     ),
-    (label: 'งานศพ', done: funeral.value!.status == 'confirmed'),
+    (label: tr.stepFuneral, done: funeral.value!.status == 'confirmed'),
     (
-      label: 'การแบ่งปัน',
+      label: tr.stepSharing,
       done: access.value!.any(
         (g) =>
             g.allows(ShareScope.careWishes) ||

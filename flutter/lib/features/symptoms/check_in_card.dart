@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/demo/demo_session.dart';
-import '../../core/demo/red_flag_rules.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/care.dart';
+import '../../l10n/l10n.dart';
 
 /// Daily quick status: comfortable / some_symptoms / need_help (text only).
 class CheckInCard extends ConsumerStatefulWidget {
@@ -17,6 +17,8 @@ class CheckInCard extends ConsumerStatefulWidget {
 }
 
 class _CheckInCardState extends ConsumerState<CheckInCard> {
+  AppLocalizations get tr => context.l10n;
+
   final _note = TextEditingController();
   String? _status;
   bool _saving = false;
@@ -44,7 +46,7 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
           recordedAt: DateTime.now(),
         ),
       ),
-      success: 'บันทึกการเช็กอินแล้ว',
+      success: tr.checkInSaved,
     );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -53,15 +55,12 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('ต้องการความช่วยเหลือ'),
-          content: const Text(
-            'ระบบสร้างการแจ้งเตือนสาธิต (DEMO) ให้ทีมพยาบาลเห็นในแอปแล้ว '
-            'แต่ยังไม่มีใครตรวจดูจนกว่าพยาบาลจะกดรับทราบ\n\n$monitoringDisclaimer',
-          ),
+          title: Text(tr.checkInNeedHelp),
+          content: Text('${tr.needHelpBody}\n\n${tr.monitoringDisclaimer}'),
           actions: [
             FilledButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('เข้าใจแล้ว'),
+              child: Text(tr.understood),
             ),
           ],
         ),
@@ -75,8 +74,9 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     return SectionCard(
-      title: 'เช็กอินวันนี้',
+      title: tr.checkInToday,
       icon: Icons.wb_sunny_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,12 +85,12 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final e in checkInLabels.entries)
+              for (final code in checkInCodes)
                 ChoiceChip(
-                  key: Key('checkin-${e.key}'),
-                  label: Text(e.value),
-                  selected: _status == e.key,
-                  onSelected: (_) => setState(() => _status = e.key),
+                  key: Key('checkin-$code'),
+                  label: Text(checkInLabel(tr, code)),
+                  selected: _status == code,
+                  onSelected: (_) => setState(() => _status = code),
                 ),
             ],
           ),
@@ -98,15 +98,13 @@ class _CheckInCardState extends ConsumerState<CheckInCard> {
             const SizedBox(height: 12),
             TextField(
               controller: _note,
-              decoration: const InputDecoration(
-                labelText: 'บันทึกเพิ่มเติม (ไม่บังคับ)',
-              ),
+              decoration: InputDecoration(labelText: tr.extraNoteOptional),
             ),
             const SizedBox(height: 8),
             FilledButton(
               key: const Key('checkin-submit'),
               onPressed: _saving ? null : _submit,
-              child: Text(_saving ? 'กำลังบันทึก…' : 'บันทึกเช็กอิน'),
+              child: Text(_saving ? tr.saving : tr.saveCheckIn),
             ),
           ],
         ],

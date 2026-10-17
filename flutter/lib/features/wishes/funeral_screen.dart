@@ -9,12 +9,7 @@ import '../../core/widgets/common.dart';
 import '../../data/models/people.dart';
 import '../../data/models/wishes.dart';
 import '../../theme/app_theme.dart';
-
-const dispositionLabels = {
-  'cremation': 'ฌาปนกิจ (เผา)',
-  'burial': 'ฝัง',
-  'other': 'อื่น ๆ',
-};
+import '../../l10n/l10n.dart';
 
 class FuneralScreen extends ConsumerStatefulWidget {
   const FuneralScreen({super.key});
@@ -24,6 +19,8 @@ class FuneralScreen extends ConsumerStatefulWidget {
 }
 
 class _FuneralScreenState extends ConsumerState<FuneralScreen> {
+  AppLocalizations get tr => context.l10n;
+
   final _c = {
     for (final k in [
       'ceremonyType',
@@ -83,9 +80,7 @@ class _FuneralScreenState extends ConsumerState<FuneralScreen> {
           status: status,
         ),
       ),
-      success: status == 'confirmed'
-          ? 'ยืนยันความประสงค์งานศพแล้ว'
-          : 'บันทึกฉบับร่างแล้ว',
+      success: status == 'confirmed' ? tr.funeralConfirmed : tr.draftSaved,
     );
     if (saved != null && mounted) setState(() => _status = saved.status);
   }
@@ -104,6 +99,7 @@ class _FuneralScreenState extends ConsumerState<FuneralScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final funeral = ref.watch(funeralProvider(pid));
     final access = ref.watch(accessProvider(pid));
@@ -111,10 +107,10 @@ class _FuneralScreenState extends ConsumerState<FuneralScreen> {
     if (funeral.hasValue) _prefill(funeral.value!);
 
     return DemoScaffold(
-      title: 'ความประสงค์งานศพ',
+      title: tr.scopeFuneralWishes,
       children: [
-        const InfoBanner(
-          'นี่คือความต้องการของคุณ ไม่ใช่สัญญาหรือการจองงานศพ ทุกข้อไม่บังคับ',
+        InfoBanner(
+          tr.funeralNotContract,
           icon: Icons.volunteer_activism_outlined,
           color: AppColors.wishes,
         ),
@@ -124,63 +120,60 @@ class _FuneralScreenState extends ConsumerState<FuneralScreen> {
             spacing: 8,
             children: [
               StatusChip(
-                _status == 'confirmed' ? 'ยืนยันแล้ว' : 'ฉบับร่าง',
+                _status == 'confirmed' ? tr.statusConfirmed : tr.statusDraft,
                 color: AppColors.wishes,
               ),
               if (f.updatedAt != null)
-                StatusChip('อัปเดต ${fmtDateTime(f.updatedAt)}'),
+                StatusChip(tr.updatedAt(fmtDateTime(f.updatedAt))),
             ],
           ),
         ),
         SectionCard(
-          title: 'รูปแบบพิธี',
+          title: tr.fdCeremony,
           icon: Icons.local_florist_outlined,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _field(
                 'ceremonyType',
-                'รูปแบบพิธี',
-                hint: 'เช่น สวดอภิธรรม 3 คืน / พิธีเรียบง่าย',
+                tr.fdCeremony,
+                hint: tr.funeralCeremonyHint,
               ),
-              const Text('การจัดการร่าง'),
+              Text(tr.fdDisposition),
               const SizedBox(height: 4),
               Wrap(
                 spacing: 8,
                 children: [
-                  for (final e in dispositionLabels.entries)
+                  for (final code in dispositionCodes)
                     ChoiceChip(
-                      label: Text(e.value),
-                      selected: _disposition == e.key,
+                      label: Text(dispositionLabel(tr, code)),
+                      selected: _disposition == code,
                       onSelected: (s) =>
-                          setState(() => _disposition = s ? e.key : null),
+                          setState(() => _disposition = s ? code : null),
                     ),
                 ],
               ),
               const SizedBox(height: 12),
-              _field('religion', 'ศาสนา / วัฒนธรรม (ไม่บังคับ)'),
-              _field('venue', 'สถานที่ / พื้นที่'),
+              _field('religion', tr.funeralReligion),
+              _field('venue', tr.funeralVenue),
               _field(
                 'budgetRange',
-                'ช่วงงบประมาณ',
-                hint: 'เช่น 100,000–200,000 บาท',
+                tr.funeralBudget,
+                hint: tr.funeralBudgetHint,
               ),
-              _field('flowersMusic', 'ดอกไม้ / ดนตรี'),
-              _field('notes', 'ความประสงค์ส่วนตัวอื่น ๆ', lines: 2),
-              _field('contactPerson', 'ผู้ที่อยากให้เป็นผู้ติดต่อหลัก'),
+              _field('flowersMusic', tr.funeralFlowersMusic),
+              _field('notes', tr.funeralNotes, lines: 2),
+              _field('contactPerson', tr.funeralContactPerson),
               AsyncBody(
                 value: organizers,
                 builder: (list) => DropdownButtonFormField<String?>(
                   isExpanded: true,
                   initialValue: _organizerId,
-                  decoration: const InputDecoration(
-                    labelText: 'ผู้จัดงานที่สนใจ (ไม่บังคับ, DEMO)',
+                  decoration: InputDecoration(
+                    labelText: tr.funeralPreferredOrganizer,
                   ),
                   items: [
-                    const DropdownMenuItem(
-                      value: null,
-                      child: Text('ยังไม่ระบุ'),
-                    ),
+                    DropdownMenuItem(value: null, child: Text(tr.notSpecified)),
                     for (final o in list)
                       DropdownMenuItem(value: o.id, child: Text(o.name)),
                   ],
@@ -197,19 +190,21 @@ class _FuneralScreenState extends ConsumerState<FuneralScreen> {
                 .where((g) => g.allows(ShareScope.funeralWishes))
                 .toList();
             return SectionCard(
-              title: 'ใครเห็นข้อมูลนี้',
+              title: tr.whoCanSee,
               icon: Icons.visibility_outlined,
               trailing: TextButton(
                 onPressed: () => context.go('/patient/wishes/contacts'),
-                child: const Text('จัดการการแบ่งปัน'),
+                child: Text(tr.manageSharing),
               ),
               child: Text(
                 viewers.isEmpty
-                    ? 'ยังไม่ได้แบ่งปันกับใคร — มีเพียงคุณที่เห็น'
+                    ? tr.sharedWithNobody
                     : viewers
                           .map(
-                            (g) =>
-                                '${g.contactName} (ตั้งแต่ ${fmtDateTime(g.updatedAt)})',
+                            (g) => tr.sharedSince(
+                              g.contactName,
+                              fmtDateTime(g.updatedAt),
+                            ),
                           )
                           .join('\n'),
               ),
@@ -223,14 +218,14 @@ class _FuneralScreenState extends ConsumerState<FuneralScreen> {
             OutlinedButton(
               key: const Key('funeral-save-draft'),
               onPressed: () => _save(pid, 'draft'),
-              child: const Text('บันทึกฉบับร่าง'),
+              child: Text(tr.saveDraft),
             ),
             FilledButton.icon(
               key: const Key('funeral-confirm'),
               style: FilledButton.styleFrom(backgroundColor: AppColors.wishes),
               onPressed: () => _save(pid, 'confirmed'),
               icon: const Icon(Icons.check),
-              label: const Text('ยืนยันความประสงค์'),
+              label: Text(tr.confirmWishes),
             ),
           ],
         ),

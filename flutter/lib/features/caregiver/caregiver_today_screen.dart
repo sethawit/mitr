@@ -8,9 +8,9 @@ import '../../core/format.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/responsive_grid.dart';
-import '../../data/models/care.dart';
 import '../../theme/app_theme.dart';
 import '../symptoms/symptom_timeline.dart';
+import '../../l10n/l10n.dart';
 
 /// Caregiver "Today" — also the responsive caregiver dashboard on Web.
 class CaregiverTodayScreen extends ConsumerWidget {
@@ -18,6 +18,7 @@ class CaregiverTodayScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final patient = ref.watch(patientProvider(pid));
     final checkIns = ref.watch(checkInsProvider(pid));
@@ -26,7 +27,7 @@ class CaregiverTodayScreen extends ConsumerWidget {
     final timeline = ref.watch(timelineProvider(pid));
 
     return DemoScaffold(
-      title: 'วันนี้',
+      title: tr.navToday,
       maxWidth: 1200,
       children: [
         AsyncBody(
@@ -35,7 +36,7 @@ class CaregiverTodayScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'ผู้ป่วยที่คุณดูแล: ${p.displayName}',
+                tr.patientYouCareFor(p.displayName),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               if (p.deathVerifiedAt != null) ...[
@@ -48,11 +49,9 @@ class CaregiverTodayScreen extends ConsumerWidget {
                       Icons.volunteer_activism,
                       color: AppColors.wishes,
                     ),
-                    title: const Text(
-                      'ได้รับการยืนยันการเสียชีวิต (SIMULATED)',
-                    ),
+                    title: Text(tr.deathBannerTitle),
                     subtitle: Text(
-                      '${fmtDateTime(p.deathVerifiedAt)} — ดูรายการสิ่งที่ต้องทำสำหรับครอบครัว',
+                      tr.deathBannerSubtitle(fmtDateTime(p.deathVerifiedAt)),
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.go('/caregiver/after-death'),
@@ -65,20 +64,20 @@ class CaregiverTodayScreen extends ConsumerWidget {
         ResponsiveGrid(
           children: [
             SectionCard(
-              title: 'การเช็กอินล่าสุด',
+              title: tr.latestCheckIns,
               icon: Icons.wb_sunny_outlined,
               child: AsyncBody(
                 value: checkIns,
                 builder: (list) => list.isEmpty
-                    ? const Text('ยังไม่มีการเช็กอิน')
+                    ? Text(tr.noCheckIns)
                     : Column(
                         children: [
                           for (final c in list.take(3))
                             ListTile(
                               contentPadding: EdgeInsets.zero,
-                              title: Text(checkInLabels[c.status] ?? c.status),
+                              title: Text(checkInLabel(tr, c.status)),
                               subtitle: Text(
-                                '${fmtDateTime(c.recordedAt)} • โดย${c.reporterRole.labelTh}'
+                                '${fmtDateTime(c.recordedAt)} • ${tr.byRole(c.reporterRole.label(tr))}'
                                 '${c.note == null ? '' : '\n${c.note}'}',
                               ),
                             ),
@@ -87,7 +86,7 @@ class CaregiverTodayScreen extends ConsumerWidget {
               ),
             ),
             SectionCard(
-              title: 'คำเตือนจากอาการ (DEMO)',
+              title: tr.symptomWarnings,
               icon: Icons.warning_amber,
               child: AsyncBody(
                 value: patient,
@@ -103,19 +102,16 @@ class CaregiverTodayScreen extends ConsumerWidget {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (flagged.isEmpty)
-                          const Text(
-                            'ไม่มีอาการที่เข้าเงื่อนไขเตือนใน 7 วันที่ผ่านมา',
-                          ),
+                        if (flagged.isEmpty) Text(tr.noWarnings7d),
                         for (final (r, f) in flagged)
                           InfoBanner(
-                            '${fmtDateTime(r.when)} ${r.symptom.labelTh}: ${f.instruction}',
+                            '${fmtDateTime(r.when)} ${r.symptom.label(tr)}: ${f.instruction(tr)}',
                             icon: Icons.warning,
                             color: AppColors.warning,
                           ),
                         const SizedBox(height: 8),
                         Text(
-                          monitoringDisclaimer,
+                          tr.monitoringDisclaimer,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -125,11 +121,11 @@ class CaregiverTodayScreen extends ConsumerWidget {
               ),
             ),
             SectionCard(
-              title: 'งานดูแลที่บ้านวันนี้',
+              title: tr.homeCareToday,
               icon: Icons.checklist,
               trailing: TextButton(
                 onPressed: () => context.go('/caregiver/tasks'),
-                child: const Text('เปิดรายการ'),
+                child: Text(tr.openList),
               ),
               child: AsyncBody(
                 value: tasks,
@@ -141,7 +137,7 @@ class CaregiverTodayScreen extends ConsumerWidget {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('เสร็จแล้ว $done จาก ${daily.length} รายการ'),
+                      Text(tr.doneNofM('$done', '${daily.length}')),
                       const SizedBox(height: 8),
                       LinearProgressIndicator(
                         value: daily.isEmpty ? 0 : done / daily.length,
@@ -152,7 +148,7 @@ class CaregiverTodayScreen extends ConsumerWidget {
               ),
             ),
             SectionCard(
-              title: 'การรักษาที่จะถึง',
+              title: tr.upcomingTreatment,
               icon: Icons.event_outlined,
               child: AsyncBody(
                 value: timeline,
@@ -160,7 +156,7 @@ class CaregiverTodayScreen extends ConsumerWidget {
                   final next = list.where((e) => e.status == 'planned').toList()
                     ..sort((a, b) => a.when.compareTo(b.when));
                   return next.isEmpty
-                      ? const Text('ไม่มีนัดที่วางแผนไว้')
+                      ? Text(tr.noPlannedVisits)
                       : Column(
                           children: [
                             for (final e in next.take(3))
@@ -169,7 +165,10 @@ class CaregiverTodayScreen extends ConsumerWidget {
                                 leading: const Icon(Icons.schedule),
                                 title: Text(e.title),
                                 subtitle: Text(
-                                  'วางแผน ${fmtDate(e.plannedAt)} (${relativeDays(e.when)})',
+                                  tr.plannedOn(
+                                    fmtDate(e.plannedAt),
+                                    relativeDays(e.when),
+                                  ),
                                 ),
                               ),
                           ],
@@ -180,7 +179,7 @@ class CaregiverTodayScreen extends ConsumerWidget {
           ],
         ),
         SectionCard(
-          title: 'ไทม์ไลน์อาการ 7 วัน',
+          title: tr.symptomTimeline7d,
           icon: Icons.timeline,
           child: AsyncBody(
             value: recent,

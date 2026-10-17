@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
 /// One-shot staggered entrance: fade + 14px rise, delayed by [index].
@@ -233,7 +234,7 @@ class _SkeletonListState extends State<SkeletonList>
       ),
     );
     return Semantics(
-      label: 'กำลังโหลด',
+      label: context.l10n.loading,
       child: AnimatedBuilder(
         animation: _c,
         builder: (context, child) => ShaderMask(

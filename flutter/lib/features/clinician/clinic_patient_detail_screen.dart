@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/demo/red_flag_rules.dart';
 import '../../core/format.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
@@ -11,6 +12,7 @@ import '../../theme/app_theme.dart';
 import '../symptoms/symptom_timeline.dart';
 import '../treatment/treatment_timeline_view.dart';
 import '../wishes/what_matters_card.dart';
+import '../../l10n/l10n.dart';
 
 class ClinicPatientDetailScreen extends ConsumerStatefulWidget {
   const ClinicPatientDetailScreen({super.key, required this.patientId});
@@ -24,11 +26,14 @@ class ClinicPatientDetailScreen extends ConsumerStatefulWidget {
 
 class _ClinicPatientDetailScreenState
     extends ConsumerState<ClinicPatientDetailScreen> {
+  AppLocalizations get tr => context.l10n;
+
   int _days = 90;
   bool _showTreatment = false;
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final pid = widget.patientId;
     final patient = ref.watch(patientProvider(pid));
     final reports = ref.watch(symptomsProvider((patientId: pid, days: _days)));
@@ -41,11 +46,11 @@ class _ClinicPatientDetailScreenState
     final from = DateTime.now().subtract(Duration(days: _days));
 
     return DemoScaffold(
-      title: 'ข้อมูลผู้ป่วย',
+      title: tr.patientDetail,
       maxWidth: 1200,
       actions: [
         IconButton(
-          tooltip: 'ส่งออกสรุป',
+          tooltip: tr.exportSummary,
           icon: const Icon(Icons.ios_share),
           onPressed: () => showTreatmentExport(context, ref, pid),
         ),
@@ -56,15 +61,15 @@ class _ClinicPatientDetailScreenState
           builder: (p) => SectionCard(
             title: p.displayName,
             icon: Icons.person_outline,
-            subtitle: '${p.demoHn} • อายุ ${p.age ?? '—'} ปี',
+            subtitle: '${p.demoHn} • ${tr.ageYears('${p.age ?? '—'}')}',
             child: Column(
               children: [
                 KeyValueRow(
-                  'การวินิจฉัย',
+                  tr.diagnosis,
                   '${p.diagnosis ?? '—'} ${p.stage ?? ''}',
                 ),
-                KeyValueRow('สูตรการรักษา', p.regimen),
-                KeyValueRow('นัดถัดไป', fmtDateTime(p.nextVisitAt)),
+                KeyValueRow(tr.regimen, p.regimen),
+                KeyValueRow(tr.nextVisitShort, fmtDateTime(p.nextVisitAt)),
               ],
             ),
           ),
@@ -77,25 +82,24 @@ class _ClinicPatientDetailScreenState
                 WhatMattersCard(patientId: pid),
                 const SizedBox(height: 4),
                 Text(
-                  'แสดงเฉพาะความประสงค์การดูแลที่ผู้ป่วยอนุญาตให้ทีมรักษา '
-                  'ความประสงค์งานศพ ประกัน และเอกสารมรดกถูกซ่อน',
+                  tr.clinicWishesNote,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
             ),
             SectionCard(
-              title: 'การแจ้งเตือนของผู้ป่วยนี้',
+              title: tr.patientAlerts,
               icon: Icons.notifications_outlined,
               trailing: TextButton(
                 onPressed: () => context.go('/clinic/alerts'),
-                child: const Text('กล่องแจ้งเตือน'),
+                child: Text(tr.alertInbox),
               ),
               child: AsyncBody(
                 value: alerts,
                 builder: (list) {
                   final open = list.where((a) => a.isOpen).toList();
                   return open.isEmpty
-                      ? const Text('ไม่มีการแจ้งเตือนที่เปิดอยู่')
+                      ? Text(tr.noOpenAlerts)
                       : Column(
                           children: [
                             for (final a in open)
@@ -105,9 +109,9 @@ class _ClinicPatientDetailScreenState
                                   Icons.warning_amber,
                                   color: AppColors.warning,
                                 ),
-                                title: Text(a.message),
+                                title: Text(alertText(tr, a)),
                                 subtitle: Text(
-                                  '${alertStatusLabels[a.status]} • ${fmtDateTime(a.createdAt)}',
+                                  '${alertStatusLabel(tr, a.status)} • ${fmtDateTime(a.createdAt)}',
                                 ),
                               ),
                           ],
@@ -116,10 +120,9 @@ class _ClinicPatientDetailScreenState
               ),
             ),
             SectionCard(
-              title: 'ติดตามยาและผลแล็บ',
+              title: tr.medLabMonitoring,
               icon: Icons.fact_check_outlined,
-              subtitle:
-                  'รายการที่ถูกทำเครื่องหมายในอดีต — อ่านอย่างเดียว ไม่สั่งยา',
+              subtitle: tr.medLabMonitoringSubtitle,
               child: AsyncBody(
                 value: timeline,
                 builder: (events) {
@@ -143,12 +146,15 @@ class _ClinicPatientDetailScreenState
                         ),
                       for (final l in lowLabs)
                         Text(
-                          '• ${fmtDate(l.measuredAt)} ${l.name} ${l.value} ${l.unit} (${l.flag}) — รอทบทวน',
+                          '• ${fmtDate(l.measuredAt)} ${l.name} ${l.value} ${l.unit} (${l.flag}) — ${tr.pendingReview}',
                         ),
                       if (next.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'ติดตามครั้งถัดไป: ${next.first.title} ${fmtDate(next.first.plannedAt)}',
+                          tr.nextFollowUp(
+                            next.first.title,
+                            fmtDate(next.first.plannedAt),
+                          ),
                         ),
                       ],
                     ],
@@ -158,7 +164,7 @@ class _ClinicPatientDetailScreenState
             ),
             SectionCard(
               key: const Key('visit-summary'),
-              title: 'สรุปก่อนพบแพทย์',
+              title: tr.visitSummary,
               icon: Icons.summarize_outlined,
               child: AsyncBody(
                 value: summary,
@@ -167,20 +173,20 @@ class _ClinicPatientDetailScreenState
                   children: [
                     StatusChip(
                       s.source == 'ai'
-                          ? 'ร่างจาก AI (FastAPI) — ต้องตรวจทาน'
-                          : 'ร่างจากแม่แบบในเครื่อง — ไม่ใช่ AI',
+                          ? tr.summaryFromAi
+                          : tr.localTemplateDraft,
                     ),
                     const SizedBox(height: 8),
                     SelectableText(s.text),
                     if (s.missing.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Text(
-                        'ข้อมูลที่ขาด: ${s.missing.join(' • ')}',
+                        tr.missingData(s.missing.join(' • ')),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                     Text(
-                      'แหล่งข้อมูล: ${s.sourceIds.join(', ')}',
+                      tr.sources(s.sourceIds.join(', ')),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -191,13 +197,13 @@ class _ClinicPatientDetailScreenState
         ),
         RangeSelector(days: _days, onChanged: (d) => setState(() => _days = d)),
         SectionCard(
-          title: 'ไทม์ไลน์อาการ $_days วัน + การรักษา',
+          title: tr.symptomTimelineWithTx('$_days'),
           icon: Icons.timeline,
           trailing: FilledButton.tonalIcon(
             key: const Key('draft-note'),
             onPressed: () => context.go('/clinic/notes?patientId=$pid'),
             icon: const Icon(Icons.description_outlined),
-            label: const Text('ร่างบันทึกพยาบาล'),
+            label: Text(tr.draftNursingNote),
           ),
           child: AsyncBody(
             value: reports,
@@ -228,9 +234,7 @@ class _ClinicPatientDetailScreenState
           onPressed: () => setState(() => _showTreatment = !_showTreatment),
           icon: Icon(_showTreatment ? Icons.expand_less : Icons.expand_more),
           label: Text(
-            _showTreatment
-                ? 'ซ่อนไทม์ไลน์การรักษาเต็ม'
-                : 'แสดงไทม์ไลน์การรักษาเต็ม (วางแผน vs ให้จริง)',
+            _showTreatment ? tr.hideFullTimeline : tr.showFullTimeline,
           ),
         ),
         if (_showTreatment) TreatmentTimelineView(patientId: pid),

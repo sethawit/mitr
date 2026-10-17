@@ -6,16 +6,18 @@ import '../../core/demo/demo_session.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import 'symptom_form.dart';
+import '../../l10n/l10n.dart';
 
 class SymptomFormScreen extends ConsumerWidget {
   const SymptomFormScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final patient = ref.watch(patientProvider(pid));
     return DemoScaffold(
-      title: 'รายงานอาการ (พิมพ์ข้อความ)',
+      title: tr.reportSymptomText,
       children: [
         AsyncBody(
           value: patient,

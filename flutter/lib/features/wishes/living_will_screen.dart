@@ -9,6 +9,7 @@ import '../../core/widgets/common.dart';
 import '../../data/models/wishes.dart';
 import '../../theme/app_theme.dart';
 import 'what_matters_card.dart';
+import '../../l10n/l10n.dart';
 
 const eLivingWillUrl = 'https://e-livingwill.nationalhealth.or.th/';
 
@@ -19,7 +20,7 @@ Future<void> openOfficialLivingWill(BuildContext context) async {
   );
   if (!ok && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('เปิดลิงก์ไม่สำเร็จ: $eLivingWillUrl')),
+      SnackBar(content: Text(context.l10n.openLinkFailed(eLivingWillUrl))),
     );
   }
 }
@@ -32,6 +33,8 @@ class LivingWillScreen extends ConsumerStatefulWidget {
 }
 
 class _LivingWillScreenState extends ConsumerState<LivingWillScreen> {
+  AppLocalizations get tr => context.l10n;
+
   final _title = TextEditingController();
   final _type = TextEditingController();
   final _ref = TextEditingController();
@@ -63,13 +66,9 @@ class _LivingWillScreenState extends ConsumerState<LivingWillScreen> {
   Future<void> _save(String pid) async {
     final hasDoc = _title.text.trim().isNotEmpty;
     if (_status == LivingWillStatus.formalDocumentRecorded && !hasDoc) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'กรุณากรอกชื่อเอกสารทางการก่อนเลือกสถานะ "บันทึกข้อมูลเอกสารทางการแล้ว"',
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr.lwDocTitleRequired)));
       return;
     }
     await runMutation(
@@ -82,19 +81,20 @@ class _LivingWillScreenState extends ConsumerState<LivingWillScreen> {
             ? DocumentRef(
                 title: _title.text.trim(),
                 documentType: _type.text.trim().isEmpty
-                    ? 'หนังสือแสดงเจตนา'
+                    ? tr.lwDefaultDocType
                     : _type.text.trim(),
                 date: _date,
                 reference: _ref.text.trim().isEmpty ? null : _ref.text.trim(),
               )
             : null,
       ),
-      success: 'บันทึกสถานะ Living Will แล้ว',
+      success: tr.lwSaved,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final lw = ref.watch(livingWillProvider(pid));
     if (lw.hasValue) _prefill(lw.value!);
@@ -103,25 +103,17 @@ class _LivingWillScreenState extends ConsumerState<LivingWillScreen> {
       title: 'Living Will',
       children: [
         SectionCard(
-          title: 'ความประสงค์ล่วงหน้า กับ Living Will ทางกฎหมาย ต่างกันอย่างไร',
+          title: tr.lwDifferenceTitle,
           icon: Icons.school_outlined,
-          child: const Text(
-            '• ความประสงค์ล่วงหน้า (advance care preferences): สิ่งที่คุณบันทึกในแอปนี้ '
-            'ช่วยให้ครอบครัวและทีมรักษาเข้าใจคุณ แต่ยังไม่มีผลทางกฎหมาย\n'
-            '• Living Will / หนังสือแสดงเจตนาฯ: เอกสารตามกฎหมายที่ทำผ่านช่องทางทางการ '
-            'แอปนี้ไม่ได้เชื่อมต่อกับระบบนั้น\n'
-            '• พินัยกรรม (Last Will): เรื่องทรัพย์สินและมรดก เป็นเอกสารคนละประเภท',
-          ),
+          child: Text(tr.lwExplainer),
         ),
         Card(
           color: AppColors.wishesSoft,
           child: ListTile(
             key: const Key('open-e-living-will'),
             leading: const Icon(Icons.open_in_new, color: AppColors.wishes),
-            title: const Text('เปิดเว็บไซต์ e-Living Will ทางการ'),
-            subtitle: const Text(
-              '$eLivingWillUrl\n(เปิดในเบราว์เซอร์ — ไม่มีการเชื่อมต่อข้อมูล)',
-            ),
+            title: Text(tr.lwOpenOfficial),
+            subtitle: Text('$eLivingWillUrl\n${tr.lwOpensInBrowser}'),
             isThreeLine: true,
             onTap: () => openOfficialLivingWill(context),
           ),
@@ -130,9 +122,9 @@ class _LivingWillScreenState extends ConsumerState<LivingWillScreen> {
         AsyncBody(
           value: lw,
           builder: (current) => SectionCard(
-            title: 'สถานะของฉัน',
+            title: tr.myStatus,
             icon: Icons.checklist,
-            subtitle: 'อัปเดตล่าสุด ${fmtDateTime(current.updatedAt)}',
+            subtitle: tr.lastUpdated(fmtDateTime(current.updatedAt)),
             child: RadioGroup<LivingWillStatus>(
               groupValue: _status,
               onChanged: (v) => setState(() => _status = v),
@@ -143,7 +135,7 @@ class _LivingWillScreenState extends ConsumerState<LivingWillScreen> {
                       key: Key('lw-status-${s.code}'),
                       value: s,
                       contentPadding: EdgeInsets.zero,
-                      title: Text(s.labelTh),
+                      title: Text(s.label(tr)),
                     ),
                 ],
               ),
@@ -151,40 +143,38 @@ class _LivingWillScreenState extends ConsumerState<LivingWillScreen> {
           ),
         ),
         SectionCard(
-          title: 'ข้อมูลอ้างอิงเอกสารทางการ (ถ้ามี)',
+          title: tr.lwFormalRefTitle,
           icon: Icons.description_outlined,
-          subtitle: 'บันทึกเฉพาะข้อมูลอ้างอิง — ไม่มีการอัปโหลดไฟล์ในต้นแบบนี้',
+          subtitle: tr.lwFormalRefSubtitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextField(
                 key: const Key('lw-doc-title'),
                 controller: _title,
-                decoration: const InputDecoration(labelText: 'ชื่อเอกสาร'),
+                decoration: InputDecoration(labelText: tr.docTitle),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _type,
-                decoration: const InputDecoration(
-                  labelText: 'ประเภทเอกสาร',
-                  hintText: 'เช่น หนังสือแสดงเจตนาฯ มาตรา 12',
+                decoration: InputDecoration(
+                  labelText: tr.docType,
+                  hintText: tr.docTypeHint,
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _ref,
-                decoration: const InputDecoration(
-                  labelText: 'เลขอ้างอิง / ที่เก็บเอกสาร',
-                  hintText: 'mock://... หรือ "เก็บที่บ้าน"',
+                decoration: InputDecoration(
+                  labelText: tr.docReference,
+                  hintText: tr.docReferenceHint,
                 ),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 icon: const Icon(Icons.calendar_today),
                 label: Text(
-                  _date == null
-                      ? 'เลือกวันที่ทำเอกสาร'
-                      : 'วันที่: ${fmtDate(_date)}',
+                  _date == null ? tr.pickDocDate : tr.dateValue(fmtDate(_date)),
                 ),
                 onPressed: () async {
                   final d = await showDatePicker(
@@ -202,7 +192,7 @@ class _LivingWillScreenState extends ConsumerState<LivingWillScreen> {
         FilledButton(
           key: const Key('lw-save'),
           onPressed: _status == null ? null : () => _save(pid),
-          child: const Text('บันทึก'),
+          child: Text(tr.save),
         ),
       ],
     );

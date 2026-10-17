@@ -9,6 +9,7 @@ import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/care.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 class AlertsScreen extends ConsumerStatefulWidget {
   const AlertsScreen({super.key});
@@ -18,10 +19,13 @@ class AlertsScreen extends ConsumerStatefulWidget {
 }
 
 class _AlertsScreenState extends ConsumerState<AlertsScreen> {
+  AppLocalizations get tr => context.l10n;
+
   String? _status = 'open';
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final alerts = ref.watch(alertsProvider(null));
     final roster = ref.watch(rosterProvider);
     final names = {
@@ -30,11 +34,11 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     };
 
     return DemoScaffold(
-      title: 'กล่องแจ้งเตือน',
+      title: tr.alertInbox,
       maxWidth: 1000,
       children: [
-        const InfoBanner(
-          'การแจ้งเตือนเป็นกฎสาธิตอย่างง่าย ไม่ใช่ระบบคัดกรองทางคลินิกที่ผ่านการรับรอง\n$monitoringDisclaimer',
+        InfoBanner(
+          '${tr.alertsDisclaimer}\n${tr.monitoringDisclaimer}',
           icon: Icons.schedule,
         ),
         Wrap(
@@ -42,9 +46,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
           runSpacing: 8,
           children: [
             for (final e in {
-              'open': 'ยังไม่ปิด',
-              null: 'ทั้งหมด',
-              ...alertStatusLabels,
+              'open': tr.filterOpen,
+              null: tr.filterAll,
+              for (final c in alertStatusCodes) c: alertStatusLabel(tr, c),
             }.entries)
               ChoiceChip(
                 label: Text(e.value),
@@ -62,10 +66,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               return a.status == _status;
             }).toList();
             if (shown.isEmpty) {
-              return const EmptyState(
-                'ไม่มีการแจ้งเตือน',
-                icon: Icons.notifications_none,
-              );
+              return EmptyState(tr.noAlerts, icon: Icons.notifications_none);
             }
             return Column(
               children: [
@@ -90,28 +91,27 @@ class _AlertCard extends ConsumerWidget {
   final String patientName;
 
   Future<void> _followUp(BuildContext context, WidgetRef ref) async {
+    final tr = context.l10n;
     final c = TextEditingController(text: alert.followUpNote);
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('บันทึกการติดตาม'),
+        title: Text(tr.followUp),
         content: TextField(
           key: const Key('followup-text'),
           controller: c,
           maxLines: 3,
-          decoration: const InputDecoration(
-            hintText: 'เช่น โทรสอบถามผู้ป่วยแล้ว นัดมาตรวจเลือดพรุ่งนี้',
-          ),
+          decoration: InputDecoration(hintText: tr.followUpHint),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('ยกเลิก'),
+            child: Text(tr.cancel),
           ),
           FilledButton(
             key: const Key('followup-save'),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('บันทึก'),
+            child: Text(tr.save),
           ),
         ],
       ),
@@ -121,7 +121,7 @@ class _AlertCard extends ConsumerWidget {
         context,
         ref,
         (r) => r.clinic.updateAlert(alert.id, followUpNote: c.text.trim()),
-        success: 'บันทึกการติดตามแล้ว',
+        success: tr.followUpSaved,
       );
     }
     c.dispose();
@@ -129,6 +129,7 @@ class _AlertCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final me = ref.watch(currentUserProvider);
     final color = switch (alert.severity) {
       'emergency' || 'high' => AppColors.warning,
@@ -142,7 +143,7 @@ class _AlertCard extends ConsumerWidget {
         status: status,
         ownerId: alert.ownerId ?? me.id,
       ),
-      success: 'เปลี่ยนสถานะเป็น "${alertStatusLabels[status]}" แล้ว',
+      success: tr.statusChangedTo(alertStatusLabel(tr, status)),
     );
 
     return Card(
@@ -163,25 +164,22 @@ class _AlertCard extends ConsumerWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                StatusChip(
-                  alertStatusLabels[alert.status] ?? alert.status,
-                  color: color,
-                ),
+                StatusChip(alertStatusLabel(tr, alert.status), color: color),
               ],
             ),
             const SizedBox(height: 8),
-            Text(alert.message),
+            Text(alertText(tr, alert)),
             const SizedBox(height: 4),
             Text(
-              'สร้าง ${fmtDateTime(alert.createdAt)} • กฎ ${alert.ruleId}'
-              '${alert.sourceReportId == null ? '' : ' • รายงาน ${alert.sourceReportId}'}'
-              '${alert.ownerId == null ? '' : ' • ผู้รับผิดชอบ ${alert.ownerId}'}',
+              '${tr.createdAtRule(fmtDateTime(alert.createdAt), alert.ruleId)}'
+              '${alert.sourceReportId == null ? '' : ' • ${tr.reportId(alert.sourceReportId!)}'}'
+              '${alert.ownerId == null ? '' : ' • ${tr.ownerId(alert.ownerId!)}'}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if (alert.followUpNote != null &&
                 alert.followUpNote!.isNotEmpty) ...[
               const SizedBox(height: 8),
-              InfoBanner('การติดตาม: ${alert.followUpNote}'),
+              InfoBanner(tr.followUpValue(alert.followUpNote!)),
             ],
             const SizedBox(height: 8),
             Wrap(
@@ -192,25 +190,25 @@ class _AlertCard extends ConsumerWidget {
                   FilledButton(
                     key: Key('ack-${alert.id}'),
                     onPressed: () => set('acknowledged'),
-                    child: const Text('รับทราบ'),
+                    child: Text(tr.acknowledge),
                   ),
                 if (alert.status == 'acknowledged')
                   FilledButton(
                     key: Key('review-${alert.id}'),
                     onPressed: () => set('reviewed'),
-                    child: const Text('ทบทวนแล้ว'),
+                    child: Text(tr.alertStatusReviewed),
                   ),
                 if (alert.isOpen)
                   OutlinedButton(
                     key: Key('close-${alert.id}'),
                     onPressed: () => set('closed'),
-                    child: const Text('ปิด'),
+                    child: Text(tr.close),
                   ),
                 OutlinedButton.icon(
                   key: Key('followup-${alert.id}'),
                   onPressed: () => _followUp(context, ref),
                   icon: const Icon(Icons.edit_note),
-                  label: const Text('บันทึกการติดตาม'),
+                  label: Text(tr.followUp),
                 ),
                 if (alert.ownerId != me.id)
                   TextButton(
@@ -218,14 +216,14 @@ class _AlertCard extends ConsumerWidget {
                       context,
                       ref,
                       (r) => r.clinic.updateAlert(alert.id, ownerId: me.id),
-                      success: 'มอบหมายให้คุณแล้ว',
+                      success: tr.assignedToYou,
                     ),
-                    child: const Text('รับเป็นผู้รับผิดชอบ'),
+                    child: Text(tr.takeOwnership),
                   ),
                 TextButton(
                   onPressed: () =>
                       context.go('/clinic/patients/${alert.patientId}'),
-                  child: const Text('ดูผู้ป่วย'),
+                  child: Text(tr.viewPatient),
                 ),
               ],
             ),

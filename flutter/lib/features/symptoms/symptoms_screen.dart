@@ -7,6 +7,7 @@ import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import 'check_in_card.dart';
 import 'symptom_timeline.dart';
+import '../../l10n/l10n.dart';
 
 class SymptomsScreen extends ConsumerStatefulWidget {
   const SymptomsScreen({super.key});
@@ -16,22 +17,25 @@ class SymptomsScreen extends ConsumerStatefulWidget {
 }
 
 class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
+  AppLocalizations get tr => context.l10n;
+
   int _days = 30;
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final reports = ref.watch(symptomsProvider((patientId: pid, days: _days)));
     final timeline = ref.watch(timelineProvider(pid));
     final from = DateTime.now().subtract(Duration(days: _days));
 
     return DemoScaffold(
-      title: 'อาการของฉัน',
+      title: tr.mySymptoms,
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('new-symptom'),
         onPressed: () => context.go('/patient/symptoms/new'),
         icon: const Icon(Icons.edit_note),
-        label: const Text('รายงานอาการ'),
+        label: Text(tr.reportSymptom),
       ),
       children: [
         CheckInCard(patientId: pid),
@@ -43,9 +47,9 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
         AsyncBody(
           value: reports,
           builder: (list) => SectionCard(
-            title: 'ไทม์ไลน์อาการ (${list.length} รายการ)',
+            title: tr.symptomTimelineCount('${list.length}'),
             icon: Icons.timeline,
-            subtitle: 'วันที่ให้ยาเคมีบำบัดแสดงไว้เพื่อเทียบ',
+            subtitle: tr.chemoDatesShown,
             child: SymptomTimeline(
               reports: list,
               treatment: (timeline.value ?? const [])

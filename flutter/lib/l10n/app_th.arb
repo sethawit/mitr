@@ -1,0 +1,1230 @@
+{
+  "@@locale": "th",
+  "appTitle": "มิตร — Oncology Care & Wishes (DEMO)",
+  "rolePatient": "ผู้ป่วย",
+  "roleCaregiver": "ผู้ดูแล",
+  "roleClinician": "พยาบาล/แพทย์",
+  "roleOrganizer": "ผู้จัดงานศพ",
+  "roleAdmin": "ผู้ดูแลระบบสาธิต",
+  "scopeCareWishes": "ความประสงค์การดูแล (What matters to me / Living Will)",
+  "scopeFuneralWishes": "ความประสงค์งานศพ",
+  "scopeTreatment": "ข้อมูลการรักษา",
+  "scopeSymptoms": "อาการและการเช็กอิน",
+  "scopeDocuments": "เอกสารทั่วไป",
+  "scopeInsurance": "ประกัน",
+  "scopeLastWill": "พินัยกรรม / มรดก",
+  "lwNotStarted": "ยังไม่เริ่ม",
+  "lwDraft": "ร่างความประสงค์ไว้แล้ว",
+  "lwReadyToDiscuss": "พร้อมปรึกษาแพทย์/ครอบครัว",
+  "lwFormalRecorded": "บันทึกข้อมูลเอกสารทางการแล้ว",
+  "docTypeLivingWill": "Living Will / หนังสือแสดงเจตนา",
+  "docTypeLastWill": "พินัยกรรม (Last Will)",
+  "docTypeInsurance": "เอกสารประกัน",
+  "docTypeIdentity": "รายการเอกสารประจำตัว",
+  "docTypeOther": "อื่น ๆ",
+  "symFever": "ไข้ / หนาวสั่น",
+  "symPain": "ปวด",
+  "symNausea": "คลื่นไส้ / อาเจียน",
+  "symFatigue": "อ่อนเพลีย",
+  "symDiarrhea": "ท้องเสีย",
+  "symDyspnea": "หายใจลำบาก / หอบเหนื่อย",
+  "symOther": "อื่น ๆ (เล่าเพิ่มเติม)",
+  "promptMattersMostQ": "อะไรสำคัญที่สุดสำหรับคุณ? วันที่ดีของคุณเป็นอย่างไร?",
+  "promptMattersMostHint": "เช่น ได้อยู่บ้านกับหลาน ได้กินข้าวกับครอบครัว",
+  "promptMattersMostLabel": "สิ่งที่สำคัญที่สุด",
+  "promptComfortQ": "ความสบาย ความสัมพันธ์ ความเชื่อ หรือสิ่งที่ให้ความสำคัญมีอะไรบ้าง?",
+  "promptComfortHint": "เช่น อยากให้พระมาเยี่ยม อยากฟังเพลงที่ชอบ ไม่อยากเจ็บปวด",
+  "promptComfortLabel": "ความสบายและความเชื่อ",
+  "promptWhoQ": "อยากให้ทีมรักษาและครอบครัวติดต่อหรือปรึกษาใคร?",
+  "promptWhoHint": "เช่น ลูกชาย (คุณวิทยา) เป็นผู้ตัดสินใจแทนเมื่อฉันพูดไม่ได้",
+  "promptWhoLabel": "บุคคลที่อยากให้ติดต่อ/ร่วมตัดสินใจ",
+  "promptDoctorQ": "มีคำถามหรือความกังวลที่อยากคุยกับแพทย์ไหม?",
+  "promptDoctorHint": "เช่น การรักษาต่อไปจะเป็นอย่างไร ถ้าไม่รักษาต่อจะเกิดอะไรขึ้น",
+  "promptDoctorLabel": "คำถามที่อยากคุยกับแพทย์",
+  "promptCannotCommunicateQ": "ถ้าวันหนึ่งคุณสื่อสารไม่ได้ อยากให้บันทึกความประสงค์อะไรไว้?",
+  "promptCannotCommunicateHint": "เช่น ไม่ต้องการใส่ท่อช่วยหายใจ อยากเสียชีวิตอย่างสงบที่บ้าน",
+  "promptCannotCommunicateLabel": "ความประสงค์หากสื่อสารไม่ได้",
+  "sevMild": "เล็กน้อย",
+  "sevModerate": "ปานกลาง",
+  "sevSevere": "รุนแรง",
+  "trendBetter": "ดีขึ้น",
+  "trendSame": "เท่าเดิม",
+  "trendWorse": "แย่ลง",
+  "srcPatientSelf": "ผู้ป่วยรายงานเอง",
+  "srcCaregiverObserved": "ผู้ดูแลสังเกตเห็น",
+  "srcCaregiverRelayed": "ผู้ดูแลรายงานแทนผู้ป่วย",
+  "checkInComfortable": "สบายดี",
+  "checkInSomeSymptoms": "มีอาการบ้าง",
+  "checkInNeedHelp": "ต้องการความช่วยเหลือ",
+  "txChemotherapy": "เคมีบำบัด",
+  "txRadiotherapy": "รังสีรักษา",
+  "txTargeted": "ยามุ่งเป้า",
+  "txSupportive": "ยาประคับประคอง",
+  "txLab": "ผลแล็บ",
+  "txAdr": "อาการไม่พึงประสงค์จากยา",
+  "txDelay": "เลื่อน/พักการรักษา",
+  "txDoseChange": "ปรับขนาดยา (ประวัติ)",
+  "txVisit": "มาโรงพยาบาล",
+  "txSymptom": "อาการที่รายงาน",
+  "txStatusPlanned": "วางแผน",
+  "txStatusAdministered": "ให้แล้ว",
+  "txStatusDelayed": "เลื่อน",
+  "txStatusHeld": "พัก",
+  "txStatusCompleted": "ครบแล้ว",
+  "txStatusNoted": "บันทึก",
+  "alertStatusNew": "ใหม่",
+  "alertStatusAcknowledged": "รับทราบแล้ว",
+  "alertStatusReviewed": "ทบทวนแล้ว",
+  "alertStatusClosed": "ปิดแล้ว",
+  "frRequested": "ส่งคำขอแล้ว",
+  "frQuoted": "ได้รับใบเสนอราคา",
+  "frInterested": "ครอบครัวสนใจ",
+  "frDeclined": "ปฏิเสธ",
+  "claimNotStarted": "ยังไม่เริ่ม",
+  "claimGathering": "กำลังรวบรวมเอกสาร",
+  "claimReady": "พร้อมติดต่อบริษัทประกัน (นอกแอป)",
+  "dispCremation": "ฌาปนกิจ (เผา)",
+  "dispBurial": "ฝัง",
+  "dispOther": "อื่น ๆ",
+  "fileRefOnly": "ข้อมูลอ้างอิงเท่านั้น",
+  "fileMockAttachment": "ไฟล์จำลอง (DEMO)",
+  "accessNotShared": "ยังไม่แบ่งปัน",
+  "accessShared": "แบ่งปันแล้ว",
+  "accessRevoked": "ถอนสิทธิ์แล้ว",
+  "monitoringDisclaimer": "แอปนี้ไม่ได้มีเจ้าหน้าที่เฝ้าดูตลอด 24 ชั่วโมง หากฉุกเฉินให้โทร 1669 หรือไปห้องฉุกเฉินที่ใกล้ที่สุด",
+  "redFlagDyspnea": "หายใจลำบากรุนแรง: โทร 1669 หรือไปห้องฉุกเฉินทันที",
+  "redFlagFever": "มีไข้ ≥ 38°C ระหว่างได้รับเคมีบำบัด: ติดต่อทีมรักษามะเร็งของคุณทันที",
+  "redFlagNeedHelp": "ผู้ป่วยเช็กอินว่า \"ต้องการความช่วยเหลือ\"",
+  "apiTimeout": "เซิร์ฟเวอร์ไม่ตอบสนอง (timeout)",
+  "apiUnreachable": "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: {detail}",
+  "@apiUnreachable": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "tplWishHeading": "สิ่งที่ฉันอยากให้คนสำคัญรู้",
+  "tplVisitHeading": "ร่างสรุปก่อนพบแพทย์ (TEMPLATE — ไม่ใช่ AI, ต้องตรวจทาน) ช่วง {days} วัน",
+  "@tplVisitHeading": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "tplVisitNoReports": "ไม่มีรายงานอาการในช่วงนี้",
+  "tplVisitReports": "อาการที่รายงาน ({count} รายการ):",
+  "@tplVisitReports": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tplVisitNoTreatment": "ไม่มีข้อมูลการรักษาในช่วงนี้",
+  "tplVisitTreatment": "การรักษา:",
+  "tplPlannedGiven": "วางแผน {planned} / ให้จริง {given}",
+  "@tplPlannedGiven": {
+    "placeholders": {
+      "planned": {
+        "type": "String"
+      },
+      "given": {
+        "type": "String"
+      }
+    }
+  },
+  "tplVisitNoCheckIns": "ไม่มีการเช็กอินรายวัน",
+  "tplVisitNoExam": "ไม่มีผลตรวจร่างกาย — ระบบไม่สร้างผลตรวจขึ้นเอง",
+  "tplNoReportsSelected": "ยังไม่ได้เลือกรายงานอาการ",
+  "guideFallback": "ยังไม่พบเนื้อหาที่ตรงกับคำถามนี้ในคู่มือ กรุณาสอบถามทีมรักษาของคุณ",
+  "noteSignedLocked": "บันทึกที่ลงนามแล้วแก้ไขไม่ได้ ให้เพิ่ม addendum แทน",
+  "taskNoteInterested": "สนใจใบเสนอราคาจาก {organizer}",
+  "@taskNoteInterested": {
+    "placeholders": {
+      "organizer": {
+        "type": "String"
+      }
+    }
+  },
+  "taskNoteDeclined": "ปฏิเสธใบเสนอราคาจาก {organizer}",
+  "@taskNoteDeclined": {
+    "placeholders": {
+      "organizer": {
+        "type": "String"
+      }
+    }
+  },
+  "fdFamily": "ครอบครัว",
+  "fdContact": "ผู้ติดต่อ",
+  "fdCeremony": "รูปแบบพิธี",
+  "fdDisposition": "การจัดการร่าง",
+  "fdReligion": "ศาสนา/วัฒนธรรม",
+  "fdVenue": "สถานที่/พื้นที่",
+  "fdBudget": "งบประมาณ",
+  "fdFlowersMusic": "ดอกไม้/ดนตรี",
+  "guideNotReady": "ระบบตอบคำถามยังไม่พร้อม กรุณาสอบถามทีมรักษาของคุณ",
+  "remoteNoUndoDeath": "ยังไม่มี endpoint สำหรับยกเลิกเหตุการณ์จำลองในโหมด remote",
+  "modeBannerMock": "ข้อมูลสมมติทั้งหมด • mock (ออฟไลน์)",
+  "modeBannerRemote": "ข้อมูลสมมติ • remote (FastAPI ของทีม)",
+  "chooseRole": "เลือกบทบาท",
+  "switchRoleTitle": "สลับบทบาท",
+  "switchRoleDisclaimer": "สำหรับสาธิตเท่านั้น ไม่ใช่การยืนยันตัวตน และไม่ใช่สิทธิ์ของเซิร์ฟเวอร์",
+  "personaPatient": "ผู้ป่วยมะเร็งลำไส้ใหญ่ อายุ 62 ปี — ข้อมูลสมมติ",
+  "personaCaregiver": "บุตรชาย / ผู้ดูแลหลัก — ข้อมูลสมมติ",
+  "personaClinician": "พยาบาลหน่วยมะเร็งวิทยา — ข้อมูลสมมติ",
+  "personaOrganizer": "ผู้จัดงานศพตัวอย่าง — ไม่ใช่บริษัทจริง",
+  "personaAdmin": "ควบคุมสถานการณ์จำลองเท่านั้น",
+  "permissionDeniedGeneric": "คุณไม่มีสิทธิ์ดูข้อมูลส่วนนี้",
+  "permissionDeniedScope": "ผู้ป่วยยังไม่ได้แบ่งปัน \"{scope}\" กับคุณ",
+  "@permissionDeniedScope": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionNotInherited": "สิทธิ์ไม่ได้ถูกส่งต่อโดยอัตโนมัติ ผู้ป่วยต้องเลือกแบ่งปันเอง",
+  "loadFailed": "โหลดข้อมูลไม่สำเร็จ",
+  "retry": "ลองใหม่",
+  "switchToMock": "สลับไปใช้ข้อมูล DEMO (mock)",
+  "noPermission": "ไม่มีสิทธิ์: {scope}",
+  "@noPermission": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "thisRole": "บทบาทนี้",
+  "saveFailed": "บันทึกไม่สำเร็จ: {error}",
+  "@saveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "ยกเลิก",
+  "confirm": "ยืนยัน",
+  "notConnectedBody": "{what} ยังไม่ได้เชื่อมต่อในต้นแบบนี้ ไม่มีการส่งข้อมูลไปที่ใด",
+  "@notConnectedBody": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "understood": "เข้าใจแล้ว",
+  "daysN": "{n} วัน",
+  "@daysN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "loading": "กำลังโหลด",
+  "navHome": "หน้าหลัก",
+  "navWishes": "ความประสงค์",
+  "navSymptoms": "อาการ",
+  "navTreatment": "การรักษา",
+  "navMore": "เพิ่มเติม",
+  "navToday": "วันนี้",
+  "navReport": "รายงาน",
+  "navTasks": "งาน",
+  "navGuide": "คู่มือ",
+  "navPatients": "ผู้ป่วย",
+  "navAlerts": "การแจ้งเตือน",
+  "navNotes": "บันทึกพยาบาล",
+  "languageLabel": "ภาษา",
+  "statusNotStarted": "ยังไม่เริ่ม",
+  "statusConfirmed": "ยืนยันแล้ว",
+  "statusDraft": "ฉบับร่าง",
+  "sharedNCategories": "แบ่งปัน {count} หมวด",
+  "@sharedNCategories": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stepFuneral": "งานศพ",
+  "stepSharing": "การแบ่งปัน",
+  "wishesStartHere": "เริ่มที่นี่",
+  "stepValues": "สิ่งที่สำคัญกับฉัน",
+  "wishesValuesBody": "ตอบคำถามสั้น ๆ 5 ข้อด้วยการพิมพ์ แล้วตรวจทานสรุปภาษาง่ายก่อนยืนยัน",
+  "wishesLivingWillBody": "ความรู้ สถานะ และลิงก์ e-Living Will ทางการ",
+  "wishesFuneralBody": "รูปแบบพิธี สถานที่ งบประมาณ ผู้ติดต่อ",
+  "contactsTitleLong": "ผู้ติดต่อที่ไว้ใจและการแบ่งปัน",
+  "contactsSubtitle": "เลือกว่าใครเห็นหมวดไหน ถอนได้ทุกเมื่อ",
+  "documentsTitle": "คลังเอกสาร",
+  "documentsSubtitle": "ข้อมูลอ้างอิงเอกสาร ไม่ใช่การอัปโหลดจริง",
+  "insuranceSubtitle": "รายการกรมธรรม์และผู้ติดต่อ",
+  "lastWillSubtitle": "แยกจาก Living Will — ที่เก็บและที่ปรึกษากฎหมาย",
+  "myWishesTitle": "ความประสงค์ของฉัน",
+  "promise": "แม้วันที่พูดไม่ได้ ความประสงค์ของคุณจะไม่หายไป",
+  "wishesHubBody": "ทุกส่วนเป็นทางเลือก ทำทีละน้อยได้ การบันทึกนี้คือการเก็บความต้องการ ไม่ได้หมายความว่าคุณกำลังจะจากไป",
+  "familyRecordsEyebrow": "เอกสารสำหรับครอบครัว",
+  "wishSummaryRequired": "กรุณาสร้างหรือเขียนสรุปก่อนยืนยัน",
+  "wishConfirmTitle": "ยืนยันสรุปนี้?",
+  "wishConfirmBody": "สรุปนี้จะถูกบันทึกเป็นฉบับยืนยัน คุณยังแก้ไขได้ภายหลัง (จะเกิดฉบับใหม่) นี่ไม่ใช่เอกสาร Living Will ทางกฎหมาย",
+  "wishConfirmedVersion": "ยืนยันแล้ว — ฉบับที่ {version}",
+  "@wishConfirmedVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "wishCurrentVersion": "ฉบับปัจจุบัน: ฉบับที่ {version}",
+  "@wishCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedAt": "อัปเดต {date}",
+  "@updatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "versionN": "ฉบับที่ {version}",
+  "@versionN": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "questionNofM": "คำถามที่ {n} จาก {total}",
+  "@questionNofM": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryFromAi": "ร่างจาก AI (FastAPI) — ต้องตรวจทาน",
+  "summaryFromTemplate": "สรุปจากแม่แบบ — ไม่ใช่ AI",
+  "draftSaved": "บันทึกฉบับร่างแล้ว",
+  "versionHistory": "ประวัติฉบับ",
+  "back": "ย้อนกลับ",
+  "skipQuestion": "ข้ามข้อนี้",
+  "next": "ถัดไป",
+  "originalAnswers": "คำตอบเดิมของคุณ (เก็บไว้ตามที่พิมพ์)",
+  "skipped": "(ข้าม)",
+  "editAnswers": "แก้ไขคำตอบ",
+  "plainSummaryEditable": "สรุปภาษาง่าย (แก้ไขได้)",
+  "generateSummary": "สร้างสรุปจากคำตอบ",
+  "summary": "สรุป",
+  "summaryHint": "กด \"สร้างสรุป\" หรือพิมพ์เอง",
+  "summaryDraftNotice": "สรุปเป็นเพียงฉบับร่างจนกว่าคุณจะยืนยัน และไม่ใช่เอกสารทางกฎหมาย",
+  "saveDraft": "บันทึกฉบับร่าง",
+  "approveSummary": "ฉันอนุมัติสรุปนี้",
+  "openLinkFailed": "เปิดลิงก์ไม่สำเร็จ: {url}",
+  "@openLinkFailed": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "lwDocTitleRequired": "กรุณากรอกชื่อเอกสารทางการก่อนเลือกสถานะ \"บันทึกข้อมูลเอกสารทางการแล้ว\"",
+  "lwDefaultDocType": "หนังสือแสดงเจตนา",
+  "lwSaved": "บันทึกสถานะ Living Will แล้ว",
+  "lwExplainer": "• ความประสงค์ล่วงหน้า (advance care preferences): สิ่งที่คุณบันทึกในแอปนี้ ช่วยให้ครอบครัวและทีมรักษาเข้าใจคุณ แต่ยังไม่มีผลทางกฎหมาย\n• Living Will / หนังสือแสดงเจตนาฯ: เอกสารตามกฎหมายที่ทำผ่านช่องทางทางการ แอปนี้ไม่ได้เชื่อมต่อกับระบบนั้น\n• พินัยกรรม (Last Will): เรื่องทรัพย์สินและมรดก เป็นเอกสารคนละประเภท",
+  "lwOpensInBrowser": "(เปิดในเบราว์เซอร์ — ไม่มีการเชื่อมต่อข้อมูล)",
+  "lastUpdated": "อัปเดตล่าสุด {date}",
+  "@lastUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pickDocDate": "เลือกวันที่ทำเอกสาร",
+  "dateValue": "วันที่: {date}",
+  "@dateValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lwDifferenceTitle": "ความประสงค์ล่วงหน้า กับ Living Will ทางกฎหมาย ต่างกันอย่างไร",
+  "lwOpenOfficial": "เปิดเว็บไซต์ e-Living Will ทางการ",
+  "myStatus": "สถานะของฉัน",
+  "lwFormalRefTitle": "ข้อมูลอ้างอิงเอกสารทางการ (ถ้ามี)",
+  "lwFormalRefSubtitle": "บันทึกเฉพาะข้อมูลอ้างอิง — ไม่มีการอัปโหลดไฟล์ในต้นแบบนี้",
+  "docTitle": "ชื่อเอกสาร",
+  "docType": "ประเภทเอกสาร",
+  "docTypeHint": "เช่น หนังสือแสดงเจตนาฯ มาตรา 12",
+  "docReference": "เลขอ้างอิง / ที่เก็บเอกสาร",
+  "docReferenceHint": "mock://... หรือ \"เก็บที่บ้าน\"",
+  "save": "บันทึก",
+  "funeralConfirmed": "ยืนยันความประสงค์งานศพแล้ว",
+  "funeralCeremonyHint": "เช่น สวดอภิธรรม 3 คืน / พิธีเรียบง่าย",
+  "funeralBudget": "ช่วงงบประมาณ",
+  "funeralBudgetHint": "เช่น 100,000–200,000 บาท",
+  "notSpecified": "ยังไม่ระบุ",
+  "sharedSince": "{name} (ตั้งแต่ {date})",
+  "@sharedSince": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "funeralNotContract": "นี่คือความต้องการของคุณ ไม่ใช่สัญญาหรือการจองงานศพ ทุกข้อไม่บังคับ",
+  "funeralReligion": "ศาสนา / วัฒนธรรม (ไม่บังคับ)",
+  "funeralVenue": "สถานที่ / พื้นที่",
+  "funeralFlowersMusic": "ดอกไม้ / ดนตรี",
+  "funeralNotes": "ความประสงค์ส่วนตัวอื่น ๆ",
+  "funeralContactPerson": "ผู้ที่อยากให้เป็นผู้ติดต่อหลัก",
+  "funeralPreferredOrganizer": "ผู้จัดงานที่สนใจ (ไม่บังคับ, DEMO)",
+  "whoCanSee": "ใครเห็นข้อมูลนี้",
+  "manageSharing": "จัดการการแบ่งปัน",
+  "sharedWithNobody": "ยังไม่ได้แบ่งปันกับใคร — มีเพียงคุณที่เห็น",
+  "confirmWishes": "ยืนยันความประสงค์",
+  "contactAdded": "เพิ่มผู้ติดต่อแล้ว — ยังไม่ได้แบ่งปันข้อมูลใด ๆ",
+  "contactsBanner": "เลือกแบ่งปันทีละหมวด และถอนได้ทุกเมื่อ ผู้ดูแลไม่ได้รับสิทธิ์โดยอัตโนมัติ ในโหมด DEMO การเปลี่ยนแปลงมีผลทันที (ในระบบจริง เซิร์ฟเวอร์ต้องบังคับใช้สิทธิ์เดียวกัน)",
+  "hasAppAccount": "มีบัญชีในแอป (DEMO)",
+  "noAppAccount": "ยังไม่มีบัญชีในแอป — แบ่งปันได้แต่ยังเข้าดูไม่ได้",
+  "careTeamNote": "ข้อมูลอาการและการรักษาเป็นส่วนหนึ่งของเวชระเบียน ทีมรักษาเห็นอยู่แล้ว",
+  "scopeShared": "แบ่งปัน \"{scope}\" แล้ว",
+  "@scopeShared": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "scopeRevoked": "ถอนสิทธิ์ \"{scope}\" แล้ว",
+  "@scopeRevoked": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "allRevoked": "ถอนสิทธิ์ทั้งหมดของ {name} แล้ว",
+  "@allRevoked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addTrustedContact": "เพิ่มผู้ติดต่อที่ไว้ใจ (DEMO)",
+  "nameFictional": "ชื่อ (สมมติ)",
+  "relationship": "ความสัมพันธ์",
+  "phoneFictional": "เบอร์ติดต่อ (สมมติ)",
+  "add": "เพิ่ม",
+  "contactsTitle": "ผู้ติดต่อและการแบ่งปัน",
+  "addContact": "เพิ่มผู้ติดต่อ",
+  "noContacts": "ยังไม่มีผู้ติดต่อ",
+  "revokeAll": "ถอนทั้งหมด",
+  "confirmedByPatient": "ยืนยันโดยผู้ป่วยแล้ว",
+  "aiDraft": "ร่างจาก AI",
+  "templateSummary": "สรุปจากแม่แบบ",
+  "whatMattersTitle": "สิ่งที่สำคัญกับฉัน (What matters to me)",
+  "noConfirmedSummary": "ยังไม่มีสรุปที่ยืนยันแล้ว",
+  "patientYouCareFor": "ผู้ป่วยที่คุณดูแล: {name}",
+  "@patientYouCareFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deathBannerSubtitle": "{date} — ดูรายการสิ่งที่ต้องทำสำหรับครอบครัว",
+  "@deathBannerSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "byRole": "โดย{role}",
+  "@byRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "doneNofM": "เสร็จแล้ว {done} จาก {total} รายการ",
+  "@doneNofM": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedOn": "วางแผน {date} ({relative})",
+  "@plannedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "relative": {
+        "type": "String"
+      }
+    }
+  },
+  "deathBannerTitle": "ได้รับการยืนยันการเสียชีวิต (SIMULATED)",
+  "latestCheckIns": "การเช็กอินล่าสุด",
+  "noCheckIns": "ยังไม่มีการเช็กอิน",
+  "symptomWarnings": "คำเตือนจากอาการ (DEMO)",
+  "noWarnings7d": "ไม่มีอาการที่เข้าเงื่อนไขเตือนใน 7 วันที่ผ่านมา",
+  "homeCareToday": "งานดูแลที่บ้านวันนี้",
+  "openList": "เปิดรายการ",
+  "upcomingTreatment": "การรักษาที่จะถึง",
+  "noPlannedVisits": "ไม่มีนัดที่วางแผนไว้",
+  "symptomTimeline7d": "ไทม์ไลน์อาการ 7 วัน",
+  "caregiverReportTitle": "รายงานจากผู้ดูแล",
+  "caregiverReportBanner": "รายงานของคุณจะถูกบันทึกแยกจากของผู้ป่วย และแสดงชื่อคุณเป็นผู้รายงาน",
+  "caregiverReportSection": "รายงานอาการ / สิ่งที่สังเกตเห็น",
+  "familyChecklistTitle": "สิ่งที่ครอบครัวต้องทำ",
+  "simulatedAt": "เหตุการณ์จำลองเมื่อ {date}",
+  "@simulatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "afterDeathDisclaimer": "รายการช่วยจำเท่านั้น แอปไม่ได้แจ้งหน่วยงานราชการ ไม่กำหนดเส้นตาย และไม่ได้ให้คำแนะนำทางกฎหมาย",
+  "noAfterDeathTasks": "ยังไม่มีรายการหลังการเสียชีวิต\n(แสดงเมื่อผู้ดูแลระบบสาธิตจำลองเหตุการณ์ และคุณเป็นผู้ได้รับมอบหมาย)",
+  "noteValue": "โน้ต: {note}",
+  "@noteValue": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "noteSaved": "บันทึกโน้ตแล้ว",
+  "afterDeathTitle": "หลังการเสียชีวิต (SIMULATED)",
+  "sharedWishesTitle": "ความประสงค์ที่ได้รับแบ่งปัน",
+  "documentsShort": "เอกสาร",
+  "dailyCare": "งานดูแลประจำวัน",
+  "noTasks": "ไม่มีงาน",
+  "addNote": "เพิ่มโน้ต",
+  "chooseOrganizerAndQuote": "เลือกผู้จัดงานและขอใบเสนอราคา",
+  "sendQuoteRequestTitle": "ส่งคำขอใบเสนอราคา?",
+  "sendQuoteRequestBody": "ผู้จัดงาน \"{organizer}\" จะเห็นเฉพาะ: ชื่อครอบครัว ผู้ติดต่อ (คุณ) และความประสงค์งานศพที่ผู้ป่วยแบ่งปัน\nจะไม่เห็นการวินิจฉัย อาการ ยา ประกัน หรือเอกสารส่วนตัว\n\nนี่เป็นการสอบถามราคา ไม่ใช่การจองหรือชำระเงิน (DEMO)",
+  "@sendQuoteRequestBody": {
+    "placeholders": {
+      "organizer": {
+        "type": "String"
+      }
+    }
+  },
+  "sendRequest": "ส่งคำขอ",
+  "requestSentTo": "ส่งคำขอถึง {organizer} แล้ว",
+  "@requestSentTo": {
+    "placeholders": {
+      "organizer": {
+        "type": "String"
+      }
+    }
+  },
+  "markedInterested": "แจ้งว่าสนใจแล้ว",
+  "quoteDeclined": "ปฏิเสธใบเสนอราคาแล้ว",
+  "sentAt": "ส่งเมื่อ {date}",
+  "@sentAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleQuote": "ใบเสนอราคาตัวอย่าง: {amount}",
+  "@sampleQuote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remarkValue": "หมายเหตุ: {note}",
+  "@remarkValue": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "receivedAt": "ได้รับเมื่อ {date}",
+  "@receivedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "funeralOrganizersTitle": "ผู้จัดงานศพ (DEMO)",
+  "organizersFictional": "รายชื่อผู้จัดงานเป็นข้อมูลสมมติ ไม่มีการจองหรือชำระเงินจริง",
+  "yourRequests": "คำขอของคุณ",
+  "noRequests": "ยังไม่มีคำขอ",
+  "chooseOrganizer": "เลือกผู้จัดงาน",
+  "requestQuote": "ส่งคำขอใบเสนอราคา",
+  "waitingForQuote": "รอผู้จัดงานส่งใบเสนอราคา",
+  "interested": "สนใจ",
+  "decline": "ปฏิเสธ",
+  "updatedByPatient": "อัปเดตโดยผู้ป่วย {date}",
+  "@updatedByPatient": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "status": "สถานะ",
+  "yourAccess": "สิทธิ์ที่คุณได้รับ",
+  "nothingShared": "ผู้ป่วยยังไม่ได้แบ่งปันข้อมูลใดกับคุณ",
+  "reference": "อ้างอิง",
+  "sharedDocuments": "เอกสารที่แบ่งปัน",
+  "noFuneralWishes": "ผู้ป่วยยังไม่ได้บันทึกความประสงค์งานศพ",
+  "venue": "สถานที่",
+  "otherWishes": "ความประสงค์อื่น",
+  "mainContact": "ผู้ติดต่อหลัก",
+  "patientPreferenceNotContract": "เป็นความต้องการของผู้ป่วย ไม่ใช่สัญญาหรือการจอง",
+  "requestOrganizerQuote": "ขอใบเสนอราคาจากผู้จัดงาน",
+  "alertsCount": "การแจ้งเตือน {count}",
+  "@alertsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsCount": "{count} รายการ",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rosterTitle": "รายชื่อผู้ป่วย (DEMO)",
+  "noPatients": "ไม่มีผู้ป่วย",
+  "lastCheckIn": "เช็กอินล่าสุด",
+  "symptomReports7d": "รายงานอาการ 7 วัน",
+  "lastTreatment": "การรักษาล่าสุด",
+  "nextVisit": "นัดครั้งถัดไป",
+  "ageYears": "อายุ {age} ปี",
+  "@ageYears": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicWishesNote": "แสดงเฉพาะความประสงค์การดูแลที่ผู้ป่วยอนุญาตให้ทีมรักษา ความประสงค์งานศพ ประกัน และเอกสารมรดกถูกซ่อน",
+  "pendingReview": "รอทบทวน",
+  "nextFollowUp": "ติดตามครั้งถัดไป: {title} {date}",
+  "@nextFollowUp": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "localTemplateDraft": "ร่างจากแม่แบบในเครื่อง — ไม่ใช่ AI",
+  "missingData": "ข้อมูลที่ขาด: {items}",
+  "@missingData": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "sources": "แหล่งข้อมูล: {ids}",
+  "@sources": {
+    "placeholders": {
+      "ids": {
+        "type": "String"
+      }
+    }
+  },
+  "symptomTimelineWithTx": "ไทม์ไลน์อาการ {days} วัน + การรักษา",
+  "@symptomTimelineWithTx": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "hideFullTimeline": "ซ่อนไทม์ไลน์การรักษาเต็ม",
+  "showFullTimeline": "แสดงไทม์ไลน์การรักษาเต็ม (วางแผน vs ให้จริง)",
+  "patientDetail": "ข้อมูลผู้ป่วย",
+  "exportSummary": "ส่งออกสรุป",
+  "diagnosis": "การวินิจฉัย",
+  "regimen": "สูตรการรักษา",
+  "patientAlerts": "การแจ้งเตือนของผู้ป่วยนี้",
+  "alertInbox": "กล่องแจ้งเตือน",
+  "noOpenAlerts": "ไม่มีการแจ้งเตือนที่เปิดอยู่",
+  "medLabMonitoring": "ติดตามยาและผลแล็บ",
+  "medLabMonitoringSubtitle": "รายการที่ถูกทำเครื่องหมายในอดีต — อ่านอย่างเดียว ไม่สั่งยา",
+  "visitSummary": "สรุปก่อนพบแพทย์",
+  "draftNursingNote": "ร่างบันทึกพยาบาล",
+  "alertsDisclaimer": "การแจ้งเตือนเป็นกฎสาธิตอย่างง่าย ไม่ใช่ระบบคัดกรองทางคลินิกที่ผ่านการรับรอง",
+  "filterOpen": "ยังไม่ปิด",
+  "filterAll": "ทั้งหมด",
+  "statusChangedTo": "เปลี่ยนสถานะเป็น \"{status}\" แล้ว",
+  "@statusChangedTo": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "createdAtRule": "สร้าง {date} • กฎ {rule}",
+  "@createdAtRule": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "reportId": "รายงาน {id}",
+  "@reportId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerId": "ผู้รับผิดชอบ {id}",
+  "@ownerId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "followUpValue": "การติดตาม: {note}",
+  "@followUpValue": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "noAlerts": "ไม่มีการแจ้งเตือน",
+  "followUp": "บันทึกการติดตาม",
+  "followUpHint": "เช่น โทรสอบถามผู้ป่วยแล้ว นัดมาตรวจเลือดพรุ่งนี้",
+  "followUpSaved": "บันทึกการติดตามแล้ว",
+  "acknowledge": "รับทราบ",
+  "close": "ปิด",
+  "assignedToYou": "มอบหมายให้คุณแล้ว",
+  "takeOwnership": "รับเป็นผู้รับผิดชอบ",
+  "viewPatient": "ดูผู้ป่วย",
+  "draftFromNReports": "ร่างบันทึกจาก {count} รายงาน",
+  "@draftFromNReports": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "signConfirmTitle": "ลงนามจำลอง (SIMULATED)?",
+  "signConfirmBody": "การลงนามนี้เป็นการจำลองเท่านั้น ไม่ใช่การรับรองใน EHR และไม่ส่งข้อมูลไป HIS\nหลังลงนามจะแก้ไขไม่ได้ ต้องเพิ่ม addendum แทน",
+  "signSimulated": "ลงนามจำลอง",
+  "noteTitle": "บันทึก {id}",
+  "@noteTitle": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "signedAt": "ลงนามจำลองแล้ว {date}",
+  "@signedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noteDraftNotice": "ร่างนี้ดึงเฉพาะข้อความที่ผู้ป่วย/ผู้ดูแลรายงาน ระบบไม่สร้างผลตรวจร่างกายหรือการให้ยา กรุณาตรวจทานและกรอกเอง",
+  "selectReportsForNote": "เลือกรายงานอาการเพื่อร่างบันทึก (30 วัน)",
+  "noSymptomReports": "ไม่มีรายงานอาการ",
+  "noteDraftCreated": "สร้างร่างบันทึกแล้ว",
+  "noNotesForPatient": "ยังไม่มีบันทึกพยาบาลสำหรับผู้ป่วยนี้",
+  "signedDone": "ลงนามจำลองแล้ว",
+  "objectiveHint": "กรอกโดยพยาบาล — ระบบไม่สร้างผลตรวจ",
+  "draftSaved2": "บันทึกร่างแล้ว",
+  "saveDraftShort": "บันทึกร่าง",
+  "signSimulatedButton": "ลงนาม (จำลอง)",
+  "addAddendum": "เพิ่ม addendum",
+  "addendumAdded": "เพิ่ม addendum แล้ว",
+  "saveAddendum": "บันทึก addendum",
+  "insProviderFictional": "บริษัทประกัน (สมมติ)",
+  "insNickname": "ชื่อเรียกกรมธรรม์",
+  "insNumberFictional": "เลขกรมธรรม์ (สมมติ)",
+  "insAgentContact": "ตัวแทน / ผู้ติดต่อ",
+  "insuranceBanner": "รายการนี้ช่วยให้ครอบครัวรู้ว่ามีกรมธรรม์อะไรบ้าง แอปไม่ได้เชื่อมต่อบริษัทประกัน ไม่คำนวณสินไหม และไม่ยื่นเคลมแทน",
+  "addPolicyDemo": "เพิ่มกรมธรรม์ (DEMO)",
+  "policyAdded": "เพิ่มกรมธรรม์แล้ว",
+  "addPolicy": "เพิ่มกรมธรรม์",
+  "noPolicies": "ยังไม่มีกรมธรรม์",
+  "company": "บริษัท",
+  "policyNumber": "เลขกรมธรรม์",
+  "insBeneficiary": "ผู้รับผลประโยชน์",
+  "claimStatusField": "สถานะเอกสารเคลม (ติดตามเอง)",
+  "statusUpdated": "อัปเดตสถานะแล้ว",
+  "documentsPatientBanner": "บันทึกเฉพาะข้อมูลอ้างอิง (metadata) การอัปโหลดไฟล์จริงต้องรอระบบหลังบ้าน กรุณาอย่าใส่เอกสารจริงในต้นแบบนี้",
+  "documentsSharedBanner": "แสดงเฉพาะเอกสารในหมวดที่ผู้ป่วยแบ่งปันกับคุณ",
+  "fileStatusValue": "สถานะไฟล์: {status}",
+  "@fileStatusValue": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "accessCategoryValue": "หมวดสิทธิ์: {scope}",
+  "@accessCategoryValue": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceValue": "อ้างอิง: {ref}",
+  "@referenceValue": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "contactValue": "ผู้ติดต่อ: {contact}",
+  "@contactValue": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "whoCanSeeCategory": "ผู้ที่เห็นได้: ผู้ที่คุณแบ่งปันหมวด \"{scope}\"",
+  "@whoCanSeeCategory": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "addDocument": "เพิ่มข้อมูลเอกสาร",
+  "noAccessibleDocuments": "ยังไม่มีเอกสารที่คุณเข้าถึงได้",
+  "addDocumentDemo": "เพิ่มข้อมูลเอกสาร (DEMO)",
+  "type": "ประเภท",
+  "referenceLocation": "อ้างอิง / ที่เก็บ",
+  "referenceLocationHint": "เช่น เก็บที่สำนักงานทนาย (DEMO)",
+  "relatedContactOptional": "ผู้ติดต่อที่เกี่ยวข้อง (ไม่บังคับ)",
+  "remark": "หมายเหตุ",
+  "saveReference": "บันทึกข้อมูลอ้างอิง",
+  "referenceSaved": "บันทึกข้อมูลอ้างอิงแล้ว (ไม่มีการอัปโหลดไฟล์)",
+  "lastWillBanner": "พินัยกรรม (Last Will) เกี่ยวกับทรัพย์สินและมรดก แยกจาก Living Will ซึ่งเกี่ยวกับการรักษาพยาบาล\nแอปนี้บันทึกเฉพาะ \"มีพินัยกรรมหรือไม่ เก็บที่ไหน และติดต่อใคร\" ไม่ร่างพินัยกรรมให้ และไม่ใช่คำแนะนำทางกฎหมาย",
+  "addReference": "เพิ่มข้อมูลอ้างอิง",
+  "noLastWill": "ยังไม่มีข้อมูลพินัยกรรม\nกด \"เพิ่มข้อมูลอ้างอิง\" เพื่อบันทึกที่เก็บและที่ปรึกษากฎหมาย",
+  "storedAtReference": "ที่เก็บ / อ้างอิง",
+  "legalAdvisor": "ที่ปรึกษากฎหมาย",
+  "updated": "อัปเดต",
+  "requestWithheld": "คำขอ {id} (รายละเอียดถูกถอนสิทธิ์)",
+  "@requestWithheld": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteRequests": "คำขอใบเสนอราคา",
+  "organizerBanner": "คุณเห็นเฉพาะรายละเอียดงานศพขั้นต่ำที่ครอบครัวอนุญาต ไม่มีข้อมูลทางการแพทย์ ประกัน หรือเอกสารส่วนตัว",
+  "partnerFeeNote": "Partner referral fee (future): สมมติฐานทางธุรกิจในอนาคตเท่านั้น ไม่มีการเรียกเก็บเงินในต้นแบบนี้",
+  "sendSampleQuote": "ส่งใบเสนอราคาตัวอย่าง",
+  "editQuote": "แก้ไขใบเสนอราคา",
+  "lastSent": "ส่งล่าสุด {date}",
+  "@lastSent": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sendQuote": "ส่งใบเสนอราคา",
+  "updateQuote": "อัปเดตใบเสนอราคา",
+  "sampleQuoteSent": "ส่งใบเสนอราคาตัวอย่างแล้ว",
+  "requestDetail": "รายละเอียดคำขอ",
+  "requestNotFound": "ไม่พบคำขอนี้",
+  "familySharedMinimal": "ข้อมูลที่ครอบครัวแบ่งปัน (ขั้นต่ำ)",
+  "detailsWithdrawn": "ผู้ป่วย/ครอบครัวถอนสิทธิ์การแบ่งปันความประสงค์งานศพแล้ว รายละเอียดจึงถูกซ่อน",
+  "estimatedTotal": "ราคารวมโดยประมาณ (บาท)",
+  "enterAmount": "กรุณากรอกจำนวนเงิน",
+  "items": "รายการ",
+  "itemsHint": "เช่น สวดอภิธรรม 3 คืน, ดอกไม้, รถ",
+  "enterItems": "กรุณากรอกรายการ",
+  "quoteNotContract": "ใบเสนอราคาเป็นตัวอย่าง ไม่ใช่สัญญา ไม่มีการชำระเงิน",
+  "requestDeclined": "ปฏิเสธคำขอแล้ว",
+  "cannotTakeJob": "ไม่สามารถรับงานได้",
+  "adminBanner": "หน้านี้ใช้ควบคุมสถานการณ์จำลองระหว่างการนำเสนอเท่านั้น ไม่ใช่ฟีเจอร์ทางคลินิก ไม่มีการแจ้งหน่วยงานราชการ หรือยืนยันทางการแพทย์จริง",
+  "adminPatientNominee": "ผู้ป่วย: {patient} • ผู้ได้รับมอบหมาย: {nominee}",
+  "@adminPatientNominee": {
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      },
+      "nominee": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoEvent": "สถานะ: ยังไม่มีเหตุการณ์",
+  "adminSimulatedAt": "สถานะ: จำลองเมื่อ {date}",
+  "@adminSimulatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "simulateDeathBody": "จำลองว่าระบบได้รับการยืนยันการเสียชีวิตของผู้ป่วยสมมติ\n• ไม่ใช่การแจ้งจากผู้ดูแล ไม่ใช่การส่งข้อมูลถึงรัฐ ไม่ใช่การยืนยันทางการแพทย์\n• ผู้ดูแลที่ได้รับมอบหมายจะเห็นรายการสิ่งที่ต้องทำ\nเวลา: {time}",
+  "@simulateDeathBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "simulateEvent": "จำลองเหตุการณ์",
+  "eventSimulated": "จำลองเหตุการณ์แล้ว — สลับไปบทบาทผู้ดูแลเพื่อดูรายการ",
+  "notSet": "ไม่ได้ตั้ง",
+  "isSet": "ตั้งแล้ว",
+  "resetBody": "ข้อมูลสมมติทั้งหมดจะกลับเป็นค่าเริ่มต้น (การแก้ไขทั้งหมดจะหายไป)",
+  "reset": "รีเซ็ต",
+  "adminTitle": "Demo Admin (สาธิตเท่านั้น)",
+  "deathEventTitle": "เหตุการณ์ยืนยันการเสียชีวิต (SIMULATED)",
+  "eventCleared": "ยกเลิกเหตุการณ์จำลองแล้ว",
+  "clearEvent": "ยกเลิกเหตุการณ์จำลอง",
+  "apiConnection": "การเชื่อมต่อ API",
+  "mode": "โหมด",
+  "modesNotMixed": "ข้อมูลจากสองโหมดไม่ถูกผสมกัน การสลับจะโหลดข้อมูลใหม่ทั้งหมด",
+  "resetDemo": "รีเซ็ตข้อมูลสาธิต",
+  "resetDemoQ": "รีเซ็ตข้อมูลสาธิต?",
+  "demoReset": "รีเซ็ตข้อมูลแล้ว",
+  "needHelpBody": "ระบบสร้างการแจ้งเตือนสาธิต (DEMO) ให้ทีมพยาบาลเห็นในแอปแล้ว แต่ยังไม่มีใครตรวจดูจนกว่าพยาบาลจะกดรับทราบ",
+  "saving": "กำลังบันทึก…",
+  "saveCheckIn": "บันทึกเช็กอิน",
+  "checkInSaved": "บันทึกการเช็กอินแล้ว",
+  "checkInToday": "เช็กอินวันนี้",
+  "extraNoteOptional": "บันทึกเพิ่มเติม (ไม่บังคับ)",
+  "chooseSymptom": "กรุณาเลือกอาการ",
+  "redFlagAlertCreated": "ระบบสร้างการแจ้งเตือนสาธิตในแอปแล้ว ยังไม่มีพยาบาลตรวจดูจนกว่าจะกดรับทราบ และไม่มีการโทรแจ้งฉุกเฉินใด ๆ",
+  "reporterValue": "ผู้รายงาน: {name}",
+  "@reporterValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occurredAt": "เกิดอาการเมื่อ: {date}",
+  "@occurredAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "submitSymptom": "ส่งรายงานอาการ",
+  "symptomSaved": "บันทึกรายงานอาการแล้ว",
+  "urgentAdvice": "คำแนะนำเร่งด่วน (DEMO)",
+  "iObserved": "ฉันสังเกตเห็นเอง",
+  "patientToldMe": "ผู้ป่วยเล่าให้ฟัง",
+  "measuredTemp": "อุณหภูมิที่วัดได้ (°C)",
+  "tempRange": "กรุณากรอกตัวเลข 30–45",
+  "describeSymptom": "เล่าอาการด้วยคำของคุณ",
+  "otherSymptomHint": "เช่น แผลในปาก กลืนลำบาก ผื่น ชาปลายมือ เลือดออก ปัสสาวะ อารมณ์ ความจำ",
+  "symptomHint": "เกิดอะไรขึ้น เป็นมากแค่ไหน",
+  "describeShort": "กรุณาเล่าอาการสั้น ๆ",
+  "severity": "ความรุนแรง",
+  "trend": "แนวโน้ม",
+  "moreDetailsOptional": "รายละเอียดเพิ่มเติม (ไม่บังคับ)",
+  "frequency": "ความถี่",
+  "frequencyHint": "เช่น วันละ 3 ครั้ง",
+  "dailyImpact": "ผลต่อกิจวัตรประจำวัน",
+  "actionsTaken": "ทำอะไรไปแล้วบ้าง",
+  "actionsHint": "เช่น กินยาแก้ปวด",
+  "outcome": "ผลหลังทำ",
+  "wantCallback": "ต้องการให้ทีมรักษาติดต่อกลับ",
+  "givenOn": "ให้จริง {date}",
+  "@givenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedDate": "วางแผน {date}",
+  "@plannedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "severityValue": "ความรุนแรง: {value}",
+  "@severityValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "trendValue": "แนวโน้ม: {value}",
+  "@trendValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "temperatureValue": "อุณหภูมิ {temp}°C",
+  "@temperatureValue": {
+    "placeholders": {
+      "temp": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingInRange": "ไม่มีรายการในช่วงเวลานี้",
+  "symptomTimelineCount": "ไทม์ไลน์อาการ ({count} รายการ)",
+  "@symptomTimelineCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "mySymptoms": "อาการของฉัน",
+  "reportSymptom": "รายงานอาการ",
+  "chemoDatesShown": "วันที่ให้ยาเคมีบำบัดแสดงไว้เพื่อเทียบ",
+  "reportSymptomText": "รายงานอาการ (พิมพ์ข้อความ)",
+  "labs": "ผลแล็บ",
+  "referenceRange": "ช่วงอ้างอิง {range}",
+  "@referenceRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "low": "ต่ำ",
+  "high": "สูง",
+  "symptomValue": "อาการ: {symptom}",
+  "@symptomValue": {
+    "placeholders": {
+      "symptom": {
+        "type": "String"
+      }
+    }
+  },
+  "diffFromPlan": "ต่างจากแผน",
+  "stage": "ระยะ",
+  "unknown": "ไม่ทราบ",
+  "treatmentType": "ประเภทการรักษา",
+  "exportHeading": "สรุปการรักษาและอาการ — ข้อมูลสมมติ (DEMO) ห้ามใช้ทางการแพทย์",
+  "generatedAt": "สร้างเมื่อ {date}",
+  "@generatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "exportPatient": "ผู้ป่วย: {name} ({hn})",
+  "@exportPatient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "hn": {
+        "type": "String"
+      }
+    }
+  },
+  "exportDiagnosis": "การวินิจฉัย: {value}",
+  "@exportDiagnosis": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "exportRegimen": "สูตรการรักษา: {value}",
+  "@exportRegimen": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "exportTimeline": "ไทม์ไลน์การรักษา:",
+  "exportSymptoms90": "อาการ 90 วันล่าสุด:",
+  "nothingForFilter": "ไม่มีรายการในตัวกรองนี้",
+  "cycle": "รอบที่",
+  "plannedDateLabel": "วันที่วางแผน",
+  "givenDateLabel": "วันที่ให้จริง",
+  "dose": "ขนาดยา",
+  "details": "รายละเอียด",
+  "nearbyLabs": "ผลแล็บใกล้เคียง (±7 วัน)",
+  "nearbySymptoms": "อาการที่รายงานใกล้เคียง (±7 วัน)",
+  "readOnlyNoDose": "ข้อมูลอ่านอย่างเดียว แอปไม่คำนวณขนาดยาหรืออนุมัติการรักษา",
+  "treatmentOverview": "ภาพรวมการรักษา",
+  "regimenCycle": "สูตร / รอบปัจจุบัน",
+  "lastGiven": "ให้ล่าสุด",
+  "nextPlanned": "ครั้งถัดไป (วางแผน)",
+  "ancTrend": "แนวโน้ม ANC (Mock FHIR)",
+  "exportTitle": "ส่งออกสรุป (ข้อความ)",
+  "copiedSummary": "คัดลอกสรุปแล้ว — นำไปวางเพื่อแชร์ได้",
+  "copyToShare": "คัดลอกเพื่อแชร์",
+  "myTreatment": "การรักษาของฉัน",
+  "exportShare": "ส่งออก / แชร์",
+  "treatmentBanner": "ข้อมูลการรักษาแสดงแบบอ่านอย่างเดียว ป้าย \"Mock FHIR\" หมายถึงข้อมูลจำลองจากระบบโรงพยาบาล",
+  "onb1Eyebrow": "สิ่งที่แอปช่วยได้",
+  "onb1Title": "แม้วันที่พูดไม่ได้\nความประสงค์ของคุณจะไม่หายไป",
+  "onb1Body": "บันทึกสิ่งที่สำคัญกับคุณ ให้ครอบครัวและทีมรักษาเข้าใจ — ทำเมื่อพร้อม แก้ไขได้เสมอ",
+  "onb1Point1": "สิ่งที่สำคัญกับฉัน และ Living Will",
+  "onb1Point2": "ความประสงค์งานศพ",
+  "onb1Point3": "รายงานอาการ และไทม์ไลน์การรักษา",
+  "onb2Eyebrow": "คำแนะนำ ไม่ใช่ห้องฉุกเฉิน",
+  "onb2Title": "ข้อมูลในแอปคือความรู้\nไม่ใช่การวินิจฉัย",
+  "onb2Point1": "ฉุกเฉินโทร 1669",
+  "onb2Point2": "ไข้ ≥ 38°C ระหว่างเคมีบำบัด: ติดต่อทีมรักษาทันที",
+  "onb3Eyebrow": "ความเป็นส่วนตัว",
+  "onb3Title": "คุณเลือกเองว่า\nใครเห็นอะไร",
+  "onb3Body": "แบ่งปันทีละหมวด ถอนสิทธิ์ได้ทุกเมื่อ ผู้ดูแลไม่ได้รับสิทธิ์โดยอัตโนมัติ",
+  "onb3Point1": "ต้นแบบนี้ใช้ข้อมูลสมมติ (DEMO) เท่านั้น",
+  "onb3Point2": "กรุณาอย่ากรอกข้อมูลสุขภาพหรือเอกสารจริง",
+  "getStarted": "เริ่มใช้งาน",
+  "previewReady": "พร้อมปรึกษาแพทย์",
+  "previewSharedWithSon": "แบ่งปันกับลูกชาย",
+  "previewTwoCategories": "2 หมวด",
+  "skip": "ข้าม",
+  "previewEyebrow": "ตัวอย่าง (DEMO)",
+  "demoOnly": "สาธิตเท่านั้น",
+  "chooseDemoRole": "เลือกบทบาทสาธิต (DEMO)",
+  "roleSelectBody": "ทุกคนในรายการเป็นบุคคลสมมติ การเลือกบทบาทไม่ใช่การยืนยันตัวตน",
+  "greeting": "สวัสดีค่ะ {name}",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "latestStatus": "สถานะล่าสุด",
+  "nextAppointments": "นัดและการรักษาครั้งถัดไป",
+  "seeAll": "ดูทั้งหมด",
+  "careGuideTitle": "คู่มือดูแลตัวเอง",
+  "heroEyebrow": "My Wishes · ความประสงค์ของฉัน",
+  "heroBody": "บันทึกเมื่อพร้อม ไม่บังคับ แก้ไขได้เสมอ",
+  "openMyWishes": "เปิดความประสงค์ของฉัน",
+  "consentPrivacy": "ความยินยอมและความเป็นส่วนตัว",
+  "consentBody": "• ข้อมูลทั้งหมดในต้นแบบนี้เป็นข้อมูลสมมติ\n• คุณเลือกแบ่งปันทีละหมวดได้ในหน้า \"ผู้ติดต่อและการแบ่งปัน\"\n• ข้อมูลในโหมด DEMO เก็บในเครื่องนี้ (ไม่เข้ารหัส) ห้ามใส่ข้อมูลจริง",
+  "languageBody": "เลือกภาษาที่ใช้แสดงในแอป ชื่อบุคคลจะแสดงเป็นภาษาไทยเสมอ",
+  "careGuideSubtitle": "บทความ ค้นหา และถามคำถาม",
+  "questionsForTeam": "คำถามที่อยากถามทีมรักษา",
+  "questionsHowTo": "พิมพ์คำถามลงในบันทึกการเช็กอิน (ลงท้ายด้วย ?) แล้วจะแสดงที่นี่เพื่อนำไปถามในวันนัด",
+  "profileDemo": "โปรไฟล์ (DEMO)",
+  "name": "ชื่อ",
+  "age": "อายุ",
+  "replayOnboarding": "ดูคำแนะนำการใช้งานอีกครั้ง",
+  "educationNotice": "เนื้อหาเพื่อการศึกษา ไม่ใช่คำแนะนำทางการแพทย์เฉพาะบุคคล",
+  "searching": "กำลังค้นหา…",
+  "ask": "ถาม",
+  "noMatchingSource": "ไม่มีแหล่งอ้างอิงที่ตรงกัน",
+  "sourceArticle": "แหล่งที่มา: บทความ \"{title}\" ในคู่มือนี้",
+  "@sourceArticle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceValue": "แหล่งที่มา: {source}",
+  "@sourceValue": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "askTyped": "ถามคำถาม (พิมพ์)",
+  "askHint": "เช่น มีไข้ต้องทำอย่างไร",
+  "searchArticles": "ค้นหาบทความ",
+  "noArticles": "ไม่พบบทความ",
+  "familyContacts": "ผู้ติดต่อในครอบครัว",
+  "guideSource": "เนื้อหาตัวอย่างเพื่อการสาธิต (DEMO) — ยังไม่ผ่านการตรวจทานโดยทีมแพทย์ ห้ามใช้แทนคำแนะนำเฉพาะบุคคล",
+  "guideAfterChemoTitle": "การดูแลตัวเองหลังได้รับเคมีบำบัด",
+  "guideAfterChemoCategory": "หลังการรักษา",
+  "guideAfterChemoBody": "พักผ่อนให้เพียงพอ ล้างมือบ่อย ๆ หลีกเลี่ยงคนที่ป่วยเป็นหวัด จดบันทึกอาการทุกวัน และนำบันทึกไปคุยกับทีมรักษาในวันนัด",
+  "guideAfterChemoKeywords": "เคมี, หลังให้ยา, คีโม, ดูแลตัวเอง, chemo",
+  "guideHydrationTitle": "การดื่มน้ำให้เพียงพอ",
+  "guideHydrationCategory": "การกินอยู่",
+  "guideHydrationBody": "จิบน้ำบ่อย ๆ ตลอดวัน สังเกตสีปัสสาวะ หากท้องเสียหรืออาเจียนมากจนดื่มน้ำไม่ได้ ให้ติดต่อทีมรักษา",
+  "guideHydrationKeywords": "น้ำ, ดื่มน้ำ, ขาดน้ำ, ท้องเสีย, ปัสสาวะ",
+  "guideMouthTitle": "การดูแลช่องปาก",
+  "guideMouthCategory": "การดูแลร่างกาย",
+  "guideMouthBody": "ใช้แปรงขนนุ่ม บ้วนปากด้วยน้ำเกลืออ่อน ๆ หลังอาหาร หลีกเลี่ยงอาหารเผ็ดจัดหรือร้อนจัด หากเจ็บจนกินไม่ได้ให้แจ้งทีมรักษา",
+  "guideMouthKeywords": "ปาก, แผลในปาก, ช่องปาก, กลืน, ฟัน",
+  "guideFatigueTitle": "รับมือกับความอ่อนเพลีย",
+  "guideFatigueCategory": "อาการ",
+  "guideFatigueBody": "แบ่งกิจกรรมเป็นช่วงสั้น ๆ พักระหว่างวัน ขยับร่างกายเบา ๆ ตามที่ทำได้ และให้ครอบครัวช่วยงานบ้านที่หนัก",
+  "guideFatigueKeywords": "เพลีย, เหนื่อย, อ่อนเพลีย, ไม่มีแรง, นอน",
+  "guideFeverTitle": "ไข้และอาการที่ต้องรีบติดต่อทีมรักษา",
+  "guideFeverCategory": "อาการเร่งด่วน",
+  "guideFeverBody": "หากมีไข้ตั้งแต่ 38°C ขึ้นไประหว่างได้รับเคมีบำบัด ให้ติดต่อทีมรักษาทันที หากหายใจลำบากรุนแรง เจ็บหน้าอก หรือหมดสติ ให้โทร 1669",
+  "guideFeverKeywords": "ไข้, หนาวสั่น, ตัวร้อน, ฉุกเฉิน, หายใจ, เลือดออก",
+  "guideCaregiverTitle": "ดูแลผู้ดูแล: อย่าลืมดูแลใจตัวเอง",
+  "guideCaregiverCategory": "สำหรับผู้ดูแล",
+  "guideCaregiverBody": "แบ่งหน้าที่กับคนในครอบครัว พักผ่อนเป็นระยะ และขอความช่วยเหลือจากทีมประคับประคองได้",
+  "guideCaregiverKeywords": "ผู้ดูแล, เครียด, เหนื่อยใจ, ครอบครัว",
+  "guidePalliativeTitle": "การดูแลแบบประคับประคองคืออะไร",
+  "guidePalliativeCategory": "การดูแลประคับประคอง",
+  "guidePalliativeBody": "เป็นการดูแลที่มุ่งให้ผู้ป่วยสุขสบาย ลดความทุกข์ทรมาน และเคารพความประสงค์ ทำควบคู่กับการรักษามะเร็งได้ ไม่จำเป็นต้องเป็นระยะสุดท้ายเท่านั้น",
+  "guidePalliativeKeywords": "ประคับประคอง, palliative, ระยะท้าย, คุณภาพชีวิต",
+  "guideLivingWillTitle": "Living Will กับ พินัยกรรม ต่างกันอย่างไร",
+  "guideLivingWillCategory": "ความประสงค์",
+  "guideLivingWillBody": "Living Will (หนังสือแสดงเจตนาไม่ประสงค์จะรับบริการสาธารณสุข) เกี่ยวกับการรักษาพยาบาล ส่วนพินัยกรรม (Last Will) เกี่ยวกับทรัพย์สินและมรดก เป็นเอกสารคนละประเภท บันทึกความประสงค์ในแอปนี้ยังไม่ใช่เอกสารทางกฎหมาย",
+  "guideLivingWillKeywords": "living will, พินัยกรรม, หนังสือแสดงเจตนา, มรดก, มาตรา 12",
+  "guideInsuranceFuneralTitle": "พื้นฐานเรื่องประกันและการเตรียมงานศพ",
+  "guideInsuranceFuneralCategory": "ครอบครัว",
+  "guideInsuranceFuneralBody": "รวบรวมรายชื่อกรมธรรม์และผู้ติดต่อไว้ล่วงหน้า สอบถามเอกสารที่ต้องใช้จากบริษัทประกันโดยตรง ความประสงค์งานศพในแอปเป็นเพียงความต้องการ ไม่ใช่สัญญาหรือการจอง",
+  "guideInsuranceFuneralKeywords": "ประกัน, เคลม, งานศพ, ผู้รับผลประโยชน์, ฌาปนกิจ",
+  "nextVisitShort": "นัดถัดไป"
+}

@@ -9,8 +9,8 @@ import '../../core/widgets/common.dart';
 import '../../data/models/people.dart';
 import '../../data/models/wishes.dart';
 import '../../theme/app_theme.dart';
-import '../wishes/funeral_screen.dart';
 import '../wishes/what_matters_card.dart';
+import '../../l10n/l10n.dart';
 
 /// Only what the patient explicitly shared with this caregiver.
 class SharedWishesScreen extends ConsumerWidget {
@@ -18,6 +18,7 @@ class SharedWishesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final user = ref.watch(currentUserProvider);
     final pid = user.patientId!;
     final access = ref.watch(accessProvider(pid));
@@ -25,7 +26,7 @@ class SharedWishesScreen extends ConsumerWidget {
     final funeral = ref.watch(funeralProvider(pid));
 
     return DemoScaffold(
-      title: 'ความประสงค์ที่ได้รับแบ่งปัน',
+      title: tr.sharedWishesTitle,
       children: [
         AsyncBody(
           value: access,
@@ -35,19 +36,22 @@ class SharedWishesScreen extends ConsumerWidget {
                 .firstOrNull;
             final scopes = mine?.scopes ?? const <ShareScope>{};
             return SectionCard(
-              title: 'สิทธิ์ที่คุณได้รับ',
+              title: tr.yourAccess,
               icon: Icons.key_outlined,
               subtitle: mine == null
                   ? null
-                  : 'อัปเดตโดยผู้ป่วย ${fmtDateTime(mine.updatedAt)}',
+                  : tr.updatedByPatient(fmtDateTime(mine.updatedAt)),
               child: scopes.isEmpty
-                  ? const Text('ผู้ป่วยยังไม่ได้แบ่งปันข้อมูลใดกับคุณ')
+                  ? Text(tr.nothingShared)
                   : Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
                         for (final s in scopes)
-                          StatusChip(s.labelTh, key: Key('my-scope-${s.code}')),
+                          StatusChip(
+                            s.label(tr),
+                            key: Key('my-scope-${s.code}'),
+                          ),
                       ],
                     ),
             );
@@ -62,10 +66,10 @@ class SharedWishesScreen extends ConsumerWidget {
             builder: (l) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                KeyValueRow('สถานะ', l.status.labelTh),
+                KeyValueRow(tr.status, l.status.label(tr)),
                 if (l.documentRef != null) ...[
-                  KeyValueRow('เอกสาร', l.documentRef!.title),
-                  KeyValueRow('อ้างอิง', l.documentRef!.reference),
+                  KeyValueRow(tr.documentsShort, l.documentRef!.title),
+                  KeyValueRow(tr.reference, l.documentRef!.reference),
                 ],
               ],
             ),
@@ -73,7 +77,7 @@ class SharedWishesScreen extends ConsumerWidget {
         ),
         SectionCard(
           key: const Key('shared-funeral'),
-          title: 'ความประสงค์งานศพ',
+          title: tr.scopeFuneralWishes,
           icon: Icons.local_florist_outlined,
           color: AppColors.wishesSoft,
           child: AsyncBody(
@@ -88,12 +92,12 @@ class SharedWishesScreen extends ConsumerWidget {
             OutlinedButton.icon(
               onPressed: () => context.go('/caregiver/shared-wishes/documents'),
               icon: const Icon(Icons.folder_outlined),
-              label: const Text('เอกสารที่แบ่งปัน'),
+              label: Text(tr.sharedDocuments),
             ),
             OutlinedButton.icon(
               onPressed: () => context.go('/caregiver/shared-wishes/insurance'),
               icon: const Icon(Icons.shield_outlined),
-              label: const Text('ประกัน'),
+              label: Text(tr.scopeInsurance),
             ),
           ],
         ),
@@ -109,33 +113,39 @@ class _FuneralReadOnly extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     if (pref.isEmpty) {
-      return const Text('ผู้ป่วยยังไม่ได้บันทึกความประสงค์งานศพ');
+      return Text(tr.noFuneralWishes);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         StatusChip(
-          pref.status == 'confirmed' ? 'ผู้ป่วยยืนยันแล้ว' : 'ฉบับร่าง',
+          pref.status == 'confirmed' ? tr.confirmedByPatient : tr.statusDraft,
           color: AppColors.wishes,
         ),
         const SizedBox(height: 8),
-        KeyValueRow('รูปแบบพิธี', pref.ceremonyType),
-        KeyValueRow('การจัดการร่าง', dispositionLabels[pref.disposition]),
-        KeyValueRow('ศาสนา/วัฒนธรรม', pref.religion),
-        KeyValueRow('สถานที่', pref.venue),
-        KeyValueRow('งบประมาณ', pref.budgetRange),
-        KeyValueRow('ดอกไม้/ดนตรี', pref.flowersMusic),
-        KeyValueRow('ความประสงค์อื่น', pref.notes),
-        KeyValueRow('ผู้ติดต่อหลัก', pref.contactPerson),
+        KeyValueRow(tr.fdCeremony, pref.ceremonyType),
+        KeyValueRow(
+          tr.fdDisposition,
+          pref.disposition == null
+              ? null
+              : dispositionLabel(tr, pref.disposition),
+        ),
+        KeyValueRow(tr.fdReligion, pref.religion),
+        KeyValueRow(tr.venue, pref.venue),
+        KeyValueRow(tr.fdBudget, pref.budgetRange),
+        KeyValueRow(tr.fdFlowersMusic, pref.flowersMusic),
+        KeyValueRow(tr.otherWishes, pref.notes),
+        KeyValueRow(tr.mainContact, pref.contactPerson),
         const SizedBox(height: 8),
-        const Text('เป็นความต้องการของผู้ป่วย ไม่ใช่สัญญาหรือการจอง'),
+        Text(tr.patientPreferenceNotContract),
         const SizedBox(height: 8),
         FilledButton.tonalIcon(
           key: const Key('go-request-quote'),
           onPressed: () => context.go('/caregiver/tasks/funeral'),
           icon: const Icon(Icons.request_quote_outlined),
-          label: const Text('ขอใบเสนอราคาจากผู้จัดงาน'),
+          label: Text(tr.requestOrganizerQuote),
         ),
       ],
     );

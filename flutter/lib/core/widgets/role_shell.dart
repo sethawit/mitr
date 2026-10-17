@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/models/people.dart';
+import '../../l10n/l10n.dart';
 import '../demo/demo_session.dart';
 
 class ShellDestination {
   const ShellDestination(this.label, this.icon, this.path);
-  final String label;
+  final String Function(AppLocalizations l) label;
   final IconData icon;
   final String path;
 }
@@ -54,7 +55,7 @@ class RoleShell extends ConsumerWidget {
                 for (final d in destinations)
                   NavigationRailDestination(
                     icon: Icon(d.icon),
-                    label: Text(d.label),
+                    label: Text(d.label(context.l10n)),
                   ),
               ],
             ),
@@ -71,7 +72,10 @@ class RoleShell extends ConsumerWidget {
         onDestinationSelected: go,
         destinations: [
           for (final d in destinations)
-            NavigationDestination(icon: Icon(d.icon), label: d.label),
+            NavigationDestination(
+              icon: Icon(d.icon),
+              label: d.label(context.l10n),
+            ),
         ],
       ),
     );

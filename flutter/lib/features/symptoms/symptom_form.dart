@@ -8,6 +8,7 @@ import '../../core/widgets/common.dart';
 import '../../data/models/care.dart';
 import '../../data/models/people.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 /// TEXT-ONLY structured symptom entry plus free-text note. Used by patient
 /// and caregiver; reporter identity and source are captured explicitly.
@@ -28,6 +29,8 @@ class SymptomForm extends ConsumerStatefulWidget {
 }
 
 class _SymptomFormState extends ConsumerState<SymptomForm> {
+  AppLocalizations get tr => context.l10n;
+
   final _formKey = GlobalKey<FormState>();
   final _text = TextEditingController();
   final _temp = TextEditingController();
@@ -58,7 +61,7 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
     if (_symptom == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('กรุณาเลือกอาการ')));
+      ).showSnackBar(SnackBar(content: Text(tr.chooseSymptom)));
       return;
     }
     if (!_formKey.currentState!.validate()) return;
@@ -91,7 +94,7 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
           needHelp: _needHelp,
         ),
       ),
-      success: 'บันทึกรายงานอาการแล้ว',
+      success: tr.symptomSaved,
     );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -110,21 +113,19 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
             color: AppColors.warning,
             size: 40,
           ),
-          title: const Text('คำแนะนำเร่งด่วน (DEMO)'),
+          title: Text(tr.urgentAdvice),
           content: Text(
             [
-              flag?.instruction ?? result.alert!.message,
-              if (result.alert != null)
-                'ระบบสร้างการแจ้งเตือนสาธิตในแอปแล้ว ยังไม่มีพยาบาลตรวจดูจนกว่าจะกดรับทราบ '
-                    'และไม่มีการโทรแจ้งฉุกเฉินใด ๆ',
-              monitoringDisclaimer,
+              flag?.instruction(tr) ?? alertText(tr, result.alert!),
+              if (result.alert != null) tr.redFlagAlertCreated,
+              tr.monitoringDisclaimer,
             ].join('\n\n'),
           ),
           actions: [
             FilledButton(
               key: const Key('red-flag-ok'),
               onPressed: () => Navigator.pop(context),
-              child: const Text('เข้าใจแล้ว'),
+              child: Text(tr.understood),
             ),
           ],
         ),
@@ -145,6 +146,7 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final user = ref.watch(currentUserProvider);
     final isPatient = user.role == UserRole.patient;
     return Form(
@@ -153,26 +155,26 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InfoBanner(
-            monitoringDisclaimer,
+            tr.monitoringDisclaimer,
             icon: Icons.warning_amber,
             color: AppColors.warning,
           ),
           const SizedBox(height: 12),
           Text(
-            'ผู้รายงาน: ${user.name}',
+            tr.reporterValue(user.name),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           if (!isPatient) ...[
             const SizedBox(height: 8),
             SegmentedButton<String>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: 'caregiver_observed',
-                  label: Text('ฉันสังเกตเห็นเอง'),
+                  label: Text(tr.iObserved),
                 ),
                 ButtonSegment(
                   value: 'caregiver_relayed',
-                  label: Text('ผู้ป่วยเล่าให้ฟัง'),
+                  label: Text(tr.patientToldMe),
                 ),
               ],
               selected: {_source},
@@ -180,7 +182,7 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
             ),
           ],
           const SizedBox(height: 12),
-          const Text('อาการ'),
+          Text(tr.navSymptoms),
           const SizedBox(height: 4),
           Wrap(
             spacing: 8,
@@ -189,7 +191,7 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
               for (final s in SymptomType.values)
                 ChoiceChip(
                   key: Key('symptom-${s.code}'),
-                  label: Text(s.labelTh),
+                  label: Text(s.label(tr)),
                   selected: _symptom == s,
                   onSelected: (_) => setState(() => _symptom = s),
                 ),
@@ -205,14 +207,12 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'อุณหภูมิที่วัดได้ (°C)',
-                ),
+                decoration: InputDecoration(labelText: tr.measuredTemp),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
                   final t = double.tryParse(v.trim());
                   if (t == null || t < 30 || t > 45) {
-                    return 'กรุณากรอกตัวเลข 30–45';
+                    return tr.tempRange;
                   }
                   return null;
                 },
@@ -224,33 +224,36 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
             minLines: 3,
             maxLines: 6,
             decoration: InputDecoration(
-              labelText: 'เล่าอาการด้วยคำของคุณ',
+              labelText: tr.describeSymptom,
               hintText: _symptom == SymptomType.other
-                  ? 'เช่น แผลในปาก กลืนลำบาก ผื่น ชาปลายมือ เลือดออก ปัสสาวะ อารมณ์ ความจำ'
-                  : 'เกิดอะไรขึ้น เป็นมากแค่ไหน',
+                  ? tr.otherSymptomHint
+                  : tr.symptomHint,
             ),
             validator: (v) =>
-                (v == null || v.trim().isEmpty) ? 'กรุณาเล่าอาการสั้น ๆ' : null,
+                (v == null || v.trim().isEmpty) ? tr.describeShort : null,
           ),
           const SizedBox(height: 12),
-          const Text('ความรุนแรง'),
+          Text(tr.severity),
           SegmentedButton<String>(
             segments: [
-              for (final e in severityLabels.entries)
+              for (final code in severityCodes)
                 ButtonSegment(
-                  value: e.key,
-                  label: Text(e.value, key: Key('severity-${e.key}')),
+                  value: code,
+                  label: Text(
+                    severityLabel(tr, code),
+                    key: Key('severity-$code'),
+                  ),
                 ),
             ],
             selected: {_severity},
             onSelectionChanged: (s) => setState(() => _severity = s.first),
           ),
           const SizedBox(height: 12),
-          const Text('แนวโน้ม'),
+          Text(tr.trend),
           SegmentedButton<String>(
             segments: [
-              for (final e in trendLabels.entries)
-                ButtonSegment(value: e.key, label: Text(e.value)),
+              for (final code in trendCodes)
+                ButtonSegment(value: code, label: Text(trendLabel(tr, code))),
             ],
             selected: {_trend},
             onSelectionChanged: (s) => setState(() => _trend = s.first),
@@ -258,7 +261,7 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
           const SizedBox(height: 12),
           OutlinedButton.icon(
             icon: const Icon(Icons.schedule),
-            label: Text('เกิดอาการเมื่อ: ${fmtDateTime(_occurred)}'),
+            label: Text(tr.occurredAt(fmtDateTime(_occurred))),
             onPressed: () async {
               final d = await showDatePicker(
                 context: context,
@@ -271,41 +274,39 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
           ),
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: const Text('รายละเอียดเพิ่มเติม (ไม่บังคับ)'),
+            title: Text(tr.moreDetailsOptional),
             children: [
               TextFormField(
                 controller: _frequency,
-                decoration: const InputDecoration(
-                  labelText: 'ความถี่',
-                  hintText: 'เช่น วันละ 3 ครั้ง',
+                decoration: InputDecoration(
+                  labelText: tr.frequency,
+                  hintText: tr.frequencyHint,
                 ),
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _impact,
-                decoration: const InputDecoration(
-                  labelText: 'ผลต่อกิจวัตรประจำวัน',
-                ),
+                decoration: InputDecoration(labelText: tr.dailyImpact),
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _actions,
-                decoration: const InputDecoration(
-                  labelText: 'ทำอะไรไปแล้วบ้าง',
-                  hintText: 'เช่น กินยาแก้ปวด',
+                decoration: InputDecoration(
+                  labelText: tr.actionsTaken,
+                  hintText: tr.actionsHint,
                 ),
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _outcome,
-                decoration: const InputDecoration(labelText: 'ผลหลังทำ'),
+                decoration: InputDecoration(labelText: tr.outcome),
               ),
               const SizedBox(height: 8),
             ],
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('ต้องการให้ทีมรักษาติดต่อกลับ'),
+            title: Text(tr.wantCallback),
             value: _needHelp,
             onChanged: (v) => setState(() => _needHelp = v),
           ),
@@ -314,7 +315,7 @@ class _SymptomFormState extends ConsumerState<SymptomForm> {
             key: const Key('symptom-submit'),
             onPressed: _saving ? null : _submit,
             icon: const Icon(Icons.send),
-            label: Text(_saving ? 'กำลังบันทึก…' : 'ส่งรายงานอาการ'),
+            label: Text(_saving ? tr.saving : tr.submitSymptom),
           ),
         ],
       ),

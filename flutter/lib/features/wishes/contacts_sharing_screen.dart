@@ -7,12 +7,7 @@ import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/people.dart';
 import '../../theme/app_theme.dart';
-
-const _statusLabels = {
-  'not_shared': 'ยังไม่แบ่งปัน',
-  'shared': 'แบ่งปันแล้ว',
-  'revoked': 'ถอนสิทธิ์แล้ว',
-};
+import '../../l10n/l10n.dart';
 
 class ContactsSharingScreen extends ConsumerWidget {
   const ContactsSharingScreen({super.key});
@@ -22,42 +17,41 @@ class ContactsSharingScreen extends ConsumerWidget {
     WidgetRef ref,
     String pid,
   ) async {
+    final tr = context.l10n;
     final name = TextEditingController();
     final relation = TextEditingController();
     final phone = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('เพิ่มผู้ติดต่อที่ไว้ใจ (DEMO)'),
+        title: Text(tr.addTrustedContact),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: name,
-              decoration: const InputDecoration(labelText: 'ชื่อ (สมมติ)'),
+              decoration: InputDecoration(labelText: tr.nameFictional),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: relation,
-              decoration: const InputDecoration(labelText: 'ความสัมพันธ์'),
+              decoration: InputDecoration(labelText: tr.relationship),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: phone,
-              decoration: const InputDecoration(
-                labelText: 'เบอร์ติดต่อ (สมมติ)',
-              ),
+              decoration: InputDecoration(labelText: tr.phoneFictional),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('ยกเลิก'),
+            child: Text(tr.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('เพิ่ม'),
+            child: Text(tr.add),
           ),
         ],
       ),
@@ -72,7 +66,7 @@ class ContactsSharingScreen extends ConsumerWidget {
           relation.text.trim(),
           phone.text.trim().isEmpty ? null : phone.text.trim(),
         ),
-        success: 'เพิ่มผู้ติดต่อแล้ว — ยังไม่ได้แบ่งปันข้อมูลใด ๆ',
+        success: tr.contactAdded,
       );
     }
     name.dispose();
@@ -82,25 +76,23 @@ class ContactsSharingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final access = ref.watch(accessProvider(pid));
 
     return DemoScaffold(
-      title: 'ผู้ติดต่อและการแบ่งปัน',
+      title: tr.contactsTitle,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addContact(context, ref, pid),
         icon: const Icon(Icons.person_add_alt),
-        label: const Text('เพิ่มผู้ติดต่อ'),
+        label: Text(tr.addContact),
       ),
       children: [
-        const InfoBanner(
-          'เลือกแบ่งปันทีละหมวด และถอนได้ทุกเมื่อ ผู้ดูแลไม่ได้รับสิทธิ์โดยอัตโนมัติ '
-          'ในโหมด DEMO การเปลี่ยนแปลงมีผลทันที (ในระบบจริง เซิร์ฟเวอร์ต้องบังคับใช้สิทธิ์เดียวกัน)',
-        ),
+        InfoBanner(tr.contactsBanner),
         AsyncBody(
           value: access,
           builder: (grants) => grants.isEmpty
-              ? const EmptyState('ยังไม่มีผู้ติดต่อ')
+              ? EmptyState(tr.noContacts)
               : Column(
                   children: [
                     for (final g in grants)
@@ -121,6 +113,7 @@ class _GrantCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final scopes = grant.isCareTeam
         ? const [ShareScope.careWishes]
         : ShareScope.values;
@@ -140,14 +133,11 @@ class _GrantCard extends ConsumerWidget {
             : Icons.person_outline,
         subtitle: [
           if (grant.phone != null) grant.phone!,
-          grant.hasAppAccount
-              ? 'มีบัญชีในแอป (DEMO)'
-              : 'ยังไม่มีบัญชีในแอป — แบ่งปันได้แต่ยังเข้าดูไม่ได้',
-          if (grant.isCareTeam)
-            'ข้อมูลอาการและการรักษาเป็นส่วนหนึ่งของเวชระเบียน ทีมรักษาเห็นอยู่แล้ว',
+          grant.hasAppAccount ? tr.hasAppAccount : tr.noAppAccount,
+          if (grant.isCareTeam) tr.careTeamNote,
         ].join('\n'),
         trailing: StatusChip(
-          _statusLabels[grant.status] ?? grant.status,
+          accessStatusLabel(tr, grant.status),
           color: grant.status == 'shared'
               ? AppColors.seed
               : (grant.status == 'revoked' ? AppColors.warning : null),
@@ -159,7 +149,7 @@ class _GrantCard extends ConsumerWidget {
               SwitchListTile(
                 key: Key('scope-${grant.contactId}-${s.code}'),
                 contentPadding: EdgeInsets.zero,
-                title: Text(s.labelTh),
+                title: Text(s.label(tr)),
                 value: grant.allows(s),
                 onChanged: (on) {
                   final next = {...grant.scopes};
@@ -167,8 +157,8 @@ class _GrantCard extends ConsumerWidget {
                   setScopes(
                     next,
                     on
-                        ? 'แบ่งปัน "${s.labelTh}" แล้ว'
-                        : 'ถอนสิทธิ์ "${s.labelTh}" แล้ว',
+                        ? tr.scopeShared(s.label(tr))
+                        : tr.scopeRevoked(s.label(tr)),
                   );
                 },
               ),
@@ -176,18 +166,16 @@ class _GrantCard extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'อัปเดต ${fmtDateTime(grant.updatedAt)}',
+                    tr.updatedAt(fmtDateTime(grant.updatedAt)),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
                 if (grant.scopes.isNotEmpty)
                   TextButton.icon(
-                    onPressed: () => setScopes(
-                      {},
-                      'ถอนสิทธิ์ทั้งหมดของ ${grant.contactName} แล้ว',
-                    ),
+                    onPressed: () =>
+                        setScopes({}, tr.allRevoked(grant.contactName)),
                     icon: const Icon(Icons.block, color: AppColors.warning),
-                    label: const Text('ถอนทั้งหมด'),
+                    label: Text(tr.revokeAll),
                   ),
               ],
             ),

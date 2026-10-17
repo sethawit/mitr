@@ -18,6 +18,12 @@ class DemoIds {
   static const admin = 'admin-001';
 }
 
+/// Thai honorific prefix stripped when showing a contact's initial.
+const thaiHonorific = 'คุณ';
+
+/// Family display name shared with funeral organizers (fictional).
+const demoFamilyName = 'ครอบครัวใจดี (DEMO)';
+
 /// Demo personas for the role switcher. NOT authentication.
 const demoUsers = [
   DemoUser(

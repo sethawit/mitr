@@ -1,15 +1,11 @@
 import 'json.dart';
 
 enum UserRole {
-  patient('ผู้ป่วย', 'Patient'),
-  caregiver('ผู้ดูแล', 'Caregiver'),
-  clinician('พยาบาล/แพทย์', 'Clinician'),
-  organizer('ผู้จัดงานศพ', 'Funeral organizer'),
-  admin('ผู้ดูแลระบบสาธิต', 'Demo admin');
-
-  const UserRole(this.labelTh, this.labelEn);
-  final String labelTh;
-  final String labelEn;
+  patient,
+  caregiver,
+  clinician,
+  organizer,
+  admin;
 
   static UserRole fromName(String name) =>
       values.firstWhere((r) => r.name == name, orElse: () => UserRole.patient);
@@ -17,20 +13,16 @@ enum UserRole {
 
 /// Categories a patient can grant or revoke independently.
 enum ShareScope {
-  careWishes(
-    'care_wishes',
-    'ความประสงค์การดูแล (What matters to me / Living Will)',
-  ),
-  funeralWishes('funeral_wishes', 'ความประสงค์งานศพ'),
-  treatment('treatment', 'ข้อมูลการรักษา'),
-  symptoms('symptoms', 'อาการและการเช็กอิน'),
-  documents('documents', 'เอกสารทั่วไป'),
-  insurance('insurance', 'ประกัน'),
-  lastWill('last_will', 'พินัยกรรม / มรดก');
+  careWishes('care_wishes'),
+  funeralWishes('funeral_wishes'),
+  treatment('treatment'),
+  symptoms('symptoms'),
+  documents('documents'),
+  insurance('insurance'),
+  lastWill('last_will');
 
-  const ShareScope(this.code, this.labelTh);
+  const ShareScope(this.code);
   final String code;
-  final String labelTh;
 
   static ShareScope? fromCode(String code) {
     for (final s in values) {

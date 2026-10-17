@@ -8,6 +8,7 @@ import '../../core/widgets/common.dart';
 import '../../data/models/care.dart';
 import '../../data/models/people.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Caregiver picks a fictional organizer, requests an estimate, reads the
 /// quote and marks interested / declined. No booking or payment.
@@ -21,47 +22,45 @@ class CaregiverFuneralScreen extends ConsumerStatefulWidget {
 
 class _CaregiverFuneralScreenState
     extends ConsumerState<CaregiverFuneralScreen> {
+  AppLocalizations get tr => context.l10n;
+
   String? _organizerId;
 
   Future<void> _request(String pid, DemoUser user, FuneralOrganizer org) async {
     final ok = await confirmDialog(
       context,
-      title: 'ส่งคำขอใบเสนอราคา?',
-      body:
-          'ผู้จัดงาน "${org.name}" จะเห็นเฉพาะ: ชื่อครอบครัว ผู้ติดต่อ (คุณ) และความประสงค์งานศพที่ผู้ป่วยแบ่งปัน\n'
-          'จะไม่เห็นการวินิจฉัย อาการ ยา ประกัน หรือเอกสารส่วนตัว\n\n'
-          'นี่เป็นการสอบถามราคา ไม่ใช่การจองหรือชำระเงิน (DEMO)',
-      confirm: 'ส่งคำขอ',
+      title: tr.sendQuoteRequestTitle,
+      body: tr.sendQuoteRequestBody(org.name),
+      confirm: tr.sendRequest,
     );
     if (!ok || !mounted) return;
     await runMutation(
       context,
       ref,
       (r) => r.funeral.createRequest(pid, org.id, user),
-      success: 'ส่งคำขอถึง ${org.name} แล้ว',
+      success: tr.requestSentTo(org.name),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final user = ref.watch(currentUserProvider);
     final pid = user.patientId!;
     final organizers = ref.watch(organizersProvider);
     final requests = ref.watch(patientRequestsProvider(pid));
 
     return DemoScaffold(
-      title: 'ผู้จัดงานศพ (DEMO)',
+      title: tr.funeralOrganizersTitle,
       children: [
-        const InfoBanner(
-          'รายชื่อผู้จัดงานเป็นข้อมูลสมมติ ไม่มีการจองหรือชำระเงินจริง',
-        ),
+        InfoBanner(tr.organizersFictional),
         AsyncBody(
           value: requests,
           builder: (list) => SectionCard(
-            title: 'คำขอของคุณ',
+            title: tr.yourRequests,
             icon: Icons.request_quote_outlined,
             child: list.isEmpty
-                ? const Text('ยังไม่มีคำขอ')
+                ? Text(tr.noRequests)
                 : Column(
                     children: [
                       for (final r in list)
@@ -73,7 +72,7 @@ class _CaregiverFuneralScreenState
         AsyncBody(
           value: organizers,
           builder: (list) => SectionCard(
-            title: 'เลือกผู้จัดงาน',
+            title: tr.chooseOrganizer,
             icon: Icons.storefront_outlined,
             child: RadioGroup<String>(
               groupValue: _organizerId,
@@ -101,7 +100,7 @@ class _CaregiverFuneralScreenState
                             list.firstWhere((o) => o.id == _organizerId),
                           ),
                     icon: const Icon(Icons.send),
-                    label: const Text('ส่งคำขอใบเสนอราคา'),
+                    label: Text(tr.requestQuote),
                   ),
                 ],
               ),
@@ -121,12 +120,13 @@ class _RequestCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final q = request.quote;
     Future<void> setStatus(String s) => runMutation(
       context,
       ref,
       (r) => r.funeral.updateRequestStatus(request.id, s, user),
-      success: s == 'interested' ? 'แจ้งว่าสนใจแล้ว' : 'ปฏิเสธใบเสนอราคาแล้ว',
+      success: s == 'interested' ? tr.markedInterested : tr.quoteDeclined,
     );
     return Card(
       key: Key('request-${request.id}'),
@@ -146,31 +146,31 @@ class _RequestCard extends ConsumerWidget {
                   ),
                 ),
                 StatusChip(
-                  funeralRequestStatusLabels[request.status] ?? request.status,
+                  funeralRequestStatusLabel(tr, request.status),
                   color: AppColors.wishes,
                 ),
               ],
             ),
             Text(
-              'ส่งเมื่อ ${fmtDateTime(request.createdAt)}',
+              tr.sentAt(fmtDateTime(request.createdAt)),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if (q == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: Text('รอผู้จัดงานส่งใบเสนอราคา'),
+                child: Text(tr.waitingForQuote),
               )
             else ...[
               const Divider(),
               Text(
-                'ใบเสนอราคาตัวอย่าง: ${fmtBaht(q.amountThb)}',
+                tr.sampleQuote(fmtBaht(q.amountThb)),
                 key: const Key('quote-amount'),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(q.items),
-              if (q.note != null) Text('หมายเหตุ: ${q.note}'),
+              if (q.note != null) Text(tr.remarkValue(q.note!)),
               Text(
-                'ได้รับเมื่อ ${fmtDateTime(q.submittedAt)}',
+                tr.receivedAt(fmtDateTime(q.submittedAt)),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
@@ -182,14 +182,14 @@ class _RequestCard extends ConsumerWidget {
                     onPressed: request.status == 'interested'
                         ? null
                         : () => setStatus('interested'),
-                    child: const Text('สนใจ'),
+                    child: Text(tr.interested),
                   ),
                   OutlinedButton(
                     key: Key('decline-${request.id}'),
                     onPressed: request.status == 'declined'
                         ? null
                         : () => setStatus('declined'),
-                    child: const Text('ปฏิเสธ'),
+                    child: Text(tr.decline),
                   ),
                 ],
               ),

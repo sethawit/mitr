@@ -64,6 +64,24 @@ UI code only talks to repository interfaces. `API_MODE` picks `MockRepository` o
 
 Layout: phones get bottom navigation; at 900px and wider (tablet/Web) the shell switches to a navigation rail and dashboards use two columns. Dark theme is off, because the wishes surfaces use a fixed light palette.
 
+## Language (Thai / English)
+
+All display text lives in resource files, not in Dart code:
+
+| File | Contents |
+|---|---|
+| `lib/l10n/app_th.arb` | Thai strings (template, source of truth) |
+| `lib/l10n/app_en.arb` | English strings, same keys |
+| `assets/i18n/seed_en.json` | English for the Thai demo-data fixtures (`{"<Thai seed text>": "<English>"}`) |
+
+`flutter gen-l10n` generates `lib/l10n/app_localizations*.dart` from the ARB files. It also runs automatically on `flutter pub get`, `run` and `build` (`generate: true` in `pubspec.yaml`, config in `l10n.yaml`). Screens use the generated keys: `context.l10n.someKey`.
+
+**Add or change text:** edit both `.arb` files (same key in each; placeholders like `{name}` must match), then build or run `flutter gen-l10n`. `test/l10n_test.dart` fails if the two files drift apart, if placeholder order differs, or if Thai text is hard-coded in `lib/features` or `lib/core`.
+
+**Switching:** the `TH | EN` pill in every app bar (also on onboarding, role select and *More*). The choice is saved and Thai is the default. Dates switch between Buddhist-year Thai and Gregorian English, always in Bangkok time.
+
+**Data:** person names stay Thai. In mock mode, seeded records show English via `seed_en.json`; anything a user types is shown as typed. In remote mode the app sends `Accept-Language: th|en` so FastAPI can localize its own labels and templates.
+
 ## Visual design
 
 - **Type**: Anuphan (Cadson Demak, OFL; Thai + Latin, variable weight) for UI; IBM Plex Mono (OFL) for dates, IDs, amounts, with Anuphan fallback for Thai glyphs. Fonts are bundled in `assets/fonts/` so the demo works offline.

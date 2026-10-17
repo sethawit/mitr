@@ -171,7 +171,7 @@ void main() {
       expect(text, isNot(contains('มะเร็ง')));
       expect(text, isNot(contains('FOLFOX')));
       expect(text, isNot(contains('ประกัน')));
-      expect(orgView.minimalDetails.keys, contains('รูปแบบพิธี'));
+      expect(orgView.minimalDetails.keys, contains('ceremony'));
 
       await repo.submitQuote(
         req.id,

@@ -8,8 +8,10 @@ import '../models/people.dart';
 import '../models/wishes.dart';
 import '../repositories/repositories.dart';
 import 'care_guide_content.dart';
+import '../../l10n/l10n.dart';
 import 'mock_state.dart';
 import 'seed.dart';
+import 'seed_en.dart';
 import 'templates.dart';
 
 /// Holds the fictional dataset and persists it to shared_preferences.
@@ -66,10 +68,17 @@ class MockRepository
   MockRepository(
     this.store, {
     this.latency = const Duration(milliseconds: 150),
+    this.languageCode = 'th',
   });
 
   final MockStore store;
   final Duration latency;
+
+  /// Language for seed overlay, templates and generated messages. Stored data
+  /// is never rewritten; translation happens on the way out.
+  final String languageCode;
+
+  AppLocalizations get _l => l10nFor(languageCode);
 
   MockState get _s => store.state;
 
@@ -87,14 +96,99 @@ class MockRepository
 
   Future<T> _read<T>(T Function() f) async {
     if (latency > Duration.zero) await Future<void>.delayed(latency);
-    return f();
+    return _loc(f()) as T;
   }
 
   Future<T> _write<T>(T Function() f) async {
     if (latency > Duration.zero) await Future<void>.delayed(latency);
     final result = f();
     await store.save();
-    return result;
+    return _loc(result) as T;
+  }
+
+  // ---------------------------------------------------------- localization
+
+  String? _t(String? v) => seedText(v, languageCode);
+
+  Map<String, dynamic> _tj(Map<String, dynamic> j, List<String> fields) => {
+    ...j,
+    for (final f in fields)
+      if (j[f] is String) f: _t(j[f] as String),
+  };
+
+  /// Applies the English seed overlay to any value returned to the UI.
+  Object? _loc(Object? v) {
+    if (languageCode != 'en' || v == null) return v;
+    return switch (v) {
+      PatientSummary p => PatientSummary.fromJson(
+        _tj(p.toJson(), ['diagnosis', 'stage', 'regimen']),
+      ),
+      AccessGrant g => AccessGrant.fromJson(
+        _tj(g.toJson(), ['relation', 'contactName']),
+      ),
+      Wish w => Wish.fromJson({
+        ...w.toJson(),
+        'rawAnswers': w.rawAnswers.map((k, a) => MapEntry(k, _t(a))),
+      }),
+      FuneralPreference f => FuneralPreference.fromJson(
+        _tj(f.toJson(), ['ceremonyType', 'religion', 'venue', 'budgetRange']),
+      ),
+      DocumentRecord d => DocumentRecord.fromJson(
+        _tj(d.toJson(), ['title', 'note']),
+      ),
+      InsuranceRecord i => InsuranceRecord.fromJson(
+        _tj(i.toJson(), ['provider', 'policyNickname', 'contact']),
+      ),
+      SymptomReport r => SymptomReport.fromJson(_tj(r.toJson(), ['freeText'])),
+      CheckIn c => CheckIn.fromJson(_tj(c.toJson(), ['note'])),
+      TreatmentEvent e => TreatmentEvent.fromJson(
+        _tj(e.toJson(), ['title', 'details', 'dose']),
+      ),
+      FamilyTask t => FamilyTask.fromJson(
+        _tj(t.toJson(), ['title', 'description']),
+      ),
+      Alert a => Alert.fromJson(_tj(a.toJson(), ['message'])),
+      FuneralOrganizer o => FuneralOrganizer.fromJson(
+        _tj(o.toJson(), ['area', 'services']),
+      ),
+      FuneralRequest r => FuneralRequest.fromJson({
+        ...r.toJson(),
+        'minimalDetails': r.minimalDetails.map((k, a) => MapEntry(k, _t(a))),
+      }),
+      RosterItem r => RosterItem(
+        patient: _loc(r.patient) as PatientSummary,
+        openAlerts: r.openAlerts,
+        symptomReports7d: r.symptomReports7d,
+        lastCheckInAt: r.lastCheckInAt,
+        lastCheckInStatus: r.lastCheckInStatus,
+        lastTreatment: _t(r.lastTreatment),
+        lastTreatmentAt: r.lastTreatmentAt,
+      ),
+      SymptomSubmitResult r => SymptomSubmitResult(
+        _loc(r.report) as SymptomReport,
+        r.alert,
+      ),
+      List<PatientSummary> l =>
+        l.map((x) => _loc(x) as PatientSummary).toList(),
+      List<AccessGrant> l => l.map((x) => _loc(x) as AccessGrant).toList(),
+      List<Wish> l => l.map((x) => _loc(x) as Wish).toList(),
+      List<DocumentRecord> l =>
+        l.map((x) => _loc(x) as DocumentRecord).toList(),
+      List<InsuranceRecord> l =>
+        l.map((x) => _loc(x) as InsuranceRecord).toList(),
+      List<SymptomReport> l => l.map((x) => _loc(x) as SymptomReport).toList(),
+      List<CheckIn> l => l.map((x) => _loc(x) as CheckIn).toList(),
+      List<TreatmentEvent> l =>
+        l.map((x) => _loc(x) as TreatmentEvent).toList(),
+      List<FamilyTask> l => l.map((x) => _loc(x) as FamilyTask).toList(),
+      List<Alert> l => l.map((x) => _loc(x) as Alert).toList(),
+      List<FuneralOrganizer> l =>
+        l.map((x) => _loc(x) as FuneralOrganizer).toList(),
+      List<FuneralRequest> l =>
+        l.map((x) => _loc(x) as FuneralRequest).toList(),
+      List<RosterItem> l => l.map((x) => _loc(x) as RosterItem).toList(),
+      _ => v,
+    };
   }
 
   AccessGrant? _grant(String patientId, String? contactId) {
@@ -133,7 +227,7 @@ class MockRepository
 
   PatientSummary _patient(String id) {
     final p = _s.patients[id];
-    if (p == null) throw StateError('ไม่พบผู้ป่วย $id');
+    if (p == null) throw StateError('Patient not found: $id');
     return p;
   }
 
@@ -210,7 +304,12 @@ class MockRepository
 
   @override
   Future<SummaryResult> generateSummary(Map<String, String> rawAnswers) =>
-      _read(() => SummaryResult(templateWishSummary(rawAnswers), 'template'));
+      _read(
+        () => SummaryResult(
+          templateWishSummary(rawAnswers, languageCode),
+          'template',
+        ),
+      );
 
   @override
   Future<Wish> saveWishDraft(
@@ -274,7 +373,7 @@ class MockRepository
       versions[i] = confirmed;
       return confirmed;
     }
-    throw StateError('ไม่พบความประสงค์ $wishId');
+    throw StateError('Wish not found: $wishId');
   });
 
   @override
@@ -441,7 +540,7 @@ class MockRepository
         ruleId: flag.ruleId,
         severity: flag.severity,
         status: 'new',
-        message: '${saved.symptom.labelTh}: ${flag.instruction}',
+        message: '${saved.symptom.label(_l)}: ${flag.instruction(_l)}',
         sourceReportId: saved.id,
         createdAt: DateTime.now(),
       );
@@ -475,7 +574,7 @@ class MockRepository
           severity: 'medium',
           status: 'new',
           message:
-              'เช็กอิน "ต้องการความช่วยเหลือ"${saved.note == null ? '' : ': ${saved.note}'}',
+              '${_l.redFlagNeedHelp}${saved.note == null ? '' : ' ${saved.note}'}',
           createdAt: DateTime.now(),
         ),
       );
@@ -504,11 +603,12 @@ class MockRepository
   // -------------------------------------------------------------------- care
 
   @override
-  Future<List<CareGuideArticle>> listGuides() => _read(() => careGuideArticles);
+  Future<List<CareGuideArticle>> listGuides() =>
+      _read(() => careGuideArticles(languageCode));
 
   @override
   Future<GuideAnswer> askQuestion(String question) =>
-      _read(() => keywordGuideAnswer(question));
+      _read(() => keywordGuideAnswer(question, languageCode));
 
   @override
   Future<List<FamilyTask>> listTasks(String patientId, DemoUser viewer) =>
@@ -631,7 +731,10 @@ class MockRepository
       id: _s.nextId('note'),
       patientId: patientId,
       authorId: authorId,
-      subjective: draftSubjective(reports),
+      subjective: draftSubjective(
+        _loc(reports) as List<SymptomReport>,
+        languageCode,
+      ),
       status: 'draft',
       sourceIds: sourceReportIds,
       updatedAt: DateTime.now(),
@@ -644,7 +747,7 @@ class MockRepository
   Future<NursingNote> updateNote(NursingNote note) => _write(() {
     final i = _s.notes.indexWhere((n) => n.id == note.id);
     if (_s.notes[i].isSigned) {
-      throw StateError('บันทึกที่ลงนามแล้วแก้ไขไม่ได้ ให้เพิ่ม addendum แทน');
+      throw StateError(_l.noteSignedLocked);
     }
     final updated = note.copyWith(updatedAt: DateTime.now());
     _s.notes[i] = updated;
@@ -689,26 +792,30 @@ class MockRepository
     return templateVisitSummary(
       patientId: patientId,
       days: days,
+      lang: languageCode,
       reports:
           _s.symptoms
               .where((r) => r.patientId == patientId && r.when.isAfter(from))
               .toList()
             ..sort((a, b) => a.when.compareTo(b.when)),
       events:
-          _s.treatment
-              .where(
-                (e) =>
-                    e.patientId == patientId &&
-                    e.when.isAfter(from) &&
-                    e.when.isBefore(to) &&
-                    [
-                      'chemotherapy',
-                      'radiotherapy',
-                      'targeted',
-                    ].contains(e.type),
+          _loc(
+                _s.treatment
+                    .where(
+                      (e) =>
+                          e.patientId == patientId &&
+                          e.when.isAfter(from) &&
+                          e.when.isBefore(to) &&
+                          [
+                            'chemotherapy',
+                            'radiotherapy',
+                            'targeted',
+                          ].contains(e.type),
+                    )
+                    .toList()
+                  ..sort((a, b) => a.when.compareTo(b.when)),
               )
-              .toList()
-            ..sort((a, b) => a.when.compareTo(b.when)),
+              as List<TreatmentEvent>,
       checkIns: _s.checkIns
           .where((c) => c.patientId == patientId && c.recordedAt.isAfter(from))
           .toList(),
@@ -757,25 +864,21 @@ class MockRepository
     final pref =
         _s.funerals[patientId] ?? FuneralPreference(patientId: patientId);
     final org = _s.organizers.firstWhere((o) => o.id == organizerId);
-    final dispositionLabel = switch (pref.disposition) {
-      'burial' => 'ฝัง',
-      'cremation' => 'ฌาปนกิจ (เผา)',
-      'other' => 'อื่น ๆ',
-      _ => null,
-    };
     // Minimal funeral-only details. No diagnosis, symptoms, medication,
     // insurance or documents ever leave this method.
+    // Keys are stable codes (see `funeralDetailLabel`); `disposition` holds
+    // its code and is labelled in the UI.
     final details = <String, String>{
-      'ครอบครัว': 'ครอบครัวใจดี (DEMO)',
-      'ผู้ติดต่อ': requester.name,
+      'family': demoFamilyName,
+      'contact': requester.name,
       if (pref.ceremonyType?.isNotEmpty ?? false)
-        'รูปแบบพิธี': pref.ceremonyType!,
-      'การจัดการร่าง': ?dispositionLabel,
-      if (pref.religion?.isNotEmpty ?? false) 'ศาสนา/วัฒนธรรม': pref.religion!,
-      if (pref.venue?.isNotEmpty ?? false) 'สถานที่/พื้นที่': pref.venue!,
-      if (pref.budgetRange?.isNotEmpty ?? false) 'งบประมาณ': pref.budgetRange!,
+        'ceremony': pref.ceremonyType!,
+      'disposition': ?pref.disposition,
+      if (pref.religion?.isNotEmpty ?? false) 'religion': pref.religion!,
+      if (pref.venue?.isNotEmpty ?? false) 'venue': pref.venue!,
+      if (pref.budgetRange?.isNotEmpty ?? false) 'budget': pref.budgetRange!,
       if (pref.flowersMusic?.isNotEmpty ?? false)
-        'ดอกไม้/ดนตรี': pref.flowersMusic!,
+        'flowersMusic': pref.flowersMusic!,
     };
     final r = FuneralRequest(
       id: _s.nextId('fr'),
@@ -821,8 +924,8 @@ class MockRepository
           taskId,
           isComplete: status == 'interested',
           note: status == 'interested'
-              ? 'สนใจใบเสนอราคาจาก ${r.organizerName}'
-              : 'ปฏิเสธใบเสนอราคาจาก ${r.organizerName}',
+              ? _l.taskNoteInterested(r.organizerName)
+              : _l.taskNoteDeclined(r.organizerName),
         );
       }
     }

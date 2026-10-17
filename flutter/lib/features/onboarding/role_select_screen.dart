@@ -6,18 +6,27 @@ import '../../core/demo/demo_session.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/motion.dart';
 import '../../data/mock/seed.dart';
+import '../../l10n/l10n.dart';
 
 class RoleSelectScreen extends ConsumerWidget {
   const RoleSelectScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final t = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             const ModeBanner(),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 12, 24, 0),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: LanguageSwitch(),
+              ),
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
@@ -29,15 +38,12 @@ class RoleSelectScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Eyebrow('สาธิตเท่านั้น'),
+                          Eyebrow(tr.demoOnly),
+                          const SizedBox(height: 8),
+                          Text(tr.chooseDemoRole, style: t.headlineSmall),
                           const SizedBox(height: 8),
                           Text(
-                            'เลือกบทบาทสาธิต (DEMO)',
-                            style: t.headlineSmall,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'ทุกคนในรายการเป็นบุคคลสมมติ การเลือกบทบาทไม่ใช่การยืนยันตัวตน',
+                            tr.roleSelectBody,
                             style: t.bodyMedium?.copyWith(
                               color: Theme.of(
                                 context,
@@ -76,7 +82,7 @@ class RoleSelectScreen extends ConsumerWidget {
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Text(
-                                                  '${demoUsers[i].role.labelTh} · ${demoUsers[i].role.labelEn}',
+                                                  demoUsers[i].role.label(tr),
                                                   style: t.titleSmall,
                                                 ),
                                                 const SizedBox(height: 2),
@@ -85,7 +91,10 @@ class RoleSelectScreen extends ConsumerWidget {
                                                   style: t.bodyMedium,
                                                 ),
                                                 Text(
-                                                  demoUsers[i].subtitle ?? '',
+                                                  personaSubtitle(
+                                                    tr,
+                                                    demoUsers[i].role,
+                                                  ),
                                                   style: t.bodySmall,
                                                 ),
                                               ],

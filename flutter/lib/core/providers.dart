@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/mock/mock_repository.dart';
@@ -35,17 +37,46 @@ final apiModeProvider = NotifierProvider<ApiModeNotifier, ApiMode>(
   ApiModeNotifier.new,
 );
 
+/// App language (TH default, EN optional), remembered across restarts.
+class LocaleNotifier extends Notifier<Locale> {
+  static const _key = 'mitr_locale';
+  static const supported = ['th', 'en'];
+
+  @override
+  Locale build() {
+    final saved = ref.watch(prefsProvider).getString(_key);
+    final locale = Locale(supported.contains(saved) ? saved! : 'th');
+    Intl.defaultLocale = locale.languageCode;
+    return locale;
+  }
+
+  void set(String languageCode) {
+    if (!supported.contains(languageCode)) return;
+    ref.read(prefsProvider).setString(_key, languageCode);
+    Intl.defaultLocale = languageCode;
+    state = Locale(languageCode);
+  }
+}
+
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
+  LocaleNotifier.new,
+);
+
 final reposProvider = Provider<AppRepositories>((ref) {
   final mode = ref.watch(apiModeProvider);
+  final lang = ref.watch(localeProvider).languageCode;
   if (mode == ApiMode.mock) {
     return MockRepository(
       ref.watch(mockStoreProvider),
       latency: ref.watch(mockLatencyProvider),
+      languageCode: lang,
     ).asBundle();
   }
   final config = ref.watch(initialConfigProvider).copyWith(apiMode: mode);
   final userId = ref.watch(sessionProvider.select((s) => s.user?.id));
-  return RemoteRepository(ApiClient(config, demoUserId: userId)).asBundle();
+  return RemoteRepository(
+    ApiClient(config, demoUserId: userId, languageCode: lang),
+  ).asBundle();
 });
 
 /// Bumped after every successful mutation so all views re-fetch. This is what

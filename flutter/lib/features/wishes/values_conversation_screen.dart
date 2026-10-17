@@ -7,6 +7,7 @@ import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/wishes.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Text-guided "What matters to me" conversation -> editable summary ->
 /// patient approval -> versioned record.
@@ -20,6 +21,8 @@ class ValuesConversationScreen extends ConsumerStatefulWidget {
 
 class _ValuesConversationScreenState
     extends ConsumerState<ValuesConversationScreen> {
+  AppLocalizations get tr => context.l10n;
+
   final _answers = {
     for (final p in WishPrompt.all) p.key: TextEditingController(),
   };
@@ -83,17 +86,15 @@ class _ValuesConversationScreenState
 
   Future<void> _confirm(String pid) async {
     if (_summary.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('กรุณาสร้างหรือเขียนสรุปก่อนยืนยัน')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr.wishSummaryRequired)));
       return;
     }
     final ok = await confirmDialog(
       context,
-      title: 'ยืนยันสรุปนี้?',
-      body:
-          'สรุปนี้จะถูกบันทึกเป็นฉบับยืนยัน คุณยังแก้ไขได้ภายหลัง (จะเกิดฉบับใหม่) '
-          'นี่ไม่ใช่เอกสาร Living Will ทางกฎหมาย',
+      title: tr.wishConfirmTitle,
+      body: tr.wishConfirmBody,
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
@@ -103,7 +104,7 @@ class _ValuesConversationScreenState
         context,
         ref,
         (r) => r.wishes.confirmWish(draft.id),
-        success: 'ยืนยันแล้ว — ฉบับที่ ${draft.version}',
+        success: tr.wishConfirmedVersion('${draft.version}'),
       );
     }
     if (mounted) setState(() => _busy = false);
@@ -111,6 +112,7 @@ class _ValuesConversationScreenState
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final wish = ref.watch(wishProvider(pid));
     final history = ref.watch(wishHistoryProvider(pid));
@@ -118,13 +120,13 @@ class _ValuesConversationScreenState
     if (!_loaded && wish.hasValue) _prefill(wish.value);
     if (!_loaded) {
       return DemoScaffold(
-        title: 'สิ่งที่สำคัญกับฉัน',
+        title: tr.stepValues,
         children: [AsyncBody(value: wish, builder: (_) => const SizedBox())],
       );
     }
 
     return DemoScaffold(
-      title: 'สิ่งที่สำคัญกับฉัน',
+      title: tr.stepValues,
       children: [
         LinearProgressIndicator(
           value: (_step + 1) / (WishPrompt.all.length + 1),
@@ -138,8 +140,8 @@ class _ValuesConversationScreenState
           builder: (w) => w == null
               ? const SizedBox.shrink()
               : InfoBanner(
-                  'ฉบับปัจจุบัน: ฉบับที่ ${w.version} • ${w.isConfirmed ? 'ยืนยันแล้ว ${fmtDateTime(w.confirmedAt)}' : 'ฉบับร่าง'}'
-                  ' • อัปเดต ${fmtDateTime(w.updatedAt)}',
+                  '${tr.wishCurrentVersion('${w.version}')} • ${w.isConfirmed ? '${tr.statusConfirmed} ${fmtDateTime(w.confirmedAt)}' : tr.statusDraft}'
+                  ' • ${tr.updatedAt(fmtDateTime(w.updatedAt))}',
                 ),
         ),
         AsyncBody(
@@ -147,7 +149,7 @@ class _ValuesConversationScreenState
           builder: (list) => list.length < 2
               ? const SizedBox.shrink()
               : SectionCard(
-                  title: 'ประวัติฉบับ',
+                  title: tr.versionHistory,
                   icon: Icons.history,
                   child: Column(
                     children: [
@@ -156,7 +158,7 @@ class _ValuesConversationScreenState
                           dense: true,
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            'ฉบับที่ ${w.version} — ${w.isConfirmed ? 'ยืนยันแล้ว' : 'ฉบับร่าง'}',
+                            '${tr.versionN('${w.version}')} — ${w.isConfirmed ? tr.statusConfirmed : tr.statusDraft}',
                           ),
                           subtitle: Text(fmtDateTime(w.updatedAt)),
                         ),
@@ -170,20 +172,20 @@ class _ValuesConversationScreenState
 
   Widget _promptStep(WishPrompt p) {
     return SectionCard(
-      title: 'คำถามที่ ${_step + 1} จาก ${WishPrompt.all.length}',
+      title: tr.questionNofM('${_step + 1}', '${WishPrompt.all.length}'),
       icon: Icons.chat_bubble_outline,
       color: AppColors.wishesSoft,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(p.question, style: Theme.of(context).textTheme.titleMedium),
+          Text(p.question(tr), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
           TextField(
             key: Key('wish-answer-${p.key}'),
             controller: _answers[p.key],
             minLines: 3,
             maxLines: 6,
-            decoration: InputDecoration(hintText: p.hint),
+            decoration: InputDecoration(hintText: p.hint(tr)),
           ),
           const SizedBox(height: 12),
           OverflowBar(
@@ -194,16 +196,16 @@ class _ValuesConversationScreenState
               if (_step > 0)
                 TextButton(
                   onPressed: () => setState(() => _step--),
-                  child: const Text('ย้อนกลับ'),
+                  child: Text(tr.back),
                 ),
               TextButton(
                 onPressed: () => setState(() => _step++),
-                child: const Text('ข้ามข้อนี้'),
+                child: Text(tr.skipQuestion),
               ),
               FilledButton(
                 key: const Key('wish-next'),
                 onPressed: () => setState(() => _step++),
-                child: const Text('ถัดไป'),
+                child: Text(tr.next),
               ),
             ],
           ),
@@ -214,7 +216,7 @@ class _ValuesConversationScreenState
 
   List<Widget> _review(String pid) => [
     SectionCard(
-      title: 'คำตอบเดิมของคุณ (เก็บไว้ตามที่พิมพ์)',
+      title: tr.originalAnswers,
       icon: Icons.notes,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -226,12 +228,12 @@ class _ValuesConversationScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    p.question,
+                    p.question(tr),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   Text(
                     _answers[p.key]!.text.trim().isEmpty
-                        ? '(ข้าม)'
+                        ? tr.skipped
                         : _answers[p.key]!.text,
                   ),
                 ],
@@ -240,18 +242,16 @@ class _ValuesConversationScreenState
           TextButton.icon(
             onPressed: () => setState(() => _step = 0),
             icon: const Icon(Icons.edit),
-            label: const Text('แก้ไขคำตอบ'),
+            label: Text(tr.editAnswers),
           ),
         ],
       ),
     ),
     SectionCard(
-      title: 'สรุปภาษาง่าย (แก้ไขได้)',
+      title: tr.plainSummaryEditable,
       icon: Icons.auto_awesome_outlined,
       trailing: StatusChip(
-        _summarySource == 'ai'
-            ? 'ร่างจาก AI (FastAPI) — ต้องตรวจทาน'
-            : 'สรุปจากแม่แบบ — ไม่ใช่ AI',
+        _summarySource == 'ai' ? tr.summaryFromAi : tr.summaryFromTemplate,
         color: AppColors.wishes,
       ),
       child: Column(
@@ -261,7 +261,7 @@ class _ValuesConversationScreenState
             key: const Key('wish-generate'),
             onPressed: _busy ? null : _generate,
             icon: const Icon(Icons.refresh),
-            label: const Text('สร้างสรุปจากคำตอบ'),
+            label: Text(tr.generateSummary),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -269,15 +269,13 @@ class _ValuesConversationScreenState
             controller: _summary,
             minLines: 4,
             maxLines: 12,
-            decoration: const InputDecoration(
-              labelText: 'สรุป',
-              hintText: 'กด "สร้างสรุป" หรือพิมพ์เอง',
+            decoration: InputDecoration(
+              labelText: tr.summary,
+              hintText: tr.summaryHint,
             ),
           ),
           const SizedBox(height: 12),
-          const InfoBanner(
-            'สรุปเป็นเพียงฉบับร่างจนกว่าคุณจะยืนยัน และไม่ใช่เอกสารทางกฎหมาย',
-          ),
+          InfoBanner(tr.summaryDraftNotice),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -287,8 +285,8 @@ class _ValuesConversationScreenState
                 key: const Key('wish-save-draft'),
                 onPressed: _busy
                     ? null
-                    : () => _saveDraft(pid, success: 'บันทึกฉบับร่างแล้ว'),
-                child: const Text('บันทึกฉบับร่าง'),
+                    : () => _saveDraft(pid, success: tr.draftSaved),
+                child: Text(tr.saveDraft),
               ),
               FilledButton.icon(
                 key: const Key('wish-confirm'),
@@ -297,7 +295,7 @@ class _ValuesConversationScreenState
                 ),
                 onPressed: _busy ? null : () => _confirm(pid),
                 icon: const Icon(Icons.check),
-                label: const Text('ฉันอนุมัติสรุปนี้'),
+                label: Text(tr.approveSummary),
               ),
             ],
           ),

@@ -2,29 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/demo/red_flag_rules.dart';
 import '../../core/format.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/responsive_grid.dart';
-import '../../data/models/care.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 class ClinicPatientsScreen extends ConsumerWidget {
   const ClinicPatientsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final roster = ref.watch(rosterProvider);
     return DemoScaffold(
-      title: 'รายชื่อผู้ป่วย (DEMO)',
+      title: tr.rosterTitle,
       maxWidth: 1200,
       children: [
-        const InfoBanner(monitoringDisclaimer, icon: Icons.schedule),
+        InfoBanner(tr.monitoringDisclaimer, icon: Icons.schedule),
         AsyncBody(
           value: roster,
           builder: (list) => list.isEmpty
-              ? const EmptyState('ไม่มีผู้ป่วย')
+              ? EmptyState(tr.noPatients)
               : ResponsiveGrid(
                   children: [
                     for (final i in list)
@@ -51,7 +51,7 @@ class ClinicPatientsScreen extends ConsumerWidget {
                                     ),
                                     if (i.openAlerts > 0)
                                       StatusChip(
-                                        'การแจ้งเตือน ${i.openAlerts}',
+                                        tr.alertsCount('${i.openAlerts}'),
                                         color: AppColors.warning,
                                       ),
                                   ],
@@ -62,23 +62,23 @@ class ClinicPatientsScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 8),
                                 KeyValueRow(
-                                  'เช็กอินล่าสุด',
+                                  tr.lastCheckIn,
                                   i.lastCheckInAt == null
                                       ? null
-                                      : '${checkInLabels[i.lastCheckInStatus]} • ${fmtDateTime(i.lastCheckInAt)}',
+                                      : '${checkInLabel(tr, i.lastCheckInStatus)} • ${fmtDateTime(i.lastCheckInAt)}',
                                 ),
                                 KeyValueRow(
-                                  'รายงานอาการ 7 วัน',
-                                  '${i.symptomReports7d} รายการ',
+                                  tr.symptomReports7d,
+                                  tr.itemsCount('${i.symptomReports7d}'),
                                 ),
                                 KeyValueRow(
-                                  'การรักษาล่าสุด',
+                                  tr.lastTreatment,
                                   i.lastTreatment == null
                                       ? null
                                       : '${i.lastTreatment} • ${fmtDate(i.lastTreatmentAt)}',
                                 ),
                                 KeyValueRow(
-                                  'นัดครั้งถัดไป',
+                                  tr.nextVisit,
                                   fmtDate(i.patient.nextVisitAt),
                                 ),
                               ],

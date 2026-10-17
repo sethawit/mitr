@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/mock/seed.dart';
 import '../../data/models/people.dart';
 import '../../data/repositories/repositories.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../config/app_config.dart';
 import '../demo/demo_session.dart';
@@ -37,6 +38,8 @@ class DemoScaffold extends ConsumerWidget {
         title: Text(title),
         actions: [
           ...actions,
+          const LanguageSwitch(),
+          const SizedBox(width: 8),
           const RoleSwitchButton(),
           const SizedBox(width: 12),
         ],
@@ -96,8 +99,8 @@ class ModeBanner extends ConsumerWidget {
           Expanded(
             child: Text(
               mock
-                  ? 'ข้อมูลสมมติทั้งหมด • mock (ออฟไลน์)'
-                  : 'ข้อมูลสมมติ • remote (FastAPI ของทีม)',
+                  ? context.l10n.modeBannerMock
+                  : context.l10n.modeBannerRemote,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(
                 context,
@@ -105,6 +108,58 @@ class ModeBanner extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Compact TH | EN toggle. Persists via [localeProvider].
+class LanguageSwitch extends ConsumerWidget {
+  const LanguageSwitch({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(localeProvider).languageCode;
+    Widget option(String code, String label) {
+      final selected = current == code;
+      return Pressable(
+        key: Key('lang-$code'),
+        borderRadius: 999,
+        onTap: () => ref.read(localeProvider.notifier).set(code),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: motionCurve,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.ink : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            label,
+            style: monoStyle(
+              size: 12,
+              weight: 500,
+              color: selected ? AppColors.heroInk : AppColors.inkMuted,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Semantics(
+      label: context.l10n.languageLabel,
+      child: Container(
+        key: const Key('lang-switch'),
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [option('th', 'TH'), option('en', 'EN')],
+        ),
       ),
     );
   }
@@ -132,9 +187,16 @@ class RoleSwitchButton extends ConsumerWidget {
           children: [
             const BreathingDot(),
             const SizedBox(width: 4),
-            Text(
-              user?.role.labelTh ?? 'เลือกบทบาท',
-              style: Theme.of(context).textTheme.labelMedium,
+            // Longer English role names must not push the app bar past
+            // phone width.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 96),
+              child: Text(
+                user?.role.label(context.l10n) ?? context.l10n.chooseRole,
+                style: Theme.of(context).textTheme.labelMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             const SizedBox(width: 4),
             const Icon(Icons.unfold_more, size: 16, color: AppColors.inkMuted),
@@ -155,10 +217,13 @@ Future<void> showRoleSwitcher(BuildContext context, WidgetRef ref) async {
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         children: [
-          Text('สลับบทบาท', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            context.l10n.switchRoleTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 4),
           Text(
-            'สำหรับสาธิตเท่านั้น ไม่ใช่การยืนยันตัวตน และไม่ใช่สิทธิ์ของเซิร์ฟเวอร์',
+            context.l10n.switchRoleDisclaimer,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
@@ -191,11 +256,11 @@ Future<void> showRoleSwitcher(BuildContext context, WidgetRef ref) async {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              u.role.labelTh,
+                              u.role.label(context.l10n),
                               style: Theme.of(context).textTheme.titleSmall,
                             ),
                             Text(
-                              '${u.name} • ${u.subtitle ?? ''}',
+                              '${u.name} • ${personaSubtitle(context.l10n, u.role)}',
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ],
@@ -525,9 +590,9 @@ class PermissionDeniedView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => EmptyState(
     scope == null
-        ? 'คุณไม่มีสิทธิ์ดูข้อมูลส่วนนี้'
-        : 'ผู้ป่วยยังไม่ได้แบ่งปัน "${scope!.labelTh}" กับคุณ\n'
-              'สิทธิ์ไม่ได้ถูกส่งต่อโดยอัตโนมัติ ผู้ป่วยต้องเลือกแบ่งปันเอง',
+        ? context.l10n.permissionDeniedGeneric
+        : '${context.l10n.permissionDeniedScope(scope!.label(context.l10n))}\n'
+              '${context.l10n.permissionNotInherited}',
     icon: Icons.lock_outline,
   );
 }
@@ -579,7 +644,7 @@ class ErrorPanel extends ConsumerWidget {
               const Icon(Icons.cloud_off, color: AppColors.danger, size: 20),
               const SizedBox(width: 8),
               Text(
-                'โหลดข้อมูลไม่สำเร็จ',
+                context.l10n.loadFailed,
                 style: Theme.of(
                   context,
                 ).textTheme.titleSmall?.copyWith(color: AppColors.danger),
@@ -596,13 +661,13 @@ class ErrorPanel extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: () => ref.read(refreshProvider.notifier).bump(),
                 icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('ลองใหม่'),
+                label: Text(context.l10n.retry),
               ),
               if (remote)
                 FilledButton(
                   onPressed: () =>
                       ref.read(apiModeProvider.notifier).set(ApiMode.mock),
-                  child: const Text('สลับไปใช้ข้อมูล DEMO (mock)'),
+                  child: Text(context.l10n.switchToMock),
                 ),
             ],
           ),
@@ -621,6 +686,7 @@ Future<T?> runMutation<T>(
   String? success,
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final l = context.l10n;
   try {
     final result = await action(ref.read(reposProvider));
     ref.read(refreshProvider.notifier).bump();
@@ -630,14 +696,12 @@ Future<T?> runMutation<T>(
     return result;
   } on PermissionDeniedException catch (e) {
     messenger?.showSnackBar(
-      SnackBar(content: Text('ไม่มีสิทธิ์: ${e.scope?.labelTh ?? 'บทบาทนี้'}')),
+      SnackBar(content: Text(l.noPermission(e.scope?.label(l) ?? l.thisRole))),
     );
   } on ApiException catch (e) {
-    messenger?.showSnackBar(
-      SnackBar(content: Text('บันทึกไม่สำเร็จ: ${e.message}')),
-    );
+    messenger?.showSnackBar(SnackBar(content: Text(l.saveFailed(e.message))));
   } catch (e) {
-    messenger?.showSnackBar(SnackBar(content: Text('บันทึกไม่สำเร็จ: $e')));
+    messenger?.showSnackBar(SnackBar(content: Text(l.saveFailed('$e'))));
   }
   return null;
 }
@@ -646,7 +710,7 @@ Future<bool> confirmDialog(
   BuildContext context, {
   required String title,
   required String body,
-  String confirm = 'ยืนยัน',
+  String? confirm,
 }) async {
   final ok = await showDialog<bool>(
     context: context,
@@ -656,12 +720,12 @@ Future<bool> confirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('ยกเลิก'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           key: const Key('confirm-dialog-ok'),
           onPressed: () => Navigator.pop(context, true),
-          child: Text(confirm),
+          child: Text(confirm ?? context.l10n.confirm),
         ),
       ],
     ),
@@ -676,13 +740,11 @@ Future<void> showNotConnected(BuildContext context, String what) =>
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Demo only / Not connected'),
-        content: Text(
-          '$what ยังไม่ได้เชื่อมต่อในต้นแบบนี้ ไม่มีการส่งข้อมูลไปที่ใด',
-        ),
+        content: Text(context.l10n.notConnectedBody(what)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('เข้าใจแล้ว'),
+            child: Text(context.l10n.understood),
           ),
         ],
       ),
@@ -737,10 +799,10 @@ class RangeSelector extends StatelessWidget {
     alignment: Alignment.centerLeft,
     child: SegmentedButton<int>(
       showSelectedIcon: false,
-      segments: const [
-        ButtonSegment(value: 7, label: Text('7 วัน')),
-        ButtonSegment(value: 30, label: Text('30 วัน')),
-        ButtonSegment(value: 90, label: Text('90 วัน')),
+      segments: [
+        ButtonSegment(value: 7, label: Text(context.l10n.daysN('7'))),
+        ButtonSegment(value: 30, label: Text(context.l10n.daysN('30'))),
+        ButtonSegment(value: 90, label: Text(context.l10n.daysN('90'))),
       ],
       selected: {days},
       onSelectionChanged: (s) => onChanged(s.first),

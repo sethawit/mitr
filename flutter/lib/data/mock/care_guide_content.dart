@@ -1,106 +1,86 @@
+import '../../l10n/l10n.dart';
 import '../models/care.dart';
 
-const _demoSource =
-    'เนื้อหาตัวอย่างเพื่อการสาธิต (DEMO) — ยังไม่ผ่านการตรวจทานโดยทีมแพทย์ ห้ามใช้แทนคำแนะนำเฉพาะบุคคล';
-
-/// Curated local sample content. Education, not individualized advice.
-const careGuideArticles = [
-  CareGuideArticle(
-    id: 'cg-after-chemo',
-    title: 'การดูแลตัวเองหลังได้รับเคมีบำบัด',
-    category: 'หลังการรักษา',
-    keywords: ['เคมี', 'หลังให้ยา', 'คีโม', 'ดูแลตัวเอง', 'chemo'],
-    body:
-        'พักผ่อนให้เพียงพอ ล้างมือบ่อย ๆ หลีกเลี่ยงคนที่ป่วยเป็นหวัด '
-        'จดบันทึกอาการทุกวัน และนำบันทึกไปคุยกับทีมรักษาในวันนัด',
-    source: _demoSource,
-  ),
-  CareGuideArticle(
-    id: 'cg-hydration',
-    title: 'การดื่มน้ำให้เพียงพอ',
-    category: 'การกินอยู่',
-    keywords: ['น้ำ', 'ดื่มน้ำ', 'ขาดน้ำ', 'ท้องเสีย', 'ปัสสาวะ'],
-    body:
-        'จิบน้ำบ่อย ๆ ตลอดวัน สังเกตสีปัสสาวะ หากท้องเสียหรืออาเจียนมากจนดื่มน้ำไม่ได้ '
-        'ให้ติดต่อทีมรักษา',
-    source: _demoSource,
-  ),
-  CareGuideArticle(
-    id: 'cg-mouth',
-    title: 'การดูแลช่องปาก',
-    category: 'การดูแลร่างกาย',
-    keywords: ['ปาก', 'แผลในปาก', 'ช่องปาก', 'กลืน', 'ฟัน'],
-    body:
-        'ใช้แปรงขนนุ่ม บ้วนปากด้วยน้ำเกลืออ่อน ๆ หลังอาหาร หลีกเลี่ยงอาหารเผ็ดจัดหรือร้อนจัด '
-        'หากเจ็บจนกินไม่ได้ให้แจ้งทีมรักษา',
-    source: _demoSource,
-  ),
-  CareGuideArticle(
-    id: 'cg-fatigue',
-    title: 'รับมือกับความอ่อนเพลีย',
-    category: 'อาการ',
-    keywords: ['เพลีย', 'เหนื่อย', 'อ่อนเพลีย', 'ไม่มีแรง', 'นอน'],
-    body:
-        'แบ่งกิจกรรมเป็นช่วงสั้น ๆ พักระหว่างวัน ขยับร่างกายเบา ๆ ตามที่ทำได้ '
-        'และให้ครอบครัวช่วยงานบ้านที่หนัก',
-    source: _demoSource,
-  ),
-  CareGuideArticle(
-    id: 'cg-fever',
-    title: 'ไข้และอาการที่ต้องรีบติดต่อทีมรักษา',
-    category: 'อาการเร่งด่วน',
-    keywords: ['ไข้', 'หนาวสั่น', 'ตัวร้อน', 'ฉุกเฉิน', 'หายใจ', 'เลือดออก'],
-    body:
-        'หากมีไข้ตั้งแต่ 38°C ขึ้นไประหว่างได้รับเคมีบำบัด ให้ติดต่อทีมรักษาทันที '
-        'หากหายใจลำบากรุนแรง เจ็บหน้าอก หรือหมดสติ ให้โทร 1669',
-    source: _demoSource,
-  ),
-  CareGuideArticle(
-    id: 'cg-caregiver',
-    title: 'ดูแลผู้ดูแล: อย่าลืมดูแลใจตัวเอง',
-    category: 'สำหรับผู้ดูแล',
-    audience: 'caregiver',
-    keywords: ['ผู้ดูแล', 'เครียด', 'เหนื่อยใจ', 'ครอบครัว'],
-    body:
-        'แบ่งหน้าที่กับคนในครอบครัว พักผ่อนเป็นระยะ และขอความช่วยเหลือจากทีมประคับประคองได้',
-    source: _demoSource,
-  ),
-  CareGuideArticle(
-    id: 'cg-palliative',
-    title: 'การดูแลแบบประคับประคองคืออะไร',
-    category: 'การดูแลประคับประคอง',
-    keywords: ['ประคับประคอง', 'palliative', 'ระยะท้าย', 'คุณภาพชีวิต'],
-    body:
-        'เป็นการดูแลที่มุ่งให้ผู้ป่วยสุขสบาย ลดความทุกข์ทรมาน และเคารพความประสงค์ '
-        'ทำควบคู่กับการรักษามะเร็งได้ ไม่จำเป็นต้องเป็นระยะสุดท้ายเท่านั้น',
-    source: _demoSource,
-  ),
-  CareGuideArticle(
-    id: 'cg-living-will',
-    title: 'Living Will กับ พินัยกรรม ต่างกันอย่างไร',
-    category: 'ความประสงค์',
-    keywords: [
-      'living will',
-      'พินัยกรรม',
-      'หนังสือแสดงเจตนา',
-      'มรดก',
-      'มาตรา 12',
-    ],
-    body:
-        'Living Will (หนังสือแสดงเจตนาไม่ประสงค์จะรับบริการสาธารณสุข) เกี่ยวกับการรักษาพยาบาล '
-        'ส่วนพินัยกรรม (Last Will) เกี่ยวกับทรัพย์สินและมรดก เป็นเอกสารคนละประเภท '
-        'บันทึกความประสงค์ในแอปนี้ยังไม่ใช่เอกสารทางกฎหมาย',
-    source: _demoSource,
-    link: 'https://e-livingwill.nationalhealth.or.th/',
-  ),
-  CareGuideArticle(
-    id: 'cg-insurance-funeral',
-    title: 'พื้นฐานเรื่องประกันและการเตรียมงานศพ',
-    category: 'ครอบครัว',
-    keywords: ['ประกัน', 'เคลม', 'งานศพ', 'ผู้รับผลประโยชน์', 'ฌาปนกิจ'],
-    body:
-        'รวบรวมรายชื่อกรมธรรม์และผู้ติดต่อไว้ล่วงหน้า สอบถามเอกสารที่ต้องใช้จากบริษัทประกันโดยตรง '
-        'ความประสงค์งานศพในแอปเป็นเพียงความต้องการ ไม่ใช่สัญญาหรือการจอง',
-    source: _demoSource,
-  ),
-];
+/// Curated local sample content. All text lives in `lib/l10n/app_*.arb`
+/// (`guide*` keys); ids are stable across languages. Education, not
+/// individualized advice.
+List<CareGuideArticle> careGuideArticles(String lang) {
+  final l = l10nFor(lang);
+  List<String> kw(String csv) => csv.split(',').map((k) => k.trim()).toList();
+  return [
+    CareGuideArticle(
+      id: 'cg-after-chemo',
+      title: l.guideAfterChemoTitle,
+      category: l.guideAfterChemoCategory,
+      keywords: kw(l.guideAfterChemoKeywords),
+      body: l.guideAfterChemoBody,
+      source: l.guideSource,
+    ),
+    CareGuideArticle(
+      id: 'cg-hydration',
+      title: l.guideHydrationTitle,
+      category: l.guideHydrationCategory,
+      keywords: kw(l.guideHydrationKeywords),
+      body: l.guideHydrationBody,
+      source: l.guideSource,
+    ),
+    CareGuideArticle(
+      id: 'cg-mouth',
+      title: l.guideMouthTitle,
+      category: l.guideMouthCategory,
+      keywords: kw(l.guideMouthKeywords),
+      body: l.guideMouthBody,
+      source: l.guideSource,
+    ),
+    CareGuideArticle(
+      id: 'cg-fatigue',
+      title: l.guideFatigueTitle,
+      category: l.guideFatigueCategory,
+      keywords: kw(l.guideFatigueKeywords),
+      body: l.guideFatigueBody,
+      source: l.guideSource,
+    ),
+    CareGuideArticle(
+      id: 'cg-fever',
+      title: l.guideFeverTitle,
+      category: l.guideFeverCategory,
+      keywords: kw(l.guideFeverKeywords),
+      body: l.guideFeverBody,
+      source: l.guideSource,
+    ),
+    CareGuideArticle(
+      id: 'cg-caregiver',
+      title: l.guideCaregiverTitle,
+      category: l.guideCaregiverCategory,
+      keywords: kw(l.guideCaregiverKeywords),
+      body: l.guideCaregiverBody,
+      source: l.guideSource,
+      audience: 'caregiver',
+    ),
+    CareGuideArticle(
+      id: 'cg-palliative',
+      title: l.guidePalliativeTitle,
+      category: l.guidePalliativeCategory,
+      keywords: kw(l.guidePalliativeKeywords),
+      body: l.guidePalliativeBody,
+      source: l.guideSource,
+    ),
+    CareGuideArticle(
+      id: 'cg-living-will',
+      title: l.guideLivingWillTitle,
+      category: l.guideLivingWillCategory,
+      keywords: kw(l.guideLivingWillKeywords),
+      body: l.guideLivingWillBody,
+      source: l.guideSource,
+      link: 'https://e-livingwill.nationalhealth.or.th/',
+    ),
+    CareGuideArticle(
+      id: 'cg-insurance-funeral',
+      title: l.guideInsuranceFuneralTitle,
+      category: l.guideInsuranceFuneralCategory,
+      keywords: kw(l.guideInsuranceFuneralKeywords),
+      body: l.guideInsuranceFuneralBody,
+      source: l.guideSource,
+    ),
+  ];
+}

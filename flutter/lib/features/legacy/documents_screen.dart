@@ -7,44 +7,38 @@ import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/people.dart';
 import '../../data/models/wishes.dart';
-
-const fileStatusLabels = {
-  'reference_only': 'ข้อมูลอ้างอิงเท่านั้น',
-  'mock_attachment': 'ไฟล์จำลอง (DEMO)',
-};
+import '../../l10n/l10n.dart';
 
 class DocumentsScreen extends ConsumerWidget {
   const DocumentsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final user = ref.watch(currentUserProvider);
     final pid = user.patientId!;
     final docs = ref.watch(documentsProvider(pid));
     final isPatient = user.role == UserRole.patient;
 
     return DemoScaffold(
-      title: 'คลังเอกสาร',
+      title: tr.documentsTitle,
       floatingActionButton: isPatient
           ? FloatingActionButton.extended(
               key: const Key('add-document'),
               onPressed: () => showAddDocumentSheet(context, ref, pid),
               icon: const Icon(Icons.add),
-              label: const Text('เพิ่มข้อมูลเอกสาร'),
+              label: Text(tr.addDocument),
             )
           : null,
       children: [
         InfoBanner(
-          isPatient
-              ? 'บันทึกเฉพาะข้อมูลอ้างอิง (metadata) การอัปโหลดไฟล์จริงต้องรอระบบหลังบ้าน '
-                    'กรุณาอย่าใส่เอกสารจริงในต้นแบบนี้'
-              : 'แสดงเฉพาะเอกสารในหมวดที่ผู้ป่วยแบ่งปันกับคุณ',
+          isPatient ? tr.documentsPatientBanner : tr.documentsSharedBanner,
         ),
         AsyncBody(
           value: docs,
           builder: (list) => list.isEmpty
-              ? const EmptyState(
-                  'ยังไม่มีเอกสารที่คุณเข้าถึงได้',
+              ? EmptyState(
+                  tr.noAccessibleDocuments,
                   icon: Icons.folder_off_outlined,
                 )
               : Column(
@@ -56,14 +50,17 @@ class DocumentsScreen extends ConsumerWidget {
                           title: Text(d.title),
                           subtitle: Text(
                             [
-                              d.type.labelTh,
-                              'สถานะไฟล์: ${fileStatusLabels[d.fileStatus] ?? d.fileStatus}',
-                              'หมวดสิทธิ์: ${d.type.scope.labelTh}',
+                              d.type.label(tr),
+                              tr.fileStatusValue(
+                                fileStatusLabel(tr, d.fileStatus),
+                              ),
+                              tr.accessCategoryValue(d.type.scope.label(tr)),
                               if (d.reference != null)
-                                'อ้างอิง: ${d.reference}',
-                              if (d.contact != null) 'ผู้ติดต่อ: ${d.contact}',
+                                tr.referenceValue(d.reference!),
+                              if (d.contact != null)
+                                tr.contactValue(d.contact!),
                               if (d.note != null) d.note!,
-                              'อัปเดต ${fmtDate(d.updatedAt)}',
+                              tr.updatedAt(fmtDate(d.updatedAt)),
                             ].join('\n'),
                           ),
                           isThreeLine: true,
@@ -83,6 +80,7 @@ Future<void> showAddDocumentSheet(
   String pid, {
   DocumentType? fixedType,
 }) async {
+  final tr = context.l10n;
   final title = TextEditingController();
   final reference = TextEditingController();
   final contact = TextEditingController();
@@ -106,7 +104,7 @@ Future<void> showAddDocumentSheet(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'เพิ่มข้อมูลเอกสาร (DEMO)',
+                tr.addDocumentDemo,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 12),
@@ -114,10 +112,10 @@ Future<void> showAddDocumentSheet(
                 DropdownButtonFormField<DocumentType>(
                   isExpanded: true,
                   initialValue: type,
-                  decoration: const InputDecoration(labelText: 'ประเภท'),
+                  decoration: InputDecoration(labelText: tr.type),
                   items: [
                     for (final t in DocumentType.values)
-                      DropdownMenuItem(value: t, child: Text(t.labelTh)),
+                      DropdownMenuItem(value: t, child: Text(t.label(tr))),
                   ],
                   onChanged: (v) => setState(() => type = v ?? type),
                 ),
@@ -125,38 +123,38 @@ Future<void> showAddDocumentSheet(
               TextField(
                 key: const Key('doc-title'),
                 controller: title,
-                decoration: const InputDecoration(labelText: 'ชื่อเอกสาร'),
+                decoration: InputDecoration(labelText: tr.docTitle),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: reference,
-                decoration: const InputDecoration(
-                  labelText: 'อ้างอิง / ที่เก็บ',
-                  hintText: 'เช่น เก็บที่สำนักงานทนาย (DEMO)',
+                decoration: InputDecoration(
+                  labelText: tr.referenceLocation,
+                  hintText: tr.referenceLocationHint,
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: contact,
-                decoration: const InputDecoration(
-                  labelText: 'ผู้ติดต่อที่เกี่ยวข้อง (ไม่บังคับ)',
+                decoration: InputDecoration(
+                  labelText: tr.relatedContactOptional,
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: note,
-                decoration: const InputDecoration(labelText: 'หมายเหตุ'),
+                decoration: InputDecoration(labelText: tr.remark),
               ),
               const SizedBox(height: 8),
               Text(
-                'ผู้ที่เห็นได้: ผู้ที่คุณแบ่งปันหมวด "${type.scope.labelTh}"',
+                tr.whoCanSeeCategory(type.scope.label(tr)),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
               FilledButton(
                 key: const Key('doc-save'),
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('บันทึกข้อมูลอ้างอิง'),
+                child: Text(tr.saveReference),
               ),
             ],
           ),
@@ -183,7 +181,7 @@ Future<void> showAddDocumentSheet(
           updatedAt: DateTime.now(),
         ),
       ),
-      success: 'บันทึกข้อมูลอ้างอิงแล้ว (ไม่มีการอัปโหลดไฟล์)',
+      success: tr.referenceSaved,
     );
   }
   for (final c in [title, reference, contact, note]) {

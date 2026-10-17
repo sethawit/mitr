@@ -7,21 +7,24 @@ import '../../core/format.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/motion.dart';
+import '../../data/mock/seed.dart';
 import '../../data/models/people.dart';
 import '../../theme/app_theme.dart';
 import 'wishes_progress.dart';
+import '../../l10n/l10n.dart';
 
 class WishesHubScreen extends ConsumerWidget {
   const WishesHubScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final wish = ref.watch(wishProvider(pid));
     final lw = ref.watch(livingWillProvider(pid));
     final funeral = ref.watch(funeralProvider(pid));
     final access = ref.watch(accessProvider(pid));
-    final steps = wishesSteps(ref, pid);
+    final steps = wishesSteps(ref, pid, tr);
     final t = Theme.of(context).textTheme;
     void go(String path) => context.go('/patient/wishes/$path');
 
@@ -30,16 +33,15 @@ class WishesHubScreen extends ConsumerWidget {
       tall: true,
       tinted: true,
       icon: Icons.chat_bubble_outline,
-      eyebrow: 'เริ่มที่นี่',
-      title: 'สิ่งที่สำคัญกับฉัน',
-      body:
-          'ตอบคำถามสั้น ๆ 5 ข้อด้วยการพิมพ์ แล้วตรวจทานสรุปภาษาง่ายก่อนยืนยัน',
+      eyebrow: tr.wishesStartHere,
+      title: tr.stepValues,
+      body: tr.wishesValuesBody,
       status: AsyncBody(
         value: wish,
         builder: (w) => StatusChip(
           w == null
-              ? 'ยังไม่เริ่ม'
-              : '${w.isConfirmed ? 'ยืนยันแล้ว' : 'ฉบับร่าง'} · v${w.version} · ${fmtDate(w.updatedAt)}',
+              ? tr.statusNotStarted
+              : '${w.isConfirmed ? tr.statusConfirmed : tr.statusDraft} · v${w.version} · ${fmtDate(w.updatedAt)}',
           color: w?.isConfirmed ?? false
               ? AppColors.accent
               : AppColors.inkMuted,
@@ -51,24 +53,24 @@ class WishesHubScreen extends ConsumerWidget {
       tileKey: 'living-will',
       icon: Icons.description_outlined,
       title: 'Living Will',
-      body: 'ความรู้ สถานะ และลิงก์ e-Living Will ทางการ',
+      body: tr.wishesLivingWillBody,
       status: AsyncBody(
         value: lw,
-        builder: (l) => StatusChip(l.status.labelTh),
+        builder: (l) => StatusChip(l.status.label(tr)),
       ),
       onTap: () => go('living-will'),
     );
     final funeralTile = _Tile(
       tileKey: 'funeral',
       icon: Icons.local_florist_outlined,
-      title: 'ความประสงค์งานศพ',
-      body: 'รูปแบบพิธี สถานที่ งบประมาณ ผู้ติดต่อ',
+      title: tr.scopeFuneralWishes,
+      body: tr.wishesFuneralBody,
       status: AsyncBody(
         value: funeral,
         builder: (f) => StatusChip(
           f.isEmpty
-              ? 'ยังไม่เริ่ม'
-              : (f.status == 'confirmed' ? 'ยืนยันแล้ว' : 'ฉบับร่าง'),
+              ? tr.statusNotStarted
+              : (f.status == 'confirmed' ? tr.statusConfirmed : tr.statusDraft),
           color: f.status == 'confirmed' ? AppColors.accent : null,
         ),
       ),
@@ -89,12 +91,9 @@ class WishesHubScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('ผู้ติดต่อที่ไว้ใจและการแบ่งปัน', style: t.titleSmall),
+                    Text(tr.contactsTitleLong, style: t.titleSmall),
                     const SizedBox(height: 2),
-                    Text(
-                      'เลือกว่าใครเห็นหมวดไหน ถอนได้ทุกเมื่อ',
-                      style: t.bodySmall,
-                    ),
+                    Text(tr.contactsSubtitle, style: t.bodySmall),
                   ],
                 ),
               ),
@@ -125,24 +124,24 @@ class WishesHubScreen extends ConsumerWidget {
           _RecordRow(
             'documents',
             Icons.folder_outlined,
-            'คลังเอกสาร',
-            'ข้อมูลอ้างอิงเอกสาร ไม่ใช่การอัปโหลดจริง',
+            tr.documentsTitle,
+            tr.documentsSubtitle,
             () => go('documents'),
           ),
           const Divider(indent: 18, endIndent: 18),
           _RecordRow(
             'insurance',
             Icons.shield_outlined,
-            'ประกัน',
-            'รายการกรมธรรม์และผู้ติดต่อ',
+            tr.scopeInsurance,
+            tr.insuranceSubtitle,
             () => go('insurance'),
           ),
           const Divider(indent: 18, endIndent: 18),
           _RecordRow(
             'last-will',
             Icons.gavel_outlined,
-            'พินัยกรรม / มรดก',
-            'แยกจาก Living Will — ที่เก็บและที่ปรึกษากฎหมาย',
+            tr.scopeLastWill,
+            tr.lastWillSubtitle,
             () => go('last-will'),
           ),
         ],
@@ -150,7 +149,7 @@ class WishesHubScreen extends ConsumerWidget {
     );
 
     return DemoScaffold(
-      title: 'ความประสงค์ของฉัน',
+      title: tr.myWishesTitle,
       maxWidth: 1040,
       children: [
         Column(
@@ -160,16 +159,13 @@ class WishesHubScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
-              child: Text(
-                'แม้วันที่พูดไม่ได้ ความประสงค์ของคุณจะไม่หายไป',
-                style: t.headlineSmall,
-              ),
+              child: Text(tr.promise, style: t.headlineSmall),
             ),
             const SizedBox(height: 8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: Text(
-                'ทุกส่วนเป็นทางเลือก ทำทีละน้อยได้ การบันทึกนี้คือการเก็บความต้องการ ไม่ได้หมายความว่าคุณกำลังจะจากไป',
+                tr.wishesHubBody,
                 style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
               ),
             ),
@@ -217,9 +213,9 @@ class WishesHubScreen extends ConsumerWidget {
           },
         ),
         sharing,
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 8),
-          child: Eyebrow('เอกสารสำหรับครอบครัว'),
+          child: Eyebrow(tr.familyRecordsEyebrow),
         ),
         records,
       ],
@@ -357,11 +353,12 @@ class _Initial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final shared = grant.scopes.isNotEmpty;
-    final name = grant.contactName.replaceFirst('คุณ', '');
+    final name = grant.contactName.replaceFirst(thaiHonorific, '');
     return Tooltip(
       message:
-          '${grant.contactName}: ${shared ? 'แบ่งปัน ${grant.scopes.length} หมวด' : 'ยังไม่แบ่งปัน'}',
+          '${grant.contactName}: ${shared ? tr.sharedNCategories('${grant.scopes.length}') : tr.accessNotShared}',
       child: Container(
         width: 30,
         height: 30,

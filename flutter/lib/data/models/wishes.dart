@@ -3,37 +3,15 @@ import 'people.dart';
 
 /// Guided prompts for the "What matters to me" conversation (text only).
 class WishPrompt {
-  const WishPrompt(this.key, this.question, this.hint);
+  const WishPrompt(this.key);
   final String key;
-  final String question;
-  final String hint;
 
   static const all = [
-    WishPrompt(
-      'matters_most',
-      'อะไรสำคัญที่สุดสำหรับคุณ? วันที่ดีของคุณเป็นอย่างไร?',
-      'เช่น ได้อยู่บ้านกับหลาน ได้กินข้าวกับครอบครัว',
-    ),
-    WishPrompt(
-      'comfort_beliefs',
-      'ความสบาย ความสัมพันธ์ ความเชื่อ หรือสิ่งที่ให้ความสำคัญมีอะไรบ้าง?',
-      'เช่น อยากให้พระมาเยี่ยม อยากฟังเพลงที่ชอบ ไม่อยากเจ็บปวด',
-    ),
-    WishPrompt(
-      'who_to_involve',
-      'อยากให้ทีมรักษาและครอบครัวติดต่อหรือปรึกษาใคร?',
-      'เช่น ลูกชาย (คุณวิทยา) เป็นผู้ตัดสินใจแทนเมื่อฉันพูดไม่ได้',
-    ),
-    WishPrompt(
-      'questions_for_doctor',
-      'มีคำถามหรือความกังวลที่อยากคุยกับแพทย์ไหม?',
-      'เช่น การรักษาต่อไปจะเป็นอย่างไร ถ้าไม่รักษาต่อจะเกิดอะไรขึ้น',
-    ),
-    WishPrompt(
-      'if_cannot_communicate',
-      'ถ้าวันหนึ่งคุณสื่อสารไม่ได้ อยากให้บันทึกความประสงค์อะไรไว้?',
-      'เช่น ไม่ต้องการใส่ท่อช่วยหายใจ อยากเสียชีวิตอย่างสงบที่บ้าน',
-    ),
+    WishPrompt('matters_most'),
+    WishPrompt('comfort_beliefs'),
+    WishPrompt('who_to_involve'),
+    WishPrompt('questions_for_doctor'),
+    WishPrompt('if_cannot_communicate'),
   ];
 }
 
@@ -101,17 +79,13 @@ class SummaryResult {
 }
 
 enum LivingWillStatus {
-  notStarted('not_started', 'ยังไม่เริ่ม'),
-  draft('draft', 'ร่างความประสงค์ไว้แล้ว'),
-  readyToDiscuss('ready_to_discuss', 'พร้อมปรึกษาแพทย์/ครอบครัว'),
-  formalDocumentRecorded(
-    'formal_document_recorded',
-    'บันทึกข้อมูลเอกสารทางการแล้ว',
-  );
+  notStarted('not_started'),
+  draft('draft'),
+  readyToDiscuss('ready_to_discuss'),
+  formalDocumentRecorded('formal_document_recorded');
 
-  const LivingWillStatus(this.code, this.labelTh);
+  const LivingWillStatus(this.code);
   final String code;
-  final String labelTh;
 
   static LivingWillStatus fromCode(String? c) =>
       values.firstWhere((v) => v.code == c, orElse: () => notStarted);
@@ -252,23 +226,14 @@ class FuneralPreference {
 }
 
 enum DocumentType {
-  livingWill(
-    'living_will',
-    'Living Will / หนังสือแสดงเจตนา',
-    ShareScope.careWishes,
-  ),
-  lastWill('last_will', 'พินัยกรรม (Last Will)', ShareScope.lastWill),
-  insurance('insurance', 'เอกสารประกัน', ShareScope.insurance),
-  identityChecklist(
-    'identity_checklist',
-    'รายการเอกสารประจำตัว',
-    ShareScope.documents,
-  ),
-  other('other', 'อื่น ๆ', ShareScope.documents);
+  livingWill('living_will', ShareScope.careWishes),
+  lastWill('last_will', ShareScope.lastWill),
+  insurance('insurance', ShareScope.insurance),
+  identityChecklist('identity_checklist', ShareScope.documents),
+  other('other', ShareScope.documents);
 
-  const DocumentType(this.code, this.labelTh, this.scope);
+  const DocumentType(this.code, this.scope);
   final String code;
-  final String labelTh;
 
   /// Sharing category that governs who may see this document.
   final ShareScope scope;
@@ -352,12 +317,6 @@ class InsuranceRecord {
 
   /// `not_started`, `gathering_documents`, `ready_to_contact_insurer`.
   final String claimStatus;
-
-  static const claimStatusLabels = {
-    'not_started': 'ยังไม่เริ่ม',
-    'gathering_documents': 'กำลังรวบรวมเอกสาร',
-    'ready_to_contact_insurer': 'พร้อมติดต่อบริษัทประกัน (นอกแอป)',
-  };
 
   InsuranceRecord copyWith({String? claimStatus}) => InsuranceRecord(
     id: id,

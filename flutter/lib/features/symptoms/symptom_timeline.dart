@@ -4,6 +4,7 @@ import '../../core/format.dart';
 import '../../data/models/care.dart';
 import '../../data/models/people.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Repeated-symptom tracker with a very simple trend indicator.
 class SymptomTrendSummary extends StatelessWidget {
@@ -13,6 +14,7 @@ class SymptomTrendSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     if (reports.isEmpty) return const SizedBox.shrink();
     final byType = <SymptomType, List<SymptomReport>>{};
     for (final r in reports) {
@@ -25,7 +27,7 @@ class SymptomTrendSummary extends StatelessWidget {
         for (final e in byType.entries)
           Chip(
             avatar: Icon(_trendIcon(e.value.first.trend), size: 18),
-            label: Text('${e.key.labelTh} ×${e.value.length}'),
+            label: Text('${e.key.label(tr)} ×${e.value.length}'),
           ),
       ],
     );
@@ -58,6 +60,7 @@ class SymptomTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final items = <(DateTime, Widget)>[
       for (final r in reports) (r.when, _reportTile(context, r)),
       for (final t in treatment)
@@ -68,27 +71,28 @@ class SymptomTimeline extends StatelessWidget {
             leading: const Icon(Icons.medication, color: AppColors.seed),
             title: Text(t.title),
             subtitle: Text(
-              '${treatmentTypeLabels[t.type] ?? t.type} • ${t.administeredAt != null ? 'ให้จริง ${fmtDate(t.administeredAt)}' : 'วางแผน ${fmtDate(t.plannedAt)}'}',
+              '${treatmentTypeLabel(tr, t.type)} • ${t.administeredAt != null ? tr.givenOn(fmtDate(t.administeredAt)) : tr.plannedDate(fmtDate(t.plannedAt))}',
             ),
           ),
         ),
     ]..sort((a, b) => b.$1.compareTo(a.$1));
     if (items.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(16),
-        child: Text('ไม่มีรายการในช่วงเวลานี้', textAlign: TextAlign.center),
+        child: Text(tr.nothingInRange, textAlign: TextAlign.center),
       );
     }
     return Column(children: [for (final i in items) i.$2]);
   }
 
   Widget _reportTile(BuildContext context, SymptomReport r) {
+    final tr = context.l10n;
     final caregiver = r.reporterRole == UserRole.caregiver;
     final sub = [
-      '${fmtDateTime(r.when)} • ${reporterSourceLabels[r.reporterSource]} (${r.reporterName})',
-      if (r.severity != null) 'ความรุนแรง: ${severityLabels[r.severity]}',
-      if (r.trend != null) 'แนวโน้ม: ${trendLabels[r.trend]}',
-      if (r.temperatureC != null) 'อุณหภูมิ ${r.temperatureC}°C',
+      '${fmtDateTime(r.when)} • ${reporterSourceLabel(tr, r.reporterSource)} (${r.reporterName})',
+      if (r.severity != null) tr.severityValue(severityLabel(tr, r.severity)),
+      if (r.trend != null) tr.trendValue(trendLabel(tr, r.trend)),
+      if (r.temperatureC != null) tr.temperatureValue('${r.temperatureC}'),
       '"${r.freeText}"',
     ].join('\n');
     final leading = Icon(
@@ -103,12 +107,12 @@ class SymptomTimeline extends StatelessWidget {
               value: selected.contains(r.id),
               onChanged: (_) => onToggle?.call(r.id),
               secondary: leading,
-              title: Text('${r.symptom.labelTh}  [${r.id}]'),
+              title: Text('${r.symptom.label(tr)}  [${r.id}]'),
               subtitle: Text(sub),
             )
           : ListTile(
               leading: leading,
-              title: Text(r.symptom.labelTh),
+              title: Text(r.symptom.label(tr)),
               subtitle: Text(sub),
               isThreeLine: true,
               trailing: r.needHelp

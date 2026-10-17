@@ -6,6 +6,7 @@ import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../symptoms/check_in_card.dart';
 import '../symptoms/symptom_form.dart';
+import '../../l10n/l10n.dart';
 
 /// Caregiver-authored observations. Stored with caregiver attribution and
 /// never overwrites patient notes.
@@ -14,17 +15,16 @@ class CaregiverReportScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final patient = ref.watch(patientProvider(pid));
     return DemoScaffold(
-      title: 'รายงานจากผู้ดูแล',
+      title: tr.caregiverReportTitle,
       children: [
-        const InfoBanner(
-          'รายงานของคุณจะถูกบันทึกแยกจากของผู้ป่วย และแสดงชื่อคุณเป็นผู้รายงาน',
-        ),
+        InfoBanner(tr.caregiverReportBanner),
         CheckInCard(patientId: pid),
         SectionCard(
-          title: 'รายงานอาการ / สิ่งที่สังเกตเห็น',
+          title: tr.caregiverReportSection,
           icon: Icons.edit_note,
           child: AsyncBody(
             value: patient,

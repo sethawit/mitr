@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/demo/demo_session.dart';
-import '../../core/demo/red_flag_rules.dart';
 import '../../core/widgets/common.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 class _Panel {
   const _Panel(this.icon, this.eyebrow, this.title, this.body, this.points);
@@ -16,35 +16,23 @@ class _Panel {
   final List<String> points;
 }
 
-const _panels = [
-  _Panel(
-    Icons.favorite_outline,
-    'สิ่งที่แอปช่วยได้',
-    'แม้วันที่พูดไม่ได้\nความประสงค์ของคุณจะไม่หายไป',
-    'บันทึกสิ่งที่สำคัญกับคุณ ให้ครอบครัวและทีมรักษาเข้าใจ — ทำเมื่อพร้อม แก้ไขได้เสมอ',
-    [
-      'สิ่งที่สำคัญกับฉัน และ Living Will',
-      'ความประสงค์งานศพ',
-      'รายงานอาการ และไทม์ไลน์การรักษา',
-    ],
-  ),
+List<_Panel> _panelsFor(AppLocalizations tr) => [
+  _Panel(Icons.favorite_outline, tr.onb1Eyebrow, tr.onb1Title, tr.onb1Body, [
+    tr.onb1Point1,
+    tr.onb1Point2,
+    tr.onb1Point3,
+  ]),
   _Panel(
     Icons.health_and_safety_outlined,
-    'คำแนะนำ ไม่ใช่ห้องฉุกเฉิน',
-    'ข้อมูลในแอปคือความรู้\nไม่ใช่การวินิจฉัย',
-    monitoringDisclaimer,
-    ['ฉุกเฉินโทร 1669', 'ไข้ ≥ 38°C ระหว่างเคมีบำบัด: ติดต่อทีมรักษาทันที'],
+    tr.onb2Eyebrow,
+    tr.onb2Title,
+    tr.monitoringDisclaimer,
+    [tr.onb2Point1, tr.onb2Point2],
   ),
-  _Panel(
-    Icons.lock_outline,
-    'ความเป็นส่วนตัว',
-    'คุณเลือกเองว่า\nใครเห็นอะไร',
-    'แบ่งปันทีละหมวด ถอนสิทธิ์ได้ทุกเมื่อ ผู้ดูแลไม่ได้รับสิทธิ์โดยอัตโนมัติ',
-    [
-      'ต้นแบบนี้ใช้ข้อมูลสมมติ (DEMO) เท่านั้น',
-      'กรุณาอย่ากรอกข้อมูลสุขภาพหรือเอกสารจริง',
-    ],
-  ),
+  _Panel(Icons.lock_outline, tr.onb3Eyebrow, tr.onb3Title, tr.onb3Body, [
+    tr.onb3Point1,
+    tr.onb3Point2,
+  ]),
 ];
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -55,6 +43,8 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  AppLocalizations get tr => context.l10n;
+
   final _controller = PageController();
   int _page = 0;
 
@@ -77,7 +67,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final last = _page == _panels.length - 1;
+    final tr = context.l10n;
+    final panels = _panelsFor(tr);
+    final last = _page == panels.length - 1;
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final t = Theme.of(context).textTheme;
 
@@ -85,7 +77,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       controller: _controller,
       onPageChanged: (i) => setState(() => _page = i),
       children: [
-        for (var i = 0; i < _panels.length; i++)
+        for (var i = 0; i < panels.length; i++)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(
@@ -96,27 +88,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               children: [
                 if (!wide) const SizedBox(height: 24),
                 IconTile(
-                  _panels[i].icon,
+                  panels[i].icon,
                   size: 52,
                   color: AppColors.accent,
                   background: AppColors.accentSoft,
                 ),
                 const SizedBox(height: 28),
-                Eyebrow(
-                  '${i + 1} / ${_panels.length}  ·  ${_panels[i].eyebrow}',
-                ),
+                Eyebrow('${i + 1} / ${panels.length}  ·  ${panels[i].eyebrow}'),
                 const SizedBox(height: 10),
-                Text(_panels[i].title, style: t.headlineMedium),
+                Text(panels[i].title, style: t.headlineMedium),
                 const SizedBox(height: 14),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 460),
                   child: Text(
-                    _panels[i].body,
+                    panels[i].body,
                     style: t.bodyLarge?.copyWith(color: AppColors.inkMuted),
                   ),
                 ),
                 const SizedBox(height: 22),
-                for (final p in _panels[i].points)
+                for (final p in panels[i].points)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Row(
@@ -145,7 +135,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
       child: Row(
         children: [
-          for (var i = 0; i < _panels.length; i++)
+          for (var i = 0; i < panels.length; i++)
             AnimatedContainer(
               duration: const Duration(milliseconds: 320),
               curve: motionCurve,
@@ -165,14 +155,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                TextButton(onPressed: _finish, child: const Text('ข้าม')),
+                TextButton(onPressed: _finish, child: Text(tr.skip)),
                 FilledButton(
                   key: const Key('onboarding-next'),
                   onPressed: last ? _finish : _next,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(last ? 'เริ่มใช้งาน' : 'ถัดไป'),
+                      Text(last ? tr.getStarted : tr.next),
                       const SizedBox(width: 6),
                       const Icon(Icons.arrow_forward, size: 18),
                     ],
@@ -187,27 +177,34 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: wide
-            ? Row(
-                children: [
-                  Expanded(
-                    flex: 5,
-                    child: Column(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: wide
+                  ? Row(
+                      children: [
+                        Expanded(
+                          flex: 5,
+                          child: Column(
+                            children: [
+                              Expanded(child: pager),
+                              controls,
+                            ],
+                          ),
+                        ),
+                        Expanded(flex: 4, child: _HeroPreview(page: _page)),
+                      ],
+                    )
+                  : Column(
                       children: [
                         Expanded(child: pager),
                         controls,
                       ],
                     ),
-                  ),
-                  Expanded(flex: 4, child: _HeroPreview(page: _page)),
-                ],
-              )
-            : Column(
-                children: [
-                  Expanded(child: pager),
-                  controls,
-                ],
-              ),
+            ),
+            const Positioned(top: 12, right: 16, child: LanguageSwitch()),
+          ],
+        ),
       ),
     );
   }
@@ -222,16 +219,21 @@ class _HeroPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final t = Theme.of(context).textTheme;
     final rows = [
       (
-        'สิ่งที่สำคัญกับฉัน',
-        'ยืนยันแล้ว • ฉบับที่ 2',
+        tr.stepValues,
+        '${tr.statusConfirmed} • ${tr.versionN('2')}',
         Icons.chat_bubble_outline,
       ),
-      ('Living Will', 'พร้อมปรึกษาแพทย์', Icons.description_outlined),
-      ('ความประสงค์งานศพ', 'ฉบับร่าง', Icons.local_florist_outlined),
-      ('แบ่งปันกับลูกชาย', '2 หมวด', Icons.people_alt_outlined),
+      ('Living Will', tr.previewReady, Icons.description_outlined),
+      (tr.scopeFuneralWishes, tr.statusDraft, Icons.local_florist_outlined),
+      (
+        tr.previewSharedWithSon,
+        tr.previewTwoCategories,
+        Icons.people_alt_outlined,
+      ),
     ];
     return Container(
       margin: const EdgeInsets.all(16),
@@ -244,10 +246,10 @@ class _HeroPreview extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Eyebrow('ตัวอย่าง (DEMO)', color: AppColors.heroMuted),
+          Eyebrow(tr.previewEyebrow, color: AppColors.heroMuted),
           const SizedBox(height: 12),
           Text(
-            'ความประสงค์ของฉัน',
+            tr.myWishesTitle,
             style: t.headlineSmall?.copyWith(color: AppColors.heroInk),
           ),
           const SizedBox(height: 28),

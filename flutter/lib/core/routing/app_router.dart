@@ -34,34 +34,62 @@ import '../../features/wishes/wishes_hub_screen.dart';
 import '../demo/demo_session.dart';
 import '../widgets/role_shell.dart';
 
-const _patientNav = [
-  ShellDestination('หน้าหลัก', Icons.home_outlined, '/patient/home'),
-  ShellDestination('ความประสงค์', Icons.favorite_outline, '/patient/wishes'),
-  ShellDestination('อาการ', Icons.monitor_heart_outlined, '/patient/symptoms'),
-  ShellDestination('การรักษา', Icons.medication_outlined, '/patient/treatment'),
-  ShellDestination('เพิ่มเติม', Icons.menu_book_outlined, '/patient/guide'),
+final _patientNav = [
+  ShellDestination((l) => l.navHome, Icons.home_outlined, '/patient/home'),
+  ShellDestination(
+    (l) => l.navWishes,
+    Icons.favorite_outline,
+    '/patient/wishes',
+  ),
+  ShellDestination(
+    (l) => l.navSymptoms,
+    Icons.monitor_heart_outlined,
+    '/patient/symptoms',
+  ),
+  ShellDestination(
+    (l) => l.navTreatment,
+    Icons.medication_outlined,
+    '/patient/treatment',
+  ),
+  ShellDestination(
+    (l) => l.navMore,
+    Icons.menu_book_outlined,
+    '/patient/guide',
+  ),
 ];
 
-const _caregiverNav = [
-  ShellDestination('วันนี้', Icons.today_outlined, '/caregiver/today'),
-  ShellDestination('รายงาน', Icons.edit_note, '/caregiver/report'),
+final _caregiverNav = [
+  ShellDestination((l) => l.navToday, Icons.today_outlined, '/caregiver/today'),
+  ShellDestination((l) => l.navReport, Icons.edit_note, '/caregiver/report'),
   ShellDestination(
-    'ความประสงค์',
+    (l) => l.navWishes,
     Icons.favorite_outline,
     '/caregiver/shared-wishes',
   ),
-  ShellDestination('งาน', Icons.checklist, '/caregiver/tasks'),
-  ShellDestination('คู่มือ', Icons.menu_book_outlined, '/caregiver/guide'),
+  ShellDestination((l) => l.navTasks, Icons.checklist, '/caregiver/tasks'),
+  ShellDestination(
+    (l) => l.navGuide,
+    Icons.menu_book_outlined,
+    '/caregiver/guide',
+  ),
 ];
 
-const _clinicNav = [
-  ShellDestination('ผู้ป่วย', Icons.people_outline, '/clinic/patients'),
+final _clinicNav = [
   ShellDestination(
-    'การแจ้งเตือน',
+    (l) => l.navPatients,
+    Icons.people_outline,
+    '/clinic/patients',
+  ),
+  ShellDestination(
+    (l) => l.navAlerts,
     Icons.notifications_outlined,
     '/clinic/alerts',
   ),
-  ShellDestination('บันทึกพยาบาล', Icons.description_outlined, '/clinic/notes'),
+  ShellDestination(
+    (l) => l.navNotes,
+    Icons.description_outlined,
+    '/clinic/notes',
+  ),
 ];
 
 UserRole? _roleForPath(String path) {

@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../l10n/l10n.dart';
 import '../config/app_config.dart';
 
 class ApiException implements Exception {
@@ -24,8 +25,12 @@ class ApiException implements Exception {
 /// Centralizes base URL, timeout, auth header and error conversion so
 /// repositories only deal with decoded JSON.
 class ApiClient {
-  ApiClient(this.config, {http.Client? httpClient, this.demoUserId})
-    : _http = httpClient ?? http.Client();
+  ApiClient(
+    this.config, {
+    http.Client? httpClient,
+    this.demoUserId,
+    this.languageCode = 'th',
+  }) : _http = httpClient ?? http.Client();
 
   final AppConfig config;
   final http.Client _http;
@@ -34,9 +39,13 @@ class ApiClient {
   /// treat it as an authorization decision.
   final String? demoUserId;
 
+  /// Sent as `Accept-Language` so FastAPI can localize labels/templates.
+  final String languageCode;
+
   Map<String, String> get _headers => {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
+    'Accept-Language': languageCode,
     if (config.devAuthToken != null)
       'Authorization': 'Bearer ${config.devAuthToken}',
     'X-Demo-User': ?demoUserId,
@@ -73,9 +82,9 @@ class ApiClient {
     try {
       response = await request().timeout(config.timeout);
     } on TimeoutException {
-      throw ApiException('เซิร์ฟเวอร์ไม่ตอบสนอง (timeout)');
+      throw ApiException(l10nFor(languageCode).apiTimeout);
     } catch (e) {
-      throw ApiException('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: $e');
+      throw ApiException(l10nFor(languageCode).apiUnreachable('$e'));
     }
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.body.isEmpty) return null;

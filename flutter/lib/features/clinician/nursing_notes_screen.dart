@@ -8,6 +8,7 @@ import '../../core/widgets/common.dart';
 import '../../data/mock/seed.dart';
 import '../../data/models/care.dart';
 import '../symptoms/symptom_timeline.dart';
+import '../../l10n/l10n.dart';
 
 /// Draft from selected reports -> edit short SOAP -> SIMULATED sign ->
 /// addendum. Not EHR attestation.
@@ -21,18 +22,21 @@ class NursingNotesScreen extends ConsumerStatefulWidget {
 }
 
 class _NursingNotesScreenState extends ConsumerState<NursingNotesScreen> {
+  AppLocalizations get tr => context.l10n;
+
   late String _pid = widget.patientId ?? DemoIds.patient;
   final _selected = <String>{};
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final me = ref.watch(currentUserProvider);
     final roster = ref.watch(rosterProvider);
     final reports = ref.watch(symptomsProvider((patientId: _pid, days: 30)));
     final notes = ref.watch(notesProvider(_pid));
 
     return DemoScaffold(
-      title: 'บันทึกพยาบาล',
+      title: tr.navNotes,
       maxWidth: 1000,
       children: [
         AsyncBody(
@@ -40,7 +44,7 @@ class _NursingNotesScreenState extends ConsumerState<NursingNotesScreen> {
           builder: (list) => DropdownButtonFormField<String>(
             isExpanded: true,
             initialValue: _pid,
-            decoration: const InputDecoration(labelText: 'ผู้ป่วย'),
+            decoration: InputDecoration(labelText: tr.rolePatient),
             items: [
               for (final r in list)
                 DropdownMenuItem(
@@ -55,14 +59,14 @@ class _NursingNotesScreenState extends ConsumerState<NursingNotesScreen> {
           ),
         ),
         SectionCard(
-          title: 'เลือกรายงานอาการเพื่อร่างบันทึก (30 วัน)',
+          title: tr.selectReportsForNote,
           icon: Icons.checklist,
           child: AsyncBody(
             value: reports,
             builder: (list) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (list.isEmpty) const Text('ไม่มีรายงานอาการ'),
+                if (list.isEmpty) Text(tr.noSymptomReports),
                 SymptomTimeline(
                   reports: list,
                   selectable: true,
@@ -86,12 +90,12 @@ class _NursingNotesScreenState extends ConsumerState<NursingNotesScreen> {
                               me.id,
                               _selected.toList(),
                             ),
-                            success: 'สร้างร่างบันทึกแล้ว',
+                            success: tr.noteDraftCreated,
                           );
                           if (mounted) setState(_selected.clear);
                         },
                   icon: const Icon(Icons.auto_fix_high),
-                  label: Text('ร่างบันทึกจาก ${_selected.length} รายงาน'),
+                  label: Text(tr.draftFromNReports('${_selected.length}')),
                 ),
               ],
             ),
@@ -100,7 +104,7 @@ class _NursingNotesScreenState extends ConsumerState<NursingNotesScreen> {
         AsyncBody(
           value: notes,
           builder: (list) => list.isEmpty
-              ? const EmptyState('ยังไม่มีบันทึกพยาบาลสำหรับผู้ป่วยนี้')
+              ? EmptyState(tr.noNotesForPatient)
               : Column(
                   children: [
                     for (final n in list)
@@ -126,6 +130,8 @@ class _NoteEditor extends ConsumerStatefulWidget {
 }
 
 class _NoteEditorState extends ConsumerState<_NoteEditor> {
+  AppLocalizations get tr => context.l10n;
+
   late final _s = TextEditingController(text: widget.note.subjective);
   late final _o = TextEditingController(text: widget.note.objective);
   late final _a = TextEditingController(text: widget.note.assessment);
@@ -150,11 +156,9 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
   Future<void> _sign() async {
     final ok = await confirmDialog(
       context,
-      title: 'ลงนามจำลอง (SIMULATED)?',
-      body:
-          'การลงนามนี้เป็นการจำลองเท่านั้น ไม่ใช่การรับรองใน EHR และไม่ส่งข้อมูลไป HIS\n'
-          'หลังลงนามจะแก้ไขไม่ได้ ต้องเพิ่ม addendum แทน',
-      confirm: 'ลงนามจำลอง',
+      title: tr.signConfirmTitle,
+      body: tr.signConfirmBody,
+      confirm: tr.signSimulated,
     );
     if (!ok || !mounted) return;
     final saved = await runMutation(
@@ -167,7 +171,7 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
         context,
         ref,
         (r) => r.clinic.signNote(saved.id),
-        success: 'ลงนามจำลองแล้ว',
+        success: tr.signedDone,
       );
     }
   }
@@ -191,33 +195,25 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.l10n;
     final n = widget.note;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: SectionCard(
-        title: 'บันทึก ${n.id}',
+        title: tr.noteTitle(n.id),
         icon: Icons.description_outlined,
         subtitle:
-            'แหล่งข้อมูล: ${n.sourceIds.join(', ')} • อัปเดต ${fmtDateTime(n.updatedAt)}',
+            '${tr.sources(n.sourceIds.join(', '))} • ${tr.updatedAt(fmtDateTime(n.updatedAt))}',
         trailing: StatusChip(
-          n.isSigned ? 'ลงนามจำลองแล้ว ${fmtDateTime(n.signedAt)}' : 'ฉบับร่าง',
+          n.isSigned ? tr.signedAt(fmtDateTime(n.signedAt)) : tr.statusDraft,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!n.isSigned)
-              const InfoBanner(
-                'ร่างนี้ดึงเฉพาะข้อความที่ผู้ป่วย/ผู้ดูแลรายงาน ระบบไม่สร้างผลตรวจร่างกายหรือการให้ยา '
-                'กรุณาตรวจทานและกรอกเอง',
-              ),
+            if (!n.isSigned) InfoBanner(tr.noteDraftNotice),
             const SizedBox(height: 8),
             _field('S — Subjective', _s, 's'),
-            _field(
-              'O — Objective',
-              _o,
-              'o',
-              hint: 'กรอกโดยพยาบาล — ระบบไม่สร้างผลตรวจ',
-            ),
+            _field('O — Objective', _o, 'o', hint: tr.objectiveHint),
             _field('A — Assessment', _a, 'a'),
             _field('P — Plan', _p, 'p'),
             if (!n.isSigned)
@@ -230,15 +226,15 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
                       context,
                       ref,
                       (r) => r.clinic.updateNote(_edited),
-                      success: 'บันทึกร่างแล้ว',
+                      success: tr.draftSaved2,
                     ),
-                    child: const Text('บันทึกร่าง'),
+                    child: Text(tr.saveDraftShort),
                   ),
                   FilledButton.icon(
                     key: Key('note-sign-${n.id}'),
                     onPressed: _sign,
                     icon: const Icon(Icons.draw_outlined),
-                    label: const Text('ลงนาม (จำลอง)'),
+                    label: Text(tr.signSimulatedButton),
                   ),
                 ],
               )
@@ -259,7 +255,7 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
               TextField(
                 key: Key('addendum-${n.id}'),
                 controller: _addendum,
-                decoration: const InputDecoration(labelText: 'เพิ่ม addendum'),
+                decoration: InputDecoration(labelText: tr.addAddendum),
               ),
               const SizedBox(height: 8),
               FilledButton.tonal(
@@ -270,10 +266,10 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
                     context,
                     ref,
                     (r) => r.clinic.addAddendum(n.id, _addendum.text.trim()),
-                    success: 'เพิ่ม addendum แล้ว',
+                    success: tr.addendumAdded,
                   );
                 },
-                child: const Text('บันทึก addendum'),
+                child: Text(tr.saveAddendum),
               ),
             ],
           ],
