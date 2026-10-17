@@ -10,6 +10,8 @@ Features that remain (team spec):
 - Patient tabs Home / Plan / Settings. Living Will info + official e-Living Will link. Funeral: area, nearest-first temple, coffin & body care, flowers, food with prices, total, replacement notice, payment via 2C2P (card or PromptPay). Documents: file upload and messages. Settings: sign out, language, family invitations. Plan review every 5 years.
 - Family app: only the funeral venue and the body-care company, plus a button to tell the team the patient has passed away.
 
+The Mitr team's admin console (requests, shops, chat) is a separate React + Vite site in `../web` (see `web/README.md`); the user approved React there. The Flutter app stays Flutter-only.
+
 Removed and not to be rebuilt: the DEMO role switcher, clinician/nurse, organizer console, demo admin screen, caregiver dashboards and tasks, care guide, wishes hub (values conversation, contacts and sharing scopes, insurance, last-will metadata), symptoms, treatment and every health-record feature. Payments are now in scope (through the backend and 2C2P only; the app never handles card numbers).
 
 ## 0. READ THIS FIRST — NON-NEGOTIABLE SCOPE

@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/* Mitr "Warm companionship" palette, mirrored from flutter/lib/theme/app_theme.dart. */
+@theme {
+  --color-teal: #2f665b;
+  --color-teal-dark: #24524a;
+  --color-ivory: #faf7f2;
+  --color-sunken: #f2eee6;
+  --color-sage: #dce8df;
+  --color-peach: #f2c6ae;
+  --color-peach-soft: #fbeadf;
+  --color-peach-ink: #9a5434;
+  --color-ink: #243b35;
+  --color-muted: #5e706a;
+  --color-faint: #97a49f;
+  --color-line: #e7e3da;
+  --color-danger: #a63d32;
+
+  --font-sans: 'Anuphan', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Anuphan', ui-monospace, monospace;
+}
+
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
