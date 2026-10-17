@@ -1,11 +1,11 @@
 {
-    "name": "mitr",
-    "short_name": "mitr",
+    "name": "Mitr",
+    "short_name": "Mitr",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FAF7F2",
+    "theme_color": "#2F665B",
+    "description": "Plan ahead with care: Living Will, funeral, belongings and messages for the people you love.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
