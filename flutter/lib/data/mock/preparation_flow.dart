@@ -2,9 +2,9 @@ import '../../l10n/l10n.dart';
 import '../models/preparation.dart';
 
 /// Local stand-in for the backend's adaptive "prepare for when I am gone"
-/// question set. FastAPI owns the real one; this mirrors its contract:
-/// answers in, next question or finished plan out. Text lives in the ARB
-/// files (`prep*` keys).
+/// question set. FastAPI owns the real one (RAG over approved content); this
+/// mirrors its contract: answers in, next question or finished plan out.
+/// Text lives in the ARB files (`q*`, `opt*`, `item*` keys).
 class _Node {
   const _Node(
     this.id,
@@ -12,7 +12,6 @@ class _Node {
     this.options, {
     this.exclusive = const {},
     this.optional = false,
-    this.next,
   });
 
   final String id;
@@ -20,94 +19,123 @@ class _Node {
   final List<String> options;
   final Set<String> exclusive;
   final bool optional;
-
-  /// Next question id given this node's answer; null ends the flow.
-  final String? Function(PrepAnswer answer)? next;
 }
 
-const _first = 'trusted_person';
+const _readiness = _Node('readiness', PrepAnswerType.single, [
+  'not_started',
+  'thought',
+  'started',
+  'mostly',
+]);
 
-final _nodes = {
-  for (final n in [
-    _Node('trusted_person', PrepAnswerType.single, [
-      'spouse',
-      'child',
-      'sibling',
-      'friend',
-      'unsure',
-    ], next: (_) => 'assets'),
-    _Node('assets', PrepAnswerType.single, [
-      'yes',
-      'no',
-      'unsure',
-    ], next: (a) => a.has('yes') ? 'will' : 'insurance'),
-    _Node('will', PrepAnswerType.single, [
-      'has_will',
-      'in_progress',
-      'no_will',
-    ], next: (_) => 'insurance'),
-    _Node(
-      'insurance',
-      PrepAnswerType.multi,
-      ['life', 'social_security', 'gov_pension', 'none'],
-      exclusive: {'none'},
-      next: (_) => 'care_wishes',
-    ),
-    _Node('care_wishes', PrepAnswerType.single, [
-      'recorded',
-      'want_to',
-      'not_now',
-    ], next: (_) => 'dependents'),
-    _Node(
-      'dependents',
-      PrepAnswerType.multi,
-      ['children', 'elders', 'pets', 'none'],
-      exclusive: {'none'},
-      next: (_) => 'digital',
-    ),
-    _Node('digital', PrepAnswerType.single, [
-      'yes',
-      'no',
-    ], next: (_) => 'religion'),
-    _Node('religion', PrepAnswerType.single, [
-      'buddhist',
-      'christian',
-      'muslim',
-      'other',
-      'none',
-    ], next: (_) => 'donation'),
-    _Node('donation', PrepAnswerType.single, [
-      'organ',
-      'body',
-      'no',
-      'unsure',
-    ], next: (_) => 'message'),
-    _Node('message', PrepAnswerType.text, const [], optional: true),
-  ])
-    n.id: n,
+const _topics = _Node(
+  'topics',
+  PrepAnswerType.multi,
+  [
+    'living_will',
+    'loved_one',
+    'assets',
+    'funeral',
+    'lawyer',
+    'house',
+    'message',
+    'digital',
+    'unsure',
+  ],
+  exclusive: {'unsure'},
+);
+
+/// One follow-up per topic, asked in priority order: Living Will and funeral
+/// first.
+const _followUps = <String, _Node>{
+  'living_will': _Node('lw_status', PrepAnswerType.single, [
+    'never_heard',
+    'not_made',
+    'made',
+  ]),
+  'funeral': _Node('religion', PrepAnswerType.single, [
+    'buddhist',
+    'christian',
+    'muslim',
+    'other',
+    'none',
+  ]),
+  'loved_one': _Node('loved_one', PrepAnswerType.single, [
+    'spouse',
+    'child',
+    'sibling',
+    'friend',
+    'other',
+  ]),
+  'assets': _Node('assets_kind', PrepAnswerType.multi, [
+    'property',
+    'bank',
+    'vehicle',
+    'investment',
+  ]),
+  'lawyer': _Node('will_status', PrepAnswerType.single, [
+    'has_will',
+    'need_lawyer',
+    'unsure',
+  ]),
+  'house': _Node('house_help', PrepAnswerType.multi, [
+    'cleaning',
+    'move_items',
+    'donate_items',
+  ]),
+  'digital': _Node('digital_kind', PrepAnswerType.multi, [
+    'social',
+    'email',
+    'banking',
+    'subscriptions',
+  ]),
+  'message': _Node('message_to', PrepAnswerType.text, [], optional: true),
 };
 
+/// "Not sure" still gets the two things that matter most.
+Set<String> _chosenTopics(PrepAnswer topics) => topics.has('unsure')
+    ? {'living_will', 'funeral'}
+    : topics.optionIds.toSet();
+
+/// The question path for the answers so far. Follow-ups depend on the topics
+/// answer, so the path grows once it is known.
+List<_Node> _path(Map<String, PrepAnswer> byId) {
+  final topics = byId['topics'];
+  if (topics == null || !_valid(_topics, topics)) return [_readiness, _topics];
+  final chosen = _chosenTopics(topics);
+  return [
+    _readiness,
+    _topics,
+    for (final e in _followUps.entries)
+      if (chosen.contains(e.key)) e.value,
+  ];
+}
+
 /// Replays [answers] along the question path. Answers off the path (left
-/// over from a branch the user changed) are dropped.
+/// over from topics the user unticked) are dropped.
 PrepStep preparationStep(List<PrepAnswer> answers, String lang) {
   final l = l10nFor(lang);
   final byId = {for (final a in answers) a.questionId: a};
+  final path = _path(byId);
   final kept = <PrepAnswer>[];
-  String? id = _first;
-  while (id != null) {
-    final node = _nodes[id]!;
-    final a = byId[id];
+  for (final node in path) {
+    final a = byId[node.id];
     if (a == null || !_valid(node, a)) {
       return PrepStep(
         answers: kept,
         question: _question(l, node),
-        progress: kept.length / (kept.length + _remaining(id)),
+        // Before topics are known, assume three follow-ups.
+        progress: kept.length / (kept.length < 2 ? 5 : path.length),
       );
     }
     kept.add(a);
-    id = node.next?.call(a);
   }
-  return PrepStep(answers: kept, progress: 1, plan: _plan(l, kept));
+  return PrepStep(
+    answers: kept,
+    progress: 1,
+    plan: _plan(l, kept),
+    summary: _summary(l, byId['readiness']!),
+  );
 }
 
 bool _valid(_Node n, PrepAnswer a) => switch (n.type) {
@@ -117,23 +145,6 @@ bool _valid(_Node n, PrepAnswer a) => switch (n.type) {
   PrepAnswerType.multi =>
     a.optionIds.isNotEmpty && a.optionIds.every(n.options.contains),
 };
-
-/// Questions left from [id] (inclusive) following each node's first option.
-int _remaining(String id) {
-  var count = 0;
-  String? cur = id;
-  while (cur != null) {
-    count++;
-    final n = _nodes[cur]!;
-    cur = n.next?.call(
-      PrepAnswer(
-        questionId: n.id,
-        optionIds: n.options.isEmpty ? const [] : [n.options.first],
-      ),
-    );
-  }
-  return count;
-}
 
 PrepQuestion _question(AppLocalizations l, _Node n) => PrepQuestion(
   id: n.id,
@@ -145,162 +156,130 @@ PrepQuestion _question(AppLocalizations l, _Node n) => PrepQuestion(
     for (final o in n.options)
       PrepOption(
         id: o,
-        label: _optionLabel(l, o),
+        label: _optionLabel(l, n.id, o),
         exclusive: n.exclusive.contains(o),
       ),
   ],
 );
 
 String _questionText(AppLocalizations l, String id) => switch (id) {
-  'trusted_person' => l.prepQTrustedPerson,
-  'assets' => l.prepQAssets,
-  'will' => l.prepQWill,
-  'insurance' => l.prepQInsurance,
-  'care_wishes' => l.prepQCareWishes,
-  'dependents' => l.prepQDependents,
-  'digital' => l.prepQDigital,
-  'religion' => l.prepQReligion,
-  'donation' => l.prepQDonation,
-  _ => l.prepQMessage,
+  'readiness' => l.qReadiness,
+  'topics' => l.qTopics,
+  'lw_status' => l.qLivingWill,
+  'religion' => l.qReligion,
+  'loved_one' => l.qLovedOne,
+  'assets_kind' => l.qAssets,
+  'will_status' => l.qWill,
+  'house_help' => l.qHouse,
+  'digital_kind' => l.qDigital,
+  _ => l.qMessage,
 };
 
 String? _questionHelp(AppLocalizations l, String id) => switch (id) {
-  'trusted_person' => l.prepHelpTrustedPerson,
-  'insurance' => l.prepHelpMulti,
-  'dependents' => l.prepHelpMulti,
-  'care_wishes' => l.prepHelpCareWishes,
-  'digital' => l.prepHelpDigital,
-  'message' => l.prepHelpMessage,
+  'readiness' => l.qReadinessHelp,
+  'topics' => l.qTopicsHelp,
+  'lw_status' => l.qLivingWillHelp,
+  'assets_kind' || 'house_help' || 'digital_kind' => l.qPickAny,
+  'message_to' => l.qMessageHelp,
   _ => null,
 };
 
-String _optionLabel(AppLocalizations l, String o) => switch (o) {
-  'spouse' => l.prepOptSpouse,
-  'child' => l.prepOptChild,
-  'sibling' => l.prepOptSibling,
-  'friend' => l.prepOptFriend,
-  'unsure' => l.prepOptUnsure,
-  'yes' => l.prepOptYes,
-  'no' => l.prepOptNo,
-  'has_will' => l.prepOptHasWill,
-  'in_progress' => l.prepOptInProgress,
-  'no_will' => l.prepOptNoWill,
-  'life' => l.prepOptLifeInsurance,
-  'social_security' => l.prepOptSocialSecurity,
-  'gov_pension' => l.prepOptGovPension,
-  'none' => l.prepOptNone,
-  'recorded' => l.prepOptRecorded,
-  'want_to' => l.prepOptWantTo,
-  'not_now' => l.prepOptNotNow,
-  'children' => l.prepOptChildren,
-  'elders' => l.prepOptElders,
-  'pets' => l.prepOptPets,
-  'buddhist' => l.prepOptBuddhist,
-  'christian' => l.prepOptChristian,
-  'muslim' => l.prepOptMuslim,
-  'other' => l.prepOptOther,
-  'organ' => l.prepOptOrgan,
-  'body' => l.prepOptBody,
+String _optionLabel(AppLocalizations l, String q, String o) => switch (o) {
+  'not_started' => l.optNotStarted,
+  'thought' => l.optThought,
+  'started' => l.optStarted,
+  'mostly' => l.optMostly,
+  'living_will' => l.optTopicLivingWill,
+  'loved_one' => l.optTopicLovedOne,
+  'assets' => l.optTopicAssets,
+  'funeral' => l.optTopicFuneral,
+  'lawyer' => l.optTopicLawyer,
+  'house' => l.optTopicHouse,
+  'message' => l.optTopicMessage,
+  'digital' => l.optTopicDigital,
+  'unsure' when q == 'topics' => l.optTopicUnsure,
+  'unsure' => l.optUnsure,
+  'never_heard' => l.optNeverHeard,
+  'not_made' => l.optNotMade,
+  'made' => l.optMade,
+  'buddhist' => l.optBuddhist,
+  'christian' => l.optChristian,
+  'muslim' => l.optMuslim,
+  'other' => l.optOther,
+  'none' => l.optNoReligion,
+  'spouse' => l.optSpouse,
+  'child' => l.optChild,
+  'sibling' => l.optSibling,
+  'friend' => l.optFriend,
+  'property' => l.optProperty,
+  'bank' => l.optBank,
+  'vehicle' => l.optVehicle,
+  'investment' => l.optInvestment,
+  'has_will' => l.optHasWill,
+  'need_lawyer' => l.optNeedLawyer,
+  'cleaning' => l.optCleaning,
+  'move_items' => l.optMoveItems,
+  'donate_items' => l.optDonateItems,
+  'social' => l.optSocial,
+  'email' => l.optEmail,
+  'banking' => l.optBanking,
+  'subscriptions' => l.optSubscriptions,
   _ => o,
 };
+
+String _summary(AppLocalizations l, PrepAnswer readiness) =>
+    switch (readiness.optionIds.single) {
+      'not_started' => l.summaryNotStarted,
+      'thought' => l.summaryThought,
+      'started' => l.summaryStarted,
+      _ => l.summaryMostly,
+    };
 
 List<PrepItem> _plan(AppLocalizations l, List<PrepAnswer> answers) {
   final a = {for (final x in answers) x.questionId: x};
   bool has(String q, String o) => a[q]?.has(o) ?? false;
+  final topics = _chosenTopics(a['topics']!);
   PrepItem item(String id, String title, String detail, [String? action]) =>
       PrepItem(id: id, title: title, detail: detail, action: action);
 
   return [
-    item('id_documents', l.prepItemIdDocs, l.prepItemIdDocsDetail, 'documents'),
-    has('trusted_person', 'unsure')
-        ? item(
-            'trusted_person',
-            l.prepItemChoosePerson,
-            l.prepItemChoosePersonDetail,
-            'contacts',
-          )
-        : item(
-            'trusted_person',
-            l.prepItemTellPerson,
-            l.prepItemTellPersonDetail,
-            'contacts',
-          ),
-    if (has('assets', 'unsure'))
-      item(
-        'assets',
-        l.prepItemListAssets,
-        l.prepItemListAssetsDetail,
-        'documents',
-      ),
-    if (has('will', 'has_will'))
-      item(
-        'will',
-        l.prepItemWillLocation,
-        l.prepItemWillLocationDetail,
-        'last_will',
-      )
-    else if (has('will', 'in_progress') || has('will', 'no_will'))
-      item('will', l.prepItemMakeWill, l.prepItemMakeWillDetail, 'last_will'),
-    if (has('insurance', 'life'))
-      item(
-        'insurance',
-        l.prepItemPolicies,
-        l.prepItemPoliciesDetail,
-        'insurance',
-      ),
-    if (has('insurance', 'social_security'))
-      item(
-        'social_security',
-        l.prepItemSocialSecurity,
-        l.prepItemSocialSecurityDetail,
-        'insurance',
-      ),
-    if (has('insurance', 'gov_pension'))
-      item('pension', l.prepItemPension, l.prepItemPensionDetail, 'documents'),
-    has('care_wishes', 'recorded')
+    has('lw_status', 'made')
         ? item(
             'living_will',
-            l.prepItemShareLivingWill,
-            l.prepItemShareLivingWillDetail,
+            l.itemShareLivingWill,
+            l.itemShareLivingWillDetail,
             'living_will',
           )
         : item(
             'living_will',
-            l.prepItemLivingWill,
-            l.prepItemLivingWillDetail,
+            l.itemLivingWill,
+            l.itemLivingWillDetail,
             'living_will',
           ),
-    if (has('dependents', 'children'))
-      item('guardian', l.prepItemGuardian, l.prepItemGuardianDetail),
-    if (has('dependents', 'elders'))
-      item('elders', l.prepItemElders, l.prepItemEldersDetail),
-    if (has('dependents', 'pets'))
-      item('pets', l.prepItemPets, l.prepItemPetsDetail),
-    if (has('digital', 'yes'))
-      item('digital', l.prepItemDigital, l.prepItemDigitalDetail, 'documents'),
     item(
       'funeral',
-      l.prepItemFuneral,
+      l.itemFuneral,
       has('religion', 'muslim')
-          ? l.prepItemFuneralMuslimDetail
-          : has('religion', 'buddhist')
-          ? l.prepItemFuneralBuddhistDetail
-          : l.prepItemFuneralDetail,
+          ? l.itemFuneralMuslimDetail
+          : has('religion', 'christian')
+          ? l.itemFuneralChristianDetail
+          : l.itemFuneralDetail,
       'funeral',
     ),
-    if (has('donation', 'organ'))
-      item('donation', l.prepItemOrgan, l.prepItemOrganDetail)
-    else if (has('donation', 'body'))
-      item('donation', l.prepItemBody, l.prepItemBodyDetail)
-    else if (has('donation', 'unsure'))
-      item('donation', l.prepItemDonationTalk, l.prepItemDonationTalkDetail),
-    (a['message']?.text?.trim().isNotEmpty ?? false)
-        ? item(
-            'message',
-            l.prepItemMessageSaved,
-            l.prepItemMessageSavedDetail,
-            'values',
-          )
-        : item('message', l.prepItemMessage, l.prepItemMessageDetail, 'values'),
+    if (topics.contains('loved_one'))
+      item('family', l.itemFamily, l.itemFamilyDetail, 'family'),
+    if (topics.contains('assets'))
+      item('assets', l.itemAssets, l.itemAssetsDetail, 'documents'),
+    if (topics.contains('lawyer'))
+      has('will_status', 'has_will')
+          ? item('will', l.itemKeepWill, l.itemKeepWillDetail, 'documents')
+          : item('will', l.itemLawyer, l.itemLawyerDetail, 'service:lawyer'),
+    if (topics.contains('house'))
+      item('house', l.itemHouse, l.itemHouseDetail, 'service:cleaning'),
+    if (topics.contains('digital'))
+      item('digital', l.itemDigital, l.itemDigitalDetail, 'documents'),
+    if (topics.contains('message'))
+      item('message', l.itemMessage, l.itemMessageDetail, 'message'),
+    item('id_documents', l.itemIdDocs, l.itemIdDocsDetail, 'documents'),
   ];
 }

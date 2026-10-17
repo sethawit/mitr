@@ -10,7 +10,12 @@ class AppConfig {
     required this.apiBaseUrl,
     this.devAuthToken,
     this.timeout = const Duration(seconds: 15),
+    this.livingWillUrl = defaultLivingWillUrl,
   });
+
+  /// Official Thai e-Living Will service (National Health Commission Office).
+  static const defaultLivingWillUrl =
+      'https://e-livingwill.nationalhealth.or.th/';
 
   final ApiMode apiMode;
   final String apiBaseUrl;
@@ -19,6 +24,7 @@ class AppConfig {
   /// Sent as `Authorization: Bearer <token>`. Never ship a real secret here.
   final String? devAuthToken;
   final Duration timeout;
+  final String livingWillUrl;
 
   factory AppConfig.fromEnvironment() {
     const mode = String.fromEnvironment('API_MODE', defaultValue: 'mock');
@@ -27,10 +33,15 @@ class AppConfig {
       defaultValue: 'http://localhost:8000',
     );
     const token = String.fromEnvironment('API_DEV_TOKEN');
+    const livingWill = String.fromEnvironment(
+      'LIVING_WILL_URL',
+      defaultValue: defaultLivingWillUrl,
+    );
     return AppConfig(
       apiMode: mode == 'remote' ? ApiMode.remote : ApiMode.mock,
       apiBaseUrl: baseUrl,
       devAuthToken: token.isEmpty ? null : token,
+      livingWillUrl: livingWill,
     );
   }
 
@@ -39,5 +50,6 @@ class AppConfig {
     apiBaseUrl: apiBaseUrl,
     devAuthToken: devAuthToken,
     timeout: timeout,
+    livingWillUrl: livingWillUrl,
   );
 }

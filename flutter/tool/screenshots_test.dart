@@ -12,12 +12,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mitr/app.dart';
-import 'package:mitr/core/demo/demo_session.dart';
 import 'package:mitr/core/providers.dart';
 import 'package:mitr/core/routing/app_router.dart';
+import 'package:mitr/core/session/session.dart';
 import 'package:mitr/data/mock/mock_repository.dart';
 import 'package:mitr/data/mock/seed.dart';
-import 'package:mitr/data/models/people.dart';
+import 'package:mitr/data/models/account.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> loadFont(String family, List<String> paths) async {
@@ -31,13 +31,18 @@ Future<void> loadFont(String family, List<String> paths) async {
 void main() {
   final out = Platform.environment['SHOT_DIR'] ?? 'build/shots';
   Directory(out).createSync(recursive: true);
+  // (account, path, name); null account = signed out.
   final shots = [
-    (UserRole.patient, '/onboarding', 'onboarding'),
-    (UserRole.patient, '/patient/home', 'home'),
-    (UserRole.patient, '/patient/wishes', 'wishes'),
-    (UserRole.patient, '/patient/prepare', 'prepare'),
-    (UserRole.patient, '/patient/wishes/contacts', 'contacts'),
-    (UserRole.caregiver, '/caregiver/today', 'caregiver'),
+    (null, '/welcome', 'welcome'),
+    (null, '/questions', 'questions'),
+    (null, '/signup', 'signup'),
+    (DemoIds.patientAccount, '/home', 'home'),
+    (DemoIds.patientAccount, '/plan', 'plan'),
+    (DemoIds.patientAccount, '/plan/living-will', 'living_will'),
+    (DemoIds.patientAccount, '/plan/funeral', 'funeral'),
+    (DemoIds.patientAccount, '/plan/documents', 'documents'),
+    (DemoIds.patientAccount, '/settings/family', 'family_manage'),
+    (DemoIds.familyAccount, '/family', 'family_home'),
   ];
   for (final size in const [Size(390, 844), Size(1366, 860)]) {
     testWidgets('shots ${size.width}', (tester) async {
@@ -52,14 +57,14 @@ void main() {
           const FakeAccessibilityFeatures(disableAnimations: true);
       tester.view.physicalSize = size * 2;
       tester.view.devicePixelRatio = 2;
-      SharedPreferences.setMockInitialValues({'mitr_onboarding_done': true});
+      SharedPreferences.setMockInitialValues({
+        'mitr_onboarding_draft':
+            '{"role":"patient","planReady":true,"answers":['
+            '{"questionId":"readiness","optionIds":["thought"]},'
+            '{"questionId":"topics","optionIds":["living_will","funeral","house"]}]}',
+      });
       final prefs = await SharedPreferences.getInstance();
       final store = MockStore.memory();
-      await MockRepository(store, latency: Duration.zero).updateAccess(
-        DemoIds.patient,
-        DemoIds.caregiver,
-        {ShareScope.careWishes},
-      );
       await tester.pumpWidget(
         ProviderScope(
           retry: (_, _) => null,
@@ -73,8 +78,17 @@ void main() {
       );
       await tester.pumpAndSettle();
       final c = ProviderScope.containerOf(tester.element(find.byType(MitrApp)));
-      for (final (role, path, name) in shots) {
-        c.read(sessionProvider.notifier).switchRole(role);
+      for (final (accountId, path, name) in shots) {
+        final session = c.read(sessionProvider.notifier);
+        if (accountId == null) {
+          session.signOut();
+        } else {
+          final Account a = store.state.accounts
+              .firstWhere((x) => x.account.id == accountId)
+              .account;
+          session.signIn(AuthSession(account: a, token: 'shot'));
+        }
+        await tester.pumpAndSettle();
         c.read(routerProvider).go(path);
         await tester.pumpAndSettle();
         final ro = tester.renderObject<RenderRepaintBoundary>(

@@ -7,7 +7,7 @@ import '../data/mock/mock_repository.dart';
 import '../data/remote/remote_repository.dart';
 import '../data/repositories/repositories.dart';
 import 'config/app_config.dart';
-import 'demo/demo_session.dart';
+import 'session/session.dart';
 import 'network/api_client.dart';
 
 /// Overridden in main() / tests.
@@ -65,22 +65,23 @@ final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
 final reposProvider = Provider<AppRepositories>((ref) {
   final mode = ref.watch(apiModeProvider);
   final lang = ref.watch(localeProvider).languageCode;
+  final session = ref.watch(sessionProvider);
   if (mode == ApiMode.mock) {
     return MockRepository(
       ref.watch(mockStoreProvider),
+      accountId: session?.account.id,
       latency: ref.watch(mockLatencyProvider),
       languageCode: lang,
     ).asBundle();
   }
   final config = ref.watch(initialConfigProvider).copyWith(apiMode: mode);
-  final userId = ref.watch(sessionProvider.select((s) => s.user?.id));
   return RemoteRepository(
-    ApiClient(config, demoUserId: userId, languageCode: lang),
+    ApiClient(config, token: session?.token, languageCode: lang),
   ).asBundle();
 });
 
 /// Bumped after every successful mutation so all views re-fetch. This is what
-/// makes caregiver/organizer views reflect sharing changes immediately.
+/// keeps every screen in step after a save.
 class RefreshNotifier extends Notifier<int> {
   @override
   int build() => 0;

@@ -28,27 +28,29 @@ class ApiClient {
   ApiClient(
     this.config, {
     http.Client? httpClient,
-    this.demoUserId,
+    this.token,
     this.languageCode = 'th',
   }) : _http = httpClient ?? http.Client();
 
   final AppConfig config;
   final http.Client _http;
 
-  /// Sent as `X-Demo-User` for backend debugging only. The backend must NOT
-  /// treat it as an authorization decision.
-  final String? demoUserId;
+  /// Bearer token from sign-in; [AppConfig.devAuthToken] when signed out.
+  final String? token;
 
   /// Sent as `Accept-Language` so FastAPI can localize labels/templates.
   final String languageCode;
 
-  Map<String, String> get _headers => {
-    'Content-Type': 'application/json',
+  Map<String, String> get _auth => {
     'Accept': 'application/json',
     'Accept-Language': languageCode,
-    if (config.devAuthToken != null)
-      'Authorization': 'Bearer ${config.devAuthToken}',
-    'X-Demo-User': ?demoUserId,
+    if ((token ?? config.devAuthToken) case final t?)
+      'Authorization': 'Bearer $t',
+  };
+
+  Map<String, String> get _headers => {
+    ..._auth,
+    'Content-Type': 'application/json',
   };
 
   Uri _uri(String path, [Map<String, String>? query]) {
@@ -76,6 +78,28 @@ class ApiClient {
       body: jsonEncode(body ?? const {}),
     ),
   );
+
+  Future<dynamic> put(String path, [Object? body]) => _send(
+    () => _http.put(
+      _uri(path),
+      headers: _headers,
+      body: jsonEncode(body ?? const {}),
+    ),
+  );
+
+  Future<dynamic> delete(String path) =>
+      _send(() => _http.delete(_uri(path), headers: _headers));
+
+  /// `multipart/form-data` with one `file` field.
+  Future<dynamic> upload(String path, String filename, List<int> bytes) =>
+      _send(() async {
+        final request = http.MultipartRequest('POST', _uri(path))
+          ..headers.addAll(_auth)
+          ..files.add(
+            http.MultipartFile.fromBytes('file', bytes, filename: filename),
+          );
+        return http.Response.fromStream(await _http.send(request));
+      });
 
   Future<dynamic> _send(Future<http.Response> Function() request) async {
     final http.Response response;

@@ -1,285 +1,370 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mitr/data/mock/mock_repository.dart';
 import 'package:mitr/data/mock/seed.dart';
-import 'package:mitr/data/models/care.dart';
-import 'package:mitr/data/models/people.dart';
+import 'package:mitr/data/models/account.dart';
+import 'package:mitr/data/models/funeral.dart';
 import 'package:mitr/data/models/preparation.dart';
-import 'package:mitr/data/models/wishes.dart';
+import 'package:mitr/data/models/vault.dart';
 import 'package:mitr/data/repositories/repositories.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+PrepAnswer pick(String q, List<String> o) =>
+    PrepAnswer(questionId: q, optionIds: o);
+
+/// A full path choosing [topics]; every follow-up gets its first option.
+List<PrepAnswer> fullPath(List<String> topics) => [
+  pick('readiness', ['not_started']),
+  pick('topics', topics),
+  if (topics.contains('living_will') || topics.contains('unsure'))
+    pick('lw_status', ['not_made']),
+  if (topics.contains('funeral') || topics.contains('unsure'))
+    pick('religion', ['buddhist']),
+  if (topics.contains('loved_one')) pick('loved_one', ['child']),
+  if (topics.contains('lawyer')) pick('will_status', ['need_lawyer']),
+];
+
+Matcher throwsAuth(String code) =>
+    throwsA(isA<AuthException>().having((e) => e.code, 'code', code));
+
 void main() {
-  late MockRepository repo;
-  final patient = demoUserFor(UserRole.patient);
-  final caregiver = demoUserFor(UserRole.caregiver);
-  const pid = DemoIds.patient;
+  late MockStore store;
+  MockRepository as(String? accountId) =>
+      MockRepository(store, accountId: accountId, latency: Duration.zero);
+  late MockRepository anon;
+  late MockRepository patient;
+  late MockRepository family;
 
-  setUp(
-    () => repo = MockRepository(MockStore.memory(), latency: Duration.zero),
-  );
-
-  Future<void> grant(String contactId, Set<ShareScope> scopes) =>
-      repo.updateAccess(pid, contactId, scopes);
-
-  Future<Wish> confirmedWish() async {
-    final draft = await repo.saveWishDraft(
-      pid,
-      {'matters_most': 'อยู่บ้านกับครอบครัว'},
-      'สรุป',
-      'template',
-    );
-    return repo.confirmWish(draft.id);
-  }
-
-  group('selective sharing', () {
-    test(
-      'caregiver does not inherit access and sees updates immediately',
-      () async {
-        await confirmedWish();
-        expect(
-          () => repo.getWish(pid, caregiver),
-          throwsA(isA<PermissionDeniedException>()),
-        );
-        expect(
-          () => repo.getFuneral(pid, caregiver),
-          throwsA(isA<PermissionDeniedException>()),
-        );
-
-        await grant(DemoIds.caregiver, {
-          ShareScope.careWishes,
-          ShareScope.funeralWishes,
-        });
-        expect((await repo.getWish(pid, caregiver))!.isConfirmed, isTrue);
-        expect((await repo.getFuneral(pid, caregiver)).venue, isNotNull);
-
-        final revoked = await repo.updateAccess(pid, DemoIds.caregiver, {
-          ShareScope.careWishes,
-        });
-        expect(revoked.status, 'shared');
-        expect(
-          () => repo.getFuneral(pid, caregiver),
-          throwsA(isA<PermissionDeniedException>()),
-        );
-
-        final none = await repo.updateAccess(pid, DemoIds.caregiver, {});
-        expect(none.status, 'revoked');
-      },
-    );
-
-    test('documents are filtered by their scope', () async {
-      await grant(DemoIds.caregiver, {ShareScope.insurance});
-      final docs = await repo.listDocuments(pid, caregiver);
-      expect(docs.map((d) => d.type), everyElement(DocumentType.insurance));
-      expect(
-        await repo.listDocuments(pid, patient),
-        hasLength(greaterThan(docs.length)),
-      );
-    });
+  setUp(() {
+    store = MockStore.memory();
+    anon = as(null);
+    patient = as(DemoIds.patientAccount);
+    family = as(DemoIds.familyAccount);
   });
 
-  group('wishes versioning', () {
-    test('editing a confirmed wish creates a new draft version', () async {
-      final v1 = await confirmedWish();
-      final v2 = await repo.saveWishDraft(
-        pid,
-        {'matters_most': 'แก้ไข'},
-        'สรุปใหม่',
-        'template',
-      );
-      expect(v2.version, v1.version + 1);
-      expect(v2.status, 'draft');
-
-      await grant(DemoIds.caregiver, {ShareScope.careWishes});
-      final seen = await repo.getWish(pid, caregiver);
-      expect(
-        seen!.id,
-        v1.id,
-        reason: 'others only see the latest confirmed version',
-      );
-      expect((await repo.getWish(pid, patient))!.id, v2.id);
-      expect(await repo.getWishHistory(pid), hasLength(2));
-    });
-
-    test('template summary restates typed answers only', () async {
-      final s = await repo.generateSummary({
-        'matters_most': 'ได้กินข้าวกับหลาน',
-      });
-      expect(s.source, 'template');
-      expect(s.text, contains('ได้กินข้าวกับหลาน'));
-    });
-  });
-
-  group('after-death coordination', () {
+  group('accounts', () {
     test(
-      'checklist appears for the nominee only after simulated verification',
+      'sign in checks the password; stored hash is not the password',
       () async {
-        expect(
-          (await repo.listTasks(
-            pid,
-            caregiver,
-          )).where((t) => t.category == 'after_death'),
-          isEmpty,
+        final s = await anon.signIn('SOMSRI@demo.mitr ', DemoLogins.password);
+        expect(s.account.isPatient, isTrue);
+        await expectLater(
+          anon.signIn(DemoLogins.patientEmail, 'wrong-pass'),
+          throwsAuth('wrong_credentials'),
         );
-        await repo.simulateVerifiedDeath(pid);
-        final tasks = await repo.listTasks(pid, caregiver);
-        expect(tasks.where((t) => t.category == 'after_death'), hasLength(6));
         expect(
-          (await repo.listTasks(
-            pid,
-            patient,
-          )).where((t) => t.category == 'after_death'),
-          isEmpty,
+          store.state.accounts.map((a) => a.passwordHash),
+          everyElement(isNot(contains(DemoLogins.password))),
         );
       },
     );
 
-    test('organizer quote cycle with minimal details and task sync', () async {
-      await repo.simulateVerifiedDeath(pid);
-      expect(
-        () => repo.createRequest(pid, DemoIds.organizer, caregiver),
-        throwsA(isA<PermissionDeniedException>()),
-      );
-      await grant(DemoIds.caregiver, {ShareScope.funeralWishes});
-      final req = await repo.createRequest(pid, DemoIds.organizer, caregiver);
+    test(
+      'forgot password: email -> question -> answer -> new password',
+      () async {
+        expect(
+          await anon.securityQuestion(DemoLogins.patientEmail),
+          SecurityQuestion.careMost,
+        );
+        await expectLater(
+          anon.resetPassword(DemoLogins.patientEmail, 'ไม่ใช่', 'new-pass-1'),
+          throwsAuth('wrong_answer'),
+        );
+        await anon.resetPassword(
+          DemoLogins.patientEmail,
+          ' น้ำใส ',
+          'new-pass-1',
+        );
+        await anon.signIn(DemoLogins.patientEmail, 'new-pass-1');
+        await expectLater(
+          anon.signIn(DemoLogins.patientEmail, DemoLogins.password),
+          throwsAuth('wrong_credentials'),
+        );
+        await expectLater(
+          anon.securityQuestion('nobody@demo.mitr'),
+          throwsAuth('unknown_email'),
+        );
+      },
+    );
 
-      final orgView = (await repo.requestsForOrganizer(
-        DemoIds.organizer,
-      )).single;
-      final text = orgView.minimalDetails.toString();
-      expect(text, isNot(contains('มะเร็ง')));
-      expect(text, isNot(contains('FOLFOX')));
-      expect(text, isNot(contains('ประกัน')));
-      expect(orgView.minimalDetails.keys, contains('ceremony'));
-
-      await repo.submitQuote(
-        req.id,
-        FuneralQuote(
-          amountThb: 150000,
-          items: 'สวด 3 คืน',
-          submittedAt: DateTime.now(),
+    test('patient sign-up keeps the onboarding plan', () async {
+      final answers = fullPath(['funeral', 'loved_one']);
+      final s = await anon.signUp(
+        SignUpRequest(
+          email: 'new@demo.mitr',
+          password: 'password1',
+          name: 'คุณใหม่',
+          question: SecurityQuestion.firstSchool,
+          answer: 'โรงเรียนวัด',
+          planAnswers: answers.map((a) => a.toJson()).toList(),
         ),
       );
-      final mine = (await repo.requestsForPatient(pid, caregiver)).single;
-      expect(mine.status, 'quoted');
-      expect(mine.quote!.amountThb, 150000);
+      final plan = (await as(s.account.id).getPlan())!;
+      expect(
+        plan.items.map((i) => i.id),
+        containsAllInOrder(['living_will', 'funeral', 'family']),
+      );
+      expect(plan.renewAt.year, plan.createdAt.year + 5);
+      await expectLater(
+        anon.signUp(
+          const SignUpRequest(
+            email: 'new@demo.mitr',
+            password: 'password1',
+            name: 'x',
+            question: SecurityQuestion.careMost,
+            answer: 'x',
+          ),
+        ),
+        throwsAuth('email_taken'),
+      );
+    });
 
-      await repo.updateRequestStatus(req.id, 'interested', caregiver);
-      final task = (await repo.listTasks(
-        pid,
-        caregiver,
-      )).firstWhere((t) => t.id.startsWith('ad-funeral'));
-      expect(task.isComplete, isTrue);
+    test('family sign-up joins through the invitation code once', () async {
+      final info = await anon.checkInvite(DemoLogins.inviteCode.toLowerCase());
+      expect(info.patientName, contains('สมศรี'));
+      SignUpRequest req(String email) => SignUpRequest(
+        email: email,
+        password: 'password1',
+        name: 'คุณมาลี',
+        question: SecurityQuestion.careMost,
+        answer: 'พี่',
+        inviteCode: DemoLogins.inviteCode,
+      );
+      final s = await anon.signUp(req('malee@demo.mitr'));
+      expect(s.account.role, AccountRole.family);
+      expect(s.account.patientId, DemoIds.patient);
+      final members = await patient.listMembers();
+      expect(members.firstWhere((m) => m.id == DemoIds.sister).joined, isTrue);
+      await expectLater(
+        anon.signUp(req('again@demo.mitr')),
+        throwsAuth('invalid_invite'),
+      );
+    });
 
-      await grant(DemoIds.caregiver, {});
-      final withheld = (await repo.requestsForOrganizer(
-        DemoIds.organizer,
-      )).single;
-      expect(withheld.detailsWithheld, isTrue);
-      expect(withheld.minimalDetails, isEmpty);
+    test('a new invitation code works for sign-up', () async {
+      final m = await patient.invite('คุณต้น', 'หลาน');
+      expect((await anon.checkInvite(m.code)).name, 'คุณต้น');
     });
   });
 
   group('preparation questions', () {
-    PrepAnswer pick(String q, List<String> o) =>
-        PrepAnswer(questionId: q, optionIds: o);
-    final start = [
-      pick('trusted_person', ['child']),
-    ];
-
-    test('next question depends on the previous answer', () async {
-      final withAssets = await repo.next(pid, [
-        ...start,
-        pick('assets', ['yes']),
+    test('first readiness, then topics, then follow-ups by priority', () async {
+      var step = await anon.next(const []);
+      expect(step.question!.id, 'readiness');
+      step = await anon.next([
+        pick('readiness', ['thought']),
       ]);
-      expect(withAssets.question!.id, 'will');
-      final noAssets = await repo.next(pid, [
-        ...start,
-        pick('assets', ['no']),
+      expect(step.question!.id, 'topics');
+      expect(
+        step.question!.options.firstWhere((o) => o.id == 'unsure').exclusive,
+        isTrue,
+      );
+      // Funeral is ticked before Living Will but Living Will is asked first.
+      step = await anon.next([
+        pick('readiness', ['thought']),
+        pick('topics', ['message', 'funeral', 'living_will']),
       ]);
-      expect(noAssets.question!.id, 'insurance');
+      expect(step.question!.id, 'lw_status');
+      step = await anon.next([
+        ...step.answers,
+        pick('lw_status', ['made']),
+      ]);
+      expect(step.question!.id, 'religion');
+      step = await anon.next([
+        ...step.answers,
+        pick('religion', ['muslim']),
+      ]);
+      expect(step.question!.id, 'message_to');
+      step = await anon.next([
+        ...step.answers,
+        const PrepAnswer(questionId: 'message_to'),
+      ]);
+      expect(step.isDone, isTrue);
+      expect(step.progress, 1);
+      expect(step.summary, isNotNull);
+      expect(step.plan.map((i) => i.id), [
+        'living_will',
+        'funeral',
+        'message',
+        'id_documents',
+      ]);
+      expect(
+        step.plan.first.title,
+        contains('Living Will'),
+        reason: 'made one: tell family where it is',
+      );
+      expect(
+        step.plan[1].detail,
+        contains('24'),
+        reason: 'Muslim funeral within 24 hours',
+      );
     });
 
-    test('changing an earlier answer drops the abandoned branch', () async {
-      final step = await repo.next(pid, [
-        ...start,
-        pick('will', ['has_will']),
-        pick('assets', ['no']),
-      ]);
-      expect(step.answers.map((a) => a.questionId), [
-        'trusted_person',
-        'assets',
-      ]);
+    test('"not sure" still covers Living Will and funeral', () async {
+      final step = await anon.next(fullPath(['unsure']));
+      expect(step.isDone, isTrue);
+      expect(step.plan.take(2).map((i) => i.id), ['living_will', 'funeral']);
     });
 
-    test('an invalid answer keeps the same question', () async {
-      final step = await repo.next(pid, [
-        pick('trusted_person', ['nobody']),
+    test('unticking a topic drops its follow-up answer', () async {
+      final answers = fullPath(['living_will', 'funeral', 'lawyer']);
+      final changed = [
+        for (final a in answers)
+          a.questionId == 'topics'
+              ? pick('topics', ['living_will', 'funeral'])
+              : a,
+      ];
+      final step = await anon.next(changed);
+      expect(step.isDone, isTrue);
+      expect(
+        step.answers.map((a) => a.questionId),
+        isNot(contains('will_status')),
+      );
+      expect(step.plan.map((i) => i.action), isNot(contains('service:lawyer')));
+    });
+
+    test('an invalid answer is asked again', () async {
+      final step = await anon.next([
+        pick('readiness', ['nonsense']),
       ]);
-      expect(step.question!.id, 'trusted_person');
+      expect(step.question!.id, 'readiness');
       expect(step.answers, isEmpty);
+    });
+  });
+
+  group('plan', () {
+    test(
+      'ticking items and renewing keeps what is still in the plan',
+      () async {
+        await patient.setItemDone('living_will', true);
+        var plan = (await patient.getPlan())!;
+        expect(plan.isDone('living_will'), isTrue);
+        expect(plan.isDone('family'), isTrue);
+        expect(plan.renewDue(DateTime.now()), isFalse);
+
+        plan = await patient.savePlan(fullPath(['living_will', 'funeral']));
+        expect(plan.isDone('living_will'), isTrue);
+        expect(
+          plan.done,
+          isNot(contains('family')),
+          reason: 'no longer in the plan',
+        );
+      },
+    );
+
+    test('five years later the plan is due for review', () async {
+      await patient.agePlan(5);
+      expect((await patient.getPlan())!.renewDue(DateTime.now()), isTrue);
+    });
+  });
+
+  group('funeral and payment', () {
+    test('vendors come nearest first; far areas are flagged', () async {
+      final near = await patient.listVendors('bangkok_noi');
+      final km = near.map((v) => v.distanceKm!).toList();
+      expect(km, orderedEquals([...km]..sort()));
+      expect(near.first.isNear, isTrue);
+      final far = await patient.listVendors('chiang_mai');
+      expect(far.every((v) => !v.isNear), isTrue);
     });
 
     test(
-      'a full path ends in a plan built from the answers and is saved',
+      'pay only a complete order; payment locks it and ticks the plan',
       () async {
-        final done = await repo.next(pid, [
-          ...start,
-          pick('assets', ['yes']),
-          pick('will', ['no_will']),
-          pick('insurance', ['social_security']),
-          pick('care_wishes', ['want_to']),
-          pick('dependents', ['children', 'pets']),
-          pick('digital', ['no']),
-          pick('religion', ['muslim']),
-          pick('donation', ['organ']),
-          const PrepAnswer(questionId: 'message'),
-        ]);
-        expect(done.isDone, isTrue);
-        expect(done.progress, 1);
-        final ids = done.plan.map((i) => i.id).toList();
-        expect(
-          ids,
-          containsAll([
-            'will',
-            'social_security',
-            'guardian',
-            'pets',
-            'donation',
-          ]),
+        await expectLater(
+          patient.startPayment(PaymentMethod.promptPay),
+          throwsStateError,
         );
-        expect(ids, isNot(contains('digital')));
-        expect(ids, isNot(contains('insurance')));
-        final funeral = done.plan.firstWhere((i) => i.id == 'funeral');
-        expect(funeral.detail, contains('มัสยิด'));
-        expect(done.plan.firstWhere((i) => i.id == 'will').action, 'last_will');
+        final order = await patient.saveOrder('bangkok_noi', {
+          VendorKind.temple: 'tp-01',
+          VendorKind.coffin: 'cf-01',
+          VendorKind.flower: 'fl-01',
+          VendorKind.food: 'fd-01',
+        });
+        expect(order.total, 18500 + 12900 + 6400 + 9600);
+        final session = await patient.startPayment(PaymentMethod.promptPay);
+        expect(session.amount, order.total);
+        expect((await patient.refreshPayment(session.ref)).isPaid, isFalse);
 
-        final resumed = await repo.resume(pid);
-        expect(resumed.isDone, isTrue);
-        expect(resumed.answers, hasLength(10));
+        await patient.simulatePaid(session.ref);
+        final paid = await patient.getOrder();
+        expect(paid.isPaid, isTrue);
+        expect(paid.paymentMethod, PaymentMethod.promptPay);
+        expect((await patient.getPlan())!.isDone('funeral'), isTrue);
+        await expectLater(
+          patient.saveOrder('bangkok_noi', const {}),
+          throwsA(isA<PermissionDeniedException>()),
+        );
       },
     );
   });
 
-  test('mock state persists through shared_preferences and resets', () async {
+  group('family member', () {
+    test('sees only the venue and body-care company', () async {
+      final v = await family.familyView();
+      expect(v.patientName, contains('สมศรี'));
+      expect(v.temple!.id, 'tp-01');
+      expect(v.bodyCare!.id, 'cf-01');
+      expect(v.paid, isFalse);
+      for (final call in <Future<Object?> Function()>[
+        family.getPlan,
+        family.listFiles,
+        family.listMessages,
+        family.getOrder,
+        family.listMembers,
+      ]) {
+        await expectLater(call(), throwsA(isA<PermissionDeniedException>()));
+      }
+      await expectLater(
+        patient.familyView(),
+        throwsA(isA<PermissionDeniedException>()),
+      );
+    });
+
+    test('can tell the team about a passing, nothing else', () async {
+      await family.request(ServiceKind.passing);
+      expect((await family.familyView()).passingReportedAt, isNotNull);
+      await expectLater(
+        family.request(ServiceKind.lawyer),
+        throwsA(isA<PermissionDeniedException>()),
+      );
+    });
+  });
+
+  group('documents', () {
+    test('upload keeps name and size; messages create and update', () async {
+      final f = await patient.uploadFile('id.pdf', List.filled(2048, 0));
+      expect(f.sizeBytes, 2048);
+      expect(
+        (await patient.listFiles()).map((x) => x.name),
+        contains('id.pdf'),
+      );
+      await patient.deleteFile(f.id);
+      expect(
+        (await patient.listFiles()).map((x) => x.name),
+        isNot(contains('id.pdf')),
+      );
+
+      final m = await patient.saveMessage(null, 'ลูก ๆ', 'รักนะ');
+      await patient.saveMessage(m.id, 'ลูก ๆ', 'รักมาก');
+      final list = await patient.listMessages();
+      expect(list.where((x) => x.id == m.id).single.body, 'รักมาก');
+    });
+  });
+
+  test('state persists through shared_preferences', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final store = await MockStore.load(prefs);
-    final r = MockRepository(store, latency: Duration.zero);
-    await r.updateAccess(pid, DemoIds.caregiver, {ShareScope.lastWill});
-
-    final reloaded = await MockStore.load(prefs);
-    final g = reloaded.state.grants[pid]!.firstWhere(
-      (g) => g.contactId == DemoIds.caregiver,
-    );
-    expect(g.scopes, {ShareScope.lastWill});
-
-    await MockRepository(reloaded, latency: Duration.zero).resetDemo();
-    final again = await MockStore.load(prefs);
-    expect(
-      again.state.grants[pid]!
-          .firstWhere((g) => g.contactId == DemoIds.caregiver)
-          .scopes,
-      isEmpty,
-    );
+    final s1 = await MockStore.load(prefs);
+    await MockRepository(
+      s1,
+      accountId: DemoIds.patientAccount,
+      latency: Duration.zero,
+    ).setItemDone('funeral', true);
+    final s2 = await MockStore.load(prefs);
+    expect(s2.state.plans[DemoIds.patient]!.done, contains('funeral'));
+    await s2.reset();
+    expect((await MockStore.load(prefs)).state.plans[DemoIds.patient]!.done, {
+      'family',
+    });
   });
 }

@@ -9,278 +9,22 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Mitr — Oncology Care & Wishes (DEMO)';
+  String get appTitle => 'Mitr — Plan Ahead with Care (DEMO)';
 
   @override
-  String get rolePatient => 'Patient';
-
-  @override
-  String get roleCaregiver => 'Caregiver';
-
-  @override
-  String get roleOrganizer => 'Funeral organizer';
-
-  @override
-  String get roleAdmin => 'Demo admin';
-
-  @override
-  String get scopeCareWishes =>
-      'Care wishes (What matters to me / Living Will)';
-
-  @override
-  String get scopeFuneralWishes => 'Funeral wishes';
-
-  @override
-  String get scopeDocuments => 'General documents';
-
-  @override
-  String get scopeInsurance => 'Insurance';
-
-  @override
-  String get scopeLastWill => 'Last will / estate';
-
-  @override
-  String get lwNotStarted => 'Not started';
-
-  @override
-  String get lwDraft => 'Wishes drafted';
-
-  @override
-  String get lwReadyToDiscuss => 'Ready to discuss with doctor/family';
-
-  @override
-  String get lwFormalRecorded => 'Formal document recorded';
-
-  @override
-  String get docTypeLivingWill => 'Living Will / advance directive';
-
-  @override
-  String get docTypeLastWill => 'Last will';
-
-  @override
-  String get docTypeInsurance => 'Insurance document';
-
-  @override
-  String get docTypeIdentity => 'Identity document checklist';
-
-  @override
-  String get docTypeOther => 'Other';
-
-  @override
-  String get promptMattersMostQ =>
-      'What matters most to you? What does a good day look like?';
-
-  @override
-  String get promptMattersMostHint =>
-      'e.g. being home with my grandchildren, dinner with family';
-
-  @override
-  String get promptMattersMostLabel => 'What matters most';
-
-  @override
-  String get promptComfortQ =>
-      'What comfort, relationships, beliefs or priorities matter to you?';
-
-  @override
-  String get promptComfortHint =>
-      'e.g. a monk visiting, my favourite music, not being in pain';
-
-  @override
-  String get promptComfortLabel => 'Comfort and beliefs';
-
-  @override
-  String get promptWhoQ =>
-      'Who should clinicians and family contact or involve?';
-
-  @override
-  String get promptWhoHint =>
-      'e.g. my son (Witthaya) decides for me if I cannot speak';
-
-  @override
-  String get promptWhoLabel => 'People to contact / involve';
-
-  @override
-  String get promptDoctorQ =>
-      'What questions or worries do you want to discuss with a doctor?';
-
-  @override
-  String get promptDoctorHint =>
-      'e.g. what further treatment looks like, what happens if I stop';
-
-  @override
-  String get promptDoctorLabel => 'Questions for my doctor';
-
-  @override
-  String get promptCannotCommunicateQ =>
-      'If one day you cannot communicate, what preferences should be on record?';
-
-  @override
-  String get promptCannotCommunicateHint =>
-      'e.g. no breathing tube, a peaceful death at home';
-
-  @override
-  String get promptCannotCommunicateLabel => 'If I cannot communicate';
-
-  @override
-  String get frRequested => 'Requested';
-
-  @override
-  String get frQuoted => 'Quote received';
-
-  @override
-  String get frInterested => 'Family interested';
-
-  @override
-  String get frDeclined => 'Declined';
-
-  @override
-  String get claimNotStarted => 'Not started';
-
-  @override
-  String get claimGathering => 'Gathering documents';
-
-  @override
-  String get claimReady => 'Ready to contact insurer (outside the app)';
-
-  @override
-  String get dispCremation => 'Cremation';
-
-  @override
-  String get dispBurial => 'Burial';
-
-  @override
-  String get dispOther => 'Other';
-
-  @override
-  String get fileRefOnly => 'Reference only';
-
-  @override
-  String get fileMockAttachment => 'Mock attachment (DEMO)';
-
-  @override
-  String get accessNotShared => 'Not shared';
-
-  @override
-  String get accessShared => 'Shared';
-
-  @override
-  String get accessRevoked => 'Revoked';
-
-  @override
-  String get apiTimeout => 'Server did not respond (timeout)';
-
-  @override
-  String apiUnreachable(String detail) {
-    return 'Could not reach the server: $detail';
-  }
-
-  @override
-  String get tplWishHeading => 'What I want the people who matter to know';
-
-  @override
-  String get guideFallback =>
-      'Nothing in the guide matches this question yet. Please ask your care team.';
-
-  @override
-  String taskNoteInterested(String organizer) {
-    return 'Interested in the quote from $organizer';
-  }
-
-  @override
-  String taskNoteDeclined(String organizer) {
-    return 'Declined the quote from $organizer';
-  }
-
-  @override
-  String get fdFamily => 'Family';
-
-  @override
-  String get fdContact => 'Contact';
-
-  @override
-  String get fdCeremony => 'Ceremony';
-
-  @override
-  String get fdDisposition => 'Disposition';
-
-  @override
-  String get fdReligion => 'Religion / culture';
-
-  @override
-  String get fdVenue => 'Venue / area';
-
-  @override
-  String get fdBudget => 'Budget';
-
-  @override
-  String get fdFlowersMusic => 'Flowers / music';
-
-  @override
-  String get guideNotReady =>
-      'The Q&A service is not ready yet. Please ask your care team.';
-
-  @override
-  String get remoteNoUndoDeath =>
-      'There is no endpoint to undo the simulated event in remote mode yet.';
-
-  @override
-  String get modeBannerMock => 'All data is fictional • mock (offline)';
-
-  @override
-  String get modeBannerRemote => 'Fictional data • remote (team FastAPI)';
-
-  @override
-  String get chooseRole => 'Choose role';
-
-  @override
-  String get switchRoleTitle => 'Switch role';
-
-  @override
-  String get switchRoleDisclaimer =>
-      'Demo only. Not authentication, and not a server permission.';
-
-  @override
-  String get personaPatient => 'Main user, 62 — fictional';
-
-  @override
-  String get personaCaregiver => 'Son / main caregiver — fictional';
-
-  @override
-  String get personaOrganizer =>
-      'Sample funeral organizer — not a real company';
-
-  @override
-  String get personaAdmin => 'Controls the simulation only';
-
-  @override
-  String get permissionDeniedGeneric =>
-      'You do not have access to this section';
-
-  @override
-  String permissionDeniedScope(String scope) {
-    return 'The patient has not shared \"$scope\" with you';
-  }
-
-  @override
-  String get permissionNotInherited =>
-      'Access is never inherited automatically; the patient must choose to share.';
+  String get languageLabel => 'Language';
 
   @override
   String get loadFailed => 'Could not load data';
+
+  @override
+  String get loading => 'Loading';
 
   @override
   String get retry => 'Retry';
 
   @override
   String get switchToMock => 'Switch to DEMO data (mock)';
-
-  @override
-  String noPermission(String scope) {
-    return 'No access: $scope';
-  }
-
-  @override
-  String get thisRole => 'this role';
 
   @override
   String saveFailed(String error) {
@@ -294,1435 +38,1080 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirm => 'Confirm';
 
   @override
-  String notConnectedBody(String what) {
-    return '$what is not connected in this prototype. Nothing is sent anywhere.';
-  }
-
-  @override
   String get understood => 'Got it';
 
   @override
-  String get loading => 'Loading';
+  String get apiTimeout => 'Server did not respond (timeout)';
 
   @override
-  String get navHome => 'Home';
-
-  @override
-  String get navWishes => 'Wishes';
-
-  @override
-  String get navMore => 'More';
-
-  @override
-  String get navToday => 'Today';
-
-  @override
-  String get navTasks => 'Tasks';
-
-  @override
-  String get navGuide => 'Guide';
-
-  @override
-  String get languageLabel => 'Language';
-
-  @override
-  String get statusNotStarted => 'Not started';
-
-  @override
-  String get statusConfirmed => 'Confirmed';
-
-  @override
-  String get statusDraft => 'Draft';
-
-  @override
-  String sharedNCategories(String count) {
-    return 'Sharing $count categories';
+  String apiUnreachable(String detail) {
+    return 'Could not reach the server: $detail';
   }
 
   @override
-  String get stepFuneral => 'Funeral';
-
-  @override
-  String get stepSharing => 'Sharing';
-
-  @override
-  String get wishesStartHere => 'Start here';
-
-  @override
-  String get stepValues => 'What matters to me';
-
-  @override
-  String get wishesValuesBody =>
-      'Answer 5 short typed questions, then review a plain-language summary before confirming.';
-
-  @override
-  String get wishesLivingWillBody =>
-      'Explainer, status and the official e-Living Will link';
-
-  @override
-  String get wishesFuneralBody => 'Ceremony, venue, budget, contact person';
-
-  @override
-  String get contactsTitleLong => 'Trusted contacts and sharing';
-
-  @override
-  String get contactsSubtitle =>
-      'Choose who sees which category; revoke any time';
-
-  @override
-  String get documentsTitle => 'Documents';
-
-  @override
-  String get documentsSubtitle => 'Document references, not real uploads';
-
-  @override
-  String get insuranceSubtitle => 'Policies and contacts';
-
-  @override
-  String get lastWillSubtitle =>
-      'Separate from the Living Will — where it is kept and who advises';
-
-  @override
-  String get myWishesTitle => 'My Wishes';
-
-  @override
-  String get promise =>
-      'Even when you can no longer speak, your wishes will not be lost';
-
-  @override
-  String get wishesHubBody =>
-      'Every part is optional and can be done a little at a time. Recording your wishes is about preserving preferences — it does not mean you are dying soon.';
-
-  @override
-  String get familyRecordsEyebrow => 'Records for your family';
-
-  @override
-  String get wishSummaryRequired =>
-      'Please create or write a summary before confirming';
-
-  @override
-  String get wishConfirmTitle => 'Confirm this summary?';
-
-  @override
-  String get wishConfirmBody =>
-      'This summary will be saved as a confirmed version. You can still edit it later (a new version is created). It is not a legal Living Will.';
-
-  @override
-  String wishConfirmedVersion(String version) {
-    return 'Confirmed — version $version';
-  }
-
-  @override
-  String wishCurrentVersion(String version) {
-    return 'Current: version $version';
-  }
-
-  @override
-  String updatedAt(String date) {
-    return 'Updated $date';
-  }
-
-  @override
-  String versionN(String version) {
-    return 'Version $version';
-  }
-
-  @override
-  String questionNofM(String n, String total) {
-    return 'Question $n of $total';
-  }
-
-  @override
-  String get summaryFromAi => 'AI draft (FastAPI) — needs review';
-
-  @override
-  String get summaryFromTemplate => 'Template summary — not AI';
-
-  @override
-  String get draftSaved => 'Draft saved';
-
-  @override
-  String get versionHistory => 'Version history';
+  String get permissionDenied => 'This account cannot see or change this part';
 
   @override
   String get back => 'Back';
 
   @override
-  String get skipQuestion => 'Skip this one';
-
-  @override
   String get next => 'Next';
 
   @override
-  String get originalAnswers => 'Your original answers (kept as typed)';
-
-  @override
-  String get skipped => '(skipped)';
-
-  @override
-  String get editAnswers => 'Edit answers';
-
-  @override
-  String get plainSummaryEditable => 'Plain-language summary (editable)';
-
-  @override
-  String get generateSummary => 'Create summary from answers';
-
-  @override
-  String get summary => 'Summary';
-
-  @override
-  String get summaryHint => 'Tap \"Create summary\" or write your own';
-
-  @override
-  String get summaryDraftNotice =>
-      'The summary stays a draft until you confirm it, and it is not a legal document.';
-
-  @override
-  String get saveDraft => 'Save draft';
-
-  @override
-  String get approveSummary => 'I approve this summary';
-
-  @override
-  String openLinkFailed(String url) {
-    return 'Could not open link: $url';
-  }
-
-  @override
-  String get lwDocTitleRequired =>
-      'Enter the formal document title before choosing \"Formal document recorded\"';
-
-  @override
-  String get lwDefaultDocType => 'Advance directive';
-
-  @override
-  String get lwSaved => 'Living Will status saved';
-
-  @override
-  String get lwExplainer =>
-      '• Advance care preferences: what you record in this app helps your family and care team understand you, but has no legal force.\n• Living Will / advance directive: a legal document made through the official channel. This app is not connected to it.\n• Last will: about property and inheritance — a different kind of document.';
-
-  @override
-  String get lwOpensInBrowser =>
-      '(opens in your browser — no data is exchanged)';
-
-  @override
-  String lastUpdated(String date) {
-    return 'Last updated $date';
-  }
-
-  @override
-  String get pickDocDate => 'Choose the document date';
-
-  @override
-  String dateValue(String date) {
-    return 'Date: $date';
-  }
-
-  @override
-  String get lwDifferenceTitle =>
-      'Advance care preferences vs. a legal Living Will';
-
-  @override
-  String get lwOpenOfficial => 'Open the official e-Living Will site';
-
-  @override
-  String get myStatus => 'My status';
-
-  @override
-  String get lwFormalRefTitle => 'Formal document reference (if any)';
-
-  @override
-  String get lwFormalRefSubtitle =>
-      'Reference details only — no file upload in this prototype';
-
-  @override
-  String get docTitle => 'Document title';
-
-  @override
-  String get docType => 'Document type';
-
-  @override
-  String get docTypeHint => 'e.g. Section 12 advance directive';
-
-  @override
-  String get docReference => 'Reference no. / where it is kept';
-
-  @override
-  String get docReferenceHint => 'mock://... or \"kept at home\"';
+  String get nextOrSkip => 'Next / Skip';
 
   @override
   String get save => 'Save';
 
   @override
-  String get funeralConfirmed => 'Funeral wishes confirmed';
+  String get delete => 'Delete';
 
   @override
-  String get funeralCeremonyHint =>
-      'e.g. 3 nights of chanting / a simple ceremony';
+  String get open => 'Open';
 
   @override
-  String get funeralBudget => 'Budget range';
+  String get copy => 'Copy';
 
   @override
-  String get funeralBudgetHint => 'e.g. ฿100,000–200,000';
+  String get copied => 'Copied';
 
   @override
-  String get notSpecified => 'Not specified';
+  String get upload => 'Upload';
 
   @override
-  String sharedSince(String name, String date) {
-    return '$name (since $date)';
+  String get total => 'Total';
+
+  @override
+  String get typeHere => 'Type here';
+
+  @override
+  String openLinkFailed(String url) {
+    return 'Could not open the link: $url';
   }
 
   @override
-  String get funeralNotContract =>
-      'These are your preferences, not a funeral contract or booking. Every field is optional.';
+  String get navHome => 'Home';
 
   @override
-  String get funeralReligion => 'Religion / culture (optional)';
+  String get navPlan => 'Plan';
 
   @override
-  String get funeralVenue => 'Venue / area';
+  String get navSettings => 'Settings';
 
   @override
-  String get funeralFlowersMusic => 'Flowers / music';
+  String get welcomeEyebrow => 'Welcome';
 
   @override
-  String get funeralNotes => 'Other personal wishes';
+  String get welcomeTitle => 'Prepare what matters, your way';
 
   @override
-  String get funeralContactPerson => 'Preferred main contact person';
+  String get welcomeBody =>
+      'Mitr helps you plan your Living Will, funeral, belongings and messages for the people you love, one step at a time.';
 
   @override
-  String get funeralPreferredOrganizer =>
-      'Preferred organizer (optional, DEMO)';
+  String get welcomeWho => 'Who are you?';
 
   @override
-  String get whoCanSee => 'Who can see this';
+  String get welcomePatient => 'Patient / planning for myself';
 
   @override
-  String get manageSharing => 'Manage sharing';
+  String get welcomePatientBody =>
+      'Answer a few short questions and get your own plan';
 
   @override
-  String get sharedWithNobody => 'Not shared with anyone — only you can see it';
+  String get welcomeFamily => 'Family member';
 
   @override
-  String get confirmWishes => 'Confirm wishes';
+  String get welcomeFamilyBody =>
+      'Sign up with the invitation code from the patient';
 
   @override
-  String get contactAdded => 'Contact added — nothing is shared yet';
+  String get haveAccount => 'Already have an account?';
 
   @override
-  String get contactsBanner =>
-      'Share one category at a time and revoke any time. Caregivers never get access automatically. In DEMO mode changes apply instantly (a real server must enforce the same rules).';
+  String get haveAccountSignIn => 'I have an account, sign in';
 
   @override
-  String get hasAppAccount => 'Has an app account (DEMO)';
+  String get noAccount => 'No account yet?';
 
   @override
-  String get noAppAccount =>
-      'No app account yet — you can share, but they cannot view yet';
+  String get respectTitle => 'We respect every choice you make';
 
   @override
-  String scopeShared(String scope) {
-    return 'Shared \"$scope\"';
-  }
+  String get respectBody =>
+      'Planning ahead does not mean time is running out. Many people plan while they are well, so the people they love never have to guess what they wanted.';
 
   @override
-  String scopeRevoked(String scope) {
-    return 'Revoked \"$scope\"';
-  }
+  String get respectPoint1 =>
+      'Answer only what feels right. You can skip and come back any time.';
 
   @override
-  String allRevoked(String name) {
-    return 'Revoked all access for $name';
-  }
+  String get respectPoint2 => 'You decide who sees what.';
 
   @override
-  String get addTrustedContact => 'Add a trusted contact (DEMO)';
+  String get respectPoint3 => 'The plan is yours, not a binding contract.';
 
   @override
-  String get nameFictional => 'Name (fictional)';
+  String get respectContinue => 'Start the questions';
 
   @override
-  String get relationship => 'Relationship';
+  String get questionsTitle => 'How prepared are you?';
 
   @override
-  String get phoneFictional => 'Phone (fictional)';
+  String get questionsIntro =>
+      'Each question is chosen from your earlier answers. About 3 minutes.';
 
   @override
-  String get add => 'Add';
+  String get questionsSourceNote =>
+      'Questions and the plan come from the team\'s service (DEMO mode uses a local question set). General information, not legal or medical advice.';
 
   @override
-  String get contactsTitle => 'Contacts & sharing';
-
-  @override
-  String get addContact => 'Add contact';
-
-  @override
-  String get noContacts => 'No contacts yet';
-
-  @override
-  String get revokeAll => 'Revoke all';
-
-  @override
-  String get confirmedByPatient => 'Confirmed by patient';
-
-  @override
-  String get aiDraft => 'AI draft';
-
-  @override
-  String get templateSummary => 'Template summary';
-
-  @override
-  String get whatMattersTitle => 'What matters to me';
-
-  @override
-  String get noConfirmedSummary => 'No confirmed summary yet';
-
-  @override
-  String patientYouCareFor(String name) {
-    return 'Caring for: $name';
-  }
-
-  @override
-  String deathBannerSubtitle(String date) {
-    return '$date — see the family checklist';
-  }
-
-  @override
-  String doneNofM(String done, String total) {
-    return '$done of $total done';
-  }
-
-  @override
-  String get deathBannerTitle => 'Death verification received (SIMULATED)';
-
-  @override
-  String get openList => 'Open list';
-
-  @override
-  String get familyChecklistTitle => 'Family checklist';
-
-  @override
-  String simulatedAt(String date) {
-    return 'Simulated at $date';
-  }
-
-  @override
-  String get afterDeathDisclaimer =>
-      'A memory aid only. The app notifies no government office, sets no deadlines and gives no legal advice.';
-
-  @override
-  String get noAfterDeathTasks =>
-      'No after-death checklist yet\n(It appears once the demo admin simulates the event and you are the nominated caregiver.)';
-
-  @override
-  String noteValue(String note) {
-    return 'Note: $note';
-  }
-
-  @override
-  String get noteSaved => 'Note saved';
-
-  @override
-  String get afterDeathTitle => 'After death (SIMULATED)';
-
-  @override
-  String get sharedWishesTitle => 'Shared wishes';
-
-  @override
-  String get documentsShort => 'Documents';
-
-  @override
-  String get addNote => 'Add note';
-
-  @override
-  String get chooseOrganizerAndQuote =>
-      'Choose an organizer and request a quote';
-
-  @override
-  String get sendQuoteRequestTitle => 'Send a quote request?';
-
-  @override
-  String sendQuoteRequestBody(String organizer) {
-    return '\"$organizer\" will see only: the family name, the contact (you) and the funeral wishes the patient shared.\nThey will not see diagnosis, symptoms, medication, insurance or private documents.\n\nThis is a price enquiry, not a booking or payment (DEMO).';
-  }
-
-  @override
-  String get sendRequest => 'Send request';
-
-  @override
-  String requestSentTo(String organizer) {
-    return 'Request sent to $organizer';
-  }
-
-  @override
-  String get markedInterested => 'Marked as interested';
-
-  @override
-  String get quoteDeclined => 'Quote declined';
-
-  @override
-  String sentAt(String date) {
-    return 'Sent $date';
-  }
-
-  @override
-  String sampleQuote(String amount) {
-    return 'Sample quote: $amount';
-  }
-
-  @override
-  String remarkValue(String note) {
-    return 'Remark: $note';
-  }
-
-  @override
-  String receivedAt(String date) {
-    return 'Received $date';
-  }
-
-  @override
-  String get funeralOrganizersTitle => 'Funeral organizers (DEMO)';
-
-  @override
-  String get organizersFictional =>
-      'Organizers are fictional. No real booking or payment.';
-
-  @override
-  String get yourRequests => 'Your requests';
-
-  @override
-  String get noRequests => 'No requests yet';
-
-  @override
-  String get chooseOrganizer => 'Choose an organizer';
-
-  @override
-  String get requestQuote => 'Request a quote';
-
-  @override
-  String get waitingForQuote => 'Waiting for the organizer\'s quote';
-
-  @override
-  String get interested => 'Interested';
-
-  @override
-  String get decline => 'Decline';
-
-  @override
-  String updatedByPatient(String date) {
-    return 'Updated by the patient $date';
-  }
-
-  @override
-  String get status => 'Status';
-
-  @override
-  String get yourAccess => 'Your access';
-
-  @override
-  String get nothingShared =>
-      'The patient has not shared anything with you yet';
-
-  @override
-  String get reference => 'Reference';
-
-  @override
-  String get sharedDocuments => 'Shared documents';
-
-  @override
-  String get noFuneralWishes =>
-      'The patient has not recorded funeral wishes yet';
-
-  @override
-  String get venue => 'Venue';
-
-  @override
-  String get otherWishes => 'Other wishes';
-
-  @override
-  String get mainContact => 'Main contact';
-
-  @override
-  String get patientPreferenceNotContract =>
-      'These are the patient\'s preferences, not a contract or booking.';
-
-  @override
-  String get requestOrganizerQuote => 'Request a quote from an organizer';
-
-  @override
-  String get filterAll => 'All';
-
-  @override
-  String get insProviderFictional => 'Insurer (fictional)';
-
-  @override
-  String get insNickname => 'Policy nickname';
-
-  @override
-  String get insNumberFictional => 'Policy number (fictional)';
-
-  @override
-  String get insAgentContact => 'Agent / contact';
-
-  @override
-  String get insuranceBanner =>
-      'This list helps your family know which policies exist. The app is not connected to insurers, does not calculate payouts and does not file claims.';
-
-  @override
-  String get addPolicyDemo => 'Add a policy (DEMO)';
-
-  @override
-  String get policyAdded => 'Policy added';
-
-  @override
-  String get addPolicy => 'Add policy';
-
-  @override
-  String get noPolicies => 'No policies yet';
-
-  @override
-  String get company => 'Company';
-
-  @override
-  String get policyNumber => 'Policy number';
-
-  @override
-  String get insBeneficiary => 'Beneficiary';
-
-  @override
-  String get claimStatusField => 'Claim paperwork status (self-tracked)';
-
-  @override
-  String get statusUpdated => 'Status updated';
-
-  @override
-  String get documentsPatientBanner =>
-      'Only reference details (metadata) are stored; real uploads need the backend. Please do not add real documents to this prototype.';
-
-  @override
-  String get documentsSharedBanner =>
-      'Only documents in categories the patient shared with you are shown';
-
-  @override
-  String fileStatusValue(String status) {
-    return 'File status: $status';
-  }
-
-  @override
-  String accessCategoryValue(String scope) {
-    return 'Access category: $scope';
-  }
-
-  @override
-  String referenceValue(String ref) {
-    return 'Reference: $ref';
-  }
-
-  @override
-  String contactValue(String contact) {
-    return 'Contact: $contact';
-  }
-
-  @override
-  String whoCanSeeCategory(String scope) {
-    return 'Visible to: people you share \"$scope\" with';
-  }
-
-  @override
-  String get addDocument => 'Add document';
-
-  @override
-  String get noAccessibleDocuments => 'No documents you can access yet';
-
-  @override
-  String get addDocumentDemo => 'Add document details (DEMO)';
-
-  @override
-  String get type => 'Type';
-
-  @override
-  String get referenceLocation => 'Reference / location';
-
-  @override
-  String get referenceLocationHint =>
-      'e.g. kept at the lawyer\'s office (DEMO)';
-
-  @override
-  String get relatedContactOptional => 'Related contact (optional)';
-
-  @override
-  String get remark => 'Remark';
-
-  @override
-  String get saveReference => 'Save reference';
-
-  @override
-  String get referenceSaved => 'Reference saved (no file uploaded)';
-
-  @override
-  String get lastWillBanner =>
-      'A last will is about property and inheritance, separate from the Living Will, which is about medical care.\nThis app only records whether a will exists, where it is kept and whom to contact. It does not draft wills and is not legal advice.';
-
-  @override
-  String get addReference => 'Add reference';
-
-  @override
-  String get noLastWill =>
-      'No last-will details yet\nTap \"Add reference\" to record where it is kept and who advises';
-
-  @override
-  String get storedAtReference => 'Kept at / reference';
-
-  @override
-  String get legalAdvisor => 'Legal advisor';
-
-  @override
-  String get updated => 'Updated';
-
-  @override
-  String requestWithheld(String id) {
-    return 'Request $id (details withdrawn)';
-  }
-
-  @override
-  String get quoteRequests => 'Quote requests';
-
-  @override
-  String get organizerBanner =>
-      'You only see the minimal funeral details the family allowed — no medical, insurance or private documents.';
-
-  @override
-  String get partnerFeeNote =>
-      'Partner referral fee (future): a business hypothesis only. Nothing is charged in this prototype.';
-
-  @override
-  String get sendSampleQuote => 'Send a sample quote';
-
-  @override
-  String get editQuote => 'Edit quote';
-
-  @override
-  String lastSent(String date) {
-    return 'Last sent $date';
-  }
-
-  @override
-  String get sendQuote => 'Send quote';
-
-  @override
-  String get updateQuote => 'Update quote';
-
-  @override
-  String get sampleQuoteSent => 'Sample quote sent';
-
-  @override
-  String get requestDetail => 'Request detail';
-
-  @override
-  String get requestNotFound => 'Request not found';
-
-  @override
-  String get familySharedMinimal => 'Details the family shared (minimal)';
-
-  @override
-  String get detailsWithdrawn =>
-      'The patient/family withdrew funeral-wish sharing, so the details are hidden.';
-
-  @override
-  String get estimatedTotal => 'Estimated total (THB)';
-
-  @override
-  String get enterAmount => 'Please enter an amount';
-
-  @override
-  String get items => 'Items';
-
-  @override
-  String get itemsHint => 'e.g. 3 nights of chanting, flowers, hearse';
-
-  @override
-  String get enterItems => 'Please enter the items';
-
-  @override
-  String get quoteNotContract =>
-      'A sample quote — not a contract, and no payment.';
-
-  @override
-  String get requestDeclined => 'Request declined';
-
-  @override
-  String get cannotTakeJob => 'Cannot take this job';
-
-  @override
-  String get adminBanner =>
-      'This screen only controls the demo scenario during a presentation. It is not a clinical feature; nothing notifies government offices or verifies anything medically.';
-
-  @override
-  String adminPatientNominee(String patient, String nominee) {
-    return 'Patient: $patient • Nominee: $nominee';
-  }
-
-  @override
-  String get adminNoEvent => 'Status: no event yet';
-
-  @override
-  String adminSimulatedAt(String date) {
-    return 'Status: simulated at $date';
-  }
-
-  @override
-  String simulateDeathBody(String time) {
-    return 'Simulates the system receiving death verification for the fictional patient.\n• Not a caregiver declaration, not a government notification, not a medical verification.\n• The nominated caregiver will see the checklist.\nTime: $time';
-  }
-
-  @override
-  String get simulateEvent => 'Simulate event';
-
-  @override
-  String get eventSimulated =>
-      'Event simulated — switch to the caregiver role to see the checklist';
-
-  @override
-  String get notSet => 'Not set';
-
-  @override
-  String get isSet => 'Set';
-
-  @override
-  String get resetBody =>
-      'All fictional data returns to its defaults (every edit is lost).';
-
-  @override
-  String get reset => 'Reset';
-
-  @override
-  String get adminTitle => 'Demo Admin (demo only)';
-
-  @override
-  String get deathEventTitle => 'Death verification event (SIMULATED)';
-
-  @override
-  String get eventCleared => 'Simulated event cleared';
-
-  @override
-  String get clearEvent => 'Clear simulated event';
-
-  @override
-  String get apiConnection => 'API connection';
-
-  @override
-  String get mode => 'Mode';
-
-  @override
-  String get modesNotMixed =>
-      'Data from the two modes is never mixed; switching reloads everything.';
-
-  @override
-  String get resetDemo => 'Reset demo data';
-
-  @override
-  String get resetDemoQ => 'Reset demo data?';
-
-  @override
-  String get demoReset => 'Demo data reset';
-
-  @override
-  String get onb1Eyebrow => 'What the app does';
-
-  @override
-  String get onb1Title =>
-      'Even when you cannot speak,\nyour wishes will not be lost';
-
-  @override
-  String get onb1Body =>
-      'Record what matters to you so your family and care team understand — whenever you are ready, and editable any time.';
-
-  @override
-  String get onb1Point1 => 'What matters to me, and the Living Will';
-
-  @override
-  String get onb1Point2 => 'Funeral wishes';
-
-  @override
-  String get onb1Point3 => 'What to prepare for your family';
-
-  @override
-  String get onb2Eyebrow => 'Prepare ahead';
-
-  @override
-  String get onb2Title =>
-      'Questions that follow your answers,\nending in a plan';
-
-  @override
-  String get onb2Point1 => 'Documents, insurance, will and funeral';
-
-  @override
-  String get onb2Point2 =>
-      'People who depend on you, and a message for loved ones';
-
-  @override
-  String get onb3Eyebrow => 'Privacy';
-
-  @override
-  String get onb3Title => 'You choose\nwho sees what';
-
-  @override
-  String get onb3Body =>
-      'Share one category at a time and revoke any time. Caregivers never get access automatically.';
-
-  @override
-  String get onb3Point1 => 'This prototype uses fictional (DEMO) data only';
-
-  @override
-  String get onb3Point2 => 'Please do not enter real data or documents';
-
-  @override
-  String get getStarted => 'Get started';
-
-  @override
-  String get previewReady => 'Ready to discuss';
-
-  @override
-  String get previewSharedWithSon => 'Shared with son';
-
-  @override
-  String get previewTwoCategories => '2 categories';
-
-  @override
-  String get skip => 'Skip';
-
-  @override
-  String get previewEyebrow => 'Preview (DEMO)';
-
-  @override
-  String get demoOnly => 'Demo only';
-
-  @override
-  String get chooseDemoRole => 'Choose a demo role (DEMO)';
-
-  @override
-  String get roleSelectBody =>
-      'Everyone listed is fictional. Choosing a role is not authentication.';
-
-  @override
-  String greeting(String name) {
-    return 'Hello, $name';
-  }
-
-  @override
-  String get careGuideTitle => 'Self-care guide';
-
-  @override
-  String get heroEyebrow => 'My Wishes';
-
-  @override
-  String get heroBody =>
-      'Record when you are ready — optional, and editable any time';
-
-  @override
-  String get openMyWishes => 'Open My Wishes';
-
-  @override
-  String get consentPrivacy => 'Consent & privacy';
-
-  @override
-  String get consentBody =>
-      '• All data in this prototype is fictional\n• Choose what to share, category by category, under \"Contacts & sharing\"\n• DEMO data is stored on this device (not encrypted) — never enter real data';
-
-  @override
-  String get languageBody =>
-      'Choose the app language. Names are always shown in Thai.';
-
-  @override
-  String get careGuideSubtitle => 'Articles, search and questions';
-
-  @override
-  String get profileDemo => 'Profile (DEMO)';
-
-  @override
-  String get name => 'Name';
-
-  @override
-  String get age => 'Age';
-
-  @override
-  String get replayOnboarding => 'Replay the introduction';
-
-  @override
-  String get educationNotice =>
-      'Educational content, not individualized medical advice';
-
-  @override
-  String get searching => 'Searching…';
-
-  @override
-  String get ask => 'Ask';
-
-  @override
-  String get noMatchingSource => 'No matching source';
-
-  @override
-  String sourceArticle(String title) {
-    return 'Source: the \"$title\" article in this guide';
-  }
-
-  @override
-  String sourceValue(String source) {
-    return 'Source: $source';
-  }
-
-  @override
-  String get askTyped => 'Ask a question (typed)';
-
-  @override
-  String get askHint => 'e.g. what should I do if I have a fever?';
-
-  @override
-  String get searchArticles => 'Search articles';
-
-  @override
-  String get noArticles => 'No articles found';
-
-  @override
-  String get familyContacts => 'Family contacts';
-
-  @override
-  String get guideSource =>
-      'Sample content for demonstration (DEMO) — not yet reviewed by the care team; not a substitute for individual advice';
-
-  @override
-  String get guideCaregiverTitle => 'Caring for the carer';
-
-  @override
-  String get guideCaregiverCategory => 'For caregivers';
-
-  @override
-  String get guideCaregiverBody =>
-      'Share tasks across the family, take regular breaks, and ask the palliative care team for support.';
-
-  @override
-  String get guideCaregiverKeywords =>
-      'caregiver, carer, stress, burnout, family';
-
-  @override
-  String get guidePalliativeTitle => 'What is palliative care?';
-
-  @override
-  String get guidePalliativeCategory => 'Palliative care';
-
-  @override
-  String get guidePalliativeBody =>
-      'Care focused on comfort, relieving suffering and respecting wishes. It can run alongside cancer treatment and is not only for the final stage.';
-
-  @override
-  String get guidePalliativeKeywords =>
-      'palliative, end of life, comfort, quality of life';
-
-  @override
-  String get guideLivingWillTitle => 'Living Will vs. last will';
-
-  @override
-  String get guideLivingWillCategory => 'Wishes';
-
-  @override
-  String get guideLivingWillBody =>
-      'A Living Will (advance directive refusing certain health services) is about medical care. A last will is about property and inheritance. They are different documents. The wishes you record in this app are not a legal document.';
-
-  @override
-  String get guideLivingWillKeywords =>
-      'living will, last will, advance directive, estate, section 12';
-
-  @override
-  String get guideInsuranceFuneralTitle =>
-      'Insurance and funeral planning basics';
-
-  @override
-  String get guideInsuranceFuneralCategory => 'Family';
-
-  @override
-  String get guideInsuranceFuneralBody =>
-      'List policies and contacts in advance and ask insurers directly which documents they need. Funeral wishes in this app are preferences, not a contract or booking.';
-
-  @override
-  String get guideInsuranceFuneralKeywords =>
-      'insurance, claim, funeral, beneficiary, cremation';
-
-  @override
-  String get navPrepare => 'Prepare';
-
-  @override
-  String get prepTitle => 'Prepare for the people you love';
-
-  @override
-  String get prepIntro =>
-      'Answer one question at a time and the app will sum up what to prepare in case one day you are no longer here. Every answer is saved, so you can come back any time.';
-
-  @override
-  String prepAnswered(String count) {
+  String answeredCount(String count) {
     return '$count answered';
   }
 
   @override
-  String get prepBack => 'Back';
+  String get keepPlan => 'Keep this plan, sign up';
 
   @override
-  String get prepNext => 'Next';
+  String get keepPlanNote =>
+      'Sign up with your email to keep the plan, track what is left and invite family.';
 
   @override
-  String get prepSkip => 'Skip';
+  String get changeLastAnswer => 'Change last answer';
 
   @override
-  String get prepTypeHint => 'Type your answer';
+  String get startQuestions => 'Start the questions';
 
   @override
-  String get prepPlanTitle => 'What to prepare';
+  String get qReadiness => 'How prepared do you feel right now?';
 
   @override
-  String get prepPlanIntro =>
-      'Based on your answers. This is guidance only, not legal or financial advice.';
+  String get qReadinessHelp => 'There is no right or wrong answer.';
 
   @override
-  String get prepOpen => 'Open';
+  String get optNotStarted => 'Not started yet';
 
   @override
-  String get prepChangeLast => 'Change last answer';
+  String get optThought => 'I have thought about it';
 
   @override
-  String get prepStartOver => 'Start over';
+  String get optStarted => 'I have done some of it';
 
   @override
-  String get prepStartOverTitle => 'Start all over?';
+  String get optMostly => 'Mostly ready';
 
   @override
-  String get prepStartOverBody =>
-      'Your current answers will be cleared and you will start from the first question.';
+  String get qTopics => 'Which of these would you like to take care of?';
 
   @override
-  String get prepSourceNote =>
-      'The backend sends the questions and picks each one from your earlier answers (currently a local demo set).';
+  String get qTopicsHelp => 'Pick as many as you like.';
 
   @override
-  String get prepHomeTitle => 'Prepare ahead';
+  String get optTopicLivingWill => 'Make a Living Will';
 
   @override
-  String get prepHomeStart =>
-      'Answer a few short questions to see what to prepare for your family.';
+  String get optTopicLovedOne => 'Someone I care about should know';
 
   @override
-  String prepHomeInProgress(String count) {
-    return '$count answered so far. Pick up where you left off.';
-  }
+  String get optTopicAssets => 'Manage my assets';
 
   @override
-  String prepHomeDone(String count) {
-    return '$count things to prepare';
-  }
+  String get optTopicFuneral => 'Prepare my funeral';
 
   @override
-  String get prepStartButton => 'Start';
+  String get optTopicLawyer => 'A lawyer for my will';
 
   @override
-  String get prepContinueButton => 'Continue';
+  String get optTopicHouse => 'House cleaning / moving unused things';
 
   @override
-  String get prepViewPlanButton => 'See what to prepare';
+  String get optTopicMessage => 'A last message to loved ones';
 
   @override
-  String get prepQTrustedPerson =>
-      'If one day you are no longer here, who would you want to take care of things?';
+  String get optTopicDigital => 'Social and online accounts to close';
 
   @override
-  String get prepHelpTrustedPerson =>
-      'Pick the closest match. You can change your mind later.';
+  String get optTopicUnsure => 'Not sure, suggest for me';
 
   @override
-  String get prepQAssets =>
-      'Do you have assets you want to pass on, such as a house, land or savings?';
+  String get qLivingWill => 'Do you know about the Living Will?';
 
   @override
-  String get prepQWill => 'Do you have a will yet?';
+  String get qLivingWillHelp =>
+      'A written wish about end-of-life treatment, under Section 12 of Thailand\'s National Health Act.';
 
   @override
-  String get prepQInsurance => 'Do you have any of these benefits or policies?';
+  String get optNeverHeard => 'Never heard of it';
 
   @override
-  String get prepHelpMulti => 'Choose all that apply.';
+  String get optNotMade => 'I know it, but have not made one';
 
   @override
-  String get prepQCareWishes =>
-      'Have you recorded your wishes about care at the end of life?';
+  String get optMade => 'I have made one';
 
   @override
-  String get prepHelpCareWishes =>
-      'For example a Living Will, or telling your family which treatments you do or do not want.';
+  String get qReligion => 'What kind of ceremony would you like?';
 
   @override
-  String get prepQDependents => 'Is anyone depending on you?';
+  String get optBuddhist => 'Buddhist';
 
   @override
-  String get prepQDigital =>
-      'Do you have online accounts your family may need to handle, such as banking apps, social media or photos?';
+  String get optChristian => 'Christian';
 
   @override
-  String get prepHelpDigital => 'Never type passwords into this app.';
+  String get optMuslim => 'Muslim';
 
   @override
-  String get prepQReligion => 'Which beliefs should your ceremony follow?';
+  String get optOther => 'Other';
 
   @override
-  String get prepQDonation => 'Are you interested in organ or body donation?';
+  String get optNoReligion => 'No religious ceremony';
 
   @override
-  String get prepQMessage =>
-      'Is there a message you would like to leave for the people you love?';
+  String get qLovedOne => 'Who do you care about most?';
 
   @override
-  String get prepHelpMessage => 'Optional. You can skip this.';
+  String get optSpouse => 'Partner';
 
   @override
-  String get prepOptSpouse => 'Spouse or partner';
+  String get optChild => 'Child';
 
   @override
-  String get prepOptChild => 'A child';
+  String get optSibling => 'Sibling';
 
   @override
-  String get prepOptSibling => 'A sibling';
+  String get optFriend => 'Friend';
 
   @override
-  String get prepOptFriend => 'A trusted friend';
+  String get qAssets => 'What kinds of assets need sorting out?';
 
   @override
-  String get prepOptUnsure => 'Not sure yet';
+  String get qPickAny => 'Pick any that apply.';
 
   @override
-  String get prepOptYes => 'Yes';
+  String get optProperty => 'House / land';
 
   @override
-  String get prepOptNo => 'No';
+  String get optBank => 'Bank accounts';
 
   @override
-  String get prepOptHasWill => 'I have one';
+  String get optVehicle => 'Vehicles';
 
   @override
-  String get prepOptInProgress => 'In progress';
+  String get optInvestment => 'Shares / funds / insurance';
 
   @override
-  String get prepOptNoWill => 'Not yet';
+  String get qWill => 'Do you have a will now?';
 
   @override
-  String get prepOptLifeInsurance => 'Life insurance';
+  String get optHasWill => 'Yes, I have one';
 
   @override
-  String get prepOptSocialSecurity => 'Social Security';
+  String get optNeedLawyer => 'Not yet, I want a lawyer\'s help';
 
   @override
-  String get prepOptGovPension => 'Government pension';
+  String get optUnsure => 'Not sure';
 
   @override
-  String get prepOptNone => 'None';
+  String get qHouse => 'What help with the house would you like?';
 
   @override
-  String get prepOptRecorded => 'Already recorded';
+  String get optCleaning => 'Clean the house';
 
   @override
-  String get prepOptWantTo => 'Not yet, but I want to';
+  String get optMoveItems => 'Move unused things';
 
   @override
-  String get prepOptNotNow => 'Not ready to think about it';
+  String get optDonateItems => 'Donate belongings';
 
   @override
-  String get prepOptChildren => 'Young children';
+  String get qDigital => 'Which online accounts do you have?';
 
   @override
-  String get prepOptElders => 'Parents or elderly relatives';
+  String get optSocial => 'Social media';
 
   @override
-  String get prepOptPets => 'Pets';
+  String get optEmail => 'Email';
 
   @override
-  String get prepOptBuddhist => 'Buddhist';
+  String get optBanking => 'Banking apps / e-wallets';
 
   @override
-  String get prepOptChristian => 'Christian';
+  String get optSubscriptions => 'Subscriptions';
 
   @override
-  String get prepOptMuslim => 'Muslim';
+  String get qMessage => 'Who would you like to leave a message for?';
 
   @override
-  String get prepOptOther => 'Other';
+  String get qMessageHelp =>
+      'Just their names for now; write the message later in Documents (optional).';
 
   @override
-  String get prepOptOrgan => 'Organ donation';
+  String get summaryNotStarted =>
+      'Start with the first two; the rest can come slowly.';
 
   @override
-  String get prepOptBody => 'Body donation';
+  String get summaryThought =>
+      'You have thought about it; now write it down so others understand.';
 
   @override
-  String get prepItemIdDocs =>
-      'Keep copies of your ID card and house registration together';
+  String get summaryStarted => 'You have started. Here is what is left.';
 
   @override
-  String get prepItemIdDocsDetail =>
-      'Your family needs these to register the death, close accounts and make claims. Note in the app where they are kept.';
+  String get summaryMostly => 'Nearly there. Check these last few things.';
 
   @override
-  String get prepItemChoosePerson => 'Choose a trusted person to act for you';
+  String get itemLivingWill => 'Make your Living Will';
 
   @override
-  String get prepItemChoosePersonDetail =>
-      'Add them as a contact and talk with them about what you would like them to handle.';
+  String get itemLivingWillDetail =>
+      'Make it online with the NHCO e-Living Will service, then tell the person responsible.';
 
   @override
-  String get prepItemTellPerson =>
-      'Tell the person you chose where your important papers are';
-
-  @override
-  String get prepItemTellPersonDetail =>
-      'Share what they need in the app. They only see the categories you choose.';
-
-  @override
-  String get prepItemListAssets => 'List your assets and bank accounts';
-
-  @override
-  String get prepItemListAssetsDetail =>
-      'Note the bank, account type and where title deeds are kept. No full account numbers or passwords.';
-
-  @override
-  String get prepItemWillLocation => 'Record where your will is kept';
-
-  @override
-  String get prepItemWillLocationDetail =>
-      'And who the executor or legal contact is.';
-
-  @override
-  String get prepItemMakeWill => 'Finish making your will';
-
-  @override
-  String get prepItemMakeWillDetail =>
-      'There are several ways, such as at the district office or with a lawyer. This app does not draft wills.';
-
-  @override
-  String get prepItemPolicies => 'Gather your policies and beneficiary details';
-
-  @override
-  String get prepItemPoliciesDetail =>
-      'Record the insurer, policy name and contact so your family can claim.';
-
-  @override
-  String get prepItemSocialSecurity =>
-      'Tell your family about your Social Security benefits';
-
-  @override
-  String get prepItemSocialSecurityDetail =>
-      'Your family may be able to claim funeral and death benefits at the Social Security Office.';
-
-  @override
-  String get prepItemPension => 'Prepare your pension details';
-
-  @override
-  String get prepItemPensionDetail =>
-      'Note your former agency and a contact. Your family must notify them to claim related benefits.';
-
-  @override
-  String get prepItemLivingWill => 'Record your end-of-life care wishes';
-
-  @override
-  String get prepItemLivingWillDetail =>
-      'Start with \"What matters to me\", then do a Living Will when you are ready.';
-
-  @override
-  String get prepItemShareLivingWill =>
+  String get itemShareLivingWill =>
       'Tell your family where your Living Will is';
 
   @override
-  String get prepItemShareLivingWillDetail =>
-      'Add the document details in the app and share them with your caregiver.';
+  String get itemShareLivingWillDetail =>
+      'Make sure the person responsible can find it and knows to contact our team.';
 
   @override
-  String get prepItemGuardian => 'Plan a guardian for your children';
+  String get itemFuneral => 'Choose the venue, coffin, flowers and food';
 
   @override
-  String get prepItemGuardianDetail =>
-      'Talk with the person you would choose, and ask a lawyer about naming a guardian.';
+  String get itemFuneralDetail =>
+      'Pick from shops near you, see the total and pay ahead if you wish.';
 
   @override
-  String get prepItemElders =>
-      'Plan who will look after your parents or elderly relatives';
+  String get itemFuneralChristianDetail =>
+      'Pick a church and shops near you, see the total and pay ahead.';
 
   @override
-  String get prepItemEldersDetail =>
-      'Write down regular costs and who helps care for them now.';
+  String get itemFuneralMuslimDetail =>
+      'Islamic funerals happen within 24 hours, so choosing the mosque and services ahead helps your family a lot.';
 
   @override
-  String get prepItemPets => 'Find a new home for your pets';
+  String get itemFamily => 'Invite the person you care about';
 
   @override
-  String get prepItemPetsDetail =>
-      'Name who will take them and note their vet.';
+  String get itemFamilyDetail =>
+      'They will see only the funeral venue and the company caring for the body.';
 
   @override
-  String get prepItemDigital => 'List your online accounts';
+  String get itemAssets => 'List your assets and upload the papers';
 
   @override
-  String get prepItemDigitalDetail =>
-      'Note each service and what should happen to it, such as closing it or keeping the photos. Keep passwords outside this app.';
+  String get itemAssetsDetail =>
+      'Title deeds, bank books, vehicle books, policies.';
 
   @override
-  String get prepItemFuneral => 'Record your funeral wishes';
+  String get itemKeepWill => 'Keep a copy of your will in Documents';
 
   @override
-  String get prepItemFuneralDetail =>
-      'Note the ceremony, place, budget and contact person.';
+  String get itemKeepWillDetail =>
+      'Note where the original is and who the executor is.';
 
   @override
-  String get prepItemFuneralBuddhistDetail =>
-      'Note the temple, how many nights of chanting, and the budget.';
+  String get itemLawyer => 'Let our team find a lawyer for your will';
 
   @override
-  String get prepItemFuneralMuslimDetail =>
-      'Islamic tradition usually holds the burial soon after death. Record the mosque and a contact person in advance.';
+  String get itemLawyerDetail => 'We will call you back to arrange a lawyer.';
 
   @override
-  String get prepItemOrgan => 'Register as an organ donor';
+  String get itemHouse => 'Arrange cleaning and your belongings';
 
   @override
-  String get prepItemOrganDetail =>
-      'Contact the Thai Red Cross Organ Donation Centre and tell your family.';
+  String get itemHouseDetail =>
+      'Cleaning, moving or donating things you no longer use.';
 
   @override
-  String get prepItemBody => 'Arrange body donation';
+  String get itemDigital => 'List online accounts to close';
 
   @override
-  String get prepItemBodyDetail =>
-      'Contact a medical school that accepts body donation and tell your family.';
+  String get itemDigitalDetail =>
+      'Note each account and what should happen to it (never the password).';
 
   @override
-  String get prepItemDonationTalk => 'Talk with your family about donation';
+  String get itemMessage => 'Write messages to the people you love';
 
   @override
-  String get prepItemDonationTalkDetail =>
-      'Decide when you are ready. Telling your family helps them follow your wishes.';
+  String get itemMessageDetail => 'They receive them when the time comes.';
 
   @override
-  String get prepItemMessage => 'Write a message for the people you love';
+  String get itemIdDocs =>
+      'Upload copies of your ID card and house registration';
 
   @override
-  String get prepItemMessageDetail =>
-      'Add it to \"What matters to me\" when you are ready.';
+  String get itemIdDocsDetail =>
+      'Your family needs them to register the death and hold the funeral.';
 
   @override
-  String get prepItemMessageSaved => 'Your message is saved';
+  String get planTitle => 'Your plan';
 
   @override
-  String get prepItemMessageSavedDetail =>
-      'Review it in \"What matters to me\" and share it with your caregiver when ready.';
+  String get planIntro => 'In order of priority.';
 
   @override
-  String get onb2Body =>
-      'Answer one at a time; each question depends on the ones before. Stop and come back any time.';
+  String get yourPlanBelow => 'The plan you just made';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signUp => 'Sign up';
+
+  @override
+  String get signInTitle => 'Sign in';
+
+  @override
+  String get signUpTitle => 'Sign up to keep your plan';
+
+  @override
+  String get signUpIntro =>
+      'Use your email and a password, plus a question in case you forget it.';
+
+  @override
+  String get signUpNeedsPlanTitle => 'Answer the questions first';
+
+  @override
+  String get signUpNeedsPlanBody =>
+      'Your plan is built from your answers. About 3 minutes.';
+
+  @override
+  String get signUpSubmit => 'Sign up and keep my plan';
+
+  @override
+  String get joinTitle => 'Join as family';
+
+  @override
+  String get joinIntro =>
+      'Enter the invitation code from the patient, then sign up with your email.';
+
+  @override
+  String get joinSubmit => 'Sign up and join';
+
+  @override
+  String get inviteCodeTitle => 'Invitation code';
+
+  @override
+  String get inviteCodeHelp => 'The patient creates it in Settings > Family.';
+
+  @override
+  String get inviteCheck => 'Check code';
+
+  @override
+  String get inviteCodeLabel => 'Invitation code';
+
+  @override
+  String inviteJoining(String patient, String relation) {
+    return 'You are joining the plan of $patient as their $relation.';
+  }
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldEmail => 'Email';
+
+  @override
+  String get fieldPassword => 'Password';
+
+  @override
+  String get fieldConfirmPassword => 'Confirm password';
+
+  @override
+  String get fieldNewPassword => 'New password';
+
+  @override
+  String get fieldAnswer => 'Answer';
+
+  @override
+  String get fieldRelation => 'Relationship';
+
+  @override
+  String get fieldRelationHint => 'e.g. daughter, partner';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get securityTitle => 'Security question';
+
+  @override
+  String get securityHelp =>
+      'Used with your email if you forget your password.';
+
+  @override
+  String get secCareMost => 'Who do you care about most?';
+
+  @override
+  String get secBirthPlace => 'Which province were you born in?';
+
+  @override
+  String get secFirstSchool => 'What was your first school?';
+
+  @override
+  String get errEmail => 'Enter a valid email';
+
+  @override
+  String get errRequired => 'This field is required';
+
+  @override
+  String get errPasswordShort => 'At least 8 characters';
+
+  @override
+  String get errPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get authEmailTaken =>
+      'This email already has an account. Try signing in.';
+
+  @override
+  String get authWrongCredentials => 'Wrong email or password';
+
+  @override
+  String get authUnknownEmail => 'No account for this email';
+
+  @override
+  String get authWrongAnswer => 'That answer does not match';
+
+  @override
+  String get authInvalidInvite =>
+      'This invitation code is wrong or already used';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get forgotTitle => 'Reset password';
+
+  @override
+  String get forgotIntro => 'Enter the email you signed up with.';
+
+  @override
+  String get forgotAnswerIntro =>
+      'Answer your security question, then choose a new password.';
+
+  @override
+  String get resetSubmit => 'Set new password';
+
+  @override
+  String get resetDone => 'Password changed. You can sign in now.';
+
+  @override
+  String get backToSignIn => 'Back to sign in';
+
+  @override
+  String get planUpdatedOnSignIn =>
+      'Saved the plan you just made in place of your old one';
+
+  @override
+  String get demoLoginsTitle => 'Demo accounts';
+
+  @override
+  String demoLoginsBody(String password) {
+    return 'Both use the password $password';
+  }
+
+  @override
+  String get demoFillPatient => 'Patient: Somsri';
+
+  @override
+  String get demoFillFamily => 'Family: Witaya';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get homePlanEyebrow => 'Current plan';
+
+  @override
+  String get homeSeePlan => 'See the whole plan';
+
+  @override
+  String get homeTodoTitle => 'Still to do';
+
+  @override
+  String homeTodoCount(String count) {
+    return '$count left';
+  }
+
+  @override
+  String get homeAllDone =>
+      'Everything is done\nCome back to review your plan any time.';
+
+  @override
+  String get noPlan => 'No plan yet\nAnswer the questions to make one.';
+
+  @override
+  String planProgress(String done, String total) {
+    return '$done/$total done';
+  }
+
+  @override
+  String planRenewOn(String date) {
+    return 'Review again $date';
+  }
+
+  @override
+  String get renewTitle => 'Time to review your plan';
+
+  @override
+  String renewBody(String date) {
+    return 'You made this plan on $date. A lot can change in 5 years; answer the questions again.';
+  }
+
+  @override
+  String get renewStart => 'Review my plan';
+
+  @override
+  String get renewCardTitle => 'Reviewed every 5 years';
+
+  @override
+  String renewCardBody(String created, String renew) {
+    return 'Made $created • next review $renew';
+  }
+
+  @override
+  String get renewIntro =>
+      'Answer again. Finished items stay finished if they are still in the new plan.';
+
+  @override
+  String get renewSave => 'Use this new plan';
+
+  @override
+  String get renewSaved => 'New plan saved';
+
+  @override
+  String get serviceLawyer => 'Lawyer for your will';
+
+  @override
+  String get serviceCleaning => 'Cleaning and belongings';
+
+  @override
+  String get serviceOrganize => 'Organize everything';
+
+  @override
+  String get serviceConfirmBody =>
+      'Our team will call you within 1 business day to talk through details and costs (DEMO: no real call).';
+
+  @override
+  String get serviceConfirm => 'Ask the team to call';
+
+  @override
+  String get serviceSent => 'Request sent; the team will call you (DEMO)';
+
+  @override
+  String get livingWillTitle => 'Living Will';
+
+  @override
+  String get lwWhatTitle => 'What is a Living Will?';
+
+  @override
+  String get lwWhatBody =>
+      'A written statement that you do not want treatment that only prolongs dying at the end of life, under Section 12 of Thailand\'s National Health Act B.E. 2550 (2007).';
+
+  @override
+  String get lwPoint1 =>
+      'Anyone 18 or over with full mental capacity can make one.';
+
+  @override
+  String get lwPoint2 =>
+      'You can say which treatments you do or do not want, such as a breathing tube.';
+
+  @override
+  String get lwPoint3 => 'You still receive care that eases suffering.';
+
+  @override
+  String get lwPoint4 =>
+      'You can change it any time; the latest version counts.';
+
+  @override
+  String get lwNotLastWill =>
+      'A Living Will is about medical care. It is not a will that divides your property.';
+
+  @override
+  String get lwMakeTitle => 'Make an e-Living Will online';
+
+  @override
+  String get lwMakeBody =>
+      'The official service of the National Health Commission Office (NHCO). You verify yourself with ThaiID.';
+
+  @override
+  String get lwOpen => 'Open Thai e-Living Will';
+
+  @override
+  String get lwTellTitle => 'Tell the person responsible for you';
+
+  @override
+  String get lwTellBody =>
+      'When the time comes, they can contact our team. We can take care of:';
+
+  @override
+  String get lwTellFuneral => 'The funeral you chose';
+
+  @override
+  String get lwTellWill => 'Your will and the lawyer';
+
+  @override
+  String get lwTellOrganize => 'Your house and belongings';
+
+  @override
+  String get teamPhoneLabel => 'Phone';
+
+  @override
+  String get teamLineLabel => 'LINE';
+
+  @override
+  String get lwMarkDone => 'I have made my e-Living Will';
+
+  @override
+  String get funeralTitle => 'Funeral';
+
+  @override
+  String get funeralIntro =>
+      'Choose an area, then a venue, coffin and body care, flowers and food. The nearest shops are at the top.';
+
+  @override
+  String get funeralArea => 'Area for the funeral';
+
+  @override
+  String funeralReplaceNote(String km) {
+    return 'If a shop you pick is more than $km km from the area, we will replace it with a nearby partner at a similar price.';
+  }
+
+  @override
+  String get nearestFirst => 'Nearest first';
+
+  @override
+  String get kindTemple => 'Temple / place of worship';
+
+  @override
+  String get kindCoffin => 'Coffin and body care';
+
+  @override
+  String get kindFlower => 'Flowers';
+
+  @override
+  String get kindFood => 'Food';
+
+  @override
+  String vendorWhere(String area, String km) {
+    return '$area • $km km';
+  }
+
+  @override
+  String get mayBeReplaced => 'May be replaced';
+
+  @override
+  String get funeralSummary => 'Cost summary';
+
+  @override
+  String get funeralPickAll => 'Pick one in each of the 4 groups to pay';
+
+  @override
+  String get funeralGoPay => 'Go to payment';
+
+  @override
+  String get funeralSaved => 'Choices saved';
+
+  @override
+  String get funeralPaidTitle => 'Paid';
+
+  @override
+  String funeralPaidBody(String date, String method) {
+    return 'Paid $date by $method';
+  }
+
+  @override
+  String get funeralPaidChange => 'To change anything, contact our team.';
+
+  @override
+  String get paymentRef => 'Reference';
+
+  @override
+  String get payTitle => 'Payment';
+
+  @override
+  String get payMethod => 'Payment method';
+
+  @override
+  String get payVia2c2p => 'Processed by 2C2P';
+
+  @override
+  String get payCard => 'Credit / debit card';
+
+  @override
+  String get payPromptPay => 'PromptPay';
+
+  @override
+  String get payCardBody =>
+      'Enter your card on 2C2P\'s secure page; the app never sees the card number.';
+
+  @override
+  String get payPromptPayBody => 'Scan the QR with any banking app.';
+
+  @override
+  String payAmount(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get payScanTitle => 'Scan to pay';
+
+  @override
+  String get payScanBody => 'Open your banking app and scan the PromptPay QR.';
+
+  @override
+  String get payCardTitle => 'Pay by card';
+
+  @override
+  String get payCardPending =>
+      'Finish on the 2C2P page, then come back and check.';
+
+  @override
+  String get payQrDemo => 'Sample QR (DEMO)';
+
+  @override
+  String get payCheck => 'Check payment';
+
+  @override
+  String get payReopen => 'Reopen 2C2P page';
+
+  @override
+  String get payOtherMethod => 'Use another method';
+
+  @override
+  String get payNotYet => 'Payment not received yet';
+
+  @override
+  String get payDemoNote =>
+      'DEMO mode: no money moves. Use the button below to simulate 2C2P confirming.';
+
+  @override
+  String get paySimulate => 'Simulate successful payment (DEMO)';
+
+  @override
+  String get paySuccess => 'Payment complete';
+
+  @override
+  String get backToPlan => 'Back to plan';
+
+  @override
+  String get documentsTitle => 'Documents and messages';
+
+  @override
+  String get documentsIntro =>
+      'Keep the files your family will need, and write messages to the people you love.';
+
+  @override
+  String get filesTitle => 'Files';
+
+  @override
+  String get filesHelp => 'ID copies, house registration, deeds, policies';
+
+  @override
+  String get filesEmpty => 'No files yet\nTap Upload to add one.';
+
+  @override
+  String fileUploaded(String name) {
+    return 'Uploaded $name';
+  }
+
+  @override
+  String get deleteFileTitle => 'Delete this file?';
+
+  @override
+  String get messagesTitle => 'Messages to loved ones';
+
+  @override
+  String get messagesHelp => 'Delivered when the time comes';
+
+  @override
+  String get messagesEmpty => 'No messages yet\nWrite to someone.';
+
+  @override
+  String get messageNew => 'Write a message';
+
+  @override
+  String get messageEdit => 'Edit message';
+
+  @override
+  String messageTo(String recipients) {
+    return 'To $recipients';
+  }
+
+  @override
+  String get messageRecipients => 'To';
+
+  @override
+  String get messageRecipientsHint => 'e.g. my children, Malee';
+
+  @override
+  String get messageBody => 'Message';
+
+  @override
+  String get messageSaved => 'Message saved';
+
+  @override
+  String get documentsDemoNote =>
+      'DEMO mode keeps only the file name and size on this device. Do not upload real documents.';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutBody => 'Your plan stays saved. Sign in again any time.';
+
+  @override
+  String familyOf(String name) {
+    return 'Family of $name';
+  }
+
+  @override
+  String get familiesTitle => 'Family';
+
+  @override
+  String get familiesSubtitle =>
+      'Invite family to see the funeral venue and the company caring for the body';
+
+  @override
+  String get manageFamily => 'Manage family';
+
+  @override
+  String get demoTitle => 'Demo tools';
+
+  @override
+  String get demoBody => 'For demos only';
+
+  @override
+  String get demoAgePlan => 'Pretend 5 years have passed';
+
+  @override
+  String get demoAgePlanDone => 'Plan date moved back 5 years';
+
+  @override
+  String get demoReset => 'Reset demo data';
+
+  @override
+  String get demoResetTitle => 'Reset demo data?';
+
+  @override
+  String get demoResetBody =>
+      'Erases every change on this device, restores the sample data and signs you out.';
+
+  @override
+  String get familyIntro =>
+      'Family who join see only the funeral venue and the company caring for the body, plus a button to tell our team when you pass away.';
+
+  @override
+  String get familyAdd => 'Add a family member';
+
+  @override
+  String get familyInvite => 'Create invitation code';
+
+  @override
+  String get familyEmpty => 'No one yet\nAdd someone you trust.';
+
+  @override
+  String familyCodeTitle(String name) {
+    return 'Invitation code for $name';
+  }
+
+  @override
+  String get familyCodeBody =>
+      'Send them this code and ask them to choose \"Family member\" when they open the app.';
+
+  @override
+  String get familyJoined => 'Joined';
+
+  @override
+  String get familyPending => 'Waiting';
+
+  @override
+  String get familyJoinedBody => 'Sees the funeral venue and body-care company';
+
+  @override
+  String familyHomeTitle(String name) {
+    return 'Plan of $name';
+  }
+
+  @override
+  String get familyHomeIntro => 'What the patient chose to share with family.';
+
+  @override
+  String get familyPlace => 'Funeral venue';
+
+  @override
+  String get familyCompany => 'Company caring for the body';
+
+  @override
+  String get familyNotChosen => 'Not chosen yet';
+
+  @override
+  String get familyArea => 'Area';
+
+  @override
+  String get familyPhone => 'Phone';
+
+  @override
+  String get familyPaid => 'The patient has already paid.';
+
+  @override
+  String get familyNotPaid => 'Not paid yet.';
+
+  @override
+  String get passingTitle => 'Tell our team the patient has passed away';
+
+  @override
+  String get passingBody =>
+      'We will call back and start the funeral the patient chose.';
+
+  @override
+  String passingReported(String date) {
+    return 'Reported $date. Our team will call you.';
+  }
+
+  @override
+  String get passingNotify => 'Tell the team';
+
+  @override
+  String get passingConfirmTitle => 'Confirm';
+
+  @override
+  String get passingConfirmBody =>
+      'Our team will call you to confirm and begin (DEMO: no one is actually notified).';
+
+  @override
+  String get passingSent => 'Team notified (DEMO)';
+
+  @override
+  String get brandName => 'Mitr';
+
+  @override
+  String get brandTagline => 'Warm companionship';
+
+  @override
+  String get titleQuestions => 'Prepare';
+
+  @override
+  String get titleJoin => 'Join';
+
+  @override
+  String get titleForgot => 'Password';
+
+  @override
+  String get titleRenew => 'Review';
+
+  @override
+  String get titleDocuments => 'Documents';
 }

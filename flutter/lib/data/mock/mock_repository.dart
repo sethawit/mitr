@@ -2,24 +2,21 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/care.dart';
-import '../models/people.dart';
+import '../models/account.dart';
+import '../models/funeral.dart';
 import '../models/preparation.dart';
-import '../models/wishes.dart';
+import '../models/vault.dart';
 import '../repositories/repositories.dart';
-import 'care_guide_content.dart';
-import '../../l10n/l10n.dart';
 import 'mock_state.dart';
 import 'preparation_flow.dart';
 import 'seed.dart';
 import 'seed_en.dart';
-import 'templates.dart';
 
 /// Holds the fictional dataset and persists it to shared_preferences.
 class MockStore {
   MockStore._(this._prefs, this.state);
 
-  static const prefsKey = 'mitr_demo_db_v3';
+  static const prefsKey = 'mitr_demo_db_v4';
 
   final SharedPreferences? _prefs;
   MockState state;
@@ -53,41 +50,43 @@ class MockStore {
   }
 }
 
-/// Offline implementation of every repository. Enforces sharing scopes for
-/// the demo; in remote mode FastAPI must enforce the same rules.
+/// Offline implementation of every repository, acting as the signed-in
+/// [accountId] the way FastAPI acts on a bearer token.
 class MockRepository
     implements
-        PatientRepository,
-        WishesRepository,
-        LegacyRepository,
+        AuthRepository,
         PreparationRepository,
-        CareRepository,
+        PlanRepository,
         FuneralRepository,
+        VaultRepository,
+        FamilyRepository,
+        ServiceRepository,
         DemoRepository {
   MockRepository(
     this.store, {
+    this.accountId,
     this.latency = const Duration(milliseconds: 150),
     this.languageCode = 'th',
   });
 
   final MockStore store;
+  final String? accountId;
   final Duration latency;
 
-  /// Language for seed overlay, templates and generated messages. Stored data
-  /// is never rewritten; translation happens on the way out.
+  /// Language for the seed overlay and the question flow. Stored data is
+  /// never rewritten; translation happens on the way out.
   final String languageCode;
-
-  AppLocalizations get _l => l10nFor(languageCode);
 
   MockState get _s => store.state;
 
   AppRepositories asBundle() => AppRepositories(
-    patients: this,
-    wishes: this,
-    legacy: this,
+    auth: this,
     preparation: this,
-    care: this,
+    plan: this,
     funeral: this,
+    vault: this,
+    family: this,
+    services: this,
     demo: this,
   );
 
@@ -113,540 +112,444 @@ class MockRepository
       if (j[f] is String) f: _t(j[f] as String),
   };
 
+  Vendor _vendor(Vendor v) =>
+      Vendor.fromJson(_tj(v.toJson(), ['name', 'area', 'detail']));
+
   /// Applies the English seed overlay to any value returned to the UI.
   Object? _loc(Object? v) {
     if (languageCode != 'en' || v == null) return v;
     return switch (v) {
-      AccessGrant g => AccessGrant.fromJson(
-        _tj(g.toJson(), ['relation', 'contactName']),
+      Vendor x => _vendor(x),
+      ServiceArea a => ServiceArea.fromJson(_tj(a.toJson(), ['name'])),
+      FamilyMember m => FamilyMember.fromJson(_tj(m.toJson(), ['relation'])),
+      VaultFile f => VaultFile.fromJson(_tj(f.toJson(), ['name', 'note'])),
+      LastMessage m => LastMessage.fromJson(
+        _tj(m.toJson(), ['recipients', 'body']),
       ),
-      Wish w => Wish.fromJson({
-        ...w.toJson(),
-        'rawAnswers': w.rawAnswers.map((k, a) => MapEntry(k, _t(a))),
-      }),
-      FuneralPreference f => FuneralPreference.fromJson(
-        _tj(f.toJson(), ['ceremonyType', 'religion', 'venue', 'budgetRange']),
+      InviteInfo i => InviteInfo(
+        code: i.code,
+        patientName: i.patientName,
+        name: i.name,
+        relation: _t(i.relation)!,
       ),
-      DocumentRecord d => DocumentRecord.fromJson(
-        _tj(d.toJson(), ['title', 'note']),
+      FuneralOrder o => o.copyWith(
+        vendors: o.vendors.map((k, x) => MapEntry(k, _vendor(x))),
       ),
-      InsuranceRecord i => InsuranceRecord.fromJson(
-        _tj(i.toJson(), ['provider', 'policyNickname', 'contact']),
+      FamilyView f => FamilyView(
+        patientName: f.patientName,
+        temple: f.temple == null ? null : _vendor(f.temple!),
+        bodyCare: f.bodyCare == null ? null : _vendor(f.bodyCare!),
+        paid: f.paid,
+        passingReportedAt: f.passingReportedAt,
       ),
-      FamilyTask t => FamilyTask.fromJson(
-        _tj(t.toJson(), ['title', 'description']),
-      ),
-      FuneralOrganizer o => FuneralOrganizer.fromJson(
-        _tj(o.toJson(), ['area', 'services']),
-      ),
-      FuneralRequest r => FuneralRequest.fromJson({
-        ...r.toJson(),
-        'minimalDetails': r.minimalDetails.map((k, a) => MapEntry(k, _t(a))),
-      }),
-      List<AccessGrant> l => l.map((x) => _loc(x) as AccessGrant).toList(),
-      List<Wish> l => l.map((x) => _loc(x) as Wish).toList(),
-      List<DocumentRecord> l =>
-        l.map((x) => _loc(x) as DocumentRecord).toList(),
-      List<InsuranceRecord> l =>
-        l.map((x) => _loc(x) as InsuranceRecord).toList(),
-      List<FamilyTask> l => l.map((x) => _loc(x) as FamilyTask).toList(),
-      List<FuneralOrganizer> l =>
-        l.map((x) => _loc(x) as FuneralOrganizer).toList(),
-      List<FuneralRequest> l =>
-        l.map((x) => _loc(x) as FuneralRequest).toList(),
+      List<Vendor> l => l.map(_vendor).toList(),
+      List<ServiceArea> l => l.map((x) => _loc(x) as ServiceArea).toList(),
+      List<FamilyMember> l => l.map((x) => _loc(x) as FamilyMember).toList(),
+      List<VaultFile> l => l.map((x) => _loc(x) as VaultFile).toList(),
+      List<LastMessage> l => l.map((x) => _loc(x) as LastMessage).toList(),
       _ => v,
     };
   }
 
-  AccessGrant? _grant(String patientId, String? contactId) {
-    if (contactId == null) return null;
-    for (final g in _s.grants[patientId] ?? const <AccessGrant>[]) {
-      if (g.contactId == contactId) return g;
+  // ------------------------------------------------------------ who is this
+
+  Account get _me {
+    for (final a in _s.accounts) {
+      if (a.account.id == accountId) return a.account;
+    }
+    throw const PermissionDeniedException();
+  }
+
+  /// The signed-in patient's id; family members are refused.
+  String get _patientId {
+    final me = _me;
+    if (!me.isPatient) throw const PermissionDeniedException();
+    return me.patientId;
+  }
+
+  MockAccount? _byEmail(String email) {
+    final e = email.trim().toLowerCase();
+    for (final a in _s.accounts) {
+      if (a.account.email == e) return a;
     }
     return null;
   }
 
-  bool canView(String patientId, DemoUser viewer, ShareScope scope) {
-    switch (viewer.role) {
-      case UserRole.patient:
-        return viewer.patientId == patientId;
-      case UserRole.caregiver:
-        return _grant(patientId, viewer.contactId)?.allows(scope) ?? false;
-      case UserRole.organizer:
-      case UserRole.admin:
-        return false;
-    }
-  }
+  AuthSession _session(Account a) =>
+      AuthSession(account: a, token: 'mock-token:${a.id}');
 
-  void _require(String patientId, DemoUser viewer, ShareScope scope) {
-    if (!canView(patientId, viewer, scope)) {
-      throw PermissionDeniedException(scope);
-    }
-  }
-
-  PatientSummary _patient(String id) {
-    final p = _s.patients[id];
-    if (p == null) throw StateError('Patient not found: $id');
-    return p;
-  }
-
-  // ---------------------------------------------------------------- patients
+  // -------------------------------------------------------------------- auth
 
   @override
-  Future<PatientSummary> getPatient(String patientId) =>
-      _read(() => _patient(patientId));
-
-  @override
-  Future<List<AccessGrant>> getAccess(String patientId) =>
-      _read(() => List.of(_s.grants[patientId] ?? const <AccessGrant>[]));
-
-  @override
-  Future<AccessGrant> updateAccess(
-    String patientId,
-    String contactId,
-    Set<ShareScope> scopes,
-  ) => _write(() {
-    final list = _s.grants[patientId]!;
-    final i = list.indexWhere((g) => g.contactId == contactId);
-    final old = list[i];
-    final status = scopes.isNotEmpty
-        ? 'shared'
-        : (old.status == 'not_shared' ? 'not_shared' : 'revoked');
-    final updated = old.copyWith(
-      scopes: {...scopes},
-      status: status,
-      updatedAt: DateTime.now(),
-    );
-    list[i] = updated;
-    return updated;
-  });
-
-  @override
-  Future<AccessGrant> addContact(
-    String patientId,
-    String name,
-    String relation,
-    String? phone,
-  ) => _write(() {
-    final g = AccessGrant(
-      contactId: _s.nextId('contact'),
-      contactName: name,
-      relation: relation,
-      phone: phone,
-      scopes: const {},
-      status: 'not_shared',
-      updatedAt: DateTime.now(),
-    );
-    _s.grants.putIfAbsent(patientId, () => []).add(g);
-    return g;
-  });
-
-  // ------------------------------------------------------------------ wishes
-
-  @override
-  Future<Wish?> getWish(String patientId, DemoUser viewer) => _read(() {
-    _require(patientId, viewer, ShareScope.careWishes);
-    final versions = _s.wishVersions[patientId];
-    if (versions == null || versions.isEmpty) return null;
-    if (viewer.role == UserRole.patient) return versions.last;
-    // Others only see the latest CONFIRMED version.
-    for (final w in versions.reversed) {
-      if (w.isConfirmed) return w;
-    }
-    return null;
-  });
-
-  @override
-  Future<List<Wish>> getWishHistory(String patientId) => _read(
-    () => List.of((_s.wishVersions[patientId] ?? const <Wish>[]).reversed),
-  );
-
-  @override
-  Future<SummaryResult> generateSummary(Map<String, String> rawAnswers) =>
-      _read(
-        () => SummaryResult(
-          templateWishSummary(rawAnswers, languageCode),
-          'template',
-        ),
-      );
-
-  @override
-  Future<Wish> saveWishDraft(
-    String patientId,
-    Map<String, String> rawAnswers,
-    String summary,
-    String summarySource,
-  ) => _write(() {
-    final versions = _s.wishVersions.putIfAbsent(patientId, () => []);
-    final now = DateTime.now();
-    final last = versions.isEmpty ? null : versions.last;
-    // Editing a draft updates it in place; editing a confirmed wish
-    // starts a new version so the confirmed one is preserved.
-    final wish = Wish(
-      id: last != null && !last.isConfirmed ? last.id : _s.nextId('wish'),
-      patientId: patientId,
-      rawAnswers: {...rawAnswers},
-      summary: summary,
-      summarySource: summarySource,
-      version: last == null
-          ? 1
-          : (last.isConfirmed ? last.version + 1 : last.version),
-      status: 'draft',
-      updatedAt: now,
-    );
-    if (last != null && !last.isConfirmed) {
-      versions[versions.length - 1] = wish;
-    } else {
-      versions.add(wish);
-    }
-    final lw = _s.livingWills[patientId];
-    if (lw == null || lw.status == LivingWillStatus.notStarted) {
-      _s.livingWills[patientId] = LivingWill(
-        patientId: patientId,
-        status: LivingWillStatus.draft,
-        updatedAt: now,
-        documentRef: lw?.documentRef,
-      );
-    }
-    return wish;
-  });
-
-  @override
-  Future<Wish> confirmWish(String wishId) => _write(() {
-    for (final versions in _s.wishVersions.values) {
-      final i = versions.indexWhere((w) => w.id == wishId);
-      if (i < 0) continue;
-      final w = versions[i];
-      final now = DateTime.now();
-      final confirmed = Wish(
-        id: w.id,
-        patientId: w.patientId,
-        rawAnswers: w.rawAnswers,
-        summary: w.summary,
-        summarySource: w.summarySource,
-        version: w.version,
-        status: 'confirmed',
-        confirmedAt: now,
-        updatedAt: now,
-      );
-      versions[i] = confirmed;
-      return confirmed;
-    }
-    throw StateError('Wish not found: $wishId');
-  });
-
-  @override
-  Future<LivingWill> getLivingWill(String patientId, DemoUser viewer) =>
-      _read(() {
-        _require(patientId, viewer, ShareScope.careWishes);
-        return _s.livingWills[patientId] ??
-            LivingWill(
-              patientId: patientId,
-              status: LivingWillStatus.notStarted,
-              updatedAt: DateTime.now(),
-            );
-      });
-
-  @override
-  Future<LivingWill> updateLivingWill(
-    String patientId,
-    LivingWillStatus status,
-    DocumentRef? documentRef,
-  ) => _write(() {
-    final lw = LivingWill(
-      patientId: patientId,
-      status: status,
-      documentRef: documentRef,
-      updatedAt: DateTime.now(),
-    );
-    _s.livingWills[patientId] = lw;
-    if (documentRef != null) {
-      _s.documents.removeWhere(
-        (d) => d.patientId == patientId && d.id == 'doc-lw-$patientId',
-      );
-      _s.documents.add(
-        DocumentRecord(
-          id: 'doc-lw-$patientId',
-          patientId: patientId,
-          type: DocumentType.livingWill,
-          title: documentRef.title,
-          reference: documentRef.reference,
-          note: documentRef.documentType,
-          updatedAt: DateTime.now(),
-        ),
-      );
-    }
-    return lw;
-  });
-
-  @override
-  Future<FuneralPreference> getFuneral(String patientId, DemoUser viewer) =>
-      _read(() {
-        _require(patientId, viewer, ShareScope.funeralWishes);
-        return _s.funerals[patientId] ??
-            FuneralPreference(patientId: patientId);
-      });
-
-  @override
-  Future<FuneralPreference> saveFuneral(FuneralPreference preference) =>
-      _write(() {
-        final saved = FuneralPreference.fromJson({
-          ...preference.toJson(),
-          'updatedAt': DateTime.now().toUtc().toIso8601String(),
-        });
-        _s.funerals[preference.patientId] = saved;
-        return saved;
-      });
-
-  // ------------------------------------------------------------------ legacy
-
-  @override
-  Future<List<DocumentRecord>> listDocuments(
-    String patientId,
-    DemoUser viewer,
-  ) => _read(() {
-    final docs = _s.documents.where((d) => d.patientId == patientId).toList();
-    if (viewer.role == UserRole.patient) {
-      if (viewer.patientId != patientId) {
-        throw const PermissionDeniedException(null);
+  Future<AuthSession> signUp(SignUpRequest r) => _write(() {
+    final email = r.email.trim().toLowerCase();
+    if (_byEmail(email) != null) throw const AuthException('email_taken');
+    final FamilyMember? invite;
+    if (r.inviteCode != null) {
+      invite = _invite(r.inviteCode!);
+      if (invite == null || invite.joined) {
+        throw const AuthException('invalid_invite');
       }
-      return docs;
+    } else {
+      invite = null;
     }
-    return docs.where((d) => canView(patientId, viewer, d.type.scope)).toList();
+    final patientId = invite?.patientId ?? _s.nextId('pt');
+    final account = Account(
+      id: _s.nextId('acc'),
+      email: email,
+      name: r.name.trim(),
+      role: invite == null ? AccountRole.patient : AccountRole.family,
+      patientId: patientId,
+      patientName: invite == null ? null : _patientName(patientId),
+    );
+    _s.accounts.add(
+      MockAccount(
+        account: account,
+        passwordHash: demoHash(email, r.password),
+        question: r.question,
+        answerHash: demoHash(email, normalizeAnswer(r.answer)),
+      ),
+    );
+    if (invite != null) {
+      final i = _s.members.indexOf(invite);
+      _s.members[i] = invite.copyWith(joined: true);
+    } else if (r.planAnswers.isNotEmpty) {
+      _storePlan(patientId, r.planAnswers.map(PrepAnswer.fromJson).toList());
+    }
+    return _session(account);
   });
 
   @override
-  Future<DocumentRecord> addDocument(DocumentRecord record) => _write(() {
-    final r = DocumentRecord.fromJson({
-      ...record.toJson(),
-      'id': _s.nextId('doc'),
-      'updatedAt': DateTime.now().toUtc().toIso8601String(),
-    });
-    _s.documents.add(r);
-    return r;
+  Future<AuthSession> signIn(String email, String password) => _read(() {
+    final a = _byEmail(email);
+    if (a == null || a.passwordHash != demoHash(email, password)) {
+      throw const AuthException('wrong_credentials');
+    }
+    return _session(a.account);
   });
 
   @override
-  Future<List<InsuranceRecord>> listInsurance(
-    String patientId,
-    DemoUser viewer,
-  ) => _read(() {
-    _require(patientId, viewer, ShareScope.insurance);
-    return _s.insurance.where((i) => i.patientId == patientId).toList();
+  Future<SecurityQuestion> securityQuestion(String email) => _read(() {
+    final a = _byEmail(email);
+    if (a == null) throw const AuthException('unknown_email');
+    return a.question;
   });
 
   @override
-  Future<InsuranceRecord> addInsurance(InsuranceRecord record) => _write(() {
-    final r = InsuranceRecord.fromJson({
-      ...record.toJson(),
-      'id': _s.nextId('ins'),
-    });
-    _s.insurance.add(r);
-    return r;
-  });
+  Future<void> resetPassword(String email, String answer, String newPassword) =>
+      _write(() {
+        final a = _byEmail(email);
+        if (a == null) throw const AuthException('unknown_email');
+        if (a.answerHash != demoHash(email, normalizeAnswer(answer))) {
+          throw const AuthException('wrong_answer');
+        }
+        final i = _s.accounts.indexOf(a);
+        _s.accounts[i] = a.withPassword(demoHash(email, newPassword));
+      });
+
+  FamilyMember? _invite(String code) {
+    final c = code.trim().toUpperCase();
+    for (final m in _s.members) {
+      if (m.code == c) return m;
+    }
+    return null;
+  }
+
+  String _patientName(String patientId) {
+    for (final a in _s.accounts) {
+      if (a.account.isPatient && a.account.patientId == patientId) {
+        return a.account.name;
+      }
+    }
+    return '';
+  }
 
   @override
-  Future<InsuranceRecord> updateInsuranceClaimStatus(
-    String patientId,
-    String insuranceId,
-    String claimStatus,
-  ) => _write(() {
-    final i = _s.insurance.indexWhere((r) => r.id == insuranceId);
-    final updated = _s.insurance[i].copyWith(claimStatus: claimStatus);
-    _s.insurance[i] = updated;
-    return updated;
+  Future<InviteInfo> checkInvite(String code) => _read(() {
+    final m = _invite(code);
+    if (m == null || m.joined) throw const AuthException('invalid_invite');
+    return InviteInfo(
+      code: m.code,
+      patientName: _patientName(m.patientId),
+      name: m.name,
+      relation: m.relation,
+    );
   });
 
   // ------------------------------------------------------------- preparation
 
   @override
-  Future<PrepStep> resume(String patientId) => _read(
-    () => preparationStep(_s.preparation[patientId] ?? const [], languageCode),
-  );
+  Future<PrepStep> next(List<PrepAnswer> answers) =>
+      _read(() => preparationStep(answers, languageCode));
+
+  // -------------------------------------------------------------------- plan
+
+  CarePlan _storePlan(String patientId, List<PrepAnswer> answers) {
+    final step = preparationStep(answers, languageCode);
+    if (!step.isDone) throw StateError('Plan answers are incomplete');
+    final ids = step.plan.map((i) => i.id).toSet();
+    final paid = _s.orders[patientId]?.isPaid ?? false;
+    return _s.plans[patientId] = CarePlan(
+      items: const [],
+      answers: step.answers,
+      createdAt: DateTime.now(),
+      // Finished items stay finished when the new plan still has them.
+      done: {
+        ...?_s.plans[patientId]?.done.where(ids.contains),
+        if (paid) 'funeral',
+      },
+    );
+  }
+
+  /// Items are rebuilt from the answers so they follow the app language.
+  CarePlan _withItems(CarePlan p) {
+    final step = preparationStep(p.answers, languageCode);
+    return CarePlan(
+      items: step.plan,
+      answers: p.answers,
+      createdAt: p.createdAt,
+      done: p.done,
+      summary: step.summary,
+    );
+  }
 
   @override
-  Future<PrepStep> next(String patientId, List<PrepAnswer> answers) =>
-      _write(() {
-        final step = preparationStep(answers, languageCode);
-        _s.preparation[patientId] = step.answers;
-        return step;
-      });
-
-  // -------------------------------------------------------------------- care
+  Future<CarePlan?> getPlan() => _read(() {
+    final p = _s.plans[_patientId];
+    return p == null ? null : _withItems(p);
+  });
 
   @override
-  Future<List<CareGuideArticle>> listGuides() =>
-      _read(() => careGuideArticles(languageCode));
+  Future<CarePlan> savePlan(List<PrepAnswer> answers) =>
+      _write(() => _withItems(_storePlan(_patientId, answers)));
 
   @override
-  Future<GuideAnswer> askQuestion(String question) =>
-      _read(() => keywordGuideAnswer(question, languageCode));
+  Future<CarePlan> setItemDone(String itemId, bool done) => _write(() {
+    final id = _patientId;
+    final p = _s.plans[id]!;
+    return _withItems(
+      _s.plans[id] = p.copyWith(
+        done: done ? {...p.done, itemId} : ({...p.done}..remove(itemId)),
+      ),
+    );
+  });
 
-  @override
-  Future<List<FamilyTask>> listTasks(String patientId, DemoUser viewer) =>
-      _read(() {
-        final patient = _patient(patientId);
-        final isPatient =
-            viewer.role == UserRole.patient && viewer.patientId == patientId;
-        final grant = _grant(patientId, viewer.contactId);
-        final isLinkedCaregiver =
-            viewer.role == UserRole.caregiver && grant != null;
-        if (!isPatient && !isLinkedCaregiver) {
-          throw const PermissionDeniedException(null);
-        }
-        final nominee =
-            patient.deathVerifiedAt != null &&
-            viewer.contactId == patient.afterDeathNomineeId;
-        if (!nominee) return <FamilyTask>[];
-        return _s.tasks.where((t) => t.patientId == patientId).toList();
-      });
-
-  @override
-  Future<FamilyTask> updateTask(
-    String patientId,
-    String taskId, {
-    bool? isComplete,
-    String? note,
-  }) => _write(() => _updateTask(taskId, isComplete: isComplete, note: note));
-
-  FamilyTask _updateTask(String taskId, {bool? isComplete, String? note}) {
-    final i = _s.tasks.indexWhere((t) => t.id == taskId);
-    final updated = _s.tasks[i].copyWith(isComplete: isComplete, note: note);
-    _s.tasks[i] = updated;
-    return updated;
+  void _markDone(String patientId, String itemId) {
+    final p = _s.plans[patientId];
+    if (p != null) _s.plans[patientId] = p.copyWith(done: {...p.done, itemId});
   }
 
   // ----------------------------------------------------------------- funeral
 
   @override
-  Future<List<FuneralOrganizer>> listOrganizers() =>
-      _read(() => List.of(_s.organizers));
+  Future<List<ServiceArea>> listAreas() => _read(() => List.of(_s.areas));
 
   @override
-  Future<List<FuneralRequest>> requestsForPatient(
-    String patientId,
-    DemoUser viewer,
-  ) => _read(() {
-    _require(patientId, viewer, ShareScope.funeralWishes);
-    return _s.requests.where((r) => r.patientId == patientId).toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  Future<List<Vendor>> listVendors(String areaId) => _read(() {
+    final area = _s.areas.firstWhere((a) => a.id == areaId);
+    return [
+      for (final v in _s.vendors)
+        v.withDistance(distanceKm(area.lat, area.lng, v.lat, v.lng)),
+    ]..sort((a, b) => a.distanceKm!.compareTo(b.distanceKm!));
+  });
+
+  FuneralOrder _order(String patientId) {
+    final o = _s.orders[patientId] ?? FuneralOrder(patientId: patientId);
+    final area = _s.areas.where((a) => a.id == o.areaId).firstOrNull;
+    return o.copyWith(
+      vendors: {
+        for (final e in o.picks.entries)
+          for (final v in _s.vendors)
+            if (v.id == e.value)
+              e.key: area == null
+                  ? v
+                  : v.withDistance(
+                      distanceKm(area.lat, area.lng, v.lat, v.lng),
+                    ),
+      },
+    );
+  }
+
+  @override
+  Future<FuneralOrder> getOrder() => _read(() => _order(_patientId));
+
+  @override
+  Future<FuneralOrder> saveOrder(
+    String areaId,
+    Map<VendorKind, String> picks,
+  ) => _write(() {
+    final id = _patientId;
+    if (_s.orders[id]?.isPaid ?? false) {
+      throw const PermissionDeniedException();
+    }
+    _s.orders[id] = FuneralOrder(
+      patientId: id,
+      areaId: areaId,
+      picks: {...picks},
+    );
+    return _order(id);
   });
 
   @override
-  Future<List<FuneralRequest>> requestsForOrganizer(String organizerId) =>
-      _read(() {
-        return _s.requests.where((r) => r.organizerId == organizerId).map((r) {
-          final stillShared =
-              _grant(
-                r.patientId,
-                r.requestedBy,
-              )?.allows(ShareScope.funeralWishes) ??
-              false;
-          return stillShared
-              ? r
-              : r.copyWith(minimalDetails: const {}, detailsWithheld: true);
-        }).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  Future<PaymentSession> startPayment(PaymentMethod method) => _write(() {
+    final id = _patientId;
+    final order = _order(id);
+    if (!order.isComplete || order.isPaid) {
+      throw StateError('Order is not ready to pay');
+    }
+    final ref = _s.nextId('PAY');
+    _s.payments[ref] = MockPayment(
+      patientId: id,
+      method: method,
+      amount: order.total,
+    );
+    return PaymentSession(ref: ref, method: method, amount: order.total);
+  });
+
+  @override
+  Future<FuneralOrder> refreshPayment(String ref) =>
+      _read(() => _order(_s.payments[ref]!.patientId));
+
+  // ------------------------------------------------------------------- vault
+
+  @override
+  Future<List<VaultFile>> listFiles() =>
+      _read(() => List.of(_s.files[_patientId] ?? const <VaultFile>[]));
+
+  @override
+  Future<VaultFile> uploadFile(String name, List<int> bytes) => _write(() {
+    final f = VaultFile(
+      id: _s.nextId('file'),
+      name: name,
+      sizeBytes: bytes.length,
+      uploadedAt: DateTime.now(),
+    );
+    // DEMO: only the name and size are kept; the bytes go to FastAPI.
+    _s.files.putIfAbsent(_patientId, () => []).add(f);
+    return f;
+  });
+
+  @override
+  Future<void> deleteFile(String fileId) =>
+      _write(() => _s.files[_patientId]?.removeWhere((f) => f.id == fileId));
+
+  @override
+  Future<List<LastMessage>> listMessages() =>
+      _read(() => List.of(_s.messages[_patientId] ?? const <LastMessage>[]));
+
+  @override
+  Future<LastMessage> saveMessage(String? id, String recipients, String body) =>
+      _write(() {
+        final list = _s.messages.putIfAbsent(_patientId, () => []);
+        final m = LastMessage(
+          id: id ?? _s.nextId('msg'),
+          recipients: recipients.trim(),
+          body: body.trim(),
+          updatedAt: DateTime.now(),
+        );
+        final i = list.indexWhere((x) => x.id == id);
+        if (i < 0) {
+          list.add(m);
+        } else {
+          list[i] = m;
+        }
+        return m;
       });
 
   @override
-  Future<FuneralRequest> createRequest(
-    String patientId,
-    String organizerId,
-    DemoUser requester,
-  ) => _write(() {
-    _require(patientId, requester, ShareScope.funeralWishes);
-    final pref =
-        _s.funerals[patientId] ?? FuneralPreference(patientId: patientId);
-    final org = _s.organizers.firstWhere((o) => o.id == organizerId);
-    // Minimal funeral-only details. No diagnosis, symptoms, medication,
-    // insurance or documents ever leave this method.
-    // Keys are stable codes (see `funeralDetailLabel`); `disposition` holds
-    // its code and is labelled in the UI.
-    final details = <String, String>{
-      'family': demoFamilyName,
-      'contact': requester.name,
-      if (pref.ceremonyType?.isNotEmpty ?? false)
-        'ceremony': pref.ceremonyType!,
-      'disposition': ?pref.disposition,
-      if (pref.religion?.isNotEmpty ?? false) 'religion': pref.religion!,
-      if (pref.venue?.isNotEmpty ?? false) 'venue': pref.venue!,
-      if (pref.budgetRange?.isNotEmpty ?? false) 'budget': pref.budgetRange!,
-      if (pref.flowersMusic?.isNotEmpty ?? false)
-        'flowersMusic': pref.flowersMusic!,
-    };
-    final r = FuneralRequest(
-      id: _s.nextId('fr'),
-      patientId: patientId,
-      organizerId: organizerId,
-      organizerName: org.name,
-      requestedBy: requester.contactId ?? requester.id,
-      minimalDetails: details,
-      status: 'requested',
+  Future<void> deleteMessage(String id) =>
+      _write(() => _s.messages[_patientId]?.removeWhere((m) => m.id == id));
+
+  // ------------------------------------------------------------------ family
+
+  @override
+  Future<List<FamilyMember>> listMembers() => _read(() {
+    final id = _patientId;
+    return _s.members.where((m) => m.patientId == id).toList();
+  });
+
+  @override
+  Future<FamilyMember> invite(String name, String relation) => _write(() {
+    final n = _s.nextId('fm');
+    final m = FamilyMember(
+      id: n,
+      patientId: _patientId,
+      name: name.trim(),
+      relation: relation.trim(),
+      // Demo codes are readable; FastAPI should issue random ones.
+      code: 'MITR-${n.substring(n.length - 4)}',
+      joined: false,
       createdAt: DateTime.now(),
     );
-    _s.requests.add(r);
-    return r;
+    _s.members.add(m);
+    return m;
   });
 
   @override
-  Future<FuneralRequest> submitQuote(String requestId, FuneralQuote quote) =>
+  Future<FamilyView> familyView() => _read(() {
+    final me = _me;
+    if (me.isPatient) throw const PermissionDeniedException();
+    final order = _order(me.patientId);
+    final passing = _s.requests
+        .where((r) => r.patientId == me.patientId)
+        .where((r) => r.kind == ServiceKind.passing)
+        .lastOrNull;
+    return FamilyView(
+      patientName: _patientName(me.patientId),
+      temple: order.vendors[VendorKind.temple],
+      bodyCare: order.vendors[VendorKind.coffin],
+      paid: order.isPaid,
+      passingReportedAt: passing?.createdAt,
+    );
+  });
+
+  // ---------------------------------------------------------------- services
+
+  @override
+  Future<List<ServiceRequest>> listRequests() => _read(() {
+    final pid = _me.patientId;
+    return _s.requests.where((r) => r.patientId == pid).toList();
+  });
+
+  @override
+  Future<ServiceRequest> request(ServiceKind kind, {String? note}) =>
       _write(() {
-        final i = _s.requests.indexWhere((r) => r.id == requestId);
-        final updated = _s.requests[i].copyWith(
-          quote: quote,
-          status: 'quoted',
-          statusBy: _s.requests[i].organizerId,
+        final me = _me;
+        if (!me.isPatient && kind != ServiceKind.passing) {
+          throw const PermissionDeniedException();
+        }
+        final r = ServiceRequest(
+          id: _s.nextId('req'),
+          patientId: me.patientId,
+          kind: kind,
+          createdAt: DateTime.now(),
+          note: note,
         );
-        _s.requests[i] = updated;
-        return updated;
+        _s.requests.add(r);
+        return r;
       });
-
-  @override
-  Future<FuneralRequest> updateRequestStatus(
-    String requestId,
-    String status,
-    DemoUser actor,
-  ) => _write(() {
-    final i = _s.requests.indexWhere((r) => r.id == requestId);
-    final r = _s.requests[i];
-    final updated = r.copyWith(status: status, statusBy: actor.id);
-    _s.requests[i] = updated;
-    if (actor.role == UserRole.caregiver) {
-      final taskId = 'ad-funeral-${r.patientId}';
-      if (_s.tasks.any((t) => t.id == taskId)) {
-        _updateTask(
-          taskId,
-          isComplete: status == 'interested',
-          note: status == 'interested'
-              ? _l.taskNoteInterested(r.organizerName)
-              : _l.taskNoteDeclined(r.organizerName),
-        );
-      }
-    }
-    return updated;
-  });
 
   // -------------------------------------------------------------------- demo
 
   @override
-  Future<PatientSummary> simulateVerifiedDeath(String patientId) => _write(() {
-    final p = _patient(patientId).copyWith(deathVerifiedAt: DateTime.now());
-    _s.patients[patientId] = p;
-    _s.tasks.removeWhere(
-      (t) => t.patientId == patientId && t.category == 'after_death',
+  Future<void> simulatePaid(String ref) => _write(() {
+    final p = _s.payments[ref]!;
+    _s.orders[p.patientId] = _s.orders[p.patientId]!.copyWith(
+      paidAt: DateTime.now(),
+      paymentMethod: p.method,
+      paymentRef: ref,
     );
-    _s.tasks.addAll(afterDeathTasks(patientId));
-    return p;
+    _markDone(p.patientId, 'funeral');
   });
 
   @override
-  Future<PatientSummary> clearSimulatedDeath(String patientId) => _write(() {
-    final p = _patient(patientId).copyWith(clearDeath: true);
-    _s.patients[patientId] = p;
-    _s.tasks.removeWhere(
-      (t) => t.patientId == patientId && t.category == 'after_death',
+  Future<void> agePlan(int years) => _write(() {
+    final id = _patientId;
+    final p = _s.plans[id]!;
+    final c = p.createdAt;
+    _s.plans[id] = p.copyWith(
+      createdAt: DateTime(c.year - years, c.month, c.day),
     );
-    return p;
   });
 
   @override

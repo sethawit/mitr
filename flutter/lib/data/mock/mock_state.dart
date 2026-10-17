@@ -1,41 +1,102 @@
-import '../models/care.dart';
-import '../models/people.dart';
+import '../models/account.dart';
+import '../models/funeral.dart';
 import '../models/preparation.dart';
-import '../models/wishes.dart';
+import '../models/vault.dart';
+
+/// An account plus its DEMO credentials (hashed, see `demoHash`).
+class MockAccount {
+  const MockAccount({
+    required this.account,
+    required this.passwordHash,
+    required this.question,
+    required this.answerHash,
+  });
+
+  final Account account;
+  final String passwordHash;
+  final SecurityQuestion question;
+  final String answerHash;
+
+  MockAccount withPassword(String hash) => MockAccount(
+    account: account,
+    passwordHash: hash,
+    question: question,
+    answerHash: answerHash,
+  );
+
+  factory MockAccount.fromJson(Map<String, dynamic> j) => MockAccount(
+    account: Account.fromJson(j['account'] as Map<String, dynamic>),
+    passwordHash: j['passwordHash'] as String,
+    question: SecurityQuestion.fromCode(j['question'] as String?),
+    answerHash: j['answerHash'] as String,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'account': account.toJson(),
+    'passwordHash': passwordHash,
+    'question': question.code,
+    'answerHash': answerHash,
+  };
+}
+
+/// A 2C2P payment the mock opened.
+class MockPayment {
+  const MockPayment({
+    required this.patientId,
+    required this.method,
+    required this.amount,
+  });
+
+  final String patientId;
+  final PaymentMethod method;
+  final double amount;
+
+  factory MockPayment.fromJson(Map<String, dynamic> j) => MockPayment(
+    patientId: j['patientId'] as String,
+    method:
+        PaymentMethod.fromCode(j['method'] as String?) ?? PaymentMethod.card,
+    amount: (j['amount'] as num).toDouble(),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'patientId': patientId,
+    'method': method.code,
+    'amount': amount,
+  };
+}
 
 /// Whole fictional demo dataset. Serialized as one JSON blob into
-/// shared_preferences. NOT secure storage — never store real PHI here.
+/// shared_preferences. NOT secure storage — never store real records here.
 class MockState {
   MockState({
-    required this.patients,
-    required this.grants,
-    required this.wishVersions,
-    required this.livingWills,
-    required this.funerals,
-    required this.documents,
-    required this.insurance,
-    required this.preparation,
-    required this.tasks,
-    required this.organizers,
+    required this.accounts,
+    required this.members,
+    required this.plans,
+    required this.orders,
+    required this.areas,
+    required this.vendors,
+    required this.files,
+    required this.messages,
     required this.requests,
+    required this.payments,
     required this.counter,
   });
 
-  final Map<String, PatientSummary> patients;
-  final Map<String, List<AccessGrant>> grants;
+  final List<MockAccount> accounts;
+  final List<FamilyMember> members;
 
-  /// All versions, newest last.
-  final Map<String, List<Wish>> wishVersions;
-  final Map<String, LivingWill> livingWills;
-  final Map<String, FuneralPreference> funerals;
-  final List<DocumentRecord> documents;
-  final List<InsuranceRecord> insurance;
+  /// Per patient. Items are rebuilt from the answers on read, in the reader's
+  /// language.
+  final Map<String, CarePlan> plans;
+  final Map<String, FuneralOrder> orders;
+  final List<ServiceArea> areas;
+  final List<Vendor> vendors;
 
-  /// Saved preparation answers per patient, in question order.
-  final Map<String, List<PrepAnswer>> preparation;
-  final List<FamilyTask> tasks;
-  final List<FuneralOrganizer> organizers;
-  final List<FuneralRequest> requests;
+  /// Per patient.
+  final Map<String, List<VaultFile>> files;
+  final Map<String, List<LastMessage>> messages;
+  final List<ServiceRequest> requests;
+  final Map<String, MockPayment> payments;
   int counter;
 
   String nextId(String prefix) {
@@ -44,23 +105,20 @@ class MockState {
   }
 
   Map<String, dynamic> toJson() => {
-    'patients': patients.map((k, v) => MapEntry(k, v.toJson())),
-    'grants': grants.map(
-      (k, v) => MapEntry(k, v.map((g) => g.toJson()).toList()),
+    'accounts': accounts.map((e) => e.toJson()).toList(),
+    'members': members.map((e) => e.toJson()).toList(),
+    'plans': plans.map((k, v) => MapEntry(k, v.toJson())),
+    'orders': orders.map((k, v) => MapEntry(k, v.toJson())),
+    'areas': areas.map((e) => e.toJson()).toList(),
+    'vendors': vendors.map((e) => e.toJson()).toList(),
+    'files': files.map(
+      (k, v) => MapEntry(k, v.map((e) => e.toJson()).toList()),
     ),
-    'wishVersions': wishVersions.map(
-      (k, v) => MapEntry(k, v.map((w) => w.toJson()).toList()),
+    'messages': messages.map(
+      (k, v) => MapEntry(k, v.map((e) => e.toJson()).toList()),
     ),
-    'livingWills': livingWills.map((k, v) => MapEntry(k, v.toJson())),
-    'funerals': funerals.map((k, v) => MapEntry(k, v.toJson())),
-    'documents': documents.map((e) => e.toJson()).toList(),
-    'insurance': insurance.map((e) => e.toJson()).toList(),
-    'preparation': preparation.map(
-      (k, v) => MapEntry(k, v.map((a) => a.toJson()).toList()),
-    ),
-    'tasks': tasks.map((e) => e.toJson()).toList(),
-    'organizers': organizers.map((e) => e.toJson()).toList(),
     'requests': requests.map((e) => e.toJson()).toList(),
+    'payments': payments.map((k, v) => MapEntry(k, v.toJson())),
     'counter': counter,
   };
 
@@ -82,17 +140,16 @@ class MockState {
     );
 
     return MockState(
-      patients: map('patients', PatientSummary.fromJson),
-      grants: mapList('grants', AccessGrant.fromJson),
-      wishVersions: mapList('wishVersions', Wish.fromJson),
-      livingWills: map('livingWills', LivingWill.fromJson),
-      funerals: map('funerals', FuneralPreference.fromJson),
-      documents: list('documents', DocumentRecord.fromJson),
-      insurance: list('insurance', InsuranceRecord.fromJson),
-      preparation: mapList('preparation', PrepAnswer.fromJson),
-      tasks: list('tasks', FamilyTask.fromJson),
-      organizers: list('organizers', FuneralOrganizer.fromJson),
-      requests: list('requests', FuneralRequest.fromJson),
+      accounts: list('accounts', MockAccount.fromJson),
+      members: list('members', FamilyMember.fromJson),
+      plans: map('plans', CarePlan.fromJson),
+      orders: map('orders', FuneralOrder.fromJson),
+      areas: list('areas', ServiceArea.fromJson),
+      vendors: list('vendors', Vendor.fromJson),
+      files: mapList('files', VaultFile.fromJson),
+      messages: mapList('messages', LastMessage.fromJson),
+      requests: list('requests', ServiceRequest.fromJson),
+      payments: map('payments', MockPayment.fromJson),
       counter: j['counter'] as int? ?? 1000,
     );
   }

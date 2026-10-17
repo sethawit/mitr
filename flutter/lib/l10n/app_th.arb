@@ -1,122 +1,11 @@
 {
   "@@locale": "th",
-  "appTitle": "มิตร — Oncology Care & Wishes (DEMO)",
-  "rolePatient": "ผู้ป่วย",
-  "roleCaregiver": "ผู้ดูแล",
-  "roleOrganizer": "ผู้จัดงานศพ",
-  "roleAdmin": "ผู้ดูแลระบบสาธิต",
-  "scopeCareWishes": "ความประสงค์การดูแล (What matters to me / Living Will)",
-  "scopeFuneralWishes": "ความประสงค์งานศพ",
-  "scopeDocuments": "เอกสารทั่วไป",
-  "scopeInsurance": "ประกัน",
-  "scopeLastWill": "พินัยกรรม / มรดก",
-  "lwNotStarted": "ยังไม่เริ่ม",
-  "lwDraft": "ร่างความประสงค์ไว้แล้ว",
-  "lwReadyToDiscuss": "พร้อมปรึกษาแพทย์/ครอบครัว",
-  "lwFormalRecorded": "บันทึกข้อมูลเอกสารทางการแล้ว",
-  "docTypeLivingWill": "Living Will / หนังสือแสดงเจตนา",
-  "docTypeLastWill": "พินัยกรรม (Last Will)",
-  "docTypeInsurance": "เอกสารประกัน",
-  "docTypeIdentity": "รายการเอกสารประจำตัว",
-  "docTypeOther": "อื่น ๆ",
-  "promptMattersMostQ": "อะไรสำคัญที่สุดสำหรับคุณ? วันที่ดีของคุณเป็นอย่างไร?",
-  "promptMattersMostHint": "เช่น ได้อยู่บ้านกับหลาน ได้กินข้าวกับครอบครัว",
-  "promptMattersMostLabel": "สิ่งที่สำคัญที่สุด",
-  "promptComfortQ": "ความสบาย ความสัมพันธ์ ความเชื่อ หรือสิ่งที่ให้ความสำคัญมีอะไรบ้าง?",
-  "promptComfortHint": "เช่น อยากให้พระมาเยี่ยม อยากฟังเพลงที่ชอบ ไม่อยากเจ็บปวด",
-  "promptComfortLabel": "ความสบายและความเชื่อ",
-  "promptWhoQ": "อยากให้ทีมรักษาและครอบครัวติดต่อหรือปรึกษาใคร?",
-  "promptWhoHint": "เช่น ลูกชาย (คุณวิทยา) เป็นผู้ตัดสินใจแทนเมื่อฉันพูดไม่ได้",
-  "promptWhoLabel": "บุคคลที่อยากให้ติดต่อ/ร่วมตัดสินใจ",
-  "promptDoctorQ": "มีคำถามหรือความกังวลที่อยากคุยกับแพทย์ไหม?",
-  "promptDoctorHint": "เช่น การรักษาต่อไปจะเป็นอย่างไร ถ้าไม่รักษาต่อจะเกิดอะไรขึ้น",
-  "promptDoctorLabel": "คำถามที่อยากคุยกับแพทย์",
-  "promptCannotCommunicateQ": "ถ้าวันหนึ่งคุณสื่อสารไม่ได้ อยากให้บันทึกความประสงค์อะไรไว้?",
-  "promptCannotCommunicateHint": "เช่น ไม่ต้องการใส่ท่อช่วยหายใจ อยากเสียชีวิตอย่างสงบที่บ้าน",
-  "promptCannotCommunicateLabel": "ความประสงค์หากสื่อสารไม่ได้",
-  "frRequested": "ส่งคำขอแล้ว",
-  "frQuoted": "ได้รับใบเสนอราคา",
-  "frInterested": "ครอบครัวสนใจ",
-  "frDeclined": "ปฏิเสธ",
-  "claimNotStarted": "ยังไม่เริ่ม",
-  "claimGathering": "กำลังรวบรวมเอกสาร",
-  "claimReady": "พร้อมติดต่อบริษัทประกัน (นอกแอป)",
-  "dispCremation": "ฌาปนกิจ (เผา)",
-  "dispBurial": "ฝัง",
-  "dispOther": "อื่น ๆ",
-  "fileRefOnly": "ข้อมูลอ้างอิงเท่านั้น",
-  "fileMockAttachment": "ไฟล์จำลอง (DEMO)",
-  "accessNotShared": "ยังไม่แบ่งปัน",
-  "accessShared": "แบ่งปันแล้ว",
-  "accessRevoked": "ถอนสิทธิ์แล้ว",
-  "apiTimeout": "เซิร์ฟเวอร์ไม่ตอบสนอง (timeout)",
-  "apiUnreachable": "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: {detail}",
-  "@apiUnreachable": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
-  "tplWishHeading": "สิ่งที่ฉันอยากให้คนสำคัญรู้",
-  "guideFallback": "ยังไม่พบเนื้อหาที่ตรงกับคำถามนี้ในคู่มือ กรุณาสอบถามทีมรักษาของคุณ",
-  "taskNoteInterested": "สนใจใบเสนอราคาจาก {organizer}",
-  "@taskNoteInterested": {
-    "placeholders": {
-      "organizer": {
-        "type": "String"
-      }
-    }
-  },
-  "taskNoteDeclined": "ปฏิเสธใบเสนอราคาจาก {organizer}",
-  "@taskNoteDeclined": {
-    "placeholders": {
-      "organizer": {
-        "type": "String"
-      }
-    }
-  },
-  "fdFamily": "ครอบครัว",
-  "fdContact": "ผู้ติดต่อ",
-  "fdCeremony": "รูปแบบพิธี",
-  "fdDisposition": "การจัดการร่าง",
-  "fdReligion": "ศาสนา/วัฒนธรรม",
-  "fdVenue": "สถานที่/พื้นที่",
-  "fdBudget": "งบประมาณ",
-  "fdFlowersMusic": "ดอกไม้/ดนตรี",
-  "guideNotReady": "ระบบตอบคำถามยังไม่พร้อม กรุณาสอบถามทีมรักษาของคุณ",
-  "remoteNoUndoDeath": "ยังไม่มี endpoint สำหรับยกเลิกเหตุการณ์จำลองในโหมด remote",
-  "modeBannerMock": "ข้อมูลสมมติทั้งหมด • mock (ออฟไลน์)",
-  "modeBannerRemote": "ข้อมูลสมมติ • remote (FastAPI ของทีม)",
-  "chooseRole": "เลือกบทบาท",
-  "switchRoleTitle": "สลับบทบาท",
-  "switchRoleDisclaimer": "สำหรับสาธิตเท่านั้น ไม่ใช่การยืนยันตัวตน และไม่ใช่สิทธิ์ของเซิร์ฟเวอร์",
-  "personaPatient": "ผู้ใช้หลัก อายุ 62 ปี — ข้อมูลสมมติ",
-  "personaCaregiver": "บุตรชาย / ผู้ดูแลหลัก — ข้อมูลสมมติ",
-  "personaOrganizer": "ผู้จัดงานศพตัวอย่าง — ไม่ใช่บริษัทจริง",
-  "personaAdmin": "ควบคุมสถานการณ์จำลองเท่านั้น",
-  "permissionDeniedGeneric": "คุณไม่มีสิทธิ์ดูข้อมูลส่วนนี้",
-  "permissionDeniedScope": "ผู้ป่วยยังไม่ได้แบ่งปัน \"{scope}\" กับคุณ",
-  "@permissionDeniedScope": {
-    "placeholders": {
-      "scope": {
-        "type": "String"
-      }
-    }
-  },
-  "permissionNotInherited": "สิทธิ์ไม่ได้ถูกส่งต่อโดยอัตโนมัติ ผู้ป่วยต้องเลือกแบ่งปันเอง",
+  "appTitle": "มิตร — เตรียมใจ เตรียมพร้อม (DEMO)",
+  "languageLabel": "ภาษา",
   "loadFailed": "โหลดข้อมูลไม่สำเร็จ",
+  "loading": "กำลังโหลด",
   "retry": "ลองใหม่",
   "switchToMock": "สลับไปใช้ข้อมูล DEMO (mock)",
-  "noPermission": "ไม่มีสิทธิ์: {scope}",
-  "@noPermission": {
-    "placeholders": {
-      "scope": {
-        "type": "String"
-      }
-    }
-  },
-  "thisRole": "บทบาทนี้",
   "saveFailed": "บันทึกไม่สำเร็จ: {error}",
   "@saveFailed": {
     "placeholders": {
@@ -127,115 +16,29 @@
   },
   "cancel": "ยกเลิก",
   "confirm": "ยืนยัน",
-  "notConnectedBody": "{what} ยังไม่ได้เชื่อมต่อในต้นแบบนี้ ไม่มีการส่งข้อมูลไปที่ใด",
-  "@notConnectedBody": {
-    "placeholders": {
-      "what": {
-        "type": "String"
-      }
-    }
-  },
   "understood": "เข้าใจแล้ว",
-  "loading": "กำลังโหลด",
-  "navHome": "หน้าหลัก",
-  "navWishes": "ความประสงค์",
-  "navMore": "เพิ่มเติม",
-  "navToday": "วันนี้",
-  "navTasks": "งาน",
-  "navGuide": "คู่มือ",
-  "languageLabel": "ภาษา",
-  "statusNotStarted": "ยังไม่เริ่ม",
-  "statusConfirmed": "ยืนยันแล้ว",
-  "statusDraft": "ฉบับร่าง",
-  "sharedNCategories": "แบ่งปัน {count} หมวด",
-  "@sharedNCategories": {
+  "apiTimeout": "เซิร์ฟเวอร์ไม่ตอบสนอง (timeout)",
+  "apiUnreachable": "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: {detail}",
+  "@apiUnreachable": {
     "placeholders": {
-      "count": {
+      "detail": {
         "type": "String"
       }
     }
   },
-  "stepFuneral": "งานศพ",
-  "stepSharing": "การแบ่งปัน",
-  "wishesStartHere": "เริ่มที่นี่",
-  "stepValues": "สิ่งที่สำคัญกับฉัน",
-  "wishesValuesBody": "ตอบคำถามสั้น ๆ 5 ข้อด้วยการพิมพ์ แล้วตรวจทานสรุปภาษาง่ายก่อนยืนยัน",
-  "wishesLivingWillBody": "ความรู้ สถานะ และลิงก์ e-Living Will ทางการ",
-  "wishesFuneralBody": "รูปแบบพิธี สถานที่ งบประมาณ ผู้ติดต่อ",
-  "contactsTitleLong": "ผู้ติดต่อที่ไว้ใจและการแบ่งปัน",
-  "contactsSubtitle": "เลือกว่าใครเห็นหมวดไหน ถอนได้ทุกเมื่อ",
-  "documentsTitle": "คลังเอกสาร",
-  "documentsSubtitle": "ข้อมูลอ้างอิงเอกสาร ไม่ใช่การอัปโหลดจริง",
-  "insuranceSubtitle": "รายการกรมธรรม์และผู้ติดต่อ",
-  "lastWillSubtitle": "แยกจาก Living Will — ที่เก็บและที่ปรึกษากฎหมาย",
-  "myWishesTitle": "ความประสงค์ของฉัน",
-  "promise": "แม้วันที่พูดไม่ได้ ความประสงค์ของคุณจะไม่หายไป",
-  "wishesHubBody": "ทุกส่วนเป็นทางเลือก ทำทีละน้อยได้ การบันทึกนี้คือการเก็บความต้องการ ไม่ได้หมายความว่าคุณกำลังจะจากไป",
-  "familyRecordsEyebrow": "เอกสารสำหรับครอบครัว",
-  "wishSummaryRequired": "กรุณาสร้างหรือเขียนสรุปก่อนยืนยัน",
-  "wishConfirmTitle": "ยืนยันสรุปนี้?",
-  "wishConfirmBody": "สรุปนี้จะถูกบันทึกเป็นฉบับยืนยัน คุณยังแก้ไขได้ภายหลัง (จะเกิดฉบับใหม่) นี่ไม่ใช่เอกสาร Living Will ทางกฎหมาย",
-  "wishConfirmedVersion": "ยืนยันแล้ว — ฉบับที่ {version}",
-  "@wishConfirmedVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "wishCurrentVersion": "ฉบับปัจจุบัน: ฉบับที่ {version}",
-  "@wishCurrentVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "updatedAt": "อัปเดต {date}",
-  "@updatedAt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "versionN": "ฉบับที่ {version}",
-  "@versionN": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "questionNofM": "คำถามที่ {n} จาก {total}",
-  "@questionNofM": {
-    "placeholders": {
-      "n": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "summaryFromAi": "ร่างจาก AI (FastAPI) — ต้องตรวจทาน",
-  "summaryFromTemplate": "สรุปจากแม่แบบ — ไม่ใช่ AI",
-  "draftSaved": "บันทึกฉบับร่างแล้ว",
-  "versionHistory": "ประวัติฉบับ",
+  "permissionDenied": "บัญชีนี้ไม่มีสิทธิ์ดูหรือแก้ไขส่วนนี้",
   "back": "ย้อนกลับ",
-  "skipQuestion": "ข้ามข้อนี้",
   "next": "ถัดไป",
-  "originalAnswers": "คำตอบเดิมของคุณ (เก็บไว้ตามที่พิมพ์)",
-  "skipped": "(ข้าม)",
-  "editAnswers": "แก้ไขคำตอบ",
-  "plainSummaryEditable": "สรุปภาษาง่าย (แก้ไขได้)",
-  "generateSummary": "สร้างสรุปจากคำตอบ",
-  "summary": "สรุป",
-  "summaryHint": "กด \"สร้างสรุป\" หรือพิมพ์เอง",
-  "summaryDraftNotice": "สรุปเป็นเพียงฉบับร่างจนกว่าคุณจะยืนยัน และไม่ใช่เอกสารทางกฎหมาย",
-  "saveDraft": "บันทึกฉบับร่าง",
-  "approveSummary": "ฉันอนุมัติสรุปนี้",
-  "openLinkFailed": "เปิดลิงก์ไม่สำเร็จ: {url}",
+  "nextOrSkip": "ถัดไป / ข้าม",
+  "save": "บันทึก",
+  "delete": "ลบ",
+  "open": "เปิด",
+  "copy": "คัดลอก",
+  "copied": "คัดลอกแล้ว",
+  "upload": "อัปโหลด",
+  "total": "รวมทั้งหมด",
+  "typeHere": "พิมพ์ที่นี่",
+  "openLinkFailed": "เปิดลิงก์ไม่ได้: {url}",
   "@openLinkFailed": {
     "placeholders": {
       "url": {
@@ -243,126 +46,218 @@
       }
     }
   },
-  "lwDocTitleRequired": "กรุณากรอกชื่อเอกสารทางการก่อนเลือกสถานะ \"บันทึกข้อมูลเอกสารทางการแล้ว\"",
-  "lwDefaultDocType": "หนังสือแสดงเจตนา",
-  "lwSaved": "บันทึกสถานะ Living Will แล้ว",
-  "lwExplainer": "• ความประสงค์ล่วงหน้า (advance care preferences): สิ่งที่คุณบันทึกในแอปนี้ ช่วยให้ครอบครัวและทีมรักษาเข้าใจคุณ แต่ยังไม่มีผลทางกฎหมาย\n• Living Will / หนังสือแสดงเจตนาฯ: เอกสารตามกฎหมายที่ทำผ่านช่องทางทางการ แอปนี้ไม่ได้เชื่อมต่อกับระบบนั้น\n• พินัยกรรม (Last Will): เรื่องทรัพย์สินและมรดก เป็นเอกสารคนละประเภท",
-  "lwOpensInBrowser": "(เปิดในเบราว์เซอร์ — ไม่มีการเชื่อมต่อข้อมูล)",
-  "lastUpdated": "อัปเดตล่าสุด {date}",
-  "@lastUpdated": {
+  "navHome": "หน้าหลัก",
+  "navPlan": "แผน",
+  "navSettings": "ตั้งค่า",
+  "welcomeEyebrow": "ยินดีต้อนรับ",
+  "welcomeTitle": "เตรียมสิ่งสำคัญไว้ล่วงหน้า ในแบบที่เป็นคุณ",
+  "welcomeBody": "มิตรช่วยวางแผนเรื่อง Living Will งานศพ ทรัพย์สิน และคำฝากถึงคนที่คุณรัก ทีละขั้น ไม่เร่งรีบ",
+  "welcomeWho": "คุณคือใคร",
+  "welcomePatient": "ผู้ป่วย / ผู้ที่อยากวางแผนให้ตัวเอง",
+  "welcomePatientBody": "ตอบคำถามสั้น ๆ แล้วรับแผนเฉพาะคุณ",
+  "welcomeFamily": "สมาชิกครอบครัว",
+  "welcomeFamilyBody": "ใช้รหัสเชิญจากผู้ป่วยเพื่อสมัครใช้งาน",
+  "haveAccount": "มีบัญชีแล้ว?",
+  "haveAccountSignIn": "มีบัญชีแล้ว เข้าสู่ระบบ",
+  "noAccount": "ยังไม่มีบัญชี?",
+  "respectTitle": "เราเคารพทุกการตัดสินใจของคุณ",
+  "respectBody": "การเตรียมตัวล่วงหน้าไม่ได้แปลว่าเวลาใกล้หมด หลายคนวางแผนตั้งแต่ยังแข็งแรง เพื่อให้คนที่รักไม่ต้องเดาว่าคุณต้องการอะไร",
+  "respectPoint1": "ตอบเท่าที่สบายใจ ข้ามได้ และกลับมาแก้ได้ทุกเมื่อ",
+  "respectPoint2": "คุณเป็นผู้ตัดสินใจว่าใครเห็นอะไร",
+  "respectPoint3": "แผนนี้เป็นของคุณ ไม่ใช่สัญญาผูกมัด",
+  "respectContinue": "เริ่มตอบคำถาม",
+  "questionsTitle": "คุณเตรียมตัวไว้แค่ไหน",
+  "questionsIntro": "คำถามถัดไปจะเลือกจากคำตอบก่อนหน้า ใช้เวลาประมาณ 3 นาที",
+  "questionsSourceNote": "คำถามและแผนมาจากระบบของทีม (โหมด DEMO ใช้ชุดคำถามในเครื่อง) เป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำทางกฎหมายหรือการแพทย์",
+  "answeredCount": "ตอบแล้ว {count} ข้อ",
+  "@answeredCount": {
     "placeholders": {
-      "date": {
+      "count": {
         "type": "String"
       }
     }
   },
-  "pickDocDate": "เลือกวันที่ทำเอกสาร",
-  "dateValue": "วันที่: {date}",
-  "@dateValue": {
+  "keepPlan": "เก็บแผนนี้ไว้ สมัครใช้งาน",
+  "keepPlanNote": "สมัครด้วยอีเมลเพื่อเก็บแผน ติดตามสิ่งที่ต้องทำ และเชิญครอบครัว",
+  "changeLastAnswer": "แก้คำตอบล่าสุด",
+  "startQuestions": "เริ่มตอบคำถาม",
+  "qReadiness": "ตอนนี้คุณรู้สึกว่าเตรียมตัวไว้แค่ไหน",
+  "qReadinessHelp": "ไม่มีคำตอบที่ถูกหรือผิด",
+  "optNotStarted": "ยังไม่ได้เริ่มเลย",
+  "optThought": "เคยคิดไว้บ้าง",
+  "optStarted": "เริ่มทำไปบางส่วน",
+  "optMostly": "เกือบพร้อมแล้ว",
+  "qTopics": "เรื่องไหนที่คุณอยากเตรียมไว้",
+  "qTopicsHelp": "เลือกได้หลายข้อ",
+  "optTopicLivingWill": "ทำ Living Will",
+  "optTopicLovedOne": "มีคนที่ห่วงใยอยากให้รู้เรื่อง",
+  "optTopicAssets": "จัดการทรัพย์สิน",
+  "optTopicFuneral": "เตรียมงานศพ",
+  "optTopicLawyer": "ให้ทนายช่วยทำพินัยกรรม",
+  "optTopicHouse": "ทำความสะอาดบ้าน / ย้ายของที่ไม่ใช้",
+  "optTopicMessage": "ฝากข้อความถึงคนที่รัก",
+  "optTopicDigital": "บัญชีโซเชียลและออนไลน์ที่ต้องปิด",
+  "optTopicUnsure": "ยังไม่แน่ใจ ช่วยแนะนำ",
+  "qLivingWill": "คุณรู้จัก Living Will หรือยัง",
+  "qLivingWillHelp": "หนังสือแสดงเจตนาเรื่องการรักษาในวาระสุดท้าย ตามมาตรา 12 พ.ร.บ.สุขภาพแห่งชาติ",
+  "optNeverHeard": "ไม่เคยได้ยิน",
+  "optNotMade": "รู้จัก แต่ยังไม่ได้ทำ",
+  "optMade": "ทำไว้แล้ว",
+  "qReligion": "งานศพควรเป็นพิธีแบบใด",
+  "optBuddhist": "พุทธ",
+  "optChristian": "คริสต์",
+  "optMuslim": "อิสลาม",
+  "optOther": "อื่น ๆ",
+  "optNoReligion": "ไม่ต้องมีพิธีทางศาสนา",
+  "qLovedOne": "คนที่คุณห่วงใยที่สุดคือใคร",
+  "optSpouse": "คู่ชีวิต",
+  "optChild": "ลูก",
+  "optSibling": "พี่น้อง",
+  "optFriend": "เพื่อน",
+  "qAssets": "มีทรัพย์สินประเภทใดบ้างที่ต้องจัดการ",
+  "qPickAny": "เลือกได้หลายข้อ",
+  "optProperty": "บ้าน / ที่ดิน",
+  "optBank": "บัญชีธนาคาร",
+  "optVehicle": "รถยนต์",
+  "optInvestment": "หุ้น / กองทุน / ประกัน",
+  "qWill": "ตอนนี้มีพินัยกรรมหรือยัง",
+  "optHasWill": "มีแล้ว",
+  "optNeedLawyer": "ยังไม่มี อยากให้ทนายช่วย",
+  "optUnsure": "ไม่แน่ใจ",
+  "qHouse": "อยากให้ช่วยเรื่องบ้านแบบไหน",
+  "optCleaning": "ทำความสะอาดบ้าน",
+  "optMoveItems": "ขนย้ายของที่ไม่ใช้",
+  "optDonateItems": "บริจาคของ",
+  "qDigital": "มีบัญชีออนไลน์แบบไหนบ้าง",
+  "optSocial": "โซเชียลมีเดีย",
+  "optEmail": "อีเมล",
+  "optBanking": "แอปธนาคาร / e-wallet",
+  "optSubscriptions": "บริการรายเดือน",
+  "qMessage": "อยากฝากข้อความถึงใครบ้าง",
+  "qMessageHelp": "พิมพ์ชื่อไว้ก่อน เขียนข้อความเต็มได้ภายหลังในเอกสาร (ข้ามได้)",
+  "summaryNotStarted": "เริ่มจากสองเรื่องแรกก่อน ที่เหลือค่อย ๆ ทำได้",
+  "summaryThought": "คุณคิดไว้แล้ว ถึงเวลาเขียนให้คนอื่นเข้าใจตรงกัน",
+  "summaryStarted": "คุณเริ่มไปแล้ว นี่คือสิ่งที่เหลือ",
+  "summaryMostly": "ใกล้พร้อมแล้ว ตรวจสิ่งสุดท้ายเหล่านี้",
+  "itemLivingWill": "ทำ Living Will",
+  "itemLivingWillDetail": "ทำออนไลน์ผ่านระบบ e-Living Will ของ สช. แล้วบอกคนที่รับผิดชอบ",
+  "itemShareLivingWill": "บอกครอบครัวว่า Living Will อยู่ที่ไหน",
+  "itemShareLivingWillDetail": "ให้คนที่รับผิดชอบรู้วิธีเปิดดู และติดต่อทีมเราเมื่อถึงเวลา",
+  "itemFuneral": "เลือกสถานที่ โลงศพ ดอกไม้ และอาหาร",
+  "itemFuneralDetail": "เลือกจากร้านใกล้บ้าน ดูราคารวม และชำระล่วงหน้าได้",
+  "itemFuneralChristianDetail": "เลือกโบสถ์และร้านใกล้บ้าน ดูราคารวม และชำระล่วงหน้าได้",
+  "itemFuneralMuslimDetail": "พิธีอิสลามจัดภายใน 24 ชั่วโมง เลือกมัสยิดและบริการไว้ล่วงหน้าช่วยครอบครัวได้มาก",
+  "itemFamily": "เชิญคนที่คุณห่วงใยเข้ามาในแอป",
+  "itemFamilyDetail": "เขาจะเห็นเฉพาะสถานที่จัดงานและบริษัทที่ดูแลร่าง",
+  "itemAssets": "ทำรายการทรัพย์สินและอัปโหลดเอกสาร",
+  "itemAssetsDetail": "โฉนด สมุดบัญชี เล่มทะเบียนรถ กรมธรรม์",
+  "itemKeepWill": "เก็บสำเนาพินัยกรรมไว้ในเอกสาร",
+  "itemKeepWillDetail": "บอกว่าต้นฉบับเก็บไว้ที่ใด และใครเป็นผู้จัดการมรดก",
+  "itemLawyer": "ให้ทีมหาทนายช่วยทำพินัยกรรม",
+  "itemLawyerDetail": "เราจะโทรกลับเพื่อนัดทนาย",
+  "itemHouse": "นัดทำความสะอาดบ้านและจัดการของ",
+  "itemHouseDetail": "ทำความสะอาด ขนย้าย หรือบริจาคของที่ไม่ใช้",
+  "itemDigital": "ทำรายการบัญชีออนไลน์ที่ต้องปิด",
+  "itemDigitalDetail": "จดชื่อบัญชีและสิ่งที่อยากให้ทำ (ห้ามจดรหัสผ่าน)",
+  "itemMessage": "เขียนข้อความถึงคนที่รัก",
+  "itemMessageDetail": "ส่งถึงพวกเขาเมื่อถึงเวลา",
+  "itemIdDocs": "อัปโหลดสำเนาบัตรประชาชนและทะเบียนบ้าน",
+  "itemIdDocsDetail": "ครอบครัวต้องใช้เมื่อแจ้งเสียชีวิตและจัดงาน",
+  "planTitle": "แผนของคุณ",
+  "planIntro": "เรียงตามลำดับความสำคัญ",
+  "yourPlanBelow": "แผนที่คุณเพิ่งได้รับ",
+  "signIn": "เข้าสู่ระบบ",
+  "signUp": "สมัครใช้งาน",
+  "signInTitle": "เข้าสู่ระบบ",
+  "signUpTitle": "สมัครเพื่อเก็บแผน",
+  "signUpIntro": "ใช้อีเมลและรหัสผ่าน พร้อมคำถามกันลืมรหัสผ่าน",
+  "signUpNeedsPlanTitle": "ตอบคำถามก่อนสมัคร",
+  "signUpNeedsPlanBody": "แผนของคุณสร้างจากคำตอบ ใช้เวลาประมาณ 3 นาที",
+  "signUpSubmit": "สมัครและเก็บแผน",
+  "joinTitle": "เข้าร่วมในฐานะครอบครัว",
+  "joinIntro": "ใส่รหัสเชิญที่ได้รับจากผู้ป่วย แล้วสมัครด้วยอีเมล",
+  "joinSubmit": "สมัครและเข้าร่วม",
+  "inviteCodeTitle": "รหัสเชิญ",
+  "inviteCodeHelp": "ผู้ป่วยสร้างรหัสได้ที่ ตั้งค่า > ครอบครัว",
+  "inviteCheck": "ตรวจสอบรหัส",
+  "inviteCodeLabel": "รหัสเชิญ",
+  "inviteJoining": "คุณกำลังเข้าร่วมแผนของ {patient} ในฐานะ{relation}",
+  "@inviteJoining": {
     "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "lwDifferenceTitle": "ความประสงค์ล่วงหน้า กับ Living Will ทางกฎหมาย ต่างกันอย่างไร",
-  "lwOpenOfficial": "เปิดเว็บไซต์ e-Living Will ทางการ",
-  "myStatus": "สถานะของฉัน",
-  "lwFormalRefTitle": "ข้อมูลอ้างอิงเอกสารทางการ (ถ้ามี)",
-  "lwFormalRefSubtitle": "บันทึกเฉพาะข้อมูลอ้างอิง — ไม่มีการอัปโหลดไฟล์ในต้นแบบนี้",
-  "docTitle": "ชื่อเอกสาร",
-  "docType": "ประเภทเอกสาร",
-  "docTypeHint": "เช่น หนังสือแสดงเจตนาฯ มาตรา 12",
-  "docReference": "เลขอ้างอิง / ที่เก็บเอกสาร",
-  "docReferenceHint": "mock://... หรือ \"เก็บที่บ้าน\"",
-  "save": "บันทึก",
-  "funeralConfirmed": "ยืนยันความประสงค์งานศพแล้ว",
-  "funeralCeremonyHint": "เช่น สวดอภิธรรม 3 คืน / พิธีเรียบง่าย",
-  "funeralBudget": "ช่วงงบประมาณ",
-  "funeralBudgetHint": "เช่น 100,000–200,000 บาท",
-  "notSpecified": "ยังไม่ระบุ",
-  "sharedSince": "{name} (ตั้งแต่ {date})",
-  "@sharedSince": {
-    "placeholders": {
-      "name": {
+      "patient": {
         "type": "String"
       },
-      "date": {
+      "relation": {
         "type": "String"
       }
     }
   },
-  "funeralNotContract": "นี่คือความต้องการของคุณ ไม่ใช่สัญญาหรือการจองงานศพ ทุกข้อไม่บังคับ",
-  "funeralReligion": "ศาสนา / วัฒนธรรม (ไม่บังคับ)",
-  "funeralVenue": "สถานที่ / พื้นที่",
-  "funeralFlowersMusic": "ดอกไม้ / ดนตรี",
-  "funeralNotes": "ความประสงค์ส่วนตัวอื่น ๆ",
-  "funeralContactPerson": "ผู้ที่อยากให้เป็นผู้ติดต่อหลัก",
-  "funeralPreferredOrganizer": "ผู้จัดงานที่สนใจ (ไม่บังคับ, DEMO)",
-  "whoCanSee": "ใครเห็นข้อมูลนี้",
-  "manageSharing": "จัดการการแบ่งปัน",
-  "sharedWithNobody": "ยังไม่ได้แบ่งปันกับใคร — มีเพียงคุณที่เห็น",
-  "confirmWishes": "ยืนยันความประสงค์",
-  "contactAdded": "เพิ่มผู้ติดต่อแล้ว — ยังไม่ได้แบ่งปันข้อมูลใด ๆ",
-  "contactsBanner": "เลือกแบ่งปันทีละหมวด และถอนได้ทุกเมื่อ ผู้ดูแลไม่ได้รับสิทธิ์โดยอัตโนมัติ ในโหมด DEMO การเปลี่ยนแปลงมีผลทันที (ในระบบจริง เซิร์ฟเวอร์ต้องบังคับใช้สิทธิ์เดียวกัน)",
-  "hasAppAccount": "มีบัญชีในแอป (DEMO)",
-  "noAppAccount": "ยังไม่มีบัญชีในแอป — แบ่งปันได้แต่ยังเข้าดูไม่ได้",
-  "scopeShared": "แบ่งปัน \"{scope}\" แล้ว",
-  "@scopeShared": {
+  "fieldName": "ชื่อ",
+  "fieldEmail": "อีเมล",
+  "fieldPassword": "รหัสผ่าน",
+  "fieldConfirmPassword": "ยืนยันรหัสผ่าน",
+  "fieldNewPassword": "รหัสผ่านใหม่",
+  "fieldAnswer": "คำตอบ",
+  "fieldRelation": "ความสัมพันธ์",
+  "fieldRelationHint": "เช่น ลูกสาว คู่ชีวิต",
+  "showPassword": "แสดงรหัสผ่าน",
+  "hidePassword": "ซ่อนรหัสผ่าน",
+  "securityTitle": "คำถามกันลืมรหัสผ่าน",
+  "securityHelp": "ใช้ร่วมกับอีเมลเมื่อลืมรหัสผ่าน",
+  "secCareMost": "คุณห่วงใยใครมากที่สุด",
+  "secBirthPlace": "คุณเกิดที่จังหวัดอะไร",
+  "secFirstSchool": "โรงเรียนแรกของคุณชื่ออะไร",
+  "errEmail": "กรุณาใส่อีเมลให้ถูกต้อง",
+  "errRequired": "กรุณากรอกช่องนี้",
+  "errPasswordShort": "รหัสผ่านอย่างน้อย 8 ตัวอักษร",
+  "errPasswordMismatch": "รหัสผ่านไม่ตรงกัน",
+  "authEmailTaken": "อีเมลนี้มีบัญชีแล้ว ลองเข้าสู่ระบบ",
+  "authWrongCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+  "authUnknownEmail": "ไม่พบบัญชีของอีเมลนี้",
+  "authWrongAnswer": "คำตอบไม่ถูกต้อง",
+  "authInvalidInvite": "รหัสเชิญไม่ถูกต้องหรือถูกใช้ไปแล้ว",
+  "forgotPassword": "ลืมรหัสผ่าน?",
+  "forgotTitle": "ตั้งรหัสผ่านใหม่",
+  "forgotIntro": "ใส่อีเมลที่ใช้สมัคร",
+  "forgotAnswerIntro": "ตอบคำถามที่ตั้งไว้ แล้วตั้งรหัสผ่านใหม่",
+  "resetSubmit": "ตั้งรหัสผ่านใหม่",
+  "resetDone": "ตั้งรหัสผ่านใหม่แล้ว เข้าสู่ระบบได้เลย",
+  "backToSignIn": "กลับไปหน้าเข้าสู่ระบบ",
+  "planUpdatedOnSignIn": "บันทึกแผนใหม่ที่เพิ่งทำแทนแผนเดิมแล้ว",
+  "demoLoginsTitle": "บัญชีทดลอง (DEMO)",
+  "demoLoginsBody": "รหัสผ่านของทั้งสองบัญชีคือ {password}",
+  "@demoLoginsBody": {
     "placeholders": {
-      "scope": {
+      "password": {
         "type": "String"
       }
     }
   },
-  "scopeRevoked": "ถอนสิทธิ์ \"{scope}\" แล้ว",
-  "@scopeRevoked": {
-    "placeholders": {
-      "scope": {
-        "type": "String"
-      }
-    }
-  },
-  "allRevoked": "ถอนสิทธิ์ทั้งหมดของ {name} แล้ว",
-  "@allRevoked": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "addTrustedContact": "เพิ่มผู้ติดต่อที่ไว้ใจ (DEMO)",
-  "nameFictional": "ชื่อ (สมมติ)",
-  "relationship": "ความสัมพันธ์",
-  "phoneFictional": "เบอร์ติดต่อ (สมมติ)",
-  "add": "เพิ่ม",
-  "contactsTitle": "ผู้ติดต่อและการแบ่งปัน",
-  "addContact": "เพิ่มผู้ติดต่อ",
-  "noContacts": "ยังไม่มีผู้ติดต่อ",
-  "revokeAll": "ถอนทั้งหมด",
-  "confirmedByPatient": "ยืนยันโดยผู้ป่วยแล้ว",
-  "aiDraft": "ร่างจาก AI",
-  "templateSummary": "สรุปจากแม่แบบ",
-  "whatMattersTitle": "สิ่งที่สำคัญกับฉัน (What matters to me)",
-  "noConfirmedSummary": "ยังไม่มีสรุปที่ยืนยันแล้ว",
-  "patientYouCareFor": "ผู้ป่วยที่คุณดูแล: {name}",
-  "@patientYouCareFor": {
+  "demoFillPatient": "ผู้ป่วย: คุณสมศรี",
+  "demoFillFamily": "ครอบครัว: คุณวิทยา",
+  "homeGreeting": "สวัสดี {name}",
+  "@homeGreeting": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "deathBannerSubtitle": "{date} — ดูรายการสิ่งที่ต้องทำสำหรับครอบครัว",
-  "@deathBannerSubtitle": {
+  "homePlanEyebrow": "แผนปัจจุบัน",
+  "homeSeePlan": "ดูแผนทั้งหมด",
+  "homeTodoTitle": "สิ่งที่ยังเหลือ",
+  "homeTodoCount": "เหลือ {count} รายการ",
+  "@homeTodoCount": {
     "placeholders": {
-      "date": {
+      "count": {
         "type": "String"
       }
     }
   },
-  "doneNofM": "เสร็จแล้ว {done} จาก {total} รายการ",
-  "@doneNofM": {
+  "homeAllDone": "ทำครบทุกข้อแล้ว\nกลับมาทบทวนแผนได้ทุกเมื่อ",
+  "noPlan": "ยังไม่มีแผน\nตอบคำถามเพื่อสร้างแผน",
+  "planProgress": "เสร็จ {done}/{total}",
+  "@planProgress": {
     "placeholders": {
       "done": {
         "type": "String"
@@ -372,481 +267,242 @@
       }
     }
   },
-  "deathBannerTitle": "ได้รับการยืนยันการเสียชีวิต (SIMULATED)",
-  "openList": "เปิดรายการ",
-  "familyChecklistTitle": "สิ่งที่ครอบครัวต้องทำ",
-  "simulatedAt": "เหตุการณ์จำลองเมื่อ {date}",
-  "@simulatedAt": {
+  "planRenewOn": "ทบทวนอีกครั้ง {date}",
+  "@planRenewOn": {
     "placeholders": {
       "date": {
         "type": "String"
       }
     }
   },
-  "afterDeathDisclaimer": "รายการช่วยจำเท่านั้น แอปไม่ได้แจ้งหน่วยงานราชการ ไม่กำหนดเส้นตาย และไม่ได้ให้คำแนะนำทางกฎหมาย",
-  "noAfterDeathTasks": "ยังไม่มีรายการหลังการเสียชีวิต\n(แสดงเมื่อผู้ดูแลระบบสาธิตจำลองเหตุการณ์ และคุณเป็นผู้ได้รับมอบหมาย)",
-  "noteValue": "โน้ต: {note}",
-  "@noteValue": {
-    "placeholders": {
-      "note": {
-        "type": "String"
-      }
-    }
-  },
-  "noteSaved": "บันทึกโน้ตแล้ว",
-  "afterDeathTitle": "หลังการเสียชีวิต (SIMULATED)",
-  "sharedWishesTitle": "ความประสงค์ที่ได้รับแบ่งปัน",
-  "documentsShort": "เอกสาร",
-  "addNote": "เพิ่มโน้ต",
-  "chooseOrganizerAndQuote": "เลือกผู้จัดงานและขอใบเสนอราคา",
-  "sendQuoteRequestTitle": "ส่งคำขอใบเสนอราคา?",
-  "sendQuoteRequestBody": "ผู้จัดงาน \"{organizer}\" จะเห็นเฉพาะ: ชื่อครอบครัว ผู้ติดต่อ (คุณ) และความประสงค์งานศพที่ผู้ป่วยแบ่งปัน\nจะไม่เห็นการวินิจฉัย อาการ ยา ประกัน หรือเอกสารส่วนตัว\n\nนี่เป็นการสอบถามราคา ไม่ใช่การจองหรือชำระเงิน (DEMO)",
-  "@sendQuoteRequestBody": {
-    "placeholders": {
-      "organizer": {
-        "type": "String"
-      }
-    }
-  },
-  "sendRequest": "ส่งคำขอ",
-  "requestSentTo": "ส่งคำขอถึง {organizer} แล้ว",
-  "@requestSentTo": {
-    "placeholders": {
-      "organizer": {
-        "type": "String"
-      }
-    }
-  },
-  "markedInterested": "แจ้งว่าสนใจแล้ว",
-  "quoteDeclined": "ปฏิเสธใบเสนอราคาแล้ว",
-  "sentAt": "ส่งเมื่อ {date}",
-  "@sentAt": {
+  "renewTitle": "ถึงเวลาทบทวนแผน",
+  "renewBody": "แผนนี้ทำไว้เมื่อ {date} ชีวิตเปลี่ยนไปได้ใน 5 ปี ลองตอบคำถามอีกครั้ง",
+  "@renewBody": {
     "placeholders": {
       "date": {
         "type": "String"
       }
     }
   },
-  "sampleQuote": "ใบเสนอราคาตัวอย่าง: {amount}",
-  "@sampleQuote": {
+  "renewStart": "ทบทวนแผน",
+  "renewCardTitle": "ทบทวนทุก 5 ปี",
+  "renewCardBody": "ทำเมื่อ {created} • ทบทวนครั้งถัดไป {renew}",
+  "@renewCardBody": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "renew": {
+        "type": "String"
+      }
+    }
+  },
+  "renewIntro": "ตอบคำถามอีกครั้ง สิ่งที่ทำเสร็จแล้วจะยังคงเสร็จ ถ้ายังอยู่ในแผนใหม่",
+  "renewSave": "ใช้แผนใหม่นี้",
+  "renewSaved": "บันทึกแผนใหม่แล้ว",
+  "serviceLawyer": "ทนายช่วยทำพินัยกรรม",
+  "serviceCleaning": "ทำความสะอาดและจัดการของ",
+  "serviceOrganize": "จัดการทุกเรื่องให้",
+  "serviceConfirmBody": "ทีมของเราจะโทรกลับภายใน 1 วันทำการเพื่อคุยรายละเอียดและค่าใช้จ่าย (DEMO ไม่มีการโทรจริง)",
+  "serviceConfirm": "ให้ทีมโทรหา",
+  "serviceSent": "ส่งคำขอแล้ว ทีมจะติดต่อกลับ (DEMO)",
+  "livingWillTitle": "Living Will",
+  "lwWhatTitle": "Living Will คืออะไร",
+  "lwWhatBody": "หนังสือแสดงเจตนาไม่ประสงค์จะรับบริการสาธารณสุขที่เป็นไปเพียงเพื่อยืดการตายในวาระสุดท้ายของชีวิต ตามมาตรา 12 พ.ร.บ.สุขภาพแห่งชาติ พ.ศ. 2550",
+  "lwPoint1": "ทำได้เมื่ออายุ 18 ปีขึ้นไป และมีสติสัมปชัญญะสมบูรณ์",
+  "lwPoint2": "ระบุได้ว่าต้องการหรือไม่ต้องการการรักษาแบบใด เช่น การใส่ท่อช่วยหายใจ",
+  "lwPoint3": "ยังได้รับการดูแลเพื่อบรรเทาความทุกข์ทรมานตามปกติ",
+  "lwPoint4": "แก้ไขได้ตลอด ฉบับล่าสุดคือฉบับที่ใช้",
+  "lwNotLastWill": "Living Will เป็นเรื่องการรักษา ไม่ใช่พินัยกรรมแบ่งทรัพย์สิน",
+  "lwMakeTitle": "ทำ e-Living Will ออนไลน์",
+  "lwMakeBody": "ระบบทางการของสำนักงานคณะกรรมการสุขภาพแห่งชาติ (สช.) ยืนยันตัวตนด้วย ThaiID",
+  "lwOpen": "เปิด Thai e-Living Will",
+  "lwTellTitle": "บอกคนที่รับผิดชอบดูแลคุณ",
+  "lwTellBody": "เมื่อถึงเวลา ให้เขาติดต่อทีมของเรา เราช่วยจัดการให้ได้",
+  "lwTellFuneral": "งานศพตามที่คุณเลือกไว้",
+  "lwTellWill": "พินัยกรรมและการติดต่อทนาย",
+  "lwTellOrganize": "จัดการบ้านและข้าวของ",
+  "teamPhoneLabel": "โทร",
+  "teamLineLabel": "LINE",
+  "lwMarkDone": "ฉันทำ e-Living Will แล้ว",
+  "funeralTitle": "งานศพ",
+  "funeralIntro": "เลือกพื้นที่ แล้วเลือกสถานที่ โลงศพและบริการรับศพ ดอกไม้ และอาหาร ร้านที่ใกล้ที่สุดอยู่ด้านบน",
+  "funeralArea": "พื้นที่จัดงาน",
+  "funeralReplaceNote": "ถ้าร้านที่เลือกอยู่ไกลจากพื้นที่เกิน {km} กม. เราจะเปลี่ยนเป็นร้านพันธมิตรใกล้พื้นที่ในราคาใกล้เคียงกัน",
+  "@funeralReplaceNote": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "nearestFirst": "ใกล้ที่สุดก่อน",
+  "kindTemple": "วัด / ศาสนสถาน",
+  "kindCoffin": "โลงศพและบริการรับศพ",
+  "kindFlower": "ดอกไม้",
+  "kindFood": "อาหาร",
+  "vendorWhere": "{area} • {km} กม.",
+  "@vendorWhere": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "mayBeReplaced": "อาจเปลี่ยนเป็นร้านใกล้กว่า",
+  "funeralSummary": "สรุปค่าใช้จ่าย",
+  "funeralPickAll": "เลือกให้ครบทั้ง 4 หมวดก่อนชำระเงิน",
+  "funeralGoPay": "ไปชำระเงิน",
+  "funeralSaved": "บันทึกตัวเลือกแล้ว",
+  "funeralPaidTitle": "ชำระเงินแล้ว",
+  "funeralPaidBody": "ชำระเมื่อ {date} ผ่าน {method}",
+  "@funeralPaidBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "funeralPaidChange": "ต้องการเปลี่ยนแปลง ติดต่อทีมของเรา",
+  "paymentRef": "เลขอ้างอิง",
+  "payTitle": "ชำระเงิน",
+  "payMethod": "วิธีชำระเงิน",
+  "payVia2c2p": "ดำเนินการผ่าน 2C2P",
+  "payCard": "บัตรเครดิต / เดบิต",
+  "payPromptPay": "พร้อมเพย์",
+  "payCardBody": "กรอกบัตรบนหน้าชำระเงินที่ปลอดภัยของ 2C2P แอปไม่เห็นเลขบัตร",
+  "payPromptPayBody": "สแกน QR ด้วยแอปธนาคารใดก็ได้",
+  "payAmount": "ชำระ {amount}",
+  "@payAmount": {
     "placeholders": {
       "amount": {
         "type": "String"
       }
     }
   },
-  "remarkValue": "หมายเหตุ: {note}",
-  "@remarkValue": {
-    "placeholders": {
-      "note": {
-        "type": "String"
-      }
-    }
-  },
-  "receivedAt": "ได้รับเมื่อ {date}",
-  "@receivedAt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "funeralOrganizersTitle": "ผู้จัดงานศพ (DEMO)",
-  "organizersFictional": "รายชื่อผู้จัดงานเป็นข้อมูลสมมติ ไม่มีการจองหรือชำระเงินจริง",
-  "yourRequests": "คำขอของคุณ",
-  "noRequests": "ยังไม่มีคำขอ",
-  "chooseOrganizer": "เลือกผู้จัดงาน",
-  "requestQuote": "ส่งคำขอใบเสนอราคา",
-  "waitingForQuote": "รอผู้จัดงานส่งใบเสนอราคา",
-  "interested": "สนใจ",
-  "decline": "ปฏิเสธ",
-  "updatedByPatient": "อัปเดตโดยผู้ป่วย {date}",
-  "@updatedByPatient": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "status": "สถานะ",
-  "yourAccess": "สิทธิ์ที่คุณได้รับ",
-  "nothingShared": "ผู้ป่วยยังไม่ได้แบ่งปันข้อมูลใดกับคุณ",
-  "reference": "อ้างอิง",
-  "sharedDocuments": "เอกสารที่แบ่งปัน",
-  "noFuneralWishes": "ผู้ป่วยยังไม่ได้บันทึกความประสงค์งานศพ",
-  "venue": "สถานที่",
-  "otherWishes": "ความประสงค์อื่น",
-  "mainContact": "ผู้ติดต่อหลัก",
-  "patientPreferenceNotContract": "เป็นความต้องการของผู้ป่วย ไม่ใช่สัญญาหรือการจอง",
-  "requestOrganizerQuote": "ขอใบเสนอราคาจากผู้จัดงาน",
-  "filterAll": "ทั้งหมด",
-  "insProviderFictional": "บริษัทประกัน (สมมติ)",
-  "insNickname": "ชื่อเรียกกรมธรรม์",
-  "insNumberFictional": "เลขกรมธรรม์ (สมมติ)",
-  "insAgentContact": "ตัวแทน / ผู้ติดต่อ",
-  "insuranceBanner": "รายการนี้ช่วยให้ครอบครัวรู้ว่ามีกรมธรรม์อะไรบ้าง แอปไม่ได้เชื่อมต่อบริษัทประกัน ไม่คำนวณสินไหม และไม่ยื่นเคลมแทน",
-  "addPolicyDemo": "เพิ่มกรมธรรม์ (DEMO)",
-  "policyAdded": "เพิ่มกรมธรรม์แล้ว",
-  "addPolicy": "เพิ่มกรมธรรม์",
-  "noPolicies": "ยังไม่มีกรมธรรม์",
-  "company": "บริษัท",
-  "policyNumber": "เลขกรมธรรม์",
-  "insBeneficiary": "ผู้รับผลประโยชน์",
-  "claimStatusField": "สถานะเอกสารเคลม (ติดตามเอง)",
-  "statusUpdated": "อัปเดตสถานะแล้ว",
-  "documentsPatientBanner": "บันทึกเฉพาะข้อมูลอ้างอิง (metadata) การอัปโหลดไฟล์จริงต้องรอระบบหลังบ้าน กรุณาอย่าใส่เอกสารจริงในต้นแบบนี้",
-  "documentsSharedBanner": "แสดงเฉพาะเอกสารในหมวดที่ผู้ป่วยแบ่งปันกับคุณ",
-  "fileStatusValue": "สถานะไฟล์: {status}",
-  "@fileStatusValue": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "accessCategoryValue": "หมวดสิทธิ์: {scope}",
-  "@accessCategoryValue": {
-    "placeholders": {
-      "scope": {
-        "type": "String"
-      }
-    }
-  },
-  "referenceValue": "อ้างอิง: {ref}",
-  "@referenceValue": {
-    "placeholders": {
-      "ref": {
-        "type": "String"
-      }
-    }
-  },
-  "contactValue": "ผู้ติดต่อ: {contact}",
-  "@contactValue": {
-    "placeholders": {
-      "contact": {
-        "type": "String"
-      }
-    }
-  },
-  "whoCanSeeCategory": "ผู้ที่เห็นได้: ผู้ที่คุณแบ่งปันหมวด \"{scope}\"",
-  "@whoCanSeeCategory": {
-    "placeholders": {
-      "scope": {
-        "type": "String"
-      }
-    }
-  },
-  "addDocument": "เพิ่มข้อมูลเอกสาร",
-  "noAccessibleDocuments": "ยังไม่มีเอกสารที่คุณเข้าถึงได้",
-  "addDocumentDemo": "เพิ่มข้อมูลเอกสาร (DEMO)",
-  "type": "ประเภท",
-  "referenceLocation": "อ้างอิง / ที่เก็บ",
-  "referenceLocationHint": "เช่น เก็บที่สำนักงานทนาย (DEMO)",
-  "relatedContactOptional": "ผู้ติดต่อที่เกี่ยวข้อง (ไม่บังคับ)",
-  "remark": "หมายเหตุ",
-  "saveReference": "บันทึกข้อมูลอ้างอิง",
-  "referenceSaved": "บันทึกข้อมูลอ้างอิงแล้ว (ไม่มีการอัปโหลดไฟล์)",
-  "lastWillBanner": "พินัยกรรม (Last Will) เกี่ยวกับทรัพย์สินและมรดก แยกจาก Living Will ซึ่งเกี่ยวกับการรักษาพยาบาล\nแอปนี้บันทึกเฉพาะ \"มีพินัยกรรมหรือไม่ เก็บที่ไหน และติดต่อใคร\" ไม่ร่างพินัยกรรมให้ และไม่ใช่คำแนะนำทางกฎหมาย",
-  "addReference": "เพิ่มข้อมูลอ้างอิง",
-  "noLastWill": "ยังไม่มีข้อมูลพินัยกรรม\nกด \"เพิ่มข้อมูลอ้างอิง\" เพื่อบันทึกที่เก็บและที่ปรึกษากฎหมาย",
-  "storedAtReference": "ที่เก็บ / อ้างอิง",
-  "legalAdvisor": "ที่ปรึกษากฎหมาย",
-  "updated": "อัปเดต",
-  "requestWithheld": "คำขอ {id} (รายละเอียดถูกถอนสิทธิ์)",
-  "@requestWithheld": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "quoteRequests": "คำขอใบเสนอราคา",
-  "organizerBanner": "คุณเห็นเฉพาะรายละเอียดงานศพขั้นต่ำที่ครอบครัวอนุญาต ไม่มีข้อมูลทางการแพทย์ ประกัน หรือเอกสารส่วนตัว",
-  "partnerFeeNote": "Partner referral fee (future): สมมติฐานทางธุรกิจในอนาคตเท่านั้น ไม่มีการเรียกเก็บเงินในต้นแบบนี้",
-  "sendSampleQuote": "ส่งใบเสนอราคาตัวอย่าง",
-  "editQuote": "แก้ไขใบเสนอราคา",
-  "lastSent": "ส่งล่าสุด {date}",
-  "@lastSent": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "sendQuote": "ส่งใบเสนอราคา",
-  "updateQuote": "อัปเดตใบเสนอราคา",
-  "sampleQuoteSent": "ส่งใบเสนอราคาตัวอย่างแล้ว",
-  "requestDetail": "รายละเอียดคำขอ",
-  "requestNotFound": "ไม่พบคำขอนี้",
-  "familySharedMinimal": "ข้อมูลที่ครอบครัวแบ่งปัน (ขั้นต่ำ)",
-  "detailsWithdrawn": "ผู้ป่วย/ครอบครัวถอนสิทธิ์การแบ่งปันความประสงค์งานศพแล้ว รายละเอียดจึงถูกซ่อน",
-  "estimatedTotal": "ราคารวมโดยประมาณ (บาท)",
-  "enterAmount": "กรุณากรอกจำนวนเงิน",
-  "items": "รายการ",
-  "itemsHint": "เช่น สวดอภิธรรม 3 คืน, ดอกไม้, รถ",
-  "enterItems": "กรุณากรอกรายการ",
-  "quoteNotContract": "ใบเสนอราคาเป็นตัวอย่าง ไม่ใช่สัญญา ไม่มีการชำระเงิน",
-  "requestDeclined": "ปฏิเสธคำขอแล้ว",
-  "cannotTakeJob": "ไม่สามารถรับงานได้",
-  "adminBanner": "หน้านี้ใช้ควบคุมสถานการณ์จำลองระหว่างการนำเสนอเท่านั้น ไม่ใช่ฟีเจอร์ทางคลินิก ไม่มีการแจ้งหน่วยงานราชการ หรือยืนยันทางการแพทย์จริง",
-  "adminPatientNominee": "ผู้ป่วย: {patient} • ผู้ได้รับมอบหมาย: {nominee}",
-  "@adminPatientNominee": {
-    "placeholders": {
-      "patient": {
-        "type": "String"
-      },
-      "nominee": {
-        "type": "String"
-      }
-    }
-  },
-  "adminNoEvent": "สถานะ: ยังไม่มีเหตุการณ์",
-  "adminSimulatedAt": "สถานะ: จำลองเมื่อ {date}",
-  "@adminSimulatedAt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "simulateDeathBody": "จำลองว่าระบบได้รับการยืนยันการเสียชีวิตของผู้ป่วยสมมติ\n• ไม่ใช่การแจ้งจากผู้ดูแล ไม่ใช่การส่งข้อมูลถึงรัฐ ไม่ใช่การยืนยันทางการแพทย์\n• ผู้ดูแลที่ได้รับมอบหมายจะเห็นรายการสิ่งที่ต้องทำ\nเวลา: {time}",
-  "@simulateDeathBody": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "simulateEvent": "จำลองเหตุการณ์",
-  "eventSimulated": "จำลองเหตุการณ์แล้ว — สลับไปบทบาทผู้ดูแลเพื่อดูรายการ",
-  "notSet": "ไม่ได้ตั้ง",
-  "isSet": "ตั้งแล้ว",
-  "resetBody": "ข้อมูลสมมติทั้งหมดจะกลับเป็นค่าเริ่มต้น (การแก้ไขทั้งหมดจะหายไป)",
-  "reset": "รีเซ็ต",
-  "adminTitle": "Demo Admin (สาธิตเท่านั้น)",
-  "deathEventTitle": "เหตุการณ์ยืนยันการเสียชีวิต (SIMULATED)",
-  "eventCleared": "ยกเลิกเหตุการณ์จำลองแล้ว",
-  "clearEvent": "ยกเลิกเหตุการณ์จำลอง",
-  "apiConnection": "การเชื่อมต่อ API",
-  "mode": "โหมด",
-  "modesNotMixed": "ข้อมูลจากสองโหมดไม่ถูกผสมกัน การสลับจะโหลดข้อมูลใหม่ทั้งหมด",
-  "resetDemo": "รีเซ็ตข้อมูลสาธิต",
-  "resetDemoQ": "รีเซ็ตข้อมูลสาธิต?",
-  "demoReset": "รีเซ็ตข้อมูลแล้ว",
-  "onb1Eyebrow": "สิ่งที่แอปช่วยได้",
-  "onb1Title": "แม้วันที่พูดไม่ได้\nความประสงค์ของคุณจะไม่หายไป",
-  "onb1Body": "บันทึกสิ่งที่สำคัญกับคุณ ให้ครอบครัวและทีมรักษาเข้าใจ — ทำเมื่อพร้อม แก้ไขได้เสมอ",
-  "onb1Point1": "สิ่งที่สำคัญกับฉัน และ Living Will",
-  "onb1Point2": "ความประสงค์งานศพ",
-  "onb1Point3": "สิ่งที่ควรเตรียมไว้ให้ครอบครัว",
-  "onb2Eyebrow": "เตรียมตัวล่วงหน้า",
-  "onb2Title": "คำถามที่ปรับตามคำตอบของคุณ\nแล้วสรุปเป็นสิ่งที่ควรเตรียม",
-  "onb2Point1": "เอกสาร ประกัน พินัยกรรม และงานศพ",
-  "onb2Point2": "คนที่ต้องพึ่งพาคุณ และข้อความถึงคนที่คุณรัก",
-  "onb3Eyebrow": "ความเป็นส่วนตัว",
-  "onb3Title": "คุณเลือกเองว่า\nใครเห็นอะไร",
-  "onb3Body": "แบ่งปันทีละหมวด ถอนสิทธิ์ได้ทุกเมื่อ ผู้ดูแลไม่ได้รับสิทธิ์โดยอัตโนมัติ",
-  "onb3Point1": "ต้นแบบนี้ใช้ข้อมูลสมมติ (DEMO) เท่านั้น",
-  "onb3Point2": "กรุณาอย่าใส่ข้อมูลหรือเอกสารจริง",
-  "getStarted": "เริ่มใช้งาน",
-  "previewReady": "พร้อมปรึกษาแพทย์",
-  "previewSharedWithSon": "แบ่งปันกับลูกชาย",
-  "previewTwoCategories": "2 หมวด",
-  "skip": "ข้าม",
-  "previewEyebrow": "ตัวอย่าง (DEMO)",
-  "demoOnly": "สาธิตเท่านั้น",
-  "chooseDemoRole": "เลือกบทบาทสาธิต (DEMO)",
-  "roleSelectBody": "ทุกคนในรายการเป็นบุคคลสมมติ การเลือกบทบาทไม่ใช่การยืนยันตัวตน",
-  "greeting": "สวัสดีค่ะ {name}",
-  "@greeting": {
+  "payScanTitle": "สแกนเพื่อชำระ",
+  "payScanBody": "เปิดแอปธนาคาร แล้วสแกน QR พร้อมเพย์",
+  "payCardTitle": "ชำระด้วยบัตร",
+  "payCardPending": "ทำรายการบนหน้า 2C2P ให้เสร็จ แล้วกลับมาตรวจสอบ",
+  "payQrDemo": "QR ตัวอย่าง (DEMO)",
+  "payCheck": "ตรวจสอบการชำระเงิน",
+  "payReopen": "เปิดหน้า 2C2P อีกครั้ง",
+  "payOtherMethod": "เปลี่ยนวิธีชำระ",
+  "payNotYet": "ยังไม่ได้รับการชำระเงิน",
+  "payDemoNote": "โหมด DEMO: ไม่มีการตัดเงินจริง กดปุ่มด้านล่างเพื่อจำลองว่า 2C2P ยืนยันแล้ว",
+  "paySimulate": "จำลองการชำระสำเร็จ (DEMO)",
+  "paySuccess": "ชำระเงินสำเร็จ",
+  "backToPlan": "กลับไปที่แผน",
+  "documentsTitle": "เอกสารและข้อความ",
+  "documentsIntro": "เก็บไฟล์ที่ครอบครัวต้องใช้ และเขียนข้อความถึงคนที่คุณรัก",
+  "filesTitle": "ไฟล์",
+  "filesHelp": "สำเนาบัตร ทะเบียนบ้าน โฉนด กรมธรรม์",
+  "filesEmpty": "ยังไม่มีไฟล์\nกดอัปโหลดเพื่อเพิ่ม",
+  "fileUploaded": "อัปโหลด {name} แล้ว",
+  "@fileUploaded": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "careGuideTitle": "คู่มือดูแลตัวเอง",
-  "heroEyebrow": "My Wishes · ความประสงค์ของฉัน",
-  "heroBody": "บันทึกเมื่อพร้อม ไม่บังคับ แก้ไขได้เสมอ",
-  "openMyWishes": "เปิดความประสงค์ของฉัน",
-  "consentPrivacy": "ความยินยอมและความเป็นส่วนตัว",
-  "consentBody": "• ข้อมูลทั้งหมดในต้นแบบนี้เป็นข้อมูลสมมติ\n• คุณเลือกแบ่งปันทีละหมวดได้ในหน้า \"ผู้ติดต่อและการแบ่งปัน\"\n• ข้อมูลในโหมด DEMO เก็บในเครื่องนี้ (ไม่เข้ารหัส) ห้ามใส่ข้อมูลจริง",
-  "languageBody": "เลือกภาษาที่ใช้แสดงในแอป ชื่อบุคคลจะแสดงเป็นภาษาไทยเสมอ",
-  "careGuideSubtitle": "บทความ ค้นหา และถามคำถาม",
-  "profileDemo": "โปรไฟล์ (DEMO)",
-  "name": "ชื่อ",
-  "age": "อายุ",
-  "replayOnboarding": "ดูคำแนะนำการใช้งานอีกครั้ง",
-  "educationNotice": "เนื้อหาเพื่อการศึกษา ไม่ใช่คำแนะนำทางการแพทย์เฉพาะบุคคล",
-  "searching": "กำลังค้นหา…",
-  "ask": "ถาม",
-  "noMatchingSource": "ไม่มีแหล่งอ้างอิงที่ตรงกัน",
-  "sourceArticle": "แหล่งที่มา: บทความ \"{title}\" ในคู่มือนี้",
-  "@sourceArticle": {
+  "deleteFileTitle": "ลบไฟล์นี้?",
+  "messagesTitle": "ข้อความถึงคนที่รัก",
+  "messagesHelp": "ส่งถึงผู้รับเมื่อถึงเวลา",
+  "messagesEmpty": "ยังไม่มีข้อความ\nเขียนถึงใครสักคนได้เลย",
+  "messageNew": "เขียนข้อความ",
+  "messageEdit": "แก้ไขข้อความ",
+  "messageTo": "ถึง {recipients}",
+  "@messageTo": {
     "placeholders": {
-      "title": {
+      "recipients": {
         "type": "String"
       }
     }
   },
-  "sourceValue": "แหล่งที่มา: {source}",
-  "@sourceValue": {
+  "messageRecipients": "ถึงใคร",
+  "messageRecipientsHint": "เช่น ลูก ๆ, คุณมาลี",
+  "messageBody": "ข้อความ",
+  "messageSaved": "บันทึกข้อความแล้ว",
+  "documentsDemoNote": "โหมด DEMO เก็บเพียงชื่อและขนาดไฟล์ในเครื่องนี้ อย่าอัปโหลดเอกสารจริง",
+  "signOut": "ออกจากระบบ",
+  "signOutTitle": "ออกจากระบบ?",
+  "signOutBody": "แผนของคุณยังอยู่ เข้าสู่ระบบอีกครั้งได้ทุกเมื่อ",
+  "familyOf": "ครอบครัวของ {name}",
+  "@familyOf": {
     "placeholders": {
-      "source": {
+      "name": {
         "type": "String"
       }
     }
   },
-  "askTyped": "ถามคำถาม (พิมพ์)",
-  "askHint": "เช่น มีไข้ต้องทำอย่างไร",
-  "searchArticles": "ค้นหาบทความ",
-  "noArticles": "ไม่พบบทความ",
-  "familyContacts": "ผู้ติดต่อในครอบครัว",
-  "guideSource": "เนื้อหาตัวอย่างเพื่อการสาธิต (DEMO) — ยังไม่ผ่านการตรวจทานโดยทีมแพทย์ ห้ามใช้แทนคำแนะนำเฉพาะบุคคล",
-  "guideCaregiverTitle": "ดูแลผู้ดูแล: อย่าลืมดูแลใจตัวเอง",
-  "guideCaregiverCategory": "สำหรับผู้ดูแล",
-  "guideCaregiverBody": "แบ่งหน้าที่กับคนในครอบครัว พักผ่อนเป็นระยะ และขอความช่วยเหลือจากทีมประคับประคองได้",
-  "guideCaregiverKeywords": "ผู้ดูแล, เครียด, เหนื่อยใจ, ครอบครัว",
-  "guidePalliativeTitle": "การดูแลแบบประคับประคองคืออะไร",
-  "guidePalliativeCategory": "การดูแลประคับประคอง",
-  "guidePalliativeBody": "เป็นการดูแลที่มุ่งให้ผู้ป่วยสุขสบาย ลดความทุกข์ทรมาน และเคารพความประสงค์ ทำควบคู่กับการรักษามะเร็งได้ ไม่จำเป็นต้องเป็นระยะสุดท้ายเท่านั้น",
-  "guidePalliativeKeywords": "ประคับประคอง, palliative, ระยะท้าย, คุณภาพชีวิต",
-  "guideLivingWillTitle": "Living Will กับ พินัยกรรม ต่างกันอย่างไร",
-  "guideLivingWillCategory": "ความประสงค์",
-  "guideLivingWillBody": "Living Will (หนังสือแสดงเจตนาไม่ประสงค์จะรับบริการสาธารณสุข) เกี่ยวกับการรักษาพยาบาล ส่วนพินัยกรรม (Last Will) เกี่ยวกับทรัพย์สินและมรดก เป็นเอกสารคนละประเภท บันทึกความประสงค์ในแอปนี้ยังไม่ใช่เอกสารทางกฎหมาย",
-  "guideLivingWillKeywords": "living will, พินัยกรรม, หนังสือแสดงเจตนา, มรดก, มาตรา 12",
-  "guideInsuranceFuneralTitle": "พื้นฐานเรื่องประกันและการเตรียมงานศพ",
-  "guideInsuranceFuneralCategory": "ครอบครัว",
-  "guideInsuranceFuneralBody": "รวบรวมรายชื่อกรมธรรม์และผู้ติดต่อไว้ล่วงหน้า สอบถามเอกสารที่ต้องใช้จากบริษัทประกันโดยตรง ความประสงค์งานศพในแอปเป็นเพียงความต้องการ ไม่ใช่สัญญาหรือการจอง",
-  "guideInsuranceFuneralKeywords": "ประกัน, เคลม, งานศพ, ผู้รับผลประโยชน์, ฌาปนกิจ",
-  "navPrepare": "เตรียมตัว",
-  "prepTitle": "เตรียมไว้ให้คนที่คุณรัก",
-  "prepIntro": "ตอบคำถามทีละข้อ แล้วแอปจะสรุปว่าควรเตรียมอะไรไว้ หากวันหนึ่งคุณไม่ได้อยู่แล้ว คำตอบถูกบันทึกทุกข้อ กลับมาทำต่อได้เสมอ",
-  "prepAnswered": "ตอบแล้ว {count} ข้อ",
-  "@prepAnswered": {
+  "familiesTitle": "ครอบครัว",
+  "familiesSubtitle": "เชิญครอบครัวให้เห็นสถานที่จัดงานและบริษัทที่ดูแลร่าง",
+  "manageFamily": "จัดการครอบครัว",
+  "demoTitle": "เครื่องมือสาธิต (DEMO)",
+  "demoBody": "ใช้ระหว่างนำเสนอเท่านั้น",
+  "demoAgePlan": "จำลองว่าผ่านไป 5 ปี",
+  "demoAgePlanDone": "ย้อนวันที่แผนไป 5 ปีแล้ว",
+  "demoReset": "รีเซ็ตข้อมูลสาธิต",
+  "demoResetTitle": "รีเซ็ตข้อมูลสาธิต?",
+  "demoResetBody": "ลบทุกอย่างที่เปลี่ยนในเครื่องนี้ กลับเป็นข้อมูลตัวอย่าง และออกจากระบบ",
+  "familyIntro": "ครอบครัวที่เข้าร่วมจะเห็นเฉพาะสถานที่จัดงานและบริษัทที่ดูแลร่าง พร้อมปุ่มแจ้งทีมเมื่อคุณจากไป",
+  "familyAdd": "เพิ่มสมาชิกครอบครัว",
+  "familyInvite": "สร้างรหัสเชิญ",
+  "familyEmpty": "ยังไม่มีสมาชิก\nเพิ่มคนที่คุณไว้ใจ",
+  "familyCodeTitle": "รหัสเชิญของ {name}",
+  "@familyCodeTitle": {
     "placeholders": {
-      "count": {
+      "name": {
         "type": "String"
       }
     }
   },
-  "prepBack": "ย้อนกลับ",
-  "prepNext": "ถัดไป",
-  "prepSkip": "ข้าม",
-  "prepTypeHint": "พิมพ์คำตอบของคุณ",
-  "prepPlanTitle": "สิ่งที่ควรเตรียม",
-  "prepPlanIntro": "สรุปจากคำตอบของคุณ เป็นแนวทางเท่านั้น ไม่ใช่คำแนะนำทางกฎหมายหรือการเงิน",
-  "prepOpen": "เปิด",
-  "prepChangeLast": "แก้คำตอบข้อสุดท้าย",
-  "prepStartOver": "เริ่มใหม่",
-  "prepStartOverTitle": "เริ่มตอบใหม่ทั้งหมด?",
-  "prepStartOverBody": "คำตอบเดิมจะถูกล้าง และเริ่มจากคำถามแรก",
-  "prepSourceNote": "ชุดคำถามมาจากระบบหลังบ้าน และเปลี่ยนตามคำตอบก่อนหน้า (ตอนนี้เป็นชุดสาธิตในเครื่อง)",
-  "prepHomeTitle": "เตรียมตัวไว้ล่วงหน้า",
-  "prepHomeStart": "ตอบคำถามสั้น ๆ เพื่อดูว่าควรเตรียมอะไรไว้ให้ครอบครัว",
-  "prepHomeInProgress": "ตอบไปแล้ว {count} ข้อ ทำต่อจากที่ค้างไว้ได้",
-  "@prepHomeInProgress": {
+  "familyCodeBody": "ส่งรหัสนี้ให้เขา แล้วให้เลือก \"สมาชิกครอบครัว\" ตอนเปิดแอป",
+  "familyJoined": "เข้าร่วมแล้ว",
+  "familyPending": "รอสมัคร",
+  "familyJoinedBody": "เห็นสถานที่จัดงานและบริษัทที่ดูแลร่าง",
+  "familyHomeTitle": "แผนของ {name}",
+  "@familyHomeTitle": {
     "placeholders": {
-      "count": {
+      "name": {
         "type": "String"
       }
     }
   },
-  "prepHomeDone": "มี {count} รายการที่ควรเตรียม",
-  "@prepHomeDone": {
+  "familyHomeIntro": "ข้อมูลที่ผู้ป่วยเลือกให้ครอบครัวรู้",
+  "familyPlace": "สถานที่จัดงาน",
+  "familyCompany": "บริษัทที่ดูแลร่าง",
+  "familyNotChosen": "ยังไม่ได้เลือก",
+  "familyArea": "พื้นที่",
+  "familyPhone": "โทร",
+  "familyPaid": "ผู้ป่วยชำระค่าใช้จ่ายไว้แล้ว",
+  "familyNotPaid": "ยังไม่ได้ชำระค่าใช้จ่าย",
+  "passingTitle": "แจ้งทีมเมื่อผู้ป่วยเสียชีวิต",
+  "passingBody": "เราจะโทรกลับเพื่อเริ่มจัดงานตามที่ผู้ป่วยเลือกไว้",
+  "passingReported": "แจ้งแล้วเมื่อ {date} ทีมจะติดต่อกลับ",
+  "@passingReported": {
     "placeholders": {
-      "count": {
+      "date": {
         "type": "String"
       }
     }
   },
-  "prepStartButton": "เริ่มตอบ",
-  "prepContinueButton": "ทำต่อ",
-  "prepViewPlanButton": "ดูสิ่งที่ควรเตรียม",
-  "prepQTrustedPerson": "ถ้าวันหนึ่งคุณไม่อยู่แล้ว อยากให้ใครเป็นคนจัดการเรื่องต่าง ๆ แทน?",
-  "prepHelpTrustedPerson": "เลือกคนที่ใกล้เคียงที่สุด เปลี่ยนใจได้ภายหลัง",
-  "prepQAssets": "คุณมีทรัพย์สินที่อยากส่งต่อไหม เช่น บ้าน ที่ดิน เงินฝาก?",
-  "prepQWill": "คุณมีพินัยกรรมแล้วหรือยัง?",
-  "prepQInsurance": "คุณมีสิทธิ์หรือประกันเหล่านี้ไหม?",
-  "prepHelpMulti": "เลือกได้มากกว่าหนึ่งข้อ",
-  "prepQCareWishes": "คุณได้บันทึกความประสงค์เรื่องการดูแลรักษาในวาระสุดท้ายไว้หรือยัง?",
-  "prepHelpCareWishes": "เช่น Living Will หรือการพูดคุยกับครอบครัวว่าต้องการหรือไม่ต้องการการรักษาแบบใด",
-  "prepQDependents": "มีใครหรืออะไรที่ต้องพึ่งพาคุณอยู่ไหม?",
-  "prepQDigital": "คุณมีบัญชีออนไลน์ที่ครอบครัวอาจต้องจัดการไหม เช่น แอปธนาคาร โซเชียลมีเดีย รูปภาพ?",
-  "prepHelpDigital": "ไม่ต้องใส่รหัสผ่านในแอปนี้",
-  "prepQReligion": "อยากให้จัดพิธีตามความเชื่อแบบใด?",
-  "prepQDonation": "คุณสนใจบริจาคอวัยวะหรือร่างกายไหม?",
-  "prepQMessage": "มีข้อความที่อยากฝากถึงคนที่คุณรักไหม?",
-  "prepHelpMessage": "ไม่บังคับ ข้ามได้",
-  "prepOptSpouse": "คู่สมรส / คู่ชีวิต",
-  "prepOptChild": "ลูก",
-  "prepOptSibling": "พี่น้อง",
-  "prepOptFriend": "เพื่อนที่ไว้ใจ",
-  "prepOptUnsure": "ยังไม่แน่ใจ",
-  "prepOptYes": "มี",
-  "prepOptNo": "ไม่มี",
-  "prepOptHasWill": "มีแล้ว",
-  "prepOptInProgress": "กำลังทำ",
-  "prepOptNoWill": "ยังไม่มี",
-  "prepOptLifeInsurance": "ประกันชีวิต",
-  "prepOptSocialSecurity": "ประกันสังคม",
-  "prepOptGovPension": "บำเหน็จ / บำนาญข้าราชการ",
-  "prepOptNone": "ไม่มีเลย",
-  "prepOptRecorded": "บันทึกแล้ว",
-  "prepOptWantTo": "ยังไม่ได้ทำ แต่อยากทำ",
-  "prepOptNotNow": "ยังไม่พร้อมคิดตอนนี้",
-  "prepOptChildren": "ลูกที่ยังเล็ก",
-  "prepOptElders": "พ่อแม่หรือผู้สูงอายุ",
-  "prepOptPets": "สัตว์เลี้ยง",
-  "prepOptBuddhist": "พุทธ",
-  "prepOptChristian": "คริสต์",
-  "prepOptMuslim": "อิสลาม",
-  "prepOptOther": "อื่น ๆ",
-  "prepOptOrgan": "บริจาคอวัยวะ",
-  "prepOptBody": "บริจาคร่างกาย",
-  "prepItemIdDocs": "เก็บสำเนาบัตรประชาชนและทะเบียนบ้านไว้ในที่เดียว",
-  "prepItemIdDocsDetail": "ครอบครัวต้องใช้เอกสารเหล่านี้ในการแจ้งตาย ปิดบัญชี และยื่นเรื่องต่าง ๆ บันทึกว่าเก็บไว้ที่ไหนในแอป",
-  "prepItemChoosePerson": "เลือกคนที่ไว้ใจให้จัดการแทน",
-  "prepItemChoosePersonDetail": "เพิ่มผู้ติดต่อ แล้วคุยกับเขาว่าคุณอยากให้ช่วยเรื่องใดบ้าง",
-  "prepItemTellPerson": "บอกคนที่คุณเลือกว่าเอกสารสำคัญอยู่ที่ไหน",
-  "prepItemTellPersonDetail": "แบ่งปันข้อมูลที่จำเป็นให้เขาในแอป เขาจะเห็นเฉพาะหมวดที่คุณเลือก",
-  "prepItemListAssets": "ทำรายการทรัพย์สินและบัญชีเงินฝาก",
-  "prepItemListAssetsDetail": "ระบุชื่อธนาคาร ประเภทบัญชี และที่เก็บเอกสารสิทธิ์ ไม่ต้องใส่เลขบัญชีเต็มหรือรหัสผ่าน",
-  "prepItemWillLocation": "บันทึกว่าพินัยกรรมเก็บไว้ที่ไหน",
-  "prepItemWillLocationDetail": "และใครเป็นผู้จัดการมรดกหรือที่ปรึกษากฎหมายที่ติดต่อได้",
-  "prepItemMakeWill": "ทำพินัยกรรมให้เสร็จ",
-  "prepItemMakeWillDetail": "ทำได้หลายแบบ เช่น ที่สำนักงานเขต/อำเภอ หรือกับทนายความ แอปนี้ไม่ร่างพินัยกรรมให้",
-  "prepItemPolicies": "รวบรวมกรมธรรม์และชื่อผู้รับผลประโยชน์",
-  "prepItemPoliciesDetail": "บันทึกบริษัท ชื่อกรมธรรม์ และผู้ติดต่อ เพื่อให้ครอบครัวยื่นเคลมได้",
-  "prepItemSocialSecurity": "แจ้งครอบครัวเรื่องสิทธิ์ประกันสังคม",
-  "prepItemSocialSecurityDetail": "ครอบครัวอาจยื่นขอค่าทำศพและเงินสงเคราะห์กรณีตายได้ที่สำนักงานประกันสังคม",
-  "prepItemPension": "เตรียมข้อมูลบำเหน็จ/บำนาญ",
-  "prepItemPensionDetail": "บันทึกหน่วยงานต้นสังกัดและผู้ติดต่อ ครอบครัวต้องแจ้งเพื่อขอสิทธิ์ที่เกี่ยวข้อง",
-  "prepItemLivingWill": "บันทึกความประสงค์ในการดูแลวาระสุดท้าย",
-  "prepItemLivingWillDetail": "เริ่มจาก \"สิ่งที่สำคัญกับฉัน\" แล้วค่อยทำ Living Will เมื่อพร้อม",
-  "prepItemShareLivingWill": "บอกครอบครัวว่า Living Will อยู่ที่ไหน",
-  "prepItemShareLivingWillDetail": "เพิ่มข้อมูลเอกสารในแอป และแบ่งปันกับผู้ดูแล",
-  "prepItemGuardian": "วางแผนผู้ดูแลลูก",
-  "prepItemGuardianDetail": "คุยกับคนที่คุณอยากให้ดูแล และปรึกษาทนายความเรื่องการตั้งผู้ปกครอง",
-  "prepItemElders": "วางแผนว่าใครจะดูแลพ่อแม่หรือผู้สูงอายุ",
-  "prepItemEldersDetail": "จดค่าใช้จ่ายประจำและผู้ที่ช่วยดูแลอยู่ตอนนี้",
-  "prepItemPets": "หาบ้านใหม่ให้สัตว์เลี้ยง",
-  "prepItemPetsDetail": "บอกชื่อผู้ที่รับดูแล และข้อมูลสัตวแพทย์",
-  "prepItemDigital": "ทำรายการบัญชีออนไลน์",
-  "prepItemDigitalDetail": "จดชื่อบริการและสิ่งที่อยากให้ทำ เช่น ปิดบัญชีหรือเก็บรูปไว้ เก็บรหัสผ่านไว้นอกแอปนี้",
-  "prepItemFuneral": "บันทึกความประสงค์งานศพ",
-  "prepItemFuneralDetail": "ระบุรูปแบบพิธี สถานที่ งบประมาณ และผู้ติดต่อ",
-  "prepItemFuneralBuddhistDetail": "ระบุวัดที่อยากให้จัดพิธี จำนวนวันสวดอภิธรรม และงบประมาณ",
-  "prepItemFuneralMuslimDetail": "ตามประเพณีอิสลามมักฝังภายในเวลาไม่นานหลังเสียชีวิต บันทึกมัสยิดและผู้ติดต่อไว้ล่วงหน้า",
-  "prepItemOrgan": "ลงทะเบียนบริจาคอวัยวะ",
-  "prepItemOrganDetail": "ติดต่อศูนย์รับบริจาคอวัยวะ สภากาชาดไทย และบอกครอบครัวให้ทราบ",
-  "prepItemBody": "ติดต่อเรื่องบริจาคร่างกาย",
-  "prepItemBodyDetail": "ติดต่อโรงเรียนแพทย์ที่รับบริจาคร่างกาย และบอกครอบครัวให้ทราบ",
-  "prepItemDonationTalk": "คุยกับครอบครัวเรื่องการบริจาค",
-  "prepItemDonationTalkDetail": "ตัดสินใจเมื่อพร้อม การบอกครอบครัวไว้ช่วยให้ทำตามความประสงค์ได้",
-  "prepItemMessage": "เขียนข้อความถึงคนที่คุณรัก",
-  "prepItemMessageDetail": "บันทึกไว้ใน \"สิ่งที่สำคัญกับฉัน\" เมื่อพร้อม",
-  "prepItemMessageSaved": "ข้อความของคุณถูกบันทึกแล้ว",
-  "prepItemMessageSavedDetail": "ทบทวนได้ใน \"สิ่งที่สำคัญกับฉัน\" และแบ่งปันกับผู้ดูแลเมื่อพร้อม",
-  "onb2Body": "ตอบทีละข้อ คำถามถัดไปจะขึ้นกับคำตอบก่อนหน้า หยุดแล้วกลับมาทำต่อได้"
+  "passingNotify": "แจ้งทีม",
+  "passingConfirmTitle": "ยืนยันการแจ้ง",
+  "passingConfirmBody": "ทีมของเราจะโทรหาคุณเพื่อยืนยันและเริ่มดำเนินการ (DEMO ไม่มีการแจ้งหน่วยงานใด)",
+  "passingSent": "แจ้งทีมแล้ว (DEMO)",
+  "brandName": "มิตร — Mitr",
+  "brandTagline": "เพื่อนร่วมทางที่อบอุ่น",
+  "titleQuestions": "เตรียมตัว",
+  "titleJoin": "เข้าร่วม",
+  "titleForgot": "ลืมรหัสผ่าน",
+  "titleRenew": "ทบทวนแผน",
+  "titleDocuments": "เอกสาร"
 }

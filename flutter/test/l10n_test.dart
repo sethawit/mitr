@@ -7,7 +7,6 @@ import 'package:mitr/core/format.dart';
 import 'package:mitr/data/mock/mock_repository.dart';
 import 'package:mitr/data/mock/seed.dart';
 import 'package:mitr/data/mock/seed_en.dart';
-import 'package:mitr/data/models/people.dart';
 
 // Thai letters, vowels and marks; excludes the baht sign (U+0E3F), which
 // English amounts use too.
@@ -113,55 +112,43 @@ void main() {
 
     late MockStore store;
     late MockRepository en;
-    final patient = demoUserFor(UserRole.patient);
-    const pid = DemoIds.patient;
 
     setUp(() {
       store = MockStore.memory();
-      en = MockRepository(store, latency: Duration.zero, languageCode: 'en');
+      en = MockRepository(
+        store,
+        accountId: DemoIds.patientAccount,
+        latency: Duration.zero,
+        languageCode: 'en',
+      );
     });
 
     test('seed records are overlaid, stored data is untouched', () async {
-      final docs = await en.listDocuments(pid, patient);
-      final seeded = docs.firstWhere((d) => d.title.startsWith('Copy of'));
-      expect(seeded.title, 'Copy of life insurance policy (DEMO)');
+      final vendors = await en.listVendors('bangkok_noi');
       expect(
-        store.state.documents.map((d) => d.title),
-        contains('สำเนากรมธรรม์ประกันชีวิต (DEMO)'),
+        vendors.firstWhere((v) => v.id == 'tp-01').name,
+        'Wat Santitham (DEMO)',
       );
-      final p = await en.getPatient(pid);
-      expect(p.displayName, contains('สมศรี'), reason: 'names stay Thai');
+      expect(store.state.vendors.first.name, 'วัดศานติธรรม (DEMO)');
+      final files = await en.listFiles();
+      expect(files.single.name, 'House registration copy (DEMO).pdf');
     });
 
     test('user-entered text is shown as typed', () async {
-      await en.addContact(pid, 'คุณใหม่ (DEMO)', 'เพื่อนบ้าน', null);
-      final grants = await en.getAccess(pid);
-      expect(grants.map((g) => g.relation), contains('เพื่อนบ้าน'));
-      expect(grants.map((g) => g.relation), contains('Son'));
+      await en.saveMessage(null, 'เพื่อนบ้าน', 'ขอบคุณนะ');
+      final messages = await en.listMessages();
+      expect(messages.map((m) => m.recipients), contains('เพื่อนบ้าน'));
+      expect(messages.map((m) => m.recipients), contains('my grandchildren'));
     });
 
-    test('preparation questions and plan come back in English', () async {
-      final first = await en.resume(pid);
-      expect(first.question!.text, startsWith('If one day'));
-      expect(_thai.hasMatch(first.question!.options.first.label), isFalse);
-    });
-
-    test('guide answers come back in English for either language', () async {
-      final a1 = await en.askQuestion('What is a living will?');
-      final a2 = await en.askQuestion('พินัยกรรมคืออะไร');
-      expect(a1.sourceArticleId, 'cg-living-will');
-      expect(a2.sourceArticleId, 'cg-living-will');
-      expect(_thai.hasMatch(a1.text), isFalse);
-      expect(
-        (await en.listGuides()).every((g) => !_thai.hasMatch(g.title)),
-        isTrue,
-      );
-    });
-
-    test('templates are English', () async {
-      final wish = await en.generateSummary({'matters_most': 'family dinners'});
-      expect(wish.text, contains('What matters most: family dinners'));
-      expect(_thai.hasMatch(wish.text), isFalse);
+    test('questions and the saved plan come back in English', () async {
+      final first = await en.next(const []);
+      expect(first.question!.text, 'How prepared do you feel right now?');
+      final plan = (await en.getPlan())!;
+      expect(plan.items.first.title, 'Make your Living Will');
+      for (final i in plan.items) {
+        expect(_thai.hasMatch(i.title + i.detail), isFalse, reason: i.id);
+      }
     });
   });
 }

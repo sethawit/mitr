@@ -1,109 +1,51 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/models/care.dart';
-import '../data/models/people.dart';
+import '../data/models/account.dart';
+import '../data/models/funeral.dart';
 import '../data/models/preparation.dart';
-import '../data/models/wishes.dart';
+import '../data/models/vault.dart';
 import '../data/repositories/repositories.dart';
-import 'demo/demo_session.dart';
 import 'providers.dart';
 
-/// Read-side providers. Each one watches [refreshProvider] and the current
-/// persona, so a mutation or a role switch re-fetches through repositories.
-(AppRepositories, DemoUser) _ctx(Ref ref) {
+/// Read-side providers. Each one watches [refreshProvider], so a mutation
+/// re-fetches through the repositories.
+AppRepositories _repos(Ref ref) {
   ref.watch(refreshProvider);
-  return (ref.watch(reposProvider), ref.watch(currentUserProvider));
+  return ref.watch(reposProvider);
 }
 
-final patientProvider = FutureProvider.family<PatientSummary, String>((
-  ref,
-  id,
-) {
-  final (r, _) = _ctx(ref);
-  return r.patients.getPatient(id);
-});
+final planProvider = FutureProvider<CarePlan?>(
+  (ref) => _repos(ref).plan.getPlan(),
+);
 
-final accessProvider = FutureProvider.family<List<AccessGrant>, String>((
-  ref,
-  id,
-) {
-  final (r, _) = _ctx(ref);
-  return r.patients.getAccess(id);
-});
+final areasProvider = FutureProvider<List<ServiceArea>>(
+  (ref) => _repos(ref).funeral.listAreas(),
+);
 
-final wishProvider = FutureProvider.family<Wish?, String>((ref, id) {
-  final (r, u) = _ctx(ref);
-  return r.wishes.getWish(id, u);
-});
+final vendorsProvider = FutureProvider.family<List<Vendor>, String>(
+  (ref, areaId) => _repos(ref).funeral.listVendors(areaId),
+);
 
-final wishHistoryProvider = FutureProvider.family<List<Wish>, String>((
-  ref,
-  id,
-) {
-  final (r, _) = _ctx(ref);
-  return r.wishes.getWishHistory(id);
-});
+final orderProvider = FutureProvider<FuneralOrder>(
+  (ref) => _repos(ref).funeral.getOrder(),
+);
 
-final livingWillProvider = FutureProvider.family<LivingWill, String>((ref, id) {
-  final (r, u) = _ctx(ref);
-  return r.wishes.getLivingWill(id, u);
-});
+final filesProvider = FutureProvider<List<VaultFile>>(
+  (ref) => _repos(ref).vault.listFiles(),
+);
 
-final funeralProvider = FutureProvider.family<FuneralPreference, String>((
-  ref,
-  id,
-) {
-  final (r, u) = _ctx(ref);
-  return r.wishes.getFuneral(id, u);
-});
+final messagesProvider = FutureProvider<List<LastMessage>>(
+  (ref) => _repos(ref).vault.listMessages(),
+);
 
-final documentsProvider = FutureProvider.family<List<DocumentRecord>, String>((
-  ref,
-  id,
-) {
-  final (r, u) = _ctx(ref);
-  return r.legacy.listDocuments(id, u);
-});
+final membersProvider = FutureProvider<List<FamilyMember>>(
+  (ref) => _repos(ref).family.listMembers(),
+);
 
-final insuranceProvider = FutureProvider.family<List<InsuranceRecord>, String>((
-  ref,
-  id,
-) {
-  final (r, u) = _ctx(ref);
-  return r.legacy.listInsurance(id, u);
-});
+final familyViewProvider = FutureProvider<FamilyView>(
+  (ref) => _repos(ref).family.familyView(),
+);
 
-final preparationProvider = FutureProvider.family<PrepStep, String>((ref, id) {
-  final (r, _) = _ctx(ref);
-  return r.preparation.resume(id);
-});
-
-final guidesProvider = FutureProvider<List<CareGuideArticle>>((ref) {
-  final (r, _) = _ctx(ref);
-  return r.care.listGuides();
-});
-
-final tasksProvider = FutureProvider.family<List<FamilyTask>, String>((
-  ref,
-  id,
-) {
-  final (r, u) = _ctx(ref);
-  return r.care.listTasks(id, u);
-});
-
-final organizersProvider = FutureProvider<List<FuneralOrganizer>>((ref) {
-  final (r, _) = _ctx(ref);
-  return r.funeral.listOrganizers();
-});
-
-final patientRequestsProvider =
-    FutureProvider.family<List<FuneralRequest>, String>((ref, id) {
-      final (r, u) = _ctx(ref);
-      return r.funeral.requestsForPatient(id, u);
-    });
-
-final organizerRequestsProvider =
-    FutureProvider.family<List<FuneralRequest>, String>((ref, orgId) {
-      final (r, _) = _ctx(ref);
-      return r.funeral.requestsForOrganizer(orgId);
-    });
+final requestsProvider = FutureProvider<List<ServiceRequest>>(
+  (ref) => _repos(ref).services.listRequests(),
+);

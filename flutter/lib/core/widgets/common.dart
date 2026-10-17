@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../data/mock/seed.dart';
-import '../../data/models/people.dart';
 import '../../data/repositories/repositories.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../config/app_config.dart';
-import '../demo/demo_session.dart';
 import '../network/api_client.dart';
 import '../providers.dart';
 import 'motion.dart';
 
-/// Standard page: left-aligned app bar with the DEMO role switcher, mode
-/// strip, and a width-constrained body whose sections cascade in.
+/// Standard page: left-aligned app bar and a
+/// width-constrained body whose sections cascade in. Screens before sign-in
+/// show the language switch in the app bar; after sign-in it lives in
+/// Settings.
 class DemoScaffold extends ConsumerWidget {
   const DemoScaffold({
     super.key,
@@ -23,6 +21,7 @@ class DemoScaffold extends ConsumerWidget {
     this.actions = const [],
     this.floatingActionButton,
     this.maxWidth = 760,
+    this.showLanguage = false,
   });
 
   final String title;
@@ -30,6 +29,7 @@ class DemoScaffold extends ConsumerWidget {
   final List<Widget> actions;
   final Widget? floatingActionButton;
   final double maxWidth;
+  final bool showLanguage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,15 +38,9 @@ class DemoScaffold extends ConsumerWidget {
         title: Text(title),
         actions: [
           ...actions,
-          const LanguageSwitch(),
-          const SizedBox(width: 8),
-          const RoleSwitchButton(),
+          if (showLanguage) const LanguageSwitch(),
           const SizedBox(width: 12),
         ],
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(28),
-          child: ModeBanner(),
-        ),
       ),
       floatingActionButton: floatingActionButton,
       body: ListView(
@@ -65,46 +59,6 @@ class DemoScaffold extends ConsumerWidget {
                   ],
                 ],
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Slim strip stating that everything is fictional, and which data source
-/// is live.
-class ModeBanner extends ConsumerWidget {
-  const ModeBanner({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mock = ref.watch(apiModeProvider) == ApiMode.mock;
-    return Container(
-      height: 28,
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
-        color: AppColors.demoSoft,
-        border: Border(top: BorderSide(color: Color(0x14B47A26))),
-      ),
-      child: Row(
-        children: [
-          Text(
-            'DEMO',
-            style: monoStyle(size: 11, color: AppColors.demo, weight: 500),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              mock
-                  ? context.l10n.modeBannerMock
-                  : context.l10n.modeBannerRemote,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.labelMedium?.copyWith(color: AppColors.demo),
             ),
           ),
         ],
@@ -164,129 +118,6 @@ class LanguageSwitch extends ConsumerWidget {
     );
   }
 }
-
-class RoleSwitchButton extends ConsumerWidget {
-  const RoleSwitchButton({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(sessionProvider).user;
-    return Pressable(
-      key: const Key('role-switcher'),
-      borderRadius: 999,
-      onTap: () => showRoleSwitcher(context, ref),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const BreathingDot(),
-            const SizedBox(width: 4),
-            // Longer English role names must not push the app bar past
-            // phone width.
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 96),
-              child: Text(
-                user?.role.label(context.l10n) ?? context.l10n.chooseRole,
-                style: Theme.of(context).textTheme.labelMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: 4),
-            const Icon(Icons.unfold_more, size: 16, color: AppColors.inkMuted),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-Future<void> showRoleSwitcher(BuildContext context, WidgetRef ref) async {
-  final current = ref.read(sessionProvider).user?.role;
-  final role = await showModalBottomSheet<UserRole>(
-    context: context,
-    isScrollControlled: true,
-    builder: (context) => SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        children: [
-          Text(
-            context.l10n.switchRoleTitle,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            context.l10n.switchRoleDisclaimer,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 16),
-          for (final u in demoUsers)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Pressable(
-                key: Key('switch-${u.role.name}'),
-                borderRadius: 16,
-                onTap: () => Navigator.pop(context, u.role),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: u.role == current
-                          ? AppColors.accent
-                          : AppColors.border,
-                    ),
-                    color: u.role == current
-                        ? AppColors.accentSoft
-                        : AppColors.surface,
-                  ),
-                  child: Row(
-                    children: [
-                      IconTile(roleIcon(u.role)),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              u.role.label(context.l10n),
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                            Text(
-                              '${u.name} • ${personaSubtitle(context.l10n, u.role)}',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
-  if (role == null || !context.mounted) return;
-  final router = GoRouter.of(context);
-  ref.read(sessionProvider.notifier).switchRole(role);
-  router.go(homeRouteFor(role));
-}
-
-IconData roleIcon(UserRole r) => switch (r) {
-  UserRole.patient => Icons.favorite_outline,
-  UserRole.caregiver => Icons.family_restroom,
-  UserRole.organizer => Icons.local_florist_outlined,
-  UserRole.admin => Icons.tune,
-};
 
 /// Small rounded icon well used in headers and list rows.
 class IconTile extends StatelessWidget {
@@ -370,7 +201,7 @@ class SectionCard extends StatelessWidget {
             ? null
             : const [
                 BoxShadow(
-                  color: Color(0x0A2B2620),
+                  color: Color(0x0F243B35),
                   blurRadius: 24,
                   offset: Offset(0, 10),
                   spreadRadius: -12,
@@ -582,18 +413,11 @@ class EmptyState extends StatelessWidget {
 }
 
 class PermissionDeniedView extends StatelessWidget {
-  const PermissionDeniedView({super.key, this.scope});
-
-  final ShareScope? scope;
+  const PermissionDeniedView({super.key});
 
   @override
-  Widget build(BuildContext context) => EmptyState(
-    scope == null
-        ? context.l10n.permissionDeniedGeneric
-        : '${context.l10n.permissionDeniedScope(scope!.label(context.l10n))}\n'
-              '${context.l10n.permissionNotInherited}',
-    icon: Icons.lock_outline,
-  );
+  Widget build(BuildContext context) =>
+      EmptyState(context.l10n.permissionDenied, icon: Icons.lock_outline);
 }
 
 /// Renders skeleton / error / permission-denied / data for an [AsyncValue].
@@ -610,7 +434,7 @@ class AsyncBody<T> extends ConsumerWidget {
       loading: () => const SkeletonList(),
       error: (e, _) {
         if (e is PermissionDeniedException) {
-          return PermissionDeniedView(scope: e.scope);
+          return const PermissionDeniedView();
         }
         return ErrorPanel(error: e);
       },
@@ -676,6 +500,12 @@ class ErrorPanel extends ConsumerWidget {
   }
 }
 
+/// Shows [text] now, replacing a message still on screen instead of
+/// queueing behind it.
+void showMessage(ScaffoldMessengerState? messenger, String text) => messenger
+  ?..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(text)));
+
 /// Runs a repository write, then refreshes all views. Success feedback is
 /// only shown after the save actually completed.
 Future<T?> runMutation<T>(
@@ -690,17 +520,17 @@ Future<T?> runMutation<T>(
     final result = await action(ref.read(reposProvider));
     ref.read(refreshProvider.notifier).bump();
     if (success != null) {
-      messenger?.showSnackBar(SnackBar(content: Text(success)));
+      showMessage(messenger, success);
     }
     return result;
-  } on PermissionDeniedException catch (e) {
-    messenger?.showSnackBar(
-      SnackBar(content: Text(l.noPermission(e.scope?.label(l) ?? l.thisRole))),
-    );
+  } on PermissionDeniedException {
+    showMessage(messenger, l.permissionDenied);
+  } on AuthException catch (e) {
+    showMessage(messenger, authErrorText(l, e.code));
   } on ApiException catch (e) {
-    messenger?.showSnackBar(SnackBar(content: Text(l.saveFailed(e.message))));
+    showMessage(messenger, l.saveFailed(e.message));
   } catch (e) {
-    messenger?.showSnackBar(SnackBar(content: Text(l.saveFailed('$e'))));
+    showMessage(messenger, l.saveFailed('$e'));
   }
   return null;
 }
@@ -731,23 +561,6 @@ Future<bool> confirmDialog(
   );
   return ok ?? false;
 }
-
-/// Read-only "Demo only / Not connected" explanation for actions we do not
-/// implement, instead of a dead button or fake success.
-Future<void> showNotConnected(BuildContext context, String what) =>
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Demo only / Not connected'),
-        content: Text(context.l10n.notConnectedBody(what)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.understood),
-          ),
-        ],
-      ),
-    );
 
 /// Label / value pair. Labels sit above values on narrow widths.
 class KeyValueRow extends StatelessWidget {
@@ -786,4 +599,79 @@ class KeyValueRow extends StatelessWidget {
   }
 }
 
-const demoPatientId = DemoIds.patient;
+String authErrorText(AppLocalizations l, String code) => switch (code) {
+  'email_taken' => l.authEmailTaken,
+  'wrong_credentials' => l.authWrongCredentials,
+  'unknown_email' => l.authUnknownEmail,
+  'wrong_answer' => l.authWrongAnswer,
+  'invalid_invite' => l.authInvalidInvite,
+  _ => l.saveFailed(code),
+};
+
+class ShellDestination {
+  const ShellDestination(this.label, this.icon, this.path);
+  final String Function(AppLocalizations l) label;
+  final IconData icon;
+  final String path;
+}
+
+/// Bottom navigation on phones, navigation rail on wide screens.
+class AppShell extends StatelessWidget {
+  const AppShell({
+    super.key,
+    required this.destinations,
+    required this.location,
+    required this.onSelect,
+    required this.child,
+  });
+
+  final List<ShellDestination> destinations;
+  final String location;
+  final ValueChanged<String> onSelect;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    var index = destinations.lastIndexWhere((d) => location.startsWith(d.path));
+    if (index < 0) index = 0;
+    void go(int i) => onSelect(destinations[i].path);
+
+    if (MediaQuery.sizeOf(context).width >= 900) {
+      return Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: index,
+              onDestinationSelected: go,
+              labelType: NavigationRailLabelType.all,
+              destinations: [
+                for (final d in destinations)
+                  NavigationRailDestination(
+                    icon: Icon(d.icon),
+                    label: Text(d.label(context.l10n)),
+                  ),
+              ],
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: child),
+          ],
+        ),
+      );
+    }
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: index,
+        onDestinationSelected: go,
+        destinations: [
+          for (final d in destinations)
+            NavigationDestination(
+              key: Key('nav-${d.path}'),
+              icon: Icon(d.icon),
+              label: d.label(context.l10n),
+            ),
+        ],
+      ),
+    );
+  }
+}

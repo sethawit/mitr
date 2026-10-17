@@ -1,10 +1,8 @@
-# มิตร (Mitr) — Palliative Care & Wishes · Flutter frontend (DEMO)
+# มิตร (Mitr) — Plan Ahead with Care · Flutter frontend (DEMO)
 
-One-day Siriraj × MIT Oncology Hackathon prototype, focused on palliative care for patients and families. **Flutter frontend only.** The FastAPI service, AI, database and InterSystems/FHIR integration belong to the backend teammate and are not in this repo.
+Siriraj × MIT hackathon prototype. Mitr helps a person prepare for the end of life and for what comes after: a Living Will, the funeral, belongings, a will, and messages to the people they love. Family members join with an invitation code and see only what they need on the day.
 
-> “Because even when patients lose their ability to speak, their wishes should not be lost.”
-
-All people, organizations and records are fictional and marked **DEMO**. Every interaction is text-only: there is no voice input or output, no microphone permission, and no voice package.
+**Flutter frontend only.** The FastAPI service, the RAG question engine, the database and the 2C2P merchant integration belong to the backend teammate and are not in this repo. All people, shops and records are fictional and marked **DEMO**. Everything is text; there is no voice.
 
 ## Run
 
@@ -17,139 +15,143 @@ flutter run --dart-define=API_MODE=mock
 # Remote mode: calls the teammate's FastAPI
 flutter run --dart-define=API_MODE=remote --dart-define=API_BASE_URL=http://10.0.2.2:8000
 
-# Optional dev bearer token for integration testing (never a real secret)
-flutter run --dart-define=API_MODE=remote --dart-define=API_BASE_URL=... --dart-define=API_DEV_TOKEN=...
-
-# Flutter Web (caregiver / organizer dashboards)
-flutter run -d chrome --dart-define=API_MODE=mock
-flutter build web --dart-define=API_MODE=mock
+# Flutter Web
+flutter run -d chrome
+flutter build web
 ```
 
-Checks: `flutter analyze` (no issues) · `flutter test` (30 tests: repository rules, the preparation question flow, three end-to-end journeys, translations, every route at phone and desktop width in both languages).
+Optional defines: `API_DEV_TOKEN` (bearer token used while signed out, for integration testing only) and `LIVING_WILL_URL` (default `https://e-livingwill.nationalhealth.or.th/`, the NHCO e-Living Will service; confirm this address before a real launch).
 
-### Reaching FastAPI from each target
+Checks: `flutter analyze` (no issues) and `flutter test` (39 tests: account, question-flow, plan, funeral, payment and family rules in the mock backend; seven end-to-end journeys; translations; every route at phone and desktop width in Thai and English).
 
 | Target | `API_BASE_URL` |
 |---|---|
 | Android emulator | `http://10.0.2.2:8000` |
 | iOS simulator | `http://localhost:8000` |
-| Physical device | the laptop's LAN address, e.g. `http://192.168.1.20:8000` (the backend must listen on `0.0.0.0`) |
-| Flutter Web | `http://localhost:8000`. FastAPI must enable CORS for the web dev-server origin. |
+| Physical device | the laptop's LAN address, e.g. `http://192.168.1.20:8000` |
+| Flutter Web | `http://localhost:8000`; FastAPI must allow CORS for the dev-server origin |
 
-Android blocks cleartext HTTP by default on release builds. Debug builds are fine for the demo; use HTTPS for anything beyond that.
+## What the app does
 
-If the backend is unreachable, the affected screen shows an error with **Retry**. It also offers a clearly labeled **switch to DEMO (mock) data** button. Mock and remote data are never mixed: switching modes reloads everything. Demo Admin has the same mode switch.
+**Onboarding (before any account).**
+1. *Who are you?* Patient or family member.
+2. Patient: a short note that planning ahead is their choice and says nothing about how much time they have.
+3. Questions, one at a time. The first asks how prepared they feel. The second asks what they want to take care of: Living Will, someone they care about, assets, funeral, a lawyer for the will, house cleaning or moving things, a last message, online accounts. Each later question is chosen by the backend from the answers so far.
+4. The result: a personal plan, Living Will first, then the funeral, then the rest.
+5. *Keep this plan* leads to sign-up, with the plan shown under the form. Closing the app and coming back lands on the same sign-up screen with the plan below.
+
+**Accounts.** Email and password plus a security question (default: "Who do you care about most?"). Forgot password asks for the email, shows the chosen question, checks the answer and sets a new password. A family member chooses *Family member*, enters the invitation code, then signs up the same way.
+
+**Patient app: Home, Plan, Settings.**
+- *Home*: the current plan at the top (progress and next review date; tap to open), then everything still to do, each with a checkbox and an *Open* button.
+- *Plan*: all items in priority order, shortcuts to Living Will, Funeral and Documents, and *Review my plan*.
+- *Living Will*: what it is (Section 12, National Health Act B.E. 2550), a button to the official Thai e-Living Will service, and what to tell the person responsible: contact our team to organize the funeral, the will and belongings.
+- *Funeral*: pick an area, then one temple or place of worship, one coffin and body-care company, one flower shop and one food package, nearest first with distance and price. Shops more than 15 km from the area are marked; the screen states they will be replaced by a nearby partner at a similar price. A summary totals the cost, then payment.
+- *Payment*: PromptPay QR or credit/debit card, both through 2C2P. Card details are entered on 2C2P's hosted page, so the app never sees them. After payment the choices are locked.
+- *Documents*: upload files and write messages for one or more people.
+- *Settings*: account, language, Family (invite members and see their codes), sign out.
+- *Review every 5 years*: from three months before the review date, Home and Plan show a banner that runs the questions again. Finished items stay finished if they are still in the new plan.
+- Plan items for a lawyer or house cleaning ask the team to call back.
+
+**Family app: Home, Settings.** Home shows only the funeral venue and the company caring for the body (with its phone number), whether it is paid, and one button: *Tell our team the patient has passed away*.
+
+## Demo walkthrough (mock mode)
+
+The sign-in screen has buttons that fill in the demo accounts (password `demo1234`):
+
+| Account | Email | Security answer |
+|---|---|---|
+| Patient คุณสมศรี ใจดี | `somsri@demo.mitr` | น้ำใส |
+| Family คุณวิทยา ใจดี (son) | `witaya@demo.mitr` | แม่ |
+
+A pending invitation `MITR-4QX9` (for คุณมาลี, the patient's sister) is ready for trying the family sign-up.
+
+1. **New patient.** Choose *Patient*, answer the questions, keep the plan, sign up. Home lists what is left.
+2. **Funeral and payment.** As คุณสมศรี: Plan → Funeral. Temple and coffin are already picked; pick flowers and food, *Go to payment*, PromptPay, then *Simulate successful payment (DEMO)*.
+3. **Family.** Sign out, sign in as คุณวิทยา. Home shows the temple and the body-care company. Tap *Tell the team*.
+4. **Invite.** As คุณสมศรี: Settings → Family → *Add a family member*. Sign out, choose *Family member* and use the new code.
+5. **Five-year review.** Settings → *Pretend 5 years have passed*, then Home shows the review banner.
+
+Settings → *Reset demo data* restores the sample data and signs out.
 
 ## Architecture
 
 ```
 lib/
-  core/config/app_config.dart     API_MODE, API_BASE_URL, API_DEV_TOKEN
-  core/network/api_client.dart    http client: base URL, timeout, Bearer header, error mapping
-  core/network/api_paths.dart     ALL endpoint strings (edit here when the OpenAPI spec lands)
+  core/config/app_config.dart     API_MODE, API_BASE_URL, API_DEV_TOKEN, LIVING_WILL_URL
+  core/network/api_client.dart    http client: base URL, timeout, bearer token, upload
+  core/network/api_paths.dart     ALL endpoint strings
+  core/session/session.dart       signed-in session; onboarding draft (role, answers)
   core/providers.dart             mock/remote switch -> AppRepositories; refresh bus
-  core/queries.dart               read-side FutureProviders (watch refresh + persona)
-  core/demo/                      DEMO role switcher
-  core/routing/app_router.dart    go_router routes + role guards, one responsive shell
+  core/queries.dart               read-side FutureProviders
+  core/routing/app_router.dart    routes, sign-in and role guards, one responsive shell
   data/models/                    DTOs with manual fromJson/toJson
-  data/repositories/              interfaces: Patient, Wishes, Legacy, Preparation, Care,
-                                  Funeral, Demo
-  data/mock/                      seeded dataset, shared_preferences persistence, scope rules
+  data/repositories/              interfaces: Auth, Preparation, Plan, Funeral, Vault,
+                                  Family, Service, Demo
+  data/mock/                      seeded dataset, persistence, local question set
   data/remote/                    FastAPI implementation of the same interfaces
-  features/                       onboarding, patient_home, wishes, legacy, prepare,
-                                  care_guide, caregiver, organizer, demo_admin
+  features/                       onboarding, auth, home, plan, living_will, funeral,
+                                  documents, settings, family
 ```
 
-UI code only talks to repository interfaces. `API_MODE` picks `MockRepository` or `RemoteRepository` in `reposProvider`, and no feature code changes between modes. After a successful write, `runMutation` bumps a refresh counter. Every view then re-fetches, so caregiver and organizer views reflect sharing changes immediately.
-
-Layout: phones get bottom navigation; at 900px and wider (tablet/Web) the shell switches to a navigation rail and dashboards use two columns. Dark theme is off, because the wishes surfaces use a fixed light palette.
+UI code only talks to repository interfaces; `API_MODE` picks `MockRepository` or `RemoteRepository`. The mock acts as the signed-in account the way FastAPI acts on a bearer token, so a family member is refused the patient's plan, files and messages in both modes.
 
 ## Language (Thai / English)
 
-All display text lives in resource files, not in Dart code:
-
-| File | Contents |
-|---|---|
-| `lib/l10n/app_th.arb` | Thai strings (template, source of truth) |
-| `lib/l10n/app_en.arb` | English strings, same keys |
-| `assets/i18n/seed_en.json` | English for the Thai demo-data fixtures (`{"<Thai seed text>": "<English>"}`) |
-
-`flutter gen-l10n` generates `lib/l10n/app_localizations*.dart` from the ARB files. It also runs automatically on `flutter pub get`, `run` and `build` (`generate: true` in `pubspec.yaml`, config in `l10n.yaml`). Screens use the generated keys: `context.l10n.someKey`.
-
-**Add or change text:** edit both `.arb` files (same key in each; placeholders like `{name}` must match), then build or run `flutter gen-l10n`. After deleting screens, `python3 tool/prune_arb.py` removes ARB keys and seed translations nothing uses any more (`--dry-run` lists them). `test/l10n_test.dart` fails if the two files drift apart, if placeholder order differs, or if Thai text is hard-coded in `lib/features` or `lib/core`.
-
-**Switching:** the `TH | EN` pill in every app bar (also on onboarding, role select and *More*). The choice is saved and Thai is the default. Dates switch between Buddhist-year Thai and Gregorian English, always in Bangkok time.
-
-**Data:** person names stay Thai. In mock mode, seeded records show English via `seed_en.json`; anything a user types is shown as typed. In remote mode the app sends `Accept-Language: th|en` so FastAPI can localize its own labels and templates.
+All display text is in `lib/l10n/app_th.arb` (template) and `lib/l10n/app_en.arb`; `flutter gen-l10n` (run automatically on build) generates the Dart. English for the Thai demo fixtures is in `assets/i18n/seed_en.json`. Person names stay Thai; anything a user types is shown as typed. Remote mode sends `Accept-Language: th|en`, so FastAPI should return questions and plan text in that language. `python3 tool/prune_arb.py` drops unused keys.
 
 ## Visual design
 
-- **Type**: Anuphan (Cadson Demak, OFL; Thai + Latin, variable weight) for UI; IBM Plex Mono (OFL) for dates, IDs, amounts, with Anuphan fallback for Thai glyphs. Fonts are bundled in `assets/fonts/` so the demo works offline.
-- **Color**: warm stone neutrals, off-black ink, one desaturated pine accent (`lib/theme/app_theme.dart`). Red and amber are reserved for status (alerts, DEMO labels).
-- **Layout**: left-aligned headings; the patient Home leads with a dark asymmetric *My Wishes* hero; the Wishes hub is a bento grid on wide screens and one column on phones.
-- **Motion**: staggered one-shot entrances, 0.98 press feedback, skeleton shimmer while loading, a breathing dot on the DEMO role switcher. All motion turns off when the OS "reduce motion" setting is on (tests run that way too).
-- **Screenshots**: `SHOT_DIR=build/shots flutter test tool/screenshots_test.dart` renders key screens with real fonts at 390px and 1366px.
+Palette "Warm companionship", defined once in `lib/theme/app_theme.dart`:
 
-## Role switcher and demo journeys
-
-Every app bar has a **DEMO: <role>** chip that opens the persona list. It is not authentication. The backend must never treat it as permission. In remote mode it is sent only as an `X-Demo-User` debug header.
-
-| Persona | ID | Home |
+| Token | Hex | Use |
 |---|---|---|
-| Patient — คุณสมศรี ใจดี (DEMO) | `pt-001` | `/patient/home` |
-| Caregiver — คุณวิทยา ใจดี (DEMO), son, after-death nominee | `cg-001` | `/caregiver/today` |
-| Organizer — สงบสุข ฌาปนกิจ (DEMO) | `org-001` | `/organizer/requests` |
-| Demo admin | `admin-001` | `/demo-admin` |
+| Deep teal | `#2F665B` | brand wordmark, primary buttons, links, selected states |
+| Warm ivory | `#FAF7F2` | app background |
+| Soft sage | `#DCE8DF` | guidance surfaces: the plan, selected vendor, nav indicator |
+| Gentle peach | `#F2C6AE` | highlights only: plan progress, family icon, demo-account card |
+| Deep ink | `#243B35` | headings, body text, the dark plan card on Home |
+| White | `#FFFFFF` | cards, text on primary buttons |
 
-**Journey 1 — Patient documents wishes.** Go through onboarding (3 panels) and pick Patient. On Home, tap the **My Wishes** hero card, then *สิ่งที่สำคัญกับฉัน*. Answer the 5 typed prompts, tap *สร้างสรุป*, edit the summary and approve it (the version is stamped). Open *Living Will*: read the explainer, open the official e-Living Will site, set a status and add a document reference. Open *ความประสงค์งานศพ*, fill the form and confirm. Open *ผู้ติดต่อและการแบ่งปัน* and turn on `care_wishes` and `funeral_wishes` for คุณวิทยา. Switch to Caregiver: *ความประสงค์* now shows only those items.
+Peach is too light for text, so DEMO labels use a darkened peach (`#9A5434`). Type is Anuphan (Thai + Latin) with IBM Plex Mono for amounts and dates. `SHOT_DIR=build/shots flutter test tool/screenshots_test.dart` renders key screens at 390px and 1366px.
 
-**Journey 2 — After death and organizer.** As Demo Admin, tap *Death verification received (SIMULATED)* and confirm. Switch to Caregiver: the Today banner leads to the after-death checklist. On the funeral task, pick an organizer and send a request; the confirm dialog lists exactly what is shared. Switch to Organizer: the request shows only minimal funeral details. Enter a quote. Switch back to Caregiver: read the quote and mark *สนใจ* (the checklist task completes) or *ปฏิเสธ*. As Patient, revoke `funeral_wishes`: the caregiver's funeral card locks and the organizer's request details are withheld.
+## Storage and security notes
 
-**Journey 3 — Prepare ahead.** As Patient, open *เตรียมตัว* (or the *เตรียมตัวไว้ล่วงหน้า* card on Home). Questions come one at a time and the next one depends on the answers so far. For example, answering "yes" to assets asks about a will; "no" skips it. *ย้อนกลับ* steps back, and changing an earlier answer drops the answers from the branch you left. Every answer is saved, so the flow resumes where you stopped. The last answer produces *สิ่งที่ควรเตรียม*, a plan built from your answers; each item can open the matching screen (funeral, Living Will, documents and so on). Under *เพิ่มเติม → คู่มือดูแลตัวเอง*, search articles or type a question. A matching answer cites the source article; anything else gets the fallback "Please ask your care team."
-
-## Demo dataset, permissions, persistence, reset
-
-- **Seed** (`lib/data/mock/seed.dart`): one patient with a partly completed wish draft and a draft funeral preference, one insurance policy and two documents, plus two fictional organizers. Dates are relative to first launch.
-- **Scopes**: `care_wishes`, `funeral_wishes`, `documents`, `insurance`, `last_will`, granted per contact. The caregiver starts with nothing shared.
-  - Organizers can only reach funeral requests.
-  - `MockRepository.canView` enforces all of this in mock mode. **In remote mode FastAPI must enforce the same rules server-side.** The UI also hides sections, but only for UX.
-- **Storage**: one JSON blob under the `shared_preferences` key `mitr_demo_db_v3` (bumped whenever removed features change the stored shape, so older saved demos reseed), plus the selected role and onboarding flag. This is **not encrypted or secure**. Never put real PHI in it.
-- **Reset**: Demo Admin → *รีเซ็ตข้อมูลสาธิต* (reseeds everything). *ยกเลิกเหตุการณ์จำลอง* undoes the simulated death.
-
-## Simulated vs. real
-
-| Simulated / demo only | Real in this prototype |
-|---|---|
-| Death verification event (admin trigger) | Flutter UI, navigation, forms, validation |
-| Living Will "formal document recorded" status (metadata only) | Mock-mode persistence across restarts |
-| Organizer quotes, "Partner referral fee (future)" | Per-scope grant/revoke enforced by the mock repository |
-| Preparation questions (local demo set until FastAPI serves them) | Opening the official e-Living Will site |
-| Wishes template summary labeled "not AI" | Remote HTTP client, ready for FastAPI |
-
-**Not built**: a clinician/nurse role, treatment/medication/lab records, symptom tracking or any health-condition data, voice, FastAPI or any backend, a FHIR client, HIS integration or write-back, legal execution or will drafting, payments, insurer calls, government notification, real file upload, push notifications.
+- Mock data is one JSON blob under the `shared_preferences` key `mitr_demo_db_v4`. The session is under `mitr_session`, the onboarding draft under `mitr_onboarding_draft`. None of this is encrypted.
+- Demo passwords and security answers are stored as salted SHA-256, only so typed text never sits in plain storage. Real password hashing is the backend's job.
+- Uploaded files: mock mode keeps only the name and size. Do not upload real documents.
 
 ## FastAPI contract — PROPOSED, nothing confirmed yet
 
-None of these endpoints has been agreed with the backend teammate. All paths live in `lib/core/network/api_paths.dart`, prefixed `/api/v1`, with JSON bodies and ISO-8601 timestamps.
+Paths live in `lib/core/network/api_paths.dart`, prefixed `/api/v1`. JSON bodies, ISO-8601 timestamps. `/me/...` acts on the account behind `Authorization: Bearer <token>`.
 
-| Feature | Endpoint(s) | Notes / assumptions |
+| Feature | Endpoint | Body → response |
 |---|---|---|
-| Health / me | `GET /health`, `GET /me` | not called yet |
-| Patient | `GET /patients/{id}` | `PatientSummary` (+ `age`, `deathVerifiedAt`, `afterDeathNomineeId`) |
-| Access | `GET /patients/{id}/access`, `PATCH …/access` `{contactId, scopes[]}`, `POST …/access` (add contact) | the `POST` is an assumption |
-| Wishes | `GET/POST /patients/{id}/wishes`, `PATCH /wishes/{wishId}` `{status:"confirmed"}` | list or `{items:[]}` accepted |
-| Living Will | `GET/PATCH /patients/{id}/living-will` | `documentRef {title, documentType, date, reference}` |
-| Funeral prefs | `GET/PATCH /patients/{id}/funeral-preferences` | also `flowersMusic`, `contactPerson`, `preferredOrganizerId`, `updatedAt` |
-| Documents / insurance | `GET/POST …/documents`, `GET/POST …/insurance`, `PATCH …/insurance/{id}` | the `PATCH` (claim status) is an assumption |
-| Preparation | `GET /patients/{id}/preparation`, `POST /patients/{id}/preparation/next` `{answers:[{questionId, optionIds[], text?}]}` | both return a step: `{answers[], progress 0..1, question?: {id, type: single\|multi\|text, text, help?, options[{id, label, exclusive?}], optional}, plan?: [{id, title, detail, action?}]}`. No `question` means done. `answers` echoes only the answers on the current path. `action` is one of `values, living_will, funeral, contacts, documents, insurance, last_will`. Text is localized from `Accept-Language`. |
-| Care guides | `GET /care-guides`, `POST /ai/care-guide-answer` | answer `{text, sourceArticleId?, sourceTitle?}`; local fallback on error |
-| Tasks | `GET /patients/{id}/tasks`, `PATCH …/tasks/{taskId}` | the server decides after-death visibility |
-| Demo | `POST /demo/patients/{id}/verify-death`, `POST /demo/reset` | no "undo death" endpoint in remote mode |
-| Funeral | `GET /funeral/organizers`, `GET/POST /funeral/requests?patientId=|organizerId=`, `PATCH /funeral/requests/{id}`, `POST …/{id}/quotes` | `/organizers` is an assumption |
-| AI | `POST /ai/wishes-summary` → `{summary}` | if it fails, a labeled local template is used |
+| Sign up | `POST /auth/signup` | `{email, password, name, securityQuestion, securityAnswer, inviteCode?, answers[]}` → `{token, account}`. With `answers`, the server saves the plan. With `inviteCode`, the account becomes family of that patient. |
+| Sign in | `POST /auth/signin` | `{email, password}` → `{token, account}` |
+| Forgot (1) | `POST /auth/forgot/question` | `{email}` → `{securityQuestion}` |
+| Forgot (2) | `POST /auth/forgot/reset` | `{email, securityAnswer, newPassword}` → 204 |
+| Invite | `GET /invites/{code}` | → `{code, patientName, name, relation}` |
+| Questions | `POST /preparation/next` | `{answers:[{questionId, optionIds[], text?}]}` → `{answers[], progress 0..1, question?, plan?, summary?}`. Works without a token. No `question` means done. |
+| Plan | `GET /me/plan` (404 = none), `PUT /me/plan {answers}`, `PATCH /me/plan/items/{id} {done}` | → `{items[], answers[], createdAt, done[], summary?}` |
+| Funeral | `GET /funeral/areas`, `GET /funeral/vendors?area=`, `GET/PUT /me/funeral-order {areaId, picks{kind: vendorId}}` | vendors sorted nearest first with `distanceKm` |
+| Payment | `POST /me/funeral-order/payments {method: card\|promptpay}` → `{ref, method, amount, webPaymentUrl?, qrImageUrl?}`; `GET /me/funeral-order/payments/{ref}` → order | Server creates the 2C2P payment and marks the order paid on 2C2P's callback. |
+| Files | `GET/POST(multipart "file") /me/files`, `DELETE /me/files/{id}` | |
+| Messages | `GET/POST /me/messages`, `PUT/DELETE /me/messages/{id}` | `{recipients, body}` |
+| Family | `GET/POST /me/family {name, relation}` → member with `code`; `GET /me/family-view` | family view: `{patientName, temple?, bodyCare?, paid, passingReportedAt?}` |
+| Call-backs | `GET/POST /me/service-requests {kind: lawyer\|cleaning\|organize\|passing}` | family accounts may send only `passing` |
+| Demo | `POST /demo/reset`, `POST /demo/payments/{ref}/paid`, `POST /demo/me/plan/age {years}` | |
 
-HTTP 403 maps to the permission-denied state. Any other error shows the retry/error state. Field names follow CLAUDE.md §7. If the backend's responses differ, add the mapping in `remote_repository.dart`.
+Question objects: `{id, type: single|multi|text, text, help?, options[{id, label, exclusive?}], optional}`. Plan items: `{id, title, detail, action?}`, where `action` is `living_will`, `funeral`, `documents`, `message`, `family`, `service:lawyer` or `service:cleaning`. Auth failures return 4xx with `detail` set to `email_taken`, `wrong_credentials`, `unknown_email`, `wrong_answer` or `invalid_invite`. HTTP 403 shows the permission-denied state.
 
-## Business hypothesis (not implemented)
+## Simulated vs. real
 
-B2B for hospitals: advance-care coordination that helps palliative care teams and families respect a patient's documented wishes. A possible future revenue line is an organizer-paid partner referral fee for funeral inquiries. The prototype has no billing, payments or real partners.
+| Simulated | Real in this prototype |
+|---|---|
+| The question set and plan (local stand-in for the RAG backend) | UI, navigation, forms, validation |
+| 2C2P payment (a DEMO button confirms it) | Mock persistence across restarts |
+| Shops, prices, distances, phone numbers | Account rules: sign-up, sign-in, reset, invitation codes |
+| Call-backs and the passing notice (nobody is called) | Opening the official e-Living Will site |
+| File storage (name and size only) | Remote HTTP client, ready for FastAPI |
+
+**Not built**: FastAPI or any backend, real 2C2P or PromptPay integration, sending messages to recipients, push notifications, government notification, legal execution, voice.

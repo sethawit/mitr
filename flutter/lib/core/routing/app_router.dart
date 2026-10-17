@@ -2,72 +2,51 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/models/people.dart';
-import '../../features/care_guide/care_guide_screen.dart';
-import '../../features/caregiver/caregiver_funeral_screen.dart';
-import '../../features/caregiver/caregiver_tasks_screen.dart';
-import '../../features/caregiver/caregiver_today_screen.dart';
-import '../../features/caregiver/shared_wishes_screen.dart';
-import '../../features/demo_admin/demo_admin_screen.dart';
-import '../../features/legacy/documents_screen.dart';
-import '../../features/legacy/insurance_screen.dart';
-import '../../features/legacy/last_will_screen.dart';
-import '../../features/onboarding/onboarding_screen.dart';
-import '../../features/onboarding/role_select_screen.dart';
-import '../../features/organizer/organizer_request_detail_screen.dart';
-import '../../features/organizer/organizer_requests_screen.dart';
-import '../../features/patient_home/patient_home_screen.dart';
-import '../../features/patient_home/patient_more_screen.dart';
-import '../../features/prepare/prepare_screen.dart';
-import '../../features/wishes/contacts_sharing_screen.dart';
-import '../../features/wishes/funeral_screen.dart';
-import '../../features/wishes/living_will_screen.dart';
-import '../../features/wishes/values_conversation_screen.dart';
-import '../../features/wishes/wishes_hub_screen.dart';
-import '../demo/demo_session.dart';
-import '../widgets/role_shell.dart';
+import '../../features/auth/forgot_password_screen.dart';
+import '../../features/auth/sign_in_screen.dart';
+import '../../features/auth/sign_up_screen.dart';
+import '../../features/documents/documents_screen.dart';
+import '../../features/family/family_home_screen.dart';
+import '../../features/funeral/funeral_screen.dart';
+import '../../features/funeral/payment_screen.dart';
+import '../../features/home/home_screen.dart';
+import '../../features/living_will/living_will_screen.dart';
+import '../../features/onboarding/questions_screen.dart';
+import '../../features/onboarding/respect_screen.dart';
+import '../../features/onboarding/welcome_screen.dart';
+import '../../features/plan/plan_screen.dart';
+import '../../features/plan/renew_screen.dart';
+import '../../features/settings/family_screen.dart';
+import '../../features/settings/settings_screen.dart';
+import '../session/session.dart';
+import '../widgets/common.dart';
 
 final _patientNav = [
-  ShellDestination((l) => l.navHome, Icons.home_outlined, '/patient/home'),
-  ShellDestination(
-    (l) => l.navWishes,
-    Icons.favorite_outline,
-    '/patient/wishes',
-  ),
-  ShellDestination(
-    (l) => l.navPrepare,
-    Icons.inventory_2_outlined,
-    '/patient/prepare',
-  ),
-  ShellDestination(
-    (l) => l.navMore,
-    Icons.menu_book_outlined,
-    '/patient/guide',
-  ),
+  ShellDestination((l) => l.navHome, Icons.home_outlined, '/home'),
+  ShellDestination((l) => l.navPlan, Icons.checklist, '/plan'),
+  ShellDestination((l) => l.navSettings, Icons.settings_outlined, '/settings'),
 ];
 
-final _caregiverNav = [
-  ShellDestination((l) => l.navToday, Icons.today_outlined, '/caregiver/today'),
-  ShellDestination(
-    (l) => l.navWishes,
-    Icons.favorite_outline,
-    '/caregiver/shared-wishes',
-  ),
-  ShellDestination((l) => l.navTasks, Icons.checklist, '/caregiver/tasks'),
-  ShellDestination(
-    (l) => l.navGuide,
-    Icons.menu_book_outlined,
-    '/caregiver/guide',
-  ),
+final _familyNav = [
+  ShellDestination((l) => l.navHome, Icons.home_outlined, '/family'),
+  ShellDestination((l) => l.navSettings, Icons.settings_outlined, '/settings'),
 ];
 
-UserRole? _roleForPath(String path) {
-  if (path.startsWith('/patient')) return UserRole.patient;
-  if (path.startsWith('/caregiver')) return UserRole.caregiver;
-  if (path.startsWith('/organizer')) return UserRole.organizer;
-  if (path.startsWith('/demo-admin')) return UserRole.admin;
-  return null;
-}
+/// Reachable before sign-in.
+const _publicPaths = {
+  '/welcome',
+  '/intro',
+  '/questions',
+  '/signup',
+  '/join',
+  '/signin',
+  '/forgot',
+};
+
+bool _patientOnly(String path) =>
+    path.startsWith('/home') ||
+    path.startsWith('/plan') ||
+    path.startsWith('/settings/family');
 
 GoRoute _r(
   String path,
@@ -84,79 +63,59 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     refreshListenable: refresh,
     redirect: (context, state) {
-      final session = ref.read(sessionProvider);
       final path = state.uri.path;
-      if (!session.onboardingDone) {
-        return path == '/onboarding' ? null : '/onboarding';
+      final account = ref.read(sessionProvider)?.account;
+      if (account == null) {
+        if (_publicPaths.contains(path)) return null;
+        // Back to sign-up with the plan below once the result was seen.
+        return ref.read(draftProvider).planReady ? '/signup' : '/welcome';
       }
-      final user = session.user;
-      if (user == null) {
-        return (path == '/role-select' || path == '/onboarding')
-            ? null
-            : '/role-select';
-      }
-      if (path == '/') return homeRouteFor(user.role);
-      final needed = _roleForPath(path);
-      if (needed != null && needed != user.role) return homeRouteFor(user.role);
+      final home = account.isPatient ? '/home' : '/family';
+      if (path == '/' || _publicPaths.contains(path)) return home;
+      if (account.isPatient && path.startsWith('/family')) return home;
+      if (!account.isPatient && _patientOnly(path)) return home;
       return null;
     },
     routes: [
       _r('/', (_) => const SizedBox.shrink()),
-      _r('/onboarding', (_) => const OnboardingScreen()),
-      _r('/role-select', (_) => const RoleSelectScreen()),
+      _r('/welcome', (_) => const WelcomeScreen()),
+      _r('/intro', (_) => const RespectScreen()),
+      _r('/questions', (_) => const QuestionsScreen()),
+      _r('/signup', (_) => const SignUpScreen()),
+      _r('/join', (_) => const SignUpScreen(family: true)),
+      _r('/signin', (_) => const SignInScreen()),
+      _r('/forgot', (_) => const ForgotPasswordScreen()),
       ShellRoute(
-        builder: (_, _, child) => RoleShell(
-          role: UserRole.patient,
-          destinations: _patientNav,
-          child: child,
+        builder: (context, state, child) => Consumer(
+          builder: (context, wref, _) {
+            // On sign-out this rebuilds before the redirect lands; dropping
+            // the screens keeps them from reading a missing account.
+            final account = wref.watch(sessionProvider)?.account;
+            if (account == null) return const SizedBox.shrink();
+            return AppShell(
+              destinations: account.isPatient ? _patientNav : _familyNav,
+              location: state.uri.path,
+              onSelect: context.go,
+              child: child,
+            );
+          },
         ),
         routes: [
-          _r('/patient/home', (_) => const PatientHomeScreen()),
-          _r('/patient/wishes', (_) => const WishesHubScreen(), [
-            _r('values', (_) => const ValuesConversationScreen()),
+          _r('/home', (_) => const HomeScreen()),
+          _r('/plan', (_) => const PlanScreen(), [
+            _r('renew', (_) => const RenewScreen()),
             _r('living-will', (_) => const LivingWillScreen()),
-            _r('funeral', (_) => const FuneralScreen()),
-            _r('contacts', (_) => const ContactsSharingScreen()),
+            _r('funeral', (_) => const FuneralScreen(), [
+              _r('pay', (_) => const PaymentScreen()),
+            ]),
             _r('documents', (_) => const DocumentsScreen()),
-            _r('insurance', (_) => const InsuranceScreen()),
-            _r('last-will', (_) => const LastWillScreen()),
           ]),
-          _r('/patient/prepare', (_) => const PrepareScreen()),
-          _r('/patient/guide', (_) => const PatientMoreScreen(), [
-            _r('articles', (_) => const CareGuideScreen()),
+          _r('/family', (_) => const FamilyHomeScreen()),
+          _r('/settings', (_) => const SettingsScreen(), [
+            _r('family', (_) => const FamilyScreen()),
           ]),
         ],
       ),
-      ShellRoute(
-        builder: (_, _, child) => RoleShell(
-          role: UserRole.caregiver,
-          destinations: _caregiverNav,
-          child: child,
-        ),
-        routes: [
-          _r('/caregiver/today', (_) => const CaregiverTodayScreen()),
-          _r('/caregiver/shared-wishes', (_) => const SharedWishesScreen(), [
-            _r('documents', (_) => const DocumentsScreen()),
-            _r('insurance', (_) => const InsuranceScreen()),
-          ]),
-          _r('/caregiver/tasks', (_) => const CaregiverTasksScreen(), [
-            _r('funeral', (_) => const CaregiverFuneralScreen()),
-          ]),
-          _r(
-            '/caregiver/after-death',
-            (_) => const CaregiverTasksScreen(afterDeathFocus: true),
-          ),
-          _r('/caregiver/guide', (_) => const CareGuideScreen()),
-        ],
-      ),
-      _r('/organizer/requests', (_) => const OrganizerRequestsScreen(), [
-        _r(
-          ':id',
-          (s) =>
-              OrganizerRequestDetailScreen(requestId: s.pathParameters['id']!),
-        ),
-      ]),
-      _r('/demo-admin', (_) => const DemoAdminScreen()),
     ],
   );
 });

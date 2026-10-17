@@ -1,16 +1,16 @@
 # CLAUDE.md — Oncology Care & Wishes (Flutter Frontend)
 
-## Scope revision (2026-10-17) — overrides the sections below
+## Scope revision (2026-10-17) — overrides everything below
 
-The team is refocusing the app on **palliative care**. Already removed from the app:
-- The **Clinician / Nurse** role and everything only it used: patient roster, alert inbox, nursing notes, visit summary, the `care-team` sharing contact.
-- **Treatment / medication / lab records**: the Treatment tab, treatment timeline, labs, the `treatment` share scope, and regimen / treatment-type fields on the patient.
+The app is now **Mitr — Plan Ahead with Care**: end-of-life and after-death preparation for a patient and their family. `README.md` describes the current product and the PROPOSED FastAPI contract; it wins over sections 0–12 below wherever they differ.
 
-- **Symptoms and health-condition data**: symptom reports, daily check-ins, red-flag warnings, diagnosis/HN fields, caregiver Report tab, caregiver daily-care tasks, and the health articles in the care guide.
+Features that remain (team spec):
+- Onboarding: patient or family member; patient sees a "we respect your choice" note, then backend-driven questions (RAG on the backend; `lib/data/mock/preparation_flow.dart` is the local stand-in) ending in a plan that puts the Living Will and the funeral first.
+- Sign up (email, password, security question) to keep the plan; the plan shows under sign-up/sign-in. Sign in, forgot password (email + security question). Family members sign up with an invitation code.
+- Patient tabs Home / Plan / Settings. Living Will info + official e-Living Will link. Funeral: area, nearest-first temple, coffin & body care, flowers, food with prices, total, replacement notice, payment via 2C2P (card or PromptPay). Documents: file upload and messages. Settings: sign out, language, family invitations. Plan review every 5 years.
+- Family app: only the funeral venue and the body-care company, plus a button to tell the team the patient has passed away.
 
-**Added — the near-death / after-death focus**: a backend-driven *Prepare* flow (`/patient/prepare`). FastAPI sends one question at a time, chosen from earlier answers, then a plan of things to prepare. Contract: `GET /patients/{id}/preparation` and `POST /patients/{id}/preparation/next` (see README). `lib/data/mock/preparation_flow.dart` is the local stand-in.
-
-Where sections 3–11 still mention removed features, ignore that part; do not rebuild them. Further revamp steps will be decided by the team.
+Removed and not to be rebuilt: the DEMO role switcher, clinician/nurse, organizer console, demo admin screen, caregiver dashboards and tasks, care guide, wishes hub (values conversation, contacts and sharing scopes, insurance, last-will metadata), symptoms, treatment and every health-record feature. Payments are now in scope (through the backend and 2C2P only; the app never handles card numbers).
 
 ## 0. READ THIS FIRST — NON-NEGOTIABLE SCOPE
 

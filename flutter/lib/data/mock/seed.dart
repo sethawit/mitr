@@ -1,242 +1,358 @@
-import '../models/care.dart';
-import '../models/people.dart';
-import '../models/wishes.dart';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
+import '../models/account.dart';
+import '../models/funeral.dart';
+import '../models/preparation.dart';
+import '../models/vault.dart';
 import 'mock_state.dart';
 
-/// Stable IDs reused by every repository (CLAUDE.md section 8).
+/// Stable IDs reused by every repository.
 class DemoIds {
   const DemoIds._();
   static const patient = 'pt-001';
-  static const caregiver = 'cg-001';
-  static const sister = 'cg-002';
-  static const organizer = 'org-001';
-  static const organizer2 = 'org-002';
-  static const admin = 'admin-001';
+  static const patientAccount = 'acc-001';
+  static const familyAccount = 'acc-002';
+  static const son = 'fm-001';
+  static const sister = 'fm-002';
 }
 
-/// Thai honorific prefix stripped when showing a contact's initial.
-const thaiHonorific = 'คุณ';
+/// Sign-in details shown on the sign-in screen so testers can try both sides.
+class DemoLogins {
+  const DemoLogins._();
+  static const patientEmail = 'somsri@demo.mitr';
+  static const familyEmail = 'witaya@demo.mitr';
+  static const password = 'demo1234';
 
-/// Family display name shared with funeral organizers (fictional).
-const demoFamilyName = 'ครอบครัวใจดี (DEMO)';
+  /// A pending invitation a tester can use to sign up as family.
+  static const inviteCode = 'MITR-4QX9';
+}
 
-/// Demo personas for the role switcher. NOT authentication.
-const demoUsers = [
-  DemoUser(
-    id: DemoIds.patient,
-    name: 'คุณสมศรี ใจดี (DEMO)',
-    role: UserRole.patient,
-    patientId: DemoIds.patient,
-    subtitle: 'ผู้ใช้หลัก อายุ 62 ปี — ข้อมูลสมมติ',
+/// Contact details of the team that arranges funerals, wills and belongings.
+/// Fictional.
+const teamPhone = '02-114-7728 (DEMO)';
+const teamLine = '@mitr.demo';
+
+/// DEMO store only: salted SHA-256 so typed passwords never sit in
+/// shared_preferences as plain text. Not production password hashing.
+String demoHash(String email, String secret) => sha256
+    .convert(utf8.encode('mitr-demo:${email.trim().toLowerCase()}:$secret'))
+    .toString();
+
+String normalizeAnswer(String a) => a.trim().toLowerCase();
+
+const seedAreas = [
+  ServiceArea(
+    id: 'bangkok_noi',
+    name: 'บางกอกน้อย กรุงเทพฯ',
+    lat: 13.7590,
+    lng: 100.4855,
   ),
-  DemoUser(
-    id: DemoIds.caregiver,
-    name: 'คุณวิทยา ใจดี (DEMO)',
-    role: UserRole.caregiver,
-    patientId: DemoIds.patient,
-    contactId: DemoIds.caregiver,
-    subtitle: 'บุตรชาย / ผู้ดูแลหลัก — ข้อมูลสมมติ',
+  ServiceArea(
+    id: 'bang_phlat',
+    name: 'บางพลัด กรุงเทพฯ',
+    lat: 13.7935,
+    lng: 100.5050,
   ),
-  DemoUser(
-    id: DemoIds.organizer,
-    name: 'สงบสุข ฌาปนกิจ (DEMO)',
-    role: UserRole.organizer,
-    subtitle: 'ผู้จัดงานศพตัวอย่าง — ไม่ใช่บริษัทจริง',
+  ServiceArea(
+    id: 'pathum_wan',
+    name: 'ปทุมวัน กรุงเทพฯ',
+    lat: 13.7445,
+    lng: 100.5300,
   ),
-  DemoUser(
-    id: DemoIds.admin,
-    name: 'ผู้ดูแลระบบสาธิต (DEMO)',
-    role: UserRole.admin,
-    subtitle: 'ควบคุมสถานการณ์จำลองเท่านั้น',
+  ServiceArea(
+    id: 'chatuchak',
+    name: 'จตุจักร กรุงเทพฯ',
+    lat: 13.8285,
+    lng: 100.5600,
+  ),
+  ServiceArea(
+    id: 'bang_kapi',
+    name: 'บางกะปิ กรุงเทพฯ',
+    lat: 13.7655,
+    lng: 100.6470,
+  ),
+  ServiceArea(
+    id: 'nonthaburi',
+    name: 'เมืองนนทบุรี',
+    lat: 13.8620,
+    lng: 100.5140,
+  ),
+  ServiceArea(
+    id: 'chiang_mai',
+    name: 'เมืองเชียงใหม่',
+    lat: 18.7900,
+    lng: 98.9850,
   ),
 ];
 
-DemoUser demoUserFor(UserRole role) =>
-    demoUsers.firstWhere((u) => u.role == role);
+const seedVendors = [
+  Vendor(
+    id: 'tp-01',
+    kind: VendorKind.temple,
+    name: 'วัดศานติธรรม (DEMO)',
+    area: 'บางกอกน้อย',
+    price: 18500,
+    lat: 13.7620,
+    lng: 100.4800,
+    detail: 'ศาลาสวดอภิธรรม 3 คืน พร้อมเมรุ',
+  ),
+  Vendor(
+    id: 'tp-02',
+    kind: VendorKind.temple,
+    name: 'วัดร่มโพธิ์ทอง (DEMO)',
+    area: 'บางพลัด',
+    price: 15900,
+    lat: 13.7980,
+    lng: 100.4990,
+    detail: 'ศาลาสวดอภิธรรม 3 คืน พร้อมเมรุ',
+  ),
+  Vendor(
+    id: 'tp-03',
+    kind: VendorKind.temple,
+    name: 'วัดสุขาวดีราม (DEMO)',
+    area: 'จตุจักร',
+    price: 22400,
+    lat: 13.8250,
+    lng: 100.5650,
+    detail: 'ศาลาใหญ่ 5 คืน พร้อมเมรุ',
+  ),
+  Vendor(
+    id: 'tp-04',
+    kind: VendorKind.temple,
+    name: 'วัดแสงธรรมนนท์ (DEMO)',
+    area: 'นนทบุรี',
+    price: 13800,
+    lat: 13.8680,
+    lng: 100.5200,
+    detail: 'ศาลาสวดอภิธรรม 3 คืน พร้อมเมรุ',
+  ),
+  Vendor(
+    id: 'tp-05',
+    kind: VendorKind.temple,
+    name: 'โบสถ์พระหฤทัยศานติ (DEMO)',
+    area: 'ปทุมวัน',
+    price: 14200,
+    lat: 13.7420,
+    lng: 100.5280,
+    detail: 'พิธีมิสซาและสุสาน',
+  ),
+  Vendor(
+    id: 'tp-06',
+    kind: VendorKind.temple,
+    name: 'มัสยิดอัลอิห์ซาน (DEMO)',
+    area: 'บางกะปิ',
+    price: 8600,
+    lat: 13.7600,
+    lng: 100.6550,
+    detail: 'อาบน้ำศพ ละหมาด และกุโบร์',
+  ),
+  Vendor(
+    id: 'cf-01',
+    kind: VendorKind.coffin,
+    name: 'สงบสุข โลงศพและบริการรับศพ (DEMO)',
+    area: 'บางกอกน้อย',
+    price: 12900,
+    lat: 13.7570,
+    lng: 100.4900,
+    detail: 'โลงลายไทย รถรับศพ 24 ชม. และแต่งศพ',
+    phone: '02-418-5530 (DEMO)',
+  ),
+  Vendor(
+    id: 'cf-02',
+    kind: VendorKind.coffin,
+    name: 'ศานติ อนุสรณ์ (DEMO)',
+    area: 'นนทบุรี',
+    price: 9800,
+    lat: 13.8600,
+    lng: 100.5100,
+    detail: 'โลงไม้อัดเรียบ รถรับศพ และแต่งศพ',
+    phone: '02-526-1847 (DEMO)',
+  ),
+  Vendor(
+    id: 'cf-03',
+    kind: VendorKind.coffin,
+    name: 'บ้านโลงไม้สัก (DEMO)',
+    area: 'บางกะปิ',
+    price: 16500,
+    lat: 13.7700,
+    lng: 100.6400,
+    detail: 'โลงไม้สักแกะสลัก รถรับศพ และแต่งศพ',
+    phone: '02-377-0914 (DEMO)',
+  ),
+  Vendor(
+    id: 'fl-01',
+    kind: VendorKind.flower,
+    name: 'มาลัยขาว ดอกไม้ (DEMO)',
+    area: 'บางกอกน้อย',
+    price: 6400,
+    lat: 13.7600,
+    lng: 100.4870,
+    detail: 'ดอกไม้หน้าศพ และพวงหรีด 5 พวง',
+  ),
+  Vendor(
+    id: 'fl-02',
+    kind: VendorKind.flower,
+    name: 'บุปผาชาติ ฟลอรีส (DEMO)',
+    area: 'ปทุมวัน',
+    price: 7900,
+    lat: 13.7460,
+    lng: 100.5340,
+    detail: 'ดอกไม้สดโทนขาว และพวงหรีด 8 พวง',
+  ),
+  Vendor(
+    id: 'fl-03',
+    kind: VendorKind.flower,
+    name: 'ดอกไม้นนท์ (DEMO)',
+    area: 'นนทบุรี',
+    price: 4800,
+    lat: 13.8650,
+    lng: 100.5180,
+    detail: 'ดอกไม้หน้าศพ และพวงหรีด 3 พวง',
+  ),
+  Vendor(
+    id: 'fd-01',
+    kind: VendorKind.food,
+    name: 'ครัวป้าแจ่ม (DEMO)',
+    area: 'บางกอกน้อย',
+    price: 9600,
+    lat: 13.7640,
+    lng: 100.4780,
+    detail: 'ข้าวกล่องและของว่าง 3 คืน ประมาณ 150 ท่าน',
+  ),
+  Vendor(
+    id: 'fd-02',
+    kind: VendorKind.food,
+    name: 'เรือนข้าวหอม จัดเลี้ยง (DEMO)',
+    area: 'บางพลัด',
+    price: 12300,
+    lat: 13.7930,
+    lng: 100.5100,
+    detail: 'บุฟเฟต์อาหารไทย 3 คืน ประมาณ 150 ท่าน',
+  ),
+  Vendor(
+    id: 'fd-03',
+    kind: VendorKind.food,
+    name: 'ฮาลาลคิทเช่น (DEMO)',
+    area: 'บางกะปิ',
+    price: 10800,
+    lat: 13.7680,
+    lng: 100.6450,
+    detail: 'อาหารฮาลาล 3 คืน ประมาณ 150 ท่าน',
+  ),
+];
 
-/// After-death checklist created only when the admin simulates a verified
-/// death event. No invented government deadlines.
-List<FamilyTask> afterDeathTasks(String patientId) =>
-    [
-          (
-            'ad-docs',
-            'ขอเอกสารรับรองการเสียชีวิตอย่างเป็นทางการ',
-            'ติดต่อโรงพยาบาลหรือหน่วยงานที่เกี่ยวข้องตามขั้นตอนจริง (แอปไม่ได้แจ้งหน่วยงานใด ๆ)',
-          ),
-          (
-            'ad-family',
-            'แจ้งญาติและผู้เกี่ยวข้อง',
-            'ดูรายชื่อผู้ติดต่อที่ผู้ป่วยเลือกไว้',
-          ),
-          (
-            'ad-funeral',
-            'ติดต่อผู้จัดงานศพ',
-            'ขอใบเสนอราคาจากผู้จัดงานที่สนใจ (DEMO)',
-          ),
-          (
-            'ad-policy',
-            'ตรวจสอบรายชื่อผู้ติดต่อของกรมธรรม์',
-            'ดูเฉพาะข้อมูลประกันที่ได้รับสิทธิ์',
-          ),
-          (
-            'ad-claim',
-            'รายการเอกสารเคลมประกัน',
-            'รวบรวมเอกสาร แล้วติดต่อบริษัทประกันโดยตรง (นอกแอป)',
-          ),
-          (
-            'ad-legal',
-            'ปรึกษาที่ปรึกษากฎหมาย / จัดการมรดก',
-            'แอปไม่ได้ให้คำแนะนำทางกฎหมาย',
-          ),
-        ]
-        .map(
-          (t) => FamilyTask(
-            id: '${t.$1}-$patientId',
-            patientId: patientId,
-            title: t.$2,
-            description: t.$3,
-            category: 'after_death',
-            isComplete: false,
-          ),
-        )
-        .toList();
+/// The demo patient's onboarding answers; the plan is rebuilt from these.
+const seedPlanAnswers = [
+  PrepAnswer(questionId: 'readiness', optionIds: ['thought']),
+  PrepAnswer(
+    questionId: 'topics',
+    optionIds: ['living_will', 'loved_one', 'assets', 'funeral', 'message'],
+  ),
+  PrepAnswer(questionId: 'lw_status', optionIds: ['not_made']),
+  PrepAnswer(questionId: 'religion', optionIds: ['buddhist']),
+  PrepAnswer(questionId: 'loved_one', optionIds: ['child']),
+  PrepAnswer(questionId: 'assets_kind', optionIds: ['property', 'bank']),
+  PrepAnswer(questionId: 'message_to', text: 'หลาน ๆ'),
+];
 
 MockState seedState(DateTime now) {
-  DateTime d(int days, [int hour = 9]) =>
-      DateTime(now.year, now.month, now.day, hour).add(Duration(days: days));
-
-  final patients = {
-    DemoIds.patient: PatientSummary(
-      id: DemoIds.patient,
-      displayName: 'คุณสมศรี ใจดี (DEMO)',
-      age: 62,
-      afterDeathNomineeId: DemoIds.caregiver,
-    ),
-  };
-
-  final grants = {
-    DemoIds.patient: [
-      AccessGrant(
-        contactId: DemoIds.caregiver,
-        contactName: 'คุณวิทยา ใจดี (DEMO)',
-        relation: 'บุตรชาย',
-        phone: '081-947-2603 (DEMO)',
-        hasAppAccount: true,
-        scopes: const {},
-        status: 'not_shared',
-        updatedAt: d(-30),
-      ),
-      AccessGrant(
-        contactId: DemoIds.sister,
-        contactName: 'คุณมาลี ใจดี (DEMO)',
-        relation: 'น้องสาว',
-        phone: '089-312-7740 (DEMO)',
-        scopes: const {},
-        status: 'not_shared',
-        updatedAt: d(-30),
-      ),
-    ],
-  };
-
-  final wishVersions = {
-    DemoIds.patient: [
-      Wish(
-        id: 'wish-001',
-        patientId: DemoIds.patient,
-        rawAnswers: const {
-          'matters_most':
-              'ได้อยู่บ้าน ได้เห็นหลานไปโรงเรียน กินข้าวเย็นกับครอบครัว',
-          'comfort_beliefs': 'อยากให้พระมาเยี่ยมบ้าง ไม่อยากเจ็บปวดมาก',
-        },
-        summary: '',
-        summarySource: 'template',
-        version: 1,
-        status: 'draft',
-        updatedAt: d(-14),
-      ),
-    ],
-  };
-
-  final livingWills = {
-    DemoIds.patient: LivingWill(
-      patientId: DemoIds.patient,
-      status: LivingWillStatus.draft,
-      updatedAt: d(-14),
-    ),
-  };
-
-  final funerals = {
-    DemoIds.patient: FuneralPreference(
-      patientId: DemoIds.patient,
-      ceremonyType: 'พิธีทางพุทธศาสนา สวดอภิธรรม 3 คืน',
-      disposition: 'cremation',
-      religion: 'พุทธ',
-      venue: 'วัดใกล้บ้าน เขตบางกอกน้อย (DEMO)',
-      budgetRange: '100,000–200,000 บาท',
-      status: 'draft',
-      updatedAt: d(-14),
-    ),
-  };
-
-  final documents = [
-    DocumentRecord(
-      id: 'doc-001',
-      patientId: DemoIds.patient,
-      type: DocumentType.insurance,
-      title: 'สำเนากรมธรรม์ประกันชีวิต (DEMO)',
-      reference: 'mock://documents/insurance-policy-demo',
-      fileStatus: 'mock_attachment',
-      updatedAt: d(-40),
-    ),
-    DocumentRecord(
-      id: 'doc-002',
-      patientId: DemoIds.patient,
-      type: DocumentType.identityChecklist,
-      title: 'รายการเอกสารประจำตัวที่ครอบครัวต้องใช้ (DEMO)',
-      note: 'บัตรประชาชน ทะเบียนบ้าน — เก็บไว้ในลิ้นชักห้องนอน (ข้อมูลสมมติ)',
-      updatedAt: d(-40),
-    ),
-  ];
-
-  final insurance = [
-    const InsuranceRecord(
-      id: 'ins-001',
-      patientId: DemoIds.patient,
-      provider: 'บริษัท ตัวอย่างประกันชีวิต จำกัด (DEMO)',
-      policyNickname: 'ประกันชีวิตหลัก',
-      policyNumber: 'DEMO-POL-12345',
-      beneficiary: 'คุณวิทยา ใจดี (DEMO)',
-      contact: 'ตัวแทน: คุณสมชาย (DEMO) 02-418-6239',
-    ),
-  ];
-
-  const organizers = [
-    FuneralOrganizer(
-      id: DemoIds.organizer,
-      name: 'สงบสุข ฌาปนกิจ (DEMO)',
-      area: 'กรุงเทพฯ ฝั่งธนบุรี',
-      services: 'จัดพิธีทางพุทธ สวดอภิธรรม ฌาปนกิจ ดอกไม้',
-    ),
-    FuneralOrganizer(
-      id: DemoIds.organizer2,
-      name: 'ศานติ อนุสรณ์ (DEMO)',
-      area: 'นนทบุรี / กรุงเทพฯ',
-      services: 'พิธีหลายศาสนา ประสานวัด/โบสถ์/มัสยิด',
-    ),
-  ];
+  DateTime d(int days) => now.add(Duration(days: days));
+  MockAccount account(
+    Account a,
+    String answer, [
+    SecurityQuestion q = SecurityQuestion.careMost,
+  ]) => MockAccount(
+    account: a,
+    passwordHash: demoHash(a.email, DemoLogins.password),
+    question: q,
+    answerHash: demoHash(a.email, normalizeAnswer(answer)),
+  );
 
   return MockState(
-    patients: patients,
-    grants: grants.map((k, v) => MapEntry(k, [...v])),
-    wishVersions: wishVersions,
-    livingWills: livingWills,
-    funerals: funerals,
-    documents: documents,
-    insurance: insurance,
-    preparation: {},
-    tasks: [],
-    organizers: [...organizers],
+    accounts: [
+      account(
+        const Account(
+          id: DemoIds.patientAccount,
+          email: DemoLogins.patientEmail,
+          name: 'คุณสมศรี ใจดี (DEMO)',
+          role: AccountRole.patient,
+          patientId: DemoIds.patient,
+        ),
+        'น้ำใส',
+      ),
+      account(
+        const Account(
+          id: DemoIds.familyAccount,
+          email: DemoLogins.familyEmail,
+          name: 'คุณวิทยา ใจดี (DEMO)',
+          role: AccountRole.family,
+          patientId: DemoIds.patient,
+          patientName: 'คุณสมศรี ใจดี (DEMO)',
+        ),
+        'แม่',
+      ),
+    ],
+    members: [
+      FamilyMember(
+        id: DemoIds.son,
+        patientId: DemoIds.patient,
+        name: 'คุณวิทยา ใจดี (DEMO)',
+        relation: 'บุตรชาย',
+        code: 'MITR-K7P2',
+        joined: true,
+        createdAt: d(-40),
+      ),
+      FamilyMember(
+        id: DemoIds.sister,
+        patientId: DemoIds.patient,
+        name: 'คุณมาลี ใจดี (DEMO)',
+        relation: 'น้องสาว',
+        code: DemoLogins.inviteCode,
+        joined: false,
+        createdAt: d(-3),
+      ),
+    ],
+    plans: {
+      DemoIds.patient: CarePlan(
+        items: const [],
+        answers: seedPlanAnswers,
+        createdAt: d(-45),
+        done: const {'family'},
+      ),
+    },
+    orders: {
+      DemoIds.patient: const FuneralOrder(
+        patientId: DemoIds.patient,
+        areaId: 'bangkok_noi',
+        picks: {VendorKind.temple: 'tp-01', VendorKind.coffin: 'cf-01'},
+      ),
+    },
+    areas: [...seedAreas],
+    vendors: [...seedVendors],
+    files: {
+      DemoIds.patient: [
+        VaultFile(
+          id: 'file-001',
+          name: 'สำเนาทะเบียนบ้าน (DEMO).pdf',
+          sizeBytes: 245760,
+          uploadedAt: d(-20),
+        ),
+      ],
+    },
+    messages: {
+      DemoIds.patient: [
+        LastMessage(
+          id: 'msg-001',
+          recipients: 'หลาน ๆ',
+          body: 'ยายภูมิใจในตัวหลานทุกคน ขอให้ดูแลกันและกันนะ (DEMO)',
+          updatedAt: d(-10),
+        ),
+      ],
+    },
     requests: [],
+    payments: {},
     counter: 1000,
   );
 }

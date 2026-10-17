@@ -1,50 +1,55 @@
 import '../../core/network/api_client.dart';
 import '../../core/network/api_paths.dart';
-import '../mock/templates.dart';
-import '../models/care.dart';
-import '../models/people.dart';
+import '../models/account.dart';
+import '../models/funeral.dart';
 import '../models/preparation.dart';
-import '../models/wishes.dart';
-import '../../l10n/l10n.dart';
+import '../models/vault.dart';
 import '../repositories/repositories.dart';
 
 /// FastAPI-backed implementation. Paths come from [ApiPaths]; field names
-/// follow the PROPOSED DTOs in CLAUDE.md section 7. Add a mapping layer here
-/// if the teammate's responses differ.
-///
-/// The `viewer` arguments are not sent as authorization: the server decides
-/// access from the bearer token and must enforce scopes itself.
+/// follow the PROPOSED contract in the README. Add a mapping layer here if
+/// the teammate's responses differ. The server decides access from the
+/// bearer token.
 class RemoteRepository
     implements
-        PatientRepository,
-        WishesRepository,
-        LegacyRepository,
+        AuthRepository,
         PreparationRepository,
-        CareRepository,
+        PlanRepository,
         FuneralRepository,
+        VaultRepository,
+        FamilyRepository,
+        ServiceRepository,
         DemoRepository {
   RemoteRepository(this.api);
 
   final ApiClient api;
 
   AppRepositories asBundle() => AppRepositories(
-    patients: this,
-    wishes: this,
-    legacy: this,
+    auth: this,
     preparation: this,
-    care: this,
+    plan: this,
     funeral: this,
+    vault: this,
+    family: this,
+    services: this,
     demo: this,
   );
 
-  Future<dynamic> _guard(
-    Future<dynamic> Function() call, [
-    ShareScope? scope,
-  ]) async {
+  /// 403 becomes [PermissionDeniedException]; a 4xx whose `detail` is a known
+  /// auth code becomes [AuthException].
+  Future<dynamic> _guard(Future<dynamic> Function() call) async {
     try {
       return await call();
     } on ApiException catch (e) {
-      if (e.statusCode == 403) throw PermissionDeniedException(scope);
+      if (e.statusCode == 403) throw const PermissionDeniedException();
+      const authCodes = {
+        'email_taken',
+        'wrong_credentials',
+        'unknown_email',
+        'wrong_answer',
+        'invalid_invite',
+      };
+      if (authCodes.contains(e.message)) throw AuthException(e.message);
       rethrow;
     }
   }
@@ -58,389 +63,252 @@ class RemoteRepository
 
   Map<String, dynamic> _obj(dynamic json) => json as Map<String, dynamic>;
 
-  // ---------------------------------------------------------------- patients
+  // -------------------------------------------------------------------- auth
 
   @override
-  Future<PatientSummary> getPatient(String patientId) async =>
-      PatientSummary.fromJson(
-        _obj(await _guard(() => api.get(ApiPaths.patient(patientId)))),
+  Future<AuthSession> signUp(SignUpRequest request) async =>
+      AuthSession.fromJson(
+        _obj(await _guard(() => api.post(ApiPaths.signUp, request.toJson()))),
       );
 
   @override
-  Future<List<AccessGrant>> getAccess(String patientId) async => _list(
-    await _guard(() => api.get(ApiPaths.access(patientId))),
-    AccessGrant.fromJson,
-  );
+  Future<AuthSession> signIn(String email, String password) async =>
+      AuthSession.fromJson(
+        _obj(
+          await _guard(
+            () => api.post(ApiPaths.signIn, {
+              'email': email,
+              'password': password,
+            }),
+          ),
+        ),
+      );
 
   @override
-  Future<AccessGrant> updateAccess(
-    String patientId,
-    String contactId,
-    Set<ShareScope> scopes,
-  ) async => AccessGrant.fromJson(
-    _obj(
-      await _guard(
-        () => api.patch(ApiPaths.access(patientId), {
-          'contactId': contactId,
-          'scopes': scopes.map((s) => s.code).toList(),
-        }),
-      ),
-    ),
-  );
-
-  @override
-  Future<AccessGrant> addContact(
-    String patientId,
-    String name,
-    String relation,
-    String? phone,
-  ) async => AccessGrant.fromJson(
-    _obj(
-      await _guard(
-        () => api.post(ApiPaths.access(patientId), {
-          'contactName': name,
-          'relation': relation,
-          'phone': phone,
-        }),
-      ),
-    ),
-  );
-
-  // ------------------------------------------------------------------ wishes
-
-  @override
-  Future<Wish?> getWish(String patientId, DemoUser viewer) async {
-    final items = _list(
-      await _guard(
-        () => api.get(ApiPaths.wishes(patientId)),
-        ShareScope.careWishes,
-      ),
-      Wish.fromJson,
+  Future<SecurityQuestion> securityQuestion(String email) async {
+    final j = _obj(
+      await _guard(() => api.post(ApiPaths.forgotQuestion, {'email': email})),
     );
-    if (items.isEmpty) return null;
-    items.sort((a, b) => a.version.compareTo(b.version));
-    return items.last;
+    return SecurityQuestion.fromCode(j['securityQuestion'] as String?);
   }
 
   @override
-  Future<List<Wish>> getWishHistory(String patientId) async {
-    final items = _list(
-      await _guard(() => api.get(ApiPaths.wishes(patientId))),
-      Wish.fromJson,
-    );
-    items.sort((a, b) => b.version.compareTo(a.version));
-    return items;
-  }
-
-  @override
-  Future<SummaryResult> generateSummary(Map<String, String> rawAnswers) async {
-    try {
-      final j = _obj(
-        await api.post(ApiPaths.aiWishesSummary, {'rawAnswers': rawAnswers}),
-      );
-      return SummaryResult(j['summary'] as String? ?? '', 'ai');
-    } on ApiException {
-      // Endpoint optional: fall back to an explicitly labeled local template.
-      return SummaryResult(
-        templateWishSummary(rawAnswers, api.languageCode),
-        'template',
-      );
-    }
-  }
-
-  @override
-  Future<Wish> saveWishDraft(
-    String patientId,
-    Map<String, String> rawAnswers,
-    String summary,
-    String summarySource,
-  ) async => Wish.fromJson(
-    _obj(
-      await _guard(
-        () => api.post(ApiPaths.wishes(patientId), {
-          'rawAnswers': rawAnswers,
-          'summary': summary,
-          'summarySource': summarySource,
+  Future<void> resetPassword(String email, String answer, String newPassword) =>
+      _guard(
+        () => api.post(ApiPaths.forgotReset, {
+          'email': email,
+          'securityAnswer': answer,
+          'newPassword': newPassword,
         }),
-      ),
-    ),
-  );
-
-  @override
-  Future<Wish> confirmWish(String wishId) async => Wish.fromJson(
-    _obj(
-      await _guard(
-        () => api.patch(ApiPaths.wish(wishId), {'status': 'confirmed'}),
-      ),
-    ),
-  );
-
-  @override
-  Future<LivingWill> getLivingWill(String patientId, DemoUser viewer) async =>
-      LivingWill.fromJson(
-        _obj(
-          await _guard(
-            () => api.get(ApiPaths.livingWill(patientId)),
-            ShareScope.careWishes,
-          ),
-        ),
       );
 
   @override
-  Future<LivingWill> updateLivingWill(
-    String patientId,
-    LivingWillStatus status,
-    DocumentRef? documentRef,
-  ) async => LivingWill.fromJson(
+  Future<InviteInfo> checkInvite(String code) async => InviteInfo.fromJson(
     _obj(
-      await _guard(
-        () => api.patch(ApiPaths.livingWill(patientId), {
-          'status': status.code,
-          'documentRef': documentRef?.toJson(),
-        }),
-      ),
-    ),
-  );
-
-  @override
-  Future<FuneralPreference> getFuneral(
-    String patientId,
-    DemoUser viewer,
-  ) async => FuneralPreference.fromJson(
-    _obj(
-      await _guard(
-        () => api.get(ApiPaths.funeralPreferences(patientId)),
-        ShareScope.funeralWishes,
-      ),
-    ),
-  );
-
-  @override
-  Future<FuneralPreference> saveFuneral(FuneralPreference preference) async =>
-      FuneralPreference.fromJson(
-        _obj(
-          await _guard(
-            () => api.patch(
-              ApiPaths.funeralPreferences(preference.patientId),
-              preference.toJson(),
-            ),
-          ),
-        ),
-      );
-
-  // ------------------------------------------------------------------ legacy
-
-  @override
-  Future<List<DocumentRecord>> listDocuments(
-    String patientId,
-    DemoUser viewer,
-  ) async => _list(
-    await _guard(
-      () => api.get(ApiPaths.documents(patientId)),
-      ShareScope.documents,
-    ),
-    DocumentRecord.fromJson,
-  );
-
-  @override
-  Future<DocumentRecord> addDocument(DocumentRecord record) async =>
-      DocumentRecord.fromJson(
-        _obj(
-          await _guard(
-            () =>
-                api.post(ApiPaths.documents(record.patientId), record.toJson()),
-          ),
-        ),
-      );
-
-  @override
-  Future<List<InsuranceRecord>> listInsurance(
-    String patientId,
-    DemoUser viewer,
-  ) async => _list(
-    await _guard(
-      () => api.get(ApiPaths.insurance(patientId)),
-      ShareScope.insurance,
-    ),
-    InsuranceRecord.fromJson,
-  );
-
-  @override
-  Future<InsuranceRecord> addInsurance(InsuranceRecord record) async =>
-      InsuranceRecord.fromJson(
-        _obj(
-          await _guard(
-            () =>
-                api.post(ApiPaths.insurance(record.patientId), record.toJson()),
-          ),
-        ),
-      );
-
-  @override
-  Future<InsuranceRecord> updateInsuranceClaimStatus(
-    String patientId,
-    String insuranceId,
-    String claimStatus,
-  ) async => InsuranceRecord.fromJson(
-    _obj(
-      await _guard(
-        () => api.patch(ApiPaths.insuranceItem(patientId, insuranceId), {
-          'claimStatus': claimStatus,
-        }),
-      ),
+      await _guard(() => api.get(ApiPaths.invite(code.trim().toUpperCase()))),
     ),
   );
 
   // ------------------------------------------------------------- preparation
 
   @override
-  Future<PrepStep> resume(String patientId) async => PrepStep.fromJson(
-    _obj(await _guard(() => api.get(ApiPaths.preparation(patientId)))),
+  Future<PrepStep> next(List<PrepAnswer> answers) async => PrepStep.fromJson(
+    _obj(
+      await _guard(
+        () => api.post(ApiPaths.preparationNext, {
+          'answers': answers.map((a) => a.toJson()).toList(),
+        }),
+      ),
+    ),
   );
 
+  // -------------------------------------------------------------------- plan
+
   @override
-  Future<PrepStep> next(String patientId, List<PrepAnswer> answers) async =>
-      PrepStep.fromJson(
+  Future<CarePlan?> getPlan() async {
+    try {
+      return CarePlan.fromJson(
+        _obj(await _guard(() => api.get(ApiPaths.plan))),
+      );
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<CarePlan> savePlan(List<PrepAnswer> answers) async =>
+      CarePlan.fromJson(
         _obj(
           await _guard(
-            () => api.post(ApiPaths.preparationNext(patientId), {
-              'answers': [for (final a in answers) a.toJson()],
+            () => api.put(ApiPaths.plan, {
+              'answers': answers.map((a) => a.toJson()).toList(),
             }),
           ),
         ),
       );
 
-  // -------------------------------------------------------------------- care
-
   @override
-  Future<List<CareGuideArticle>> listGuides() async => _list(
-    await _guard(() => api.get(ApiPaths.careGuides)),
-    CareGuideArticle.fromJson,
-  );
-
-  @override
-  Future<GuideAnswer> askQuestion(String question) async {
-    try {
-      return GuideAnswer.fromJson(
+  Future<CarePlan> setItemDone(String itemId, bool done) async =>
+      CarePlan.fromJson(
         _obj(
-          await api.post(ApiPaths.aiCareGuideAnswer, {'question': question}),
+          await _guard(
+            () => api.patch(ApiPaths.planItem(itemId), {'done': done}),
+          ),
         ),
       );
-    } on ApiException {
-      return GuideAnswer(text: l10nFor(api.languageCode).guideNotReady);
-    }
-  }
-
-  @override
-  Future<List<FamilyTask>> listTasks(String patientId, DemoUser viewer) async =>
-      _list(
-        await _guard(() => api.get(ApiPaths.tasks(patientId))),
-        FamilyTask.fromJson,
-      );
-
-  @override
-  Future<FamilyTask> updateTask(
-    String patientId,
-    String taskId, {
-    bool? isComplete,
-    String? note,
-  }) async => FamilyTask.fromJson(
-    _obj(
-      await _guard(
-        () => api.patch(ApiPaths.task(patientId, taskId), {
-          'isComplete': ?isComplete,
-          'note': ?note,
-        }),
-      ),
-    ),
-  );
 
   // ----------------------------------------------------------------- funeral
 
   @override
-  Future<List<FuneralOrganizer>> listOrganizers() async => _list(
-    await _guard(() => api.get(ApiPaths.funeralOrganizers)),
-    FuneralOrganizer.fromJson,
+  Future<List<ServiceArea>> listAreas() async => _list(
+    await _guard(() => api.get(ApiPaths.funeralAreas)),
+    ServiceArea.fromJson,
   );
 
   @override
-  Future<List<FuneralRequest>> requestsForPatient(
-    String patientId,
-    DemoUser viewer,
-  ) async => _list(
+  Future<List<Vendor>> listVendors(String areaId) async => _list(
     await _guard(
-      () => api.get(ApiPaths.funeralRequests, query: {'patientId': patientId}),
-      ShareScope.funeralWishes,
+      () => api.get(ApiPaths.funeralVendors, query: {'area': areaId}),
     ),
-    FuneralRequest.fromJson,
+    Vendor.fromJson,
   );
 
   @override
-  Future<List<FuneralRequest>> requestsForOrganizer(String organizerId) async =>
-      _list(
-        await _guard(
-          () => api.get(
-            ApiPaths.funeralRequests,
-            query: {'organizerId': organizerId},
+  Future<FuneralOrder> getOrder() async => FuneralOrder.fromJson(
+    _obj(await _guard(() => api.get(ApiPaths.funeralOrder))),
+  );
+
+  @override
+  Future<FuneralOrder> saveOrder(
+    String areaId,
+    Map<VendorKind, String> picks,
+  ) async => FuneralOrder.fromJson(
+    _obj(
+      await _guard(
+        () => api.put(ApiPaths.funeralOrder, {
+          'areaId': areaId,
+          'picks': picks.map((k, v) => MapEntry(k.name, v)),
+        }),
+      ),
+    ),
+  );
+
+  @override
+  Future<PaymentSession> startPayment(PaymentMethod method) async =>
+      PaymentSession.fromJson(
+        _obj(
+          await _guard(
+            () => api.post(ApiPaths.payments, {'method': method.code}),
           ),
         ),
-        FuneralRequest.fromJson,
       );
 
   @override
-  Future<FuneralRequest> createRequest(
-    String patientId,
-    String organizerId,
-    DemoUser requester,
-  ) async => FuneralRequest.fromJson(
-    _obj(
-      await _guard(
-        () => api.post(ApiPaths.funeralRequests, {
-          'patientId': patientId,
-          'organizerId': organizerId,
-        }),
-        ShareScope.funeralWishes,
-      ),
-    ),
+  Future<FuneralOrder> refreshPayment(String ref) async =>
+      FuneralOrder.fromJson(
+        _obj(await _guard(() => api.get(ApiPaths.payment(ref)))),
+      );
+
+  // ------------------------------------------------------------------- vault
+
+  @override
+  Future<List<VaultFile>> listFiles() async =>
+      _list(await _guard(() => api.get(ApiPaths.files)), VaultFile.fromJson);
+
+  @override
+  Future<VaultFile> uploadFile(String name, List<int> bytes) async =>
+      VaultFile.fromJson(
+        _obj(await _guard(() => api.upload(ApiPaths.files, name, bytes))),
+      );
+
+  @override
+  Future<void> deleteFile(String fileId) =>
+      _guard(() => api.delete(ApiPaths.file(fileId)));
+
+  @override
+  Future<List<LastMessage>> listMessages() async => _list(
+    await _guard(() => api.get(ApiPaths.messages)),
+    LastMessage.fromJson,
   );
 
   @override
-  Future<FuneralRequest> submitQuote(
-    String requestId,
-    FuneralQuote quote,
-  ) async => FuneralRequest.fromJson(
-    _obj(
-      await _guard(
-        () => api.post(ApiPaths.funeralQuotes(requestId), quote.toJson()),
+  Future<LastMessage> saveMessage(
+    String? id,
+    String recipients,
+    String body,
+  ) async {
+    final payload = {'recipients': recipients, 'body': body};
+    return LastMessage.fromJson(
+      _obj(
+        await _guard(
+          () => id == null
+              ? api.post(ApiPaths.messages, payload)
+              : api.put(ApiPaths.message(id), payload),
+        ),
       ),
-    ),
+    );
+  }
+
+  @override
+  Future<void> deleteMessage(String id) =>
+      _guard(() => api.delete(ApiPaths.message(id)));
+
+  // ------------------------------------------------------------------ family
+
+  @override
+  Future<List<FamilyMember>> listMembers() async => _list(
+    await _guard(() => api.get(ApiPaths.family)),
+    FamilyMember.fromJson,
   );
 
   @override
-  Future<FuneralRequest> updateRequestStatus(
-    String requestId,
-    String status,
-    DemoUser actor,
-  ) async => FuneralRequest.fromJson(
-    _obj(
-      await _guard(
-        () => api.patch(ApiPaths.funeralRequest(requestId), {'status': status}),
-      ),
-    ),
+  Future<FamilyMember> invite(String name, String relation) async =>
+      FamilyMember.fromJson(
+        _obj(
+          await _guard(
+            () =>
+                api.post(ApiPaths.family, {'name': name, 'relation': relation}),
+          ),
+        ),
+      );
+
+  @override
+  Future<FamilyView> familyView() async => FamilyView.fromJson(
+    _obj(await _guard(() => api.get(ApiPaths.familyView))),
   );
+
+  // ---------------------------------------------------------------- services
+
+  @override
+  Future<List<ServiceRequest>> listRequests() async => _list(
+    await _guard(() => api.get(ApiPaths.serviceRequests)),
+    ServiceRequest.fromJson,
+  );
+
+  @override
+  Future<ServiceRequest> request(ServiceKind kind, {String? note}) async =>
+      ServiceRequest.fromJson(
+        _obj(
+          await _guard(
+            () => api.post(ApiPaths.serviceRequests, {
+              'kind': kind.name,
+              'note': ?note,
+            }),
+          ),
+        ),
+      );
 
   // -------------------------------------------------------------------- demo
 
   @override
-  Future<PatientSummary> simulateVerifiedDeath(String patientId) async =>
-      PatientSummary.fromJson(
-        _obj(await _guard(() => api.post(ApiPaths.verifyDeath(patientId)))),
-      );
+  Future<void> simulatePaid(String ref) =>
+      _guard(() => api.post(ApiPaths.demoPaid(ref)));
 
   @override
-  Future<PatientSummary> clearSimulatedDeath(String patientId) async =>
-      throw ApiException(l10nFor(api.languageCode).remoteNoUndoDeath);
+  Future<void> agePlan(int years) =>
+      _guard(() => api.post(ApiPaths.demoAgePlan, {'years': years}));
 
   @override
-  Future<void> resetDemo() async => _guard(() => api.post(ApiPaths.demoReset));
+  Future<void> resetDemo() => _guard(() => api.post(ApiPaths.demoReset));
 }

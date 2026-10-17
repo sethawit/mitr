@@ -1,34 +1,35 @@
 import 'package:flutter/material.dart';
 
-/// Warm stone neutrals, off-black ink, and ONE desaturated pine accent.
-/// Semantic colors (danger, demo) are reserved for status, never decoration.
+/// "Warm companionship": warm ivory ground, deep-ink text, one deep-teal
+/// brand accent, soft sage for guidance surfaces and gentle peach for
+/// highlights. Danger and DEMO colors are reserved for status.
 class AppColors {
-  static const background = Color(0xFFF7F6F3);
+  static const background = Color(0xFFFAF7F2); // warm ivory
   static const surface = Color(0xFFFFFFFF);
-  static const surfaceSunken = Color(0xFFF0EEEA);
-  static const border = Color(0xFFE6E3DD);
-  static const ink = Color(0xFF1F1D1A);
-  static const inkMuted = Color(0xFF6B675F);
-  static const inkFaint = Color(0xFF9C978E);
+  static const surfaceSunken = Color(0xFFF2EEE6);
+  static const border = Color(0xFFE7E3DA);
+  static const ink = Color(0xFF243B35); // deep ink
+  static const inkMuted = Color(0xFF5E706A);
+  static const inkFaint = Color(0xFF97A49F);
 
-  static const accent = Color(0xFF2F6B5B);
-  static const accentSoft = Color(0xFFE5EEEA);
+  static const accent = Color(0xFF2F665B); // deep teal
+  static const accentSoft = Color(0xFFDCE8DF); // soft sage
 
-  /// Dark hero surface for "My Wishes".
-  static const hero = Color(0xFF23211E);
-  static const heroInk = Color(0xFFF3F1EC);
-  static const heroMuted = Color(0xFFB4AEA4);
+  /// Gentle peach: highlights and illustration only, never body text.
+  static const peach = Color(0xFFF2C6AE);
+  static const peachSoft = Color(0xFFFBEADF);
+
+  /// Dark plan card on Home.
+  static const hero = ink;
+  static const heroInk = background;
+  static const heroMuted = Color(0xFFB7C7BF);
 
   static const danger = Color(0xFFA63D32);
   static const dangerSoft = Color(0xFFF6E4E1);
-  static const demo = Color(0xFFB47A26);
-  static const demoSoft = Color(0xFFF5EAD8);
 
-  // Legacy names kept so feature code reads naturally.
-  static const seed = accent;
-  static const wishes = accent;
-  static const wishesSoft = accentSoft;
-  static const warning = danger;
+  /// DEMO labels and notices: a darkened peach so it reads on ivory.
+  static const demo = Color(0xFF9A5434);
+  static const demoSoft = peachSoft;
 }
 
 const fontFamily = 'Anuphan';
@@ -84,8 +85,10 @@ ThemeData buildTheme() {
         primaryContainer: AppColors.accentSoft,
         onPrimaryContainer: AppColors.accent,
         secondary: AppColors.inkMuted,
-        secondaryContainer: AppColors.surfaceSunken,
+        secondaryContainer: AppColors.accentSoft,
         onSecondaryContainer: AppColors.ink,
+        tertiary: AppColors.demo,
+        tertiaryContainer: AppColors.peachSoft,
         surface: AppColors.surface,
         onSurface: AppColors.ink,
         onSurfaceVariant: AppColors.inkMuted,

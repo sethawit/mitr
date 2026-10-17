@@ -101,8 +101,9 @@ class PrepItem {
   final String title;
   final String detail;
 
-  /// Where the app can help: `values`, `living_will`, `funeral`, `contacts`,
-  /// `documents`, `insurance`, `last_will`. Unknown or null shows no button.
+  /// Where the app can help: `living_will`, `funeral`, `documents`,
+  /// `message`, `family`, or `service:<kind>` (we contact the patient).
+  /// Unknown or null shows no button.
   final String? action;
 
   factory PrepItem.fromJson(Map<String, dynamic> j) => PrepItem(
@@ -111,6 +112,13 @@ class PrepItem {
     detail: j['detail'] as String? ?? '',
     action: j['action'] as String?,
   );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'detail': detail,
+    'action': action,
+  };
 }
 
 /// The backend's reply to the answers so far: the next question, or the
@@ -121,6 +129,7 @@ class PrepStep {
     required this.progress,
     this.question,
     this.plan = const [],
+    this.summary,
   });
 
   /// Answers the backend kept: the ones on the current question path.
@@ -130,6 +139,9 @@ class PrepStep {
   /// 0..1, the backend's estimate.
   final double progress;
   final List<PrepItem> plan;
+
+  /// One line about the plan as a whole, shown above it.
+  final String? summary;
 
   bool get isDone => question == null;
 
@@ -146,5 +158,70 @@ class PrepStep {
       for (final i in (j['plan'] as List? ?? const []))
         PrepItem.fromJson(i as Map<String, dynamic>),
     ],
+    summary: j['summary'] as String?,
   );
+}
+
+/// The plan a signed-up patient keeps, ordered by priority. Reviewed every
+/// [renewYears] years.
+class CarePlan {
+  const CarePlan({
+    required this.items,
+    required this.answers,
+    required this.createdAt,
+    this.done = const {},
+    this.summary,
+  });
+
+  static const renewYears = 5;
+
+  final List<PrepItem> items;
+  final List<PrepAnswer> answers;
+  final DateTime createdAt;
+
+  /// Ids of [items] the patient finished.
+  final Set<String> done;
+  final String? summary;
+
+  DateTime get renewAt =>
+      DateTime(createdAt.year + renewYears, createdAt.month, createdAt.day);
+
+  /// Within three months of [renewAt], or past it.
+  bool renewDue(DateTime now) =>
+      !now.isBefore(renewAt.subtract(const Duration(days: 90)));
+
+  List<PrepItem> get remaining =>
+      items.where((i) => !done.contains(i.id)).toList();
+
+  bool isDone(String itemId) => done.contains(itemId);
+
+  CarePlan copyWith({Set<String>? done, DateTime? createdAt}) => CarePlan(
+    items: items,
+    answers: answers,
+    createdAt: createdAt ?? this.createdAt,
+    done: done ?? this.done,
+    summary: summary,
+  );
+
+  factory CarePlan.fromJson(Map<String, dynamic> j) => CarePlan(
+    items: [
+      for (final i in (j['items'] as List? ?? const []))
+        PrepItem.fromJson(i as Map<String, dynamic>),
+    ],
+    answers: [
+      for (final a in (j['answers'] as List? ?? const []))
+        PrepAnswer.fromJson(a as Map<String, dynamic>),
+    ],
+    createdAt: parseDate(j['createdAt']) ?? DateTime.now(),
+    done: stringList(j['done']).toSet(),
+    summary: j['summary'] as String?,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'items': items.map((i) => i.toJson()).toList(),
+    'answers': answers.map((a) => a.toJson()).toList(),
+    'createdAt': dateToJson(createdAt),
+    'done': done.toList(),
+    'summary': summary,
+  };
 }
