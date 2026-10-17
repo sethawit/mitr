@@ -26,7 +26,7 @@ Environment (`.env.local`):
 - **Chat** (`/chat`): conversations with shops, unread counts in the menu, messages can be tagged with the funeral they are about. In mock mode the shop answers automatically after a second or two.
 - Thai by default, `TH | EN` switch in the menu. Filters live in the URL.
 
-Mock data is kept in `localStorage` under `mitr_admin_v1`; clear it to start over. Shop ids, prices and the first patient (คุณสมศรี ใจดี) match the Flutter app's demo seed.
+Mock data is kept in `localStorage` under `mitr_admin_v2`; clear it to start over. Shop ids, prices and the first patient (คุณสมศรี ใจดี) match the Flutter app's demo seed.
 
 ## Code
 

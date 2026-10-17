@@ -16,7 +16,7 @@ import 'seed_en.dart';
 class MockStore {
   MockStore._(this._prefs, this.state);
 
-  static const prefsKey = 'mitr_demo_db_v4';
+  static const prefsKey = 'mitr_demo_db_v5';
 
   final SharedPreferences? _prefs;
   MockState state;

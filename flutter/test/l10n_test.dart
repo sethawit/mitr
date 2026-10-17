@@ -127,11 +127,11 @@ void main() {
       final vendors = await en.listVendors('bangkok_noi');
       expect(
         vendors.firstWhere((v) => v.id == 'tp-01').name,
-        'Wat Santitham (DEMO)',
+        'Wat Santitham',
       );
-      expect(store.state.vendors.first.name, 'วัดศานติธรรม (DEMO)');
+      expect(store.state.vendors.first.name, 'วัดศานติธรรม');
       final files = await en.listFiles();
-      expect(files.single.name, 'House registration copy (DEMO).pdf');
+      expect(files.single.name, 'House registration copy.pdf');
     });
 
     test('user-entered text is shown as typed', () async {

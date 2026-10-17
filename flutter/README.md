@@ -1,4 +1,4 @@
-# มิตร (Mitr) — Plan Ahead with Care · Flutter frontend (DEMO)
+# มิตร (Mitr) — Plan Ahead with Care · Flutter frontend
 
 Siriraj × MIT hackathon prototype. Mitr helps a person prepare for the end of life and for what comes after: a Living Will, the funeral, belongings, a will, and messages to the people they love. Family members join with an invitation code and see only what they need on the day.
 
@@ -67,7 +67,7 @@ The sign-in screen has buttons that fill in the demo accounts (password `demo123
 A pending invitation `MITR-4QX9` (for คุณมาลี, the patient's sister) is ready for trying the family sign-up.
 
 1. **New patient.** Choose *Patient*, answer the questions, keep the plan, sign up. Home lists what is left.
-2. **Funeral and payment.** As คุณสมศรี: Plan → Funeral. Temple and coffin are already picked; pick flowers and food, *Go to payment*, PromptPay, then *Simulate successful payment (DEMO)*.
+2. **Funeral and payment.** As คุณสมศรี: Plan → Funeral. Temple and coffin are already picked; pick flowers and food, *Go to payment*, PromptPay, then *Simulate successful payment*.
 3. **Family.** Sign out, sign in as คุณวิทยา. Home shows the temple and the body-care company. Tap *Tell the team*.
 4. **Invite.** As คุณสมศรี: Settings → Family → *Add a family member*. Sign out, choose *Family member* and use the new code.
 5. **Five-year review.** Settings → *Pretend 5 years have passed*, then Home shows the review banner.
@@ -117,7 +117,7 @@ Peach is too light for text, so DEMO labels use a darkened peach (`#9A5434`). Ty
 
 ## Storage and security notes
 
-- Mock data is one JSON blob under the `shared_preferences` key `mitr_demo_db_v4`. The session is under `mitr_session`, the onboarding draft under `mitr_onboarding_draft`. None of this is encrypted.
+- Mock data is one JSON blob under the `shared_preferences` key `mitr_demo_db_v5`. The session is under `mitr_session`, the onboarding draft under `mitr_onboarding_draft`. None of this is encrypted.
 - Demo passwords and security answers are stored as salted SHA-256, only so typed text never sits in plain storage. Real password hashing is the backend's job.
 - Uploaded files: mock mode keeps only the name and size. Do not upload real documents.
 

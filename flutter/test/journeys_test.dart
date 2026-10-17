@@ -178,11 +178,11 @@ void main() {
       await tester.pumpAndSettle();
       await signInAs(tester, c, store, DemoIds.familyAccount);
       expect(path(tester, c), '/family');
-      expect(find.text('วัดศานติธรรม (DEMO)'), findsOneWidget);
-      expect(find.text('สงบสุข โลงศพและบริการรับศพ (DEMO)'), findsOneWidget);
+      expect(find.text('วัดศานติธรรม'), findsOneWidget);
+      expect(find.text('สงบสุข โลงศพและบริการรับศพ'), findsOneWidget);
       expect(find.text('ผู้ป่วยชำระค่าใช้จ่ายไว้แล้ว'), findsOneWidget);
       expect(
-        find.text('ครัวป้าแจ่ม (DEMO)'),
+        find.text('ครัวป้าแจ่ม'),
         findsNothing,
         reason: 'food is not shared',
       );
@@ -201,7 +201,7 @@ void main() {
     await tapKey(tester, 'nav-/settings');
     await tapKey(tester, 'settings-family');
     await tapKey(tester, 'family-add');
-    await enter(tester, 'family-name', 'คุณต้น (DEMO)');
+    await enter(tester, 'family-name', 'คุณต้น');
     await enter(tester, 'family-relation', 'หลานชาย');
     await tapKey(tester, 'family-invite');
     final code = tester

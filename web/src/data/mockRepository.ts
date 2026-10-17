@@ -10,7 +10,7 @@ import type {
   ShopQuery,
 } from './types'
 
-export const storageKey = 'mitr_admin_v1'
+export const storageKey = 'mitr_admin_v2'
 
 const replies: Record<ShopKind, string[]> = {
   temple: [

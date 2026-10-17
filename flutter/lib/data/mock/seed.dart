@@ -31,7 +31,7 @@ class DemoLogins {
 
 /// Contact details of the team that arranges funerals, wills and belongings.
 /// Fictional.
-const teamPhone = '02-114-7728 (DEMO)';
+const teamPhone = '02-114-7728';
 const teamLine = '@mitr.demo';
 
 /// DEMO store only: salted SHA-256 so typed passwords never sit in
@@ -91,7 +91,7 @@ const seedVendors = [
   Vendor(
     id: 'tp-01',
     kind: VendorKind.temple,
-    name: 'วัดศานติธรรม (DEMO)',
+    name: 'วัดศานติธรรม',
     area: 'บางกอกน้อย',
     price: 18500,
     lat: 13.7620,
@@ -101,7 +101,7 @@ const seedVendors = [
   Vendor(
     id: 'tp-02',
     kind: VendorKind.temple,
-    name: 'วัดร่มโพธิ์ทอง (DEMO)',
+    name: 'วัดร่มโพธิ์ทอง',
     area: 'บางพลัด',
     price: 15900,
     lat: 13.7980,
@@ -111,7 +111,7 @@ const seedVendors = [
   Vendor(
     id: 'tp-03',
     kind: VendorKind.temple,
-    name: 'วัดสุขาวดีราม (DEMO)',
+    name: 'วัดสุขาวดีราม',
     area: 'จตุจักร',
     price: 22400,
     lat: 13.8250,
@@ -121,7 +121,7 @@ const seedVendors = [
   Vendor(
     id: 'tp-04',
     kind: VendorKind.temple,
-    name: 'วัดแสงธรรมนนท์ (DEMO)',
+    name: 'วัดแสงธรรมนนท์',
     area: 'นนทบุรี',
     price: 13800,
     lat: 13.8680,
@@ -131,7 +131,7 @@ const seedVendors = [
   Vendor(
     id: 'tp-05',
     kind: VendorKind.temple,
-    name: 'โบสถ์พระหฤทัยศานติ (DEMO)',
+    name: 'โบสถ์พระหฤทัยศานติ',
     area: 'ปทุมวัน',
     price: 14200,
     lat: 13.7420,
@@ -141,7 +141,7 @@ const seedVendors = [
   Vendor(
     id: 'tp-06',
     kind: VendorKind.temple,
-    name: 'มัสยิดอัลอิห์ซาน (DEMO)',
+    name: 'มัสยิดอัลอิห์ซาน',
     area: 'บางกะปิ',
     price: 8600,
     lat: 13.7600,
@@ -151,40 +151,40 @@ const seedVendors = [
   Vendor(
     id: 'cf-01',
     kind: VendorKind.coffin,
-    name: 'สงบสุข โลงศพและบริการรับศพ (DEMO)',
+    name: 'สงบสุข โลงศพและบริการรับศพ',
     area: 'บางกอกน้อย',
     price: 12900,
     lat: 13.7570,
     lng: 100.4900,
     detail: 'โลงลายไทย รถรับศพ 24 ชม. และแต่งศพ',
-    phone: '02-418-5530 (DEMO)',
+    phone: '02-418-5530',
   ),
   Vendor(
     id: 'cf-02',
     kind: VendorKind.coffin,
-    name: 'ศานติ อนุสรณ์ (DEMO)',
+    name: 'ศานติ อนุสรณ์',
     area: 'นนทบุรี',
     price: 9800,
     lat: 13.8600,
     lng: 100.5100,
     detail: 'โลงไม้อัดเรียบ รถรับศพ และแต่งศพ',
-    phone: '02-526-1847 (DEMO)',
+    phone: '02-526-1847',
   ),
   Vendor(
     id: 'cf-03',
     kind: VendorKind.coffin,
-    name: 'บ้านโลงไม้สัก (DEMO)',
+    name: 'บ้านโลงไม้สัก',
     area: 'บางกะปิ',
     price: 16500,
     lat: 13.7700,
     lng: 100.6400,
     detail: 'โลงไม้สักแกะสลัก รถรับศพ และแต่งศพ',
-    phone: '02-377-0914 (DEMO)',
+    phone: '02-377-0914',
   ),
   Vendor(
     id: 'fl-01',
     kind: VendorKind.flower,
-    name: 'มาลัยขาว ดอกไม้ (DEMO)',
+    name: 'มาลัยขาว ดอกไม้',
     area: 'บางกอกน้อย',
     price: 6400,
     lat: 13.7600,
@@ -194,7 +194,7 @@ const seedVendors = [
   Vendor(
     id: 'fl-02',
     kind: VendorKind.flower,
-    name: 'บุปผาชาติ ฟลอรีส (DEMO)',
+    name: 'บุปผาชาติ ฟลอรีส',
     area: 'ปทุมวัน',
     price: 7900,
     lat: 13.7460,
@@ -204,7 +204,7 @@ const seedVendors = [
   Vendor(
     id: 'fl-03',
     kind: VendorKind.flower,
-    name: 'ดอกไม้นนท์ (DEMO)',
+    name: 'ดอกไม้นนท์',
     area: 'นนทบุรี',
     price: 4800,
     lat: 13.8650,
@@ -214,7 +214,7 @@ const seedVendors = [
   Vendor(
     id: 'fd-01',
     kind: VendorKind.food,
-    name: 'ครัวป้าแจ่ม (DEMO)',
+    name: 'ครัวป้าแจ่ม',
     area: 'บางกอกน้อย',
     price: 9600,
     lat: 13.7640,
@@ -224,7 +224,7 @@ const seedVendors = [
   Vendor(
     id: 'fd-02',
     kind: VendorKind.food,
-    name: 'เรือนข้าวหอม จัดเลี้ยง (DEMO)',
+    name: 'เรือนข้าวหอม จัดเลี้ยง',
     area: 'บางพลัด',
     price: 12300,
     lat: 13.7930,
@@ -234,7 +234,7 @@ const seedVendors = [
   Vendor(
     id: 'fd-03',
     kind: VendorKind.food,
-    name: 'ฮาลาลคิทเช่น (DEMO)',
+    name: 'ฮาลาลคิทเช่น',
     area: 'บางกะปิ',
     price: 10800,
     lat: 13.7680,
@@ -276,7 +276,7 @@ MockState seedState(DateTime now) {
         const Account(
           id: DemoIds.patientAccount,
           email: DemoLogins.patientEmail,
-          name: 'คุณสมศรี ใจดี (DEMO)',
+          name: 'คุณสมศรี ใจดี',
           role: AccountRole.patient,
           patientId: DemoIds.patient,
         ),
@@ -286,10 +286,10 @@ MockState seedState(DateTime now) {
         const Account(
           id: DemoIds.familyAccount,
           email: DemoLogins.familyEmail,
-          name: 'คุณวิทยา ใจดี (DEMO)',
+          name: 'คุณวิทยา ใจดี',
           role: AccountRole.family,
           patientId: DemoIds.patient,
-          patientName: 'คุณสมศรี ใจดี (DEMO)',
+          patientName: 'คุณสมศรี ใจดี',
         ),
         'แม่',
       ),
@@ -298,7 +298,7 @@ MockState seedState(DateTime now) {
       FamilyMember(
         id: DemoIds.son,
         patientId: DemoIds.patient,
-        name: 'คุณวิทยา ใจดี (DEMO)',
+        name: 'คุณวิทยา ใจดี',
         relation: 'บุตรชาย',
         code: 'MITR-K7P2',
         joined: true,
@@ -307,7 +307,7 @@ MockState seedState(DateTime now) {
       FamilyMember(
         id: DemoIds.sister,
         patientId: DemoIds.patient,
-        name: 'คุณมาลี ใจดี (DEMO)',
+        name: 'คุณมาลี ใจดี',
         relation: 'น้องสาว',
         code: DemoLogins.inviteCode,
         joined: false,
@@ -335,7 +335,7 @@ MockState seedState(DateTime now) {
       DemoIds.patient: [
         VaultFile(
           id: 'file-001',
-          name: 'สำเนาทะเบียนบ้าน (DEMO).pdf',
+          name: 'สำเนาทะเบียนบ้าน.pdf',
           sizeBytes: 245760,
           uploadedAt: d(-20),
         ),
@@ -346,7 +346,7 @@ MockState seedState(DateTime now) {
         LastMessage(
           id: 'msg-001',
           recipients: 'หลาน ๆ',
-          body: 'ยายภูมิใจในตัวหลานทุกคน ขอให้ดูแลกันและกันนะ (DEMO)',
+          body: 'ยายภูมิใจในตัวหลานทุกคน ขอให้ดูแลกันและกันนะ',
           updatedAt: d(-10),
         ),
       ],

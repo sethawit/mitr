@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In th, this message translates to:
-  /// **'มิตร — เตรียมใจ เตรียมพร้อม (DEMO)'**
+  /// **'มิตร — เตรียมใจ เตรียมพร้อม'**
   String get appTitle;
 
   /// No description provided for @languageLabel.
@@ -1217,7 +1217,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoLoginsTitle.
   ///
   /// In th, this message translates to:
-  /// **'บัญชีทดลอง (DEMO)'**
+  /// **'บัญชีทดลอง'**
   String get demoLoginsTitle;
 
   /// No description provided for @demoLoginsBody.
@@ -1373,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @serviceSent.
   ///
   /// In th, this message translates to:
-  /// **'ส่งคำขอแล้ว ทีมจะติดต่อกลับ (DEMO)'**
+  /// **'ส่งคำขอแล้ว ทีมจะติดต่อกลับ'**
   String get serviceSent;
 
   /// No description provided for @livingWillTitle.
@@ -1679,7 +1679,7 @@ abstract class AppLocalizations {
   /// No description provided for @payQrDemo.
   ///
   /// In th, this message translates to:
-  /// **'QR ตัวอย่าง (DEMO)'**
+  /// **'QR ตัวอย่าง'**
   String get payQrDemo;
 
   /// No description provided for @payCheck.
@@ -1715,7 +1715,7 @@ abstract class AppLocalizations {
   /// No description provided for @paySimulate.
   ///
   /// In th, this message translates to:
-  /// **'จำลองการชำระสำเร็จ (DEMO)'**
+  /// **'จำลองการชำระสำเร็จ'**
   String get paySimulate;
 
   /// No description provided for @paySuccess.
@@ -1883,7 +1883,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoTitle.
   ///
   /// In th, this message translates to:
-  /// **'เครื่องมือสาธิต (DEMO)'**
+  /// **'เครื่องมือสาธิต'**
   String get demoTitle;
 
   /// No description provided for @demoBody.
@@ -2069,7 +2069,7 @@ abstract class AppLocalizations {
   /// No description provided for @passingSent.
   ///
   /// In th, this message translates to:
-  /// **'แจ้งทีมแล้ว (DEMO)'**
+  /// **'แจ้งทีมแล้ว'**
   String get passingSent;
 
   /// No description provided for @brandName.

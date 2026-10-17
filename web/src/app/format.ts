@@ -30,5 +30,5 @@ export function timeAgo(iso: string, t: Strings, now = Date.now()) {
 
 export const fmtBaht = (n: number, t: Strings) => t.baht(n.toLocaleString('en-US'))
 
-/** `tel:` link from a display number like "02-418-5530 (DEMO)". */
+/** `tel:` link from a display number like "02-418-5530". */
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`

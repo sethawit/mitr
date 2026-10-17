@@ -9,7 +9,7 @@ class AppLocalizationsTh extends AppLocalizations {
   AppLocalizationsTh([String locale = 'th']) : super(locale);
 
   @override
-  String get appTitle => 'มิตร — เตรียมใจ เตรียมพร้อม (DEMO)';
+  String get appTitle => 'มิตร — เตรียมใจ เตรียมพร้อม';
 
   @override
   String get languageLabel => 'ภาษา';
@@ -596,7 +596,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get planUpdatedOnSignIn => 'บันทึกแผนใหม่ที่เพิ่งทำแทนแผนเดิมแล้ว';
 
   @override
-  String get demoLoginsTitle => 'บัญชีทดลอง (DEMO)';
+  String get demoLoginsTitle => 'บัญชีทดลอง';
 
   @override
   String demoLoginsBody(String password) {
@@ -690,7 +690,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get serviceConfirm => 'ให้ทีมโทรหา';
 
   @override
-  String get serviceSent => 'ส่งคำขอแล้ว ทีมจะติดต่อกลับ (DEMO)';
+  String get serviceSent => 'ส่งคำขอแล้ว ทีมจะติดต่อกลับ';
 
   @override
   String get livingWillTitle => 'Living Will';
@@ -858,7 +858,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get payCardPending => 'ทำรายการบนหน้า 2C2P ให้เสร็จ แล้วกลับมาตรวจสอบ';
 
   @override
-  String get payQrDemo => 'QR ตัวอย่าง (DEMO)';
+  String get payQrDemo => 'QR ตัวอย่าง';
 
   @override
   String get payCheck => 'ตรวจสอบการชำระเงิน';
@@ -877,7 +877,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'โหมด DEMO: ไม่มีการตัดเงินจริง กดปุ่มด้านล่างเพื่อจำลองว่า 2C2P ยืนยันแล้ว';
 
   @override
-  String get paySimulate => 'จำลองการชำระสำเร็จ (DEMO)';
+  String get paySimulate => 'จำลองการชำระสำเร็จ';
 
   @override
   String get paySuccess => 'ชำระเงินสำเร็จ';
@@ -970,7 +970,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get manageFamily => 'จัดการครอบครัว';
 
   @override
-  String get demoTitle => 'เครื่องมือสาธิต (DEMO)';
+  String get demoTitle => 'เครื่องมือสาธิต';
 
   @override
   String get demoBody => 'ใช้ระหว่างนำเสนอเท่านั้น';
@@ -1073,7 +1073,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'ทีมของเราจะโทรหาคุณเพื่อยืนยันและเริ่มดำเนินการ (DEMO ไม่มีการแจ้งหน่วยงานใด)';
 
   @override
-  String get passingSent => 'แจ้งทีมแล้ว (DEMO)';
+  String get passingSent => 'แจ้งทีมแล้ว';
 
   @override
   String get brandName => 'มิตร — Mitr';

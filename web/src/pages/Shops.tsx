@@ -110,7 +110,7 @@ function ShopBody({ shop }: { shop: Shop }) {
   const [copied, setCopied] = useState(false)
   const orders = useData((repo) => repo.requestsForShop(shop.id), [shop.id])
   const copy = async () => {
-    await navigator.clipboard?.writeText(shop.phone.replace(/\s*\(DEMO\)/, ''))
+    await navigator.clipboard?.writeText(shop.phone)
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
   }

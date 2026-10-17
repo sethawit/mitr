@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Mitr — Plan Ahead with Care (DEMO)';
+  String get appTitle => 'Mitr — Plan Ahead with Care';
 
   @override
   String get languageLabel => 'Language';
@@ -705,7 +705,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serviceConfirm => 'Ask the team to call';
 
   @override
-  String get serviceSent => 'Request sent; the team will call you (DEMO)';
+  String get serviceSent => 'Request sent; the team will call you';
 
   @override
   String get livingWillTitle => 'Living Will';
@@ -876,7 +876,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finish on the 2C2P page, then come back and check.';
 
   @override
-  String get payQrDemo => 'Sample QR (DEMO)';
+  String get payQrDemo => 'Sample QR';
 
   @override
   String get payCheck => 'Check payment';
@@ -895,7 +895,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'DEMO mode: no money moves. Use the button below to simulate 2C2P confirming.';
 
   @override
-  String get paySimulate => 'Simulate successful payment (DEMO)';
+  String get paySimulate => 'Simulate successful payment';
 
   @override
   String get paySuccess => 'Payment complete';
@@ -1092,7 +1092,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Our team will call you to confirm and begin (DEMO: no one is actually notified).';
 
   @override
-  String get passingSent => 'Team notified (DEMO)';
+  String get passingSent => 'Team notified';
 
   @override
   String get brandName => 'Mitr';
