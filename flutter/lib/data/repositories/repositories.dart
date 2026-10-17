@@ -1,5 +1,6 @@
 import '../models/care.dart';
 import '../models/people.dart';
+import '../models/preparation.dart';
 import '../models/wishes.dart';
 
 /// Thrown when the viewer has not been granted the needed sharing scope.
@@ -66,20 +67,14 @@ abstract class LegacyRepository {
   );
 }
 
-abstract class SymptomsRepository {
-  Future<List<SymptomReport>> listSymptoms(
-    String patientId,
-    DemoUser viewer, {
-    int? days,
-  });
-  Future<SymptomSubmitResult> addSymptom(SymptomReport report);
-  Future<List<CheckIn>> listCheckIns(String patientId, DemoUser viewer);
-  Future<CheckIn> addCheckIn(CheckIn checkIn);
-}
+/// Adaptive "prepare for when I am gone" questions. The backend picks each
+/// question from the earlier answers and builds the final plan.
+abstract class PreparationRepository {
+  /// The step to resume at, from the answers saved so far.
+  Future<PrepStep> resume(String patientId);
 
-abstract class TreatmentRepository {
-  Future<List<TreatmentEvent>> getTimeline(String patientId, DemoUser viewer);
-  Future<List<LabResult>> getLabs(String patientId, DemoUser viewer);
+  /// Saves the whole answer path and returns the next question or the plan.
+  Future<PrepStep> next(String patientId, List<PrepAnswer> answers);
 }
 
 abstract class CareRepository {
@@ -92,27 +87,6 @@ abstract class CareRepository {
     bool? isComplete,
     String? note,
   });
-}
-
-abstract class ClinicRepository {
-  Future<List<RosterItem>> roster();
-  Future<List<Alert>> listAlerts({String? patientId});
-  Future<Alert> updateAlert(
-    String alertId, {
-    String? status,
-    String? ownerId,
-    String? followUpNote,
-  });
-  Future<List<NursingNote>> listNotes(String patientId);
-  Future<NursingNote> createDraftNote(
-    String patientId,
-    String authorId,
-    List<String> sourceReportIds,
-  );
-  Future<NursingNote> updateNote(NursingNote note);
-  Future<NursingNote> signNote(String noteId);
-  Future<NursingNote> addAddendum(String noteId, String text);
-  Future<VisitSummary> visitSummary(String patientId, {int days = 90});
 }
 
 abstract class FuneralRepository {
@@ -148,10 +122,8 @@ class AppRepositories {
     required this.patients,
     required this.wishes,
     required this.legacy,
-    required this.symptoms,
-    required this.treatment,
+    required this.preparation,
     required this.care,
-    required this.clinic,
     required this.funeral,
     required this.demo,
   });
@@ -159,10 +131,8 @@ class AppRepositories {
   final PatientRepository patients;
   final WishesRepository wishes;
   final LegacyRepository legacy;
-  final SymptomsRepository symptoms;
-  final TreatmentRepository treatment;
+  final PreparationRepository preparation;
   final CareRepository care;
-  final ClinicRepository clinic;
   final FuneralRepository funeral;
   final DemoRepository demo;
 }

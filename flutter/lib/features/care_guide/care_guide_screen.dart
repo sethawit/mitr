@@ -202,7 +202,7 @@ class _FamilyContacts extends ConsumerWidget {
         value: access,
         builder: (list) => Column(
           children: [
-            for (final g in list.where((g) => !g.isCareTeam))
+            for (final g in list)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.person_outline),

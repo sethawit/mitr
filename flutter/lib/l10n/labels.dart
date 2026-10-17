@@ -1,4 +1,3 @@
-import '../data/models/care.dart';
 import '../data/models/people.dart';
 import '../data/models/wishes.dart';
 import 'app_localizations.dart';
@@ -10,7 +9,6 @@ extension UserRoleLabel on UserRole {
   String label(AppLocalizations l) => switch (this) {
     UserRole.patient => l.rolePatient,
     UserRole.caregiver => l.roleCaregiver,
-    UserRole.clinician => l.roleClinician,
     UserRole.organizer => l.roleOrganizer,
     UserRole.admin => l.roleAdmin,
   };
@@ -20,8 +18,6 @@ extension ShareScopeLabel on ShareScope {
   String label(AppLocalizations l) => switch (this) {
     ShareScope.careWishes => l.scopeCareWishes,
     ShareScope.funeralWishes => l.scopeFuneralWishes,
-    ShareScope.treatment => l.scopeTreatment,
-    ShareScope.symptoms => l.scopeSymptoms,
     ShareScope.documents => l.scopeDocuments,
     ShareScope.insurance => l.scopeInsurance,
     ShareScope.lastWill => l.scopeLastWill,
@@ -44,18 +40,6 @@ extension DocumentTypeLabel on DocumentType {
     DocumentType.insurance => l.docTypeInsurance,
     DocumentType.identityChecklist => l.docTypeIdentity,
     DocumentType.other => l.docTypeOther,
-  };
-}
-
-extension SymptomTypeLabel on SymptomType {
-  String label(AppLocalizations l) => switch (this) {
-    SymptomType.fever => l.symFever,
-    SymptomType.pain => l.symPain,
-    SymptomType.nausea => l.symNausea,
-    SymptomType.fatigue => l.symFatigue,
-    SymptomType.diarrhea => l.symDiarrhea,
-    SymptomType.dyspnea => l.symDyspnea,
-    SymptomType.other => l.symOther,
   };
 }
 
@@ -85,66 +69,6 @@ extension WishPromptText on WishPrompt {
     _ => l.promptCannotCommunicateLabel,
   };
 }
-
-String severityLabel(AppLocalizations l, String? code) => switch (code) {
-  'mild' => l.sevMild,
-  'moderate' => l.sevModerate,
-  'severe' => l.sevSevere,
-  _ => code ?? '—',
-};
-
-String trendLabel(AppLocalizations l, String? code) => switch (code) {
-  'better' => l.trendBetter,
-  'same' => l.trendSame,
-  'worse' => l.trendWorse,
-  _ => code ?? '—',
-};
-
-String reporterSourceLabel(AppLocalizations l, String? code) => switch (code) {
-  'patient_self_report' => l.srcPatientSelf,
-  'caregiver_observed' => l.srcCaregiverObserved,
-  'caregiver_relayed' => l.srcCaregiverRelayed,
-  _ => code ?? '—',
-};
-
-String checkInLabel(AppLocalizations l, String? code) => switch (code) {
-  'comfortable' => l.checkInComfortable,
-  'some_symptoms' => l.checkInSomeSymptoms,
-  'need_help' => l.checkInNeedHelp,
-  _ => code ?? '—',
-};
-
-String treatmentTypeLabel(AppLocalizations l, String? code) => switch (code) {
-  'chemotherapy' => l.txChemotherapy,
-  'radiotherapy' => l.txRadiotherapy,
-  'targeted' => l.txTargeted,
-  'supportive_med' => l.txSupportive,
-  'lab' => l.txLab,
-  'adr' => l.txAdr,
-  'delay' => l.txDelay,
-  'dose_change' => l.txDoseChange,
-  'visit' => l.txVisit,
-  'symptom' => l.txSymptom,
-  _ => code ?? '—',
-};
-
-String treatmentStatusLabel(AppLocalizations l, String? code) => switch (code) {
-  'planned' => l.txStatusPlanned,
-  'administered' => l.txStatusAdministered,
-  'delayed' => l.txStatusDelayed,
-  'held' => l.txStatusHeld,
-  'completed' => l.txStatusCompleted,
-  'noted' => l.txStatusNoted,
-  _ => code ?? '—',
-};
-
-String alertStatusLabel(AppLocalizations l, String? code) => switch (code) {
-  'new' => l.alertStatusNew,
-  'acknowledged' => l.alertStatusAcknowledged,
-  'reviewed' => l.alertStatusReviewed,
-  'closed' => l.alertStatusClosed,
-  _ => code ?? '—',
-};
 
 String funeralRequestStatusLabel(AppLocalizations l, String? code) =>
     switch (code) {
@@ -190,11 +114,6 @@ String accessStatusLabel(AppLocalizations l, String? code) => switch (code) {
   _ => code ?? '—',
 };
 
-const severityCodes = ['mild', 'moderate', 'severe'];
-const trendCodes = ['better', 'same', 'worse'];
-const checkInCodes = ['comfortable', 'some_symptoms', 'need_help'];
-const alertStatusCodes = ['new', 'acknowledged', 'reviewed', 'closed'];
-
 /// Labels for `FuneralRequest.minimalDetails` keys; disposition values are
 /// codes and get labelled too.
 String funeralDetailLabel(AppLocalizations l, String key) => switch (key) {
@@ -216,7 +135,6 @@ String funeralDetailValue(AppLocalizations l, String key, String value) =>
 String personaSubtitle(AppLocalizations l, UserRole role) => switch (role) {
   UserRole.patient => l.personaPatient,
   UserRole.caregiver => l.personaCaregiver,
-  UserRole.clinician => l.personaClinician,
   UserRole.organizer => l.personaOrganizer,
   UserRole.admin => l.personaAdmin,
 };

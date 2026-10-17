@@ -21,24 +21,13 @@ class ApiPaths {
   static String insurance(String id) => '$prefix/patients/$id/insurance';
   static String insuranceItem(String id, String insuranceId) =>
       '$prefix/patients/$id/insurance/$insuranceId';
-  static String symptoms(String id) => '$prefix/patients/$id/symptoms';
-  static String checkIns(String id) => '$prefix/patients/$id/check-ins';
-  static String treatmentTimeline(String id) =>
-      '$prefix/patients/$id/treatment-timeline';
-  static String labs(String id) => '$prefix/patients/$id/labs';
+  static String preparation(String id) => '$prefix/patients/$id/preparation';
+  static String preparationNext(String id) =>
+      '$prefix/patients/$id/preparation/next';
   static const careGuides = '$prefix/care-guides';
   static String tasks(String id) => '$prefix/patients/$id/tasks';
   static String task(String id, String taskId) =>
       '$prefix/patients/$id/tasks/$taskId';
-
-  static const clinicPatients = '$prefix/clinic/patients';
-  static const clinicAlerts = '$prefix/clinic/alerts';
-  static String clinicAlert(String id) => '$prefix/clinic/alerts/$id';
-  static String nursingNotes(String patientId) =>
-      '$prefix/clinic/patients/$patientId/nursing-notes';
-  static String nursingNote(String noteId) => '$prefix/clinic/notes/$noteId';
-  static String visitSummary(String patientId) =>
-      '$prefix/clinic/patients/$patientId/visit-summary';
 
   static String verifyDeath(String patientId) =>
       '$prefix/demo/patients/$patientId/verify-death';

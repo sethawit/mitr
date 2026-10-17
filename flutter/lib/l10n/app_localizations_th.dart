@@ -18,9 +18,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get roleCaregiver => 'ผู้ดูแล';
 
   @override
-  String get roleClinician => 'พยาบาล/แพทย์';
-
-  @override
   String get roleOrganizer => 'ผู้จัดงานศพ';
 
   @override
@@ -32,12 +29,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get scopeFuneralWishes => 'ความประสงค์งานศพ';
-
-  @override
-  String get scopeTreatment => 'ข้อมูลการรักษา';
-
-  @override
-  String get scopeSymptoms => 'อาการและการเช็กอิน';
 
   @override
   String get scopeDocuments => 'เอกสารทั่วไป';
@@ -74,27 +65,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get docTypeOther => 'อื่น ๆ';
-
-  @override
-  String get symFever => 'ไข้ / หนาวสั่น';
-
-  @override
-  String get symPain => 'ปวด';
-
-  @override
-  String get symNausea => 'คลื่นไส้ / อาเจียน';
-
-  @override
-  String get symFatigue => 'อ่อนเพลีย';
-
-  @override
-  String get symDiarrhea => 'ท้องเสีย';
-
-  @override
-  String get symDyspnea => 'หายใจลำบาก / หอบเหนื่อย';
-
-  @override
-  String get symOther => 'อื่น ๆ (เล่าเพิ่มเติม)';
 
   @override
   String get promptMattersMostQ =>
@@ -150,102 +120,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get promptCannotCommunicateLabel => 'ความประสงค์หากสื่อสารไม่ได้';
 
   @override
-  String get sevMild => 'เล็กน้อย';
-
-  @override
-  String get sevModerate => 'ปานกลาง';
-
-  @override
-  String get sevSevere => 'รุนแรง';
-
-  @override
-  String get trendBetter => 'ดีขึ้น';
-
-  @override
-  String get trendSame => 'เท่าเดิม';
-
-  @override
-  String get trendWorse => 'แย่ลง';
-
-  @override
-  String get srcPatientSelf => 'ผู้ป่วยรายงานเอง';
-
-  @override
-  String get srcCaregiverObserved => 'ผู้ดูแลสังเกตเห็น';
-
-  @override
-  String get srcCaregiverRelayed => 'ผู้ดูแลรายงานแทนผู้ป่วย';
-
-  @override
-  String get checkInComfortable => 'สบายดี';
-
-  @override
-  String get checkInSomeSymptoms => 'มีอาการบ้าง';
-
-  @override
-  String get checkInNeedHelp => 'ต้องการความช่วยเหลือ';
-
-  @override
-  String get txChemotherapy => 'เคมีบำบัด';
-
-  @override
-  String get txRadiotherapy => 'รังสีรักษา';
-
-  @override
-  String get txTargeted => 'ยามุ่งเป้า';
-
-  @override
-  String get txSupportive => 'ยาประคับประคอง';
-
-  @override
-  String get txLab => 'ผลแล็บ';
-
-  @override
-  String get txAdr => 'อาการไม่พึงประสงค์จากยา';
-
-  @override
-  String get txDelay => 'เลื่อน/พักการรักษา';
-
-  @override
-  String get txDoseChange => 'ปรับขนาดยา (ประวัติ)';
-
-  @override
-  String get txVisit => 'มาโรงพยาบาล';
-
-  @override
-  String get txSymptom => 'อาการที่รายงาน';
-
-  @override
-  String get txStatusPlanned => 'วางแผน';
-
-  @override
-  String get txStatusAdministered => 'ให้แล้ว';
-
-  @override
-  String get txStatusDelayed => 'เลื่อน';
-
-  @override
-  String get txStatusHeld => 'พัก';
-
-  @override
-  String get txStatusCompleted => 'ครบแล้ว';
-
-  @override
-  String get txStatusNoted => 'บันทึก';
-
-  @override
-  String get alertStatusNew => 'ใหม่';
-
-  @override
-  String get alertStatusAcknowledged => 'รับทราบแล้ว';
-
-  @override
-  String get alertStatusReviewed => 'ทบทวนแล้ว';
-
-  @override
-  String get alertStatusClosed => 'ปิดแล้ว';
-
-  @override
   String get frRequested => 'ส่งคำขอแล้ว';
 
   @override
@@ -291,21 +165,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get accessRevoked => 'ถอนสิทธิ์แล้ว';
 
   @override
-  String get monitoringDisclaimer =>
-      'แอปนี้ไม่ได้มีเจ้าหน้าที่เฝ้าดูตลอด 24 ชั่วโมง หากฉุกเฉินให้โทร 1669 หรือไปห้องฉุกเฉินที่ใกล้ที่สุด';
-
-  @override
-  String get redFlagDyspnea =>
-      'หายใจลำบากรุนแรง: โทร 1669 หรือไปห้องฉุกเฉินทันที';
-
-  @override
-  String get redFlagFever =>
-      'มีไข้ ≥ 38°C ระหว่างได้รับเคมีบำบัด: ติดต่อทีมรักษามะเร็งของคุณทันที';
-
-  @override
-  String get redFlagNeedHelp => 'ผู้ป่วยเช็กอินว่า \"ต้องการความช่วยเหลือ\"';
-
-  @override
   String get apiTimeout => 'เซิร์ฟเวอร์ไม่ตอบสนอง (timeout)';
 
   @override
@@ -317,45 +176,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tplWishHeading => 'สิ่งที่ฉันอยากให้คนสำคัญรู้';
 
   @override
-  String tplVisitHeading(String days) {
-    return 'ร่างสรุปก่อนพบแพทย์ (TEMPLATE — ไม่ใช่ AI, ต้องตรวจทาน) ช่วง $days วัน';
-  }
-
-  @override
-  String get tplVisitNoReports => 'ไม่มีรายงานอาการในช่วงนี้';
-
-  @override
-  String tplVisitReports(String count) {
-    return 'อาการที่รายงาน ($count รายการ):';
-  }
-
-  @override
-  String get tplVisitNoTreatment => 'ไม่มีข้อมูลการรักษาในช่วงนี้';
-
-  @override
-  String get tplVisitTreatment => 'การรักษา:';
-
-  @override
-  String tplPlannedGiven(String planned, String given) {
-    return 'วางแผน $planned / ให้จริง $given';
-  }
-
-  @override
-  String get tplVisitNoCheckIns => 'ไม่มีการเช็กอินรายวัน';
-
-  @override
-  String get tplVisitNoExam => 'ไม่มีผลตรวจร่างกาย — ระบบไม่สร้างผลตรวจขึ้นเอง';
-
-  @override
-  String get tplNoReportsSelected => 'ยังไม่ได้เลือกรายงานอาการ';
-
-  @override
   String get guideFallback =>
       'ยังไม่พบเนื้อหาที่ตรงกับคำถามนี้ในคู่มือ กรุณาสอบถามทีมรักษาของคุณ';
-
-  @override
-  String get noteSignedLocked =>
-      'บันทึกที่ลงนามแล้วแก้ไขไม่ได้ ให้เพิ่ม addendum แทน';
 
   @override
   String taskNoteInterested(String organizer) {
@@ -416,14 +238,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'สำหรับสาธิตเท่านั้น ไม่ใช่การยืนยันตัวตน และไม่ใช่สิทธิ์ของเซิร์ฟเวอร์';
 
   @override
-  String get personaPatient =>
-      'ผู้ป่วยมะเร็งลำไส้ใหญ่ อายุ 62 ปี — ข้อมูลสมมติ';
+  String get personaPatient => 'ผู้ใช้หลัก อายุ 62 ปี — ข้อมูลสมมติ';
 
   @override
   String get personaCaregiver => 'บุตรชาย / ผู้ดูแลหลัก — ข้อมูลสมมติ';
-
-  @override
-  String get personaClinician => 'พยาบาลหน่วยมะเร็งวิทยา — ข้อมูลสมมติ';
 
   @override
   String get personaOrganizer => 'ผู้จัดงานศพตัวอย่าง — ไม่ใช่บริษัทจริง';
@@ -480,11 +298,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get understood => 'เข้าใจแล้ว';
 
   @override
-  String daysN(String n) {
-    return '$n วัน';
-  }
-
-  @override
   String get loading => 'กำลังโหลด';
 
   @override
@@ -494,34 +307,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get navWishes => 'ความประสงค์';
 
   @override
-  String get navSymptoms => 'อาการ';
-
-  @override
-  String get navTreatment => 'การรักษา';
-
-  @override
   String get navMore => 'เพิ่มเติม';
 
   @override
   String get navToday => 'วันนี้';
 
   @override
-  String get navReport => 'รายงาน';
-
-  @override
   String get navTasks => 'งาน';
 
   @override
   String get navGuide => 'คู่มือ';
-
-  @override
-  String get navPatients => 'ผู้ป่วย';
-
-  @override
-  String get navAlerts => 'การแจ้งเตือน';
-
-  @override
-  String get navNotes => 'บันทึกพยาบาล';
 
   @override
   String get languageLabel => 'ภาษา';
@@ -822,10 +617,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'ยังไม่มีบัญชีในแอป — แบ่งปันได้แต่ยังเข้าดูไม่ได้';
 
   @override
-  String get careTeamNote =>
-      'ข้อมูลอาการและการรักษาเป็นส่วนหนึ่งของเวชระเบียน ทีมรักษาเห็นอยู่แล้ว';
-
-  @override
   String scopeShared(String scope) {
     return 'แบ่งปัน \"$scope\" แล้ว';
   }
@@ -893,59 +684,15 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String byRole(String role) {
-    return 'โดย$role';
-  }
-
-  @override
   String doneNofM(String done, String total) {
     return 'เสร็จแล้ว $done จาก $total รายการ';
-  }
-
-  @override
-  String plannedOn(String date, String relative) {
-    return 'วางแผน $date ($relative)';
   }
 
   @override
   String get deathBannerTitle => 'ได้รับการยืนยันการเสียชีวิต (SIMULATED)';
 
   @override
-  String get latestCheckIns => 'การเช็กอินล่าสุด';
-
-  @override
-  String get noCheckIns => 'ยังไม่มีการเช็กอิน';
-
-  @override
-  String get symptomWarnings => 'คำเตือนจากอาการ (DEMO)';
-
-  @override
-  String get noWarnings7d => 'ไม่มีอาการที่เข้าเงื่อนไขเตือนใน 7 วันที่ผ่านมา';
-
-  @override
-  String get homeCareToday => 'งานดูแลที่บ้านวันนี้';
-
-  @override
   String get openList => 'เปิดรายการ';
-
-  @override
-  String get upcomingTreatment => 'การรักษาที่จะถึง';
-
-  @override
-  String get noPlannedVisits => 'ไม่มีนัดที่วางแผนไว้';
-
-  @override
-  String get symptomTimeline7d => 'ไทม์ไลน์อาการ 7 วัน';
-
-  @override
-  String get caregiverReportTitle => 'รายงานจากผู้ดูแล';
-
-  @override
-  String get caregiverReportBanner =>
-      'รายงานของคุณจะถูกบันทึกแยกจากของผู้ป่วย และแสดงชื่อคุณเป็นผู้รายงาน';
-
-  @override
-  String get caregiverReportSection => 'รายงานอาการ / สิ่งที่สังเกตเห็น';
 
   @override
   String get familyChecklistTitle => 'สิ่งที่ครอบครัวต้องทำ';
@@ -979,12 +726,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get documentsShort => 'เอกสาร';
-
-  @override
-  String get dailyCare => 'งานดูแลประจำวัน';
-
-  @override
-  String get noTasks => 'ไม่มีงาน';
 
   @override
   String get addNote => 'เพิ่มโน้ต';
@@ -1102,234 +843,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get requestOrganizerQuote => 'ขอใบเสนอราคาจากผู้จัดงาน';
 
   @override
-  String alertsCount(String count) {
-    return 'การแจ้งเตือน $count';
-  }
-
-  @override
-  String itemsCount(String count) {
-    return '$count รายการ';
-  }
-
-  @override
-  String get rosterTitle => 'รายชื่อผู้ป่วย (DEMO)';
-
-  @override
-  String get noPatients => 'ไม่มีผู้ป่วย';
-
-  @override
-  String get lastCheckIn => 'เช็กอินล่าสุด';
-
-  @override
-  String get symptomReports7d => 'รายงานอาการ 7 วัน';
-
-  @override
-  String get lastTreatment => 'การรักษาล่าสุด';
-
-  @override
-  String get nextVisit => 'นัดครั้งถัดไป';
-
-  @override
-  String ageYears(String age) {
-    return 'อายุ $age ปี';
-  }
-
-  @override
-  String get clinicWishesNote =>
-      'แสดงเฉพาะความประสงค์การดูแลที่ผู้ป่วยอนุญาตให้ทีมรักษา ความประสงค์งานศพ ประกัน และเอกสารมรดกถูกซ่อน';
-
-  @override
-  String get pendingReview => 'รอทบทวน';
-
-  @override
-  String nextFollowUp(String title, String date) {
-    return 'ติดตามครั้งถัดไป: $title $date';
-  }
-
-  @override
-  String get localTemplateDraft => 'ร่างจากแม่แบบในเครื่อง — ไม่ใช่ AI';
-
-  @override
-  String missingData(String items) {
-    return 'ข้อมูลที่ขาด: $items';
-  }
-
-  @override
-  String sources(String ids) {
-    return 'แหล่งข้อมูล: $ids';
-  }
-
-  @override
-  String symptomTimelineWithTx(String days) {
-    return 'ไทม์ไลน์อาการ $days วัน + การรักษา';
-  }
-
-  @override
-  String get hideFullTimeline => 'ซ่อนไทม์ไลน์การรักษาเต็ม';
-
-  @override
-  String get showFullTimeline => 'แสดงไทม์ไลน์การรักษาเต็ม (วางแผน vs ให้จริง)';
-
-  @override
-  String get patientDetail => 'ข้อมูลผู้ป่วย';
-
-  @override
-  String get exportSummary => 'ส่งออกสรุป';
-
-  @override
-  String get diagnosis => 'การวินิจฉัย';
-
-  @override
-  String get regimen => 'สูตรการรักษา';
-
-  @override
-  String get patientAlerts => 'การแจ้งเตือนของผู้ป่วยนี้';
-
-  @override
-  String get alertInbox => 'กล่องแจ้งเตือน';
-
-  @override
-  String get noOpenAlerts => 'ไม่มีการแจ้งเตือนที่เปิดอยู่';
-
-  @override
-  String get medLabMonitoring => 'ติดตามยาและผลแล็บ';
-
-  @override
-  String get medLabMonitoringSubtitle =>
-      'รายการที่ถูกทำเครื่องหมายในอดีต — อ่านอย่างเดียว ไม่สั่งยา';
-
-  @override
-  String get visitSummary => 'สรุปก่อนพบแพทย์';
-
-  @override
-  String get draftNursingNote => 'ร่างบันทึกพยาบาล';
-
-  @override
-  String get alertsDisclaimer =>
-      'การแจ้งเตือนเป็นกฎสาธิตอย่างง่าย ไม่ใช่ระบบคัดกรองทางคลินิกที่ผ่านการรับรอง';
-
-  @override
-  String get filterOpen => 'ยังไม่ปิด';
-
-  @override
   String get filterAll => 'ทั้งหมด';
-
-  @override
-  String statusChangedTo(String status) {
-    return 'เปลี่ยนสถานะเป็น \"$status\" แล้ว';
-  }
-
-  @override
-  String createdAtRule(String date, String rule) {
-    return 'สร้าง $date • กฎ $rule';
-  }
-
-  @override
-  String reportId(String id) {
-    return 'รายงาน $id';
-  }
-
-  @override
-  String ownerId(String id) {
-    return 'ผู้รับผิดชอบ $id';
-  }
-
-  @override
-  String followUpValue(String note) {
-    return 'การติดตาม: $note';
-  }
-
-  @override
-  String get noAlerts => 'ไม่มีการแจ้งเตือน';
-
-  @override
-  String get followUp => 'บันทึกการติดตาม';
-
-  @override
-  String get followUpHint => 'เช่น โทรสอบถามผู้ป่วยแล้ว นัดมาตรวจเลือดพรุ่งนี้';
-
-  @override
-  String get followUpSaved => 'บันทึกการติดตามแล้ว';
-
-  @override
-  String get acknowledge => 'รับทราบ';
-
-  @override
-  String get close => 'ปิด';
-
-  @override
-  String get assignedToYou => 'มอบหมายให้คุณแล้ว';
-
-  @override
-  String get takeOwnership => 'รับเป็นผู้รับผิดชอบ';
-
-  @override
-  String get viewPatient => 'ดูผู้ป่วย';
-
-  @override
-  String draftFromNReports(String count) {
-    return 'ร่างบันทึกจาก $count รายงาน';
-  }
-
-  @override
-  String get signConfirmTitle => 'ลงนามจำลอง (SIMULATED)?';
-
-  @override
-  String get signConfirmBody =>
-      'การลงนามนี้เป็นการจำลองเท่านั้น ไม่ใช่การรับรองใน EHR และไม่ส่งข้อมูลไป HIS\nหลังลงนามจะแก้ไขไม่ได้ ต้องเพิ่ม addendum แทน';
-
-  @override
-  String get signSimulated => 'ลงนามจำลอง';
-
-  @override
-  String noteTitle(String id) {
-    return 'บันทึก $id';
-  }
-
-  @override
-  String signedAt(String date) {
-    return 'ลงนามจำลองแล้ว $date';
-  }
-
-  @override
-  String get noteDraftNotice =>
-      'ร่างนี้ดึงเฉพาะข้อความที่ผู้ป่วย/ผู้ดูแลรายงาน ระบบไม่สร้างผลตรวจร่างกายหรือการให้ยา กรุณาตรวจทานและกรอกเอง';
-
-  @override
-  String get selectReportsForNote => 'เลือกรายงานอาการเพื่อร่างบันทึก (30 วัน)';
-
-  @override
-  String get noSymptomReports => 'ไม่มีรายงานอาการ';
-
-  @override
-  String get noteDraftCreated => 'สร้างร่างบันทึกแล้ว';
-
-  @override
-  String get noNotesForPatient => 'ยังไม่มีบันทึกพยาบาลสำหรับผู้ป่วยนี้';
-
-  @override
-  String get signedDone => 'ลงนามจำลองแล้ว';
-
-  @override
-  String get objectiveHint => 'กรอกโดยพยาบาล — ระบบไม่สร้างผลตรวจ';
-
-  @override
-  String get draftSaved2 => 'บันทึกร่างแล้ว';
-
-  @override
-  String get saveDraftShort => 'บันทึกร่าง';
-
-  @override
-  String get signSimulatedButton => 'ลงนาม (จำลอง)';
-
-  @override
-  String get addAddendum => 'เพิ่ม addendum';
-
-  @override
-  String get addendumAdded => 'เพิ่ม addendum แล้ว';
-
-  @override
-  String get saveAddendum => 'บันทึก addendum';
 
   @override
   String get insProviderFictional => 'บริษัทประกัน (สมมติ)';
@@ -1605,274 +1119,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get demoReset => 'รีเซ็ตข้อมูลแล้ว';
 
   @override
-  String get needHelpBody =>
-      'ระบบสร้างการแจ้งเตือนสาธิต (DEMO) ให้ทีมพยาบาลเห็นในแอปแล้ว แต่ยังไม่มีใครตรวจดูจนกว่าพยาบาลจะกดรับทราบ';
-
-  @override
-  String get saving => 'กำลังบันทึก…';
-
-  @override
-  String get saveCheckIn => 'บันทึกเช็กอิน';
-
-  @override
-  String get checkInSaved => 'บันทึกการเช็กอินแล้ว';
-
-  @override
-  String get checkInToday => 'เช็กอินวันนี้';
-
-  @override
-  String get extraNoteOptional => 'บันทึกเพิ่มเติม (ไม่บังคับ)';
-
-  @override
-  String get chooseSymptom => 'กรุณาเลือกอาการ';
-
-  @override
-  String get redFlagAlertCreated =>
-      'ระบบสร้างการแจ้งเตือนสาธิตในแอปแล้ว ยังไม่มีพยาบาลตรวจดูจนกว่าจะกดรับทราบ และไม่มีการโทรแจ้งฉุกเฉินใด ๆ';
-
-  @override
-  String reporterValue(String name) {
-    return 'ผู้รายงาน: $name';
-  }
-
-  @override
-  String occurredAt(String date) {
-    return 'เกิดอาการเมื่อ: $date';
-  }
-
-  @override
-  String get submitSymptom => 'ส่งรายงานอาการ';
-
-  @override
-  String get symptomSaved => 'บันทึกรายงานอาการแล้ว';
-
-  @override
-  String get urgentAdvice => 'คำแนะนำเร่งด่วน (DEMO)';
-
-  @override
-  String get iObserved => 'ฉันสังเกตเห็นเอง';
-
-  @override
-  String get patientToldMe => 'ผู้ป่วยเล่าให้ฟัง';
-
-  @override
-  String get measuredTemp => 'อุณหภูมิที่วัดได้ (°C)';
-
-  @override
-  String get tempRange => 'กรุณากรอกตัวเลข 30–45';
-
-  @override
-  String get describeSymptom => 'เล่าอาการด้วยคำของคุณ';
-
-  @override
-  String get otherSymptomHint =>
-      'เช่น แผลในปาก กลืนลำบาก ผื่น ชาปลายมือ เลือดออก ปัสสาวะ อารมณ์ ความจำ';
-
-  @override
-  String get symptomHint => 'เกิดอะไรขึ้น เป็นมากแค่ไหน';
-
-  @override
-  String get describeShort => 'กรุณาเล่าอาการสั้น ๆ';
-
-  @override
-  String get severity => 'ความรุนแรง';
-
-  @override
-  String get trend => 'แนวโน้ม';
-
-  @override
-  String get moreDetailsOptional => 'รายละเอียดเพิ่มเติม (ไม่บังคับ)';
-
-  @override
-  String get frequency => 'ความถี่';
-
-  @override
-  String get frequencyHint => 'เช่น วันละ 3 ครั้ง';
-
-  @override
-  String get dailyImpact => 'ผลต่อกิจวัตรประจำวัน';
-
-  @override
-  String get actionsTaken => 'ทำอะไรไปแล้วบ้าง';
-
-  @override
-  String get actionsHint => 'เช่น กินยาแก้ปวด';
-
-  @override
-  String get outcome => 'ผลหลังทำ';
-
-  @override
-  String get wantCallback => 'ต้องการให้ทีมรักษาติดต่อกลับ';
-
-  @override
-  String givenOn(String date) {
-    return 'ให้จริง $date';
-  }
-
-  @override
-  String plannedDate(String date) {
-    return 'วางแผน $date';
-  }
-
-  @override
-  String severityValue(String value) {
-    return 'ความรุนแรง: $value';
-  }
-
-  @override
-  String trendValue(String value) {
-    return 'แนวโน้ม: $value';
-  }
-
-  @override
-  String temperatureValue(String temp) {
-    return 'อุณหภูมิ $temp°C';
-  }
-
-  @override
-  String get nothingInRange => 'ไม่มีรายการในช่วงเวลานี้';
-
-  @override
-  String symptomTimelineCount(String count) {
-    return 'ไทม์ไลน์อาการ ($count รายการ)';
-  }
-
-  @override
-  String get mySymptoms => 'อาการของฉัน';
-
-  @override
-  String get reportSymptom => 'รายงานอาการ';
-
-  @override
-  String get chemoDatesShown => 'วันที่ให้ยาเคมีบำบัดแสดงไว้เพื่อเทียบ';
-
-  @override
-  String get reportSymptomText => 'รายงานอาการ (พิมพ์ข้อความ)';
-
-  @override
-  String get labs => 'ผลแล็บ';
-
-  @override
-  String referenceRange(String range) {
-    return 'ช่วงอ้างอิง $range';
-  }
-
-  @override
-  String get low => 'ต่ำ';
-
-  @override
-  String get high => 'สูง';
-
-  @override
-  String symptomValue(String symptom) {
-    return 'อาการ: $symptom';
-  }
-
-  @override
-  String get diffFromPlan => 'ต่างจากแผน';
-
-  @override
-  String get stage => 'ระยะ';
-
-  @override
-  String get unknown => 'ไม่ทราบ';
-
-  @override
-  String get treatmentType => 'ประเภทการรักษา';
-
-  @override
-  String get exportHeading =>
-      'สรุปการรักษาและอาการ — ข้อมูลสมมติ (DEMO) ห้ามใช้ทางการแพทย์';
-
-  @override
-  String generatedAt(String date) {
-    return 'สร้างเมื่อ $date';
-  }
-
-  @override
-  String exportPatient(String name, String hn) {
-    return 'ผู้ป่วย: $name ($hn)';
-  }
-
-  @override
-  String exportDiagnosis(String value) {
-    return 'การวินิจฉัย: $value';
-  }
-
-  @override
-  String exportRegimen(String value) {
-    return 'สูตรการรักษา: $value';
-  }
-
-  @override
-  String get exportTimeline => 'ไทม์ไลน์การรักษา:';
-
-  @override
-  String get exportSymptoms90 => 'อาการ 90 วันล่าสุด:';
-
-  @override
-  String get nothingForFilter => 'ไม่มีรายการในตัวกรองนี้';
-
-  @override
-  String get cycle => 'รอบที่';
-
-  @override
-  String get plannedDateLabel => 'วันที่วางแผน';
-
-  @override
-  String get givenDateLabel => 'วันที่ให้จริง';
-
-  @override
-  String get dose => 'ขนาดยา';
-
-  @override
-  String get details => 'รายละเอียด';
-
-  @override
-  String get nearbyLabs => 'ผลแล็บใกล้เคียง (±7 วัน)';
-
-  @override
-  String get nearbySymptoms => 'อาการที่รายงานใกล้เคียง (±7 วัน)';
-
-  @override
-  String get readOnlyNoDose =>
-      'ข้อมูลอ่านอย่างเดียว แอปไม่คำนวณขนาดยาหรืออนุมัติการรักษา';
-
-  @override
-  String get treatmentOverview => 'ภาพรวมการรักษา';
-
-  @override
-  String get regimenCycle => 'สูตร / รอบปัจจุบัน';
-
-  @override
-  String get lastGiven => 'ให้ล่าสุด';
-
-  @override
-  String get nextPlanned => 'ครั้งถัดไป (วางแผน)';
-
-  @override
-  String get ancTrend => 'แนวโน้ม ANC (Mock FHIR)';
-
-  @override
-  String get exportTitle => 'ส่งออกสรุป (ข้อความ)';
-
-  @override
-  String get copiedSummary => 'คัดลอกสรุปแล้ว — นำไปวางเพื่อแชร์ได้';
-
-  @override
-  String get copyToShare => 'คัดลอกเพื่อแชร์';
-
-  @override
-  String get myTreatment => 'การรักษาของฉัน';
-
-  @override
-  String get exportShare => 'ส่งออก / แชร์';
-
-  @override
-  String get treatmentBanner =>
-      'ข้อมูลการรักษาแสดงแบบอ่านอย่างเดียว ป้าย \"Mock FHIR\" หมายถึงข้อมูลจำลองจากระบบโรงพยาบาล';
-
-  @override
   String get onb1Eyebrow => 'สิ่งที่แอปช่วยได้';
 
   @override
@@ -1889,19 +1135,20 @@ class AppLocalizationsTh extends AppLocalizations {
   String get onb1Point2 => 'ความประสงค์งานศพ';
 
   @override
-  String get onb1Point3 => 'รายงานอาการ และไทม์ไลน์การรักษา';
+  String get onb1Point3 => 'สิ่งที่ควรเตรียมไว้ให้ครอบครัว';
 
   @override
-  String get onb2Eyebrow => 'คำแนะนำ ไม่ใช่ห้องฉุกเฉิน';
+  String get onb2Eyebrow => 'เตรียมตัวล่วงหน้า';
 
   @override
-  String get onb2Title => 'ข้อมูลในแอปคือความรู้\nไม่ใช่การวินิจฉัย';
+  String get onb2Title =>
+      'คำถามที่ปรับตามคำตอบของคุณ\nแล้วสรุปเป็นสิ่งที่ควรเตรียม';
 
   @override
-  String get onb2Point1 => 'ฉุกเฉินโทร 1669';
+  String get onb2Point1 => 'เอกสาร ประกัน พินัยกรรม และงานศพ';
 
   @override
-  String get onb2Point2 => 'ไข้ ≥ 38°C ระหว่างเคมีบำบัด: ติดต่อทีมรักษาทันที';
+  String get onb2Point2 => 'คนที่ต้องพึ่งพาคุณ และข้อความถึงคนที่คุณรัก';
 
   @override
   String get onb3Eyebrow => 'ความเป็นส่วนตัว';
@@ -1917,7 +1164,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get onb3Point1 => 'ต้นแบบนี้ใช้ข้อมูลสมมติ (DEMO) เท่านั้น';
 
   @override
-  String get onb3Point2 => 'กรุณาอย่ากรอกข้อมูลสุขภาพหรือเอกสารจริง';
+  String get onb3Point2 => 'กรุณาอย่าใส่ข้อมูลหรือเอกสารจริง';
 
   @override
   String get getStarted => 'เริ่มใช้งาน';
@@ -1953,15 +1200,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get latestStatus => 'สถานะล่าสุด';
-
-  @override
-  String get nextAppointments => 'นัดและการรักษาครั้งถัดไป';
-
-  @override
-  String get seeAll => 'ดูทั้งหมด';
-
-  @override
   String get careGuideTitle => 'คู่มือดูแลตัวเอง';
 
   @override
@@ -1986,13 +1224,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get careGuideSubtitle => 'บทความ ค้นหา และถามคำถาม';
-
-  @override
-  String get questionsForTeam => 'คำถามที่อยากถามทีมรักษา';
-
-  @override
-  String get questionsHowTo =>
-      'พิมพ์คำถามลงในบันทึกการเช็กอิน (ลงท้ายด้วย ?) แล้วจะแสดงที่นี่เพื่อนำไปถามในวันนัด';
 
   @override
   String get profileDemo => 'โปรไฟล์ (DEMO)';
@@ -2047,74 +1278,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get guideSource =>
       'เนื้อหาตัวอย่างเพื่อการสาธิต (DEMO) — ยังไม่ผ่านการตรวจทานโดยทีมแพทย์ ห้ามใช้แทนคำแนะนำเฉพาะบุคคล';
-
-  @override
-  String get guideAfterChemoTitle => 'การดูแลตัวเองหลังได้รับเคมีบำบัด';
-
-  @override
-  String get guideAfterChemoCategory => 'หลังการรักษา';
-
-  @override
-  String get guideAfterChemoBody =>
-      'พักผ่อนให้เพียงพอ ล้างมือบ่อย ๆ หลีกเลี่ยงคนที่ป่วยเป็นหวัด จดบันทึกอาการทุกวัน และนำบันทึกไปคุยกับทีมรักษาในวันนัด';
-
-  @override
-  String get guideAfterChemoKeywords =>
-      'เคมี, หลังให้ยา, คีโม, ดูแลตัวเอง, chemo';
-
-  @override
-  String get guideHydrationTitle => 'การดื่มน้ำให้เพียงพอ';
-
-  @override
-  String get guideHydrationCategory => 'การกินอยู่';
-
-  @override
-  String get guideHydrationBody =>
-      'จิบน้ำบ่อย ๆ ตลอดวัน สังเกตสีปัสสาวะ หากท้องเสียหรืออาเจียนมากจนดื่มน้ำไม่ได้ ให้ติดต่อทีมรักษา';
-
-  @override
-  String get guideHydrationKeywords =>
-      'น้ำ, ดื่มน้ำ, ขาดน้ำ, ท้องเสีย, ปัสสาวะ';
-
-  @override
-  String get guideMouthTitle => 'การดูแลช่องปาก';
-
-  @override
-  String get guideMouthCategory => 'การดูแลร่างกาย';
-
-  @override
-  String get guideMouthBody =>
-      'ใช้แปรงขนนุ่ม บ้วนปากด้วยน้ำเกลืออ่อน ๆ หลังอาหาร หลีกเลี่ยงอาหารเผ็ดจัดหรือร้อนจัด หากเจ็บจนกินไม่ได้ให้แจ้งทีมรักษา';
-
-  @override
-  String get guideMouthKeywords => 'ปาก, แผลในปาก, ช่องปาก, กลืน, ฟัน';
-
-  @override
-  String get guideFatigueTitle => 'รับมือกับความอ่อนเพลีย';
-
-  @override
-  String get guideFatigueCategory => 'อาการ';
-
-  @override
-  String get guideFatigueBody =>
-      'แบ่งกิจกรรมเป็นช่วงสั้น ๆ พักระหว่างวัน ขยับร่างกายเบา ๆ ตามที่ทำได้ และให้ครอบครัวช่วยงานบ้านที่หนัก';
-
-  @override
-  String get guideFatigueKeywords => 'เพลีย, เหนื่อย, อ่อนเพลีย, ไม่มีแรง, นอน';
-
-  @override
-  String get guideFeverTitle => 'ไข้และอาการที่ต้องรีบติดต่อทีมรักษา';
-
-  @override
-  String get guideFeverCategory => 'อาการเร่งด่วน';
-
-  @override
-  String get guideFeverBody =>
-      'หากมีไข้ตั้งแต่ 38°C ขึ้นไประหว่างได้รับเคมีบำบัด ให้ติดต่อทีมรักษาทันที หากหายใจลำบากรุนแรง เจ็บหน้าอก หรือหมดสติ ให้โทร 1669';
-
-  @override
-  String get guideFeverKeywords =>
-      'ไข้, หนาวสั่น, ตัวร้อน, ฉุกเฉิน, หายใจ, เลือดออก';
 
   @override
   String get guideCaregiverTitle => 'ดูแลผู้ดูแล: อย่าลืมดูแลใจตัวเอง';
@@ -2173,5 +1336,369 @@ class AppLocalizationsTh extends AppLocalizations {
       'ประกัน, เคลม, งานศพ, ผู้รับผลประโยชน์, ฌาปนกิจ';
 
   @override
-  String get nextVisitShort => 'นัดถัดไป';
+  String get navPrepare => 'เตรียมตัว';
+
+  @override
+  String get prepTitle => 'เตรียมไว้ให้คนที่คุณรัก';
+
+  @override
+  String get prepIntro =>
+      'ตอบคำถามทีละข้อ แล้วแอปจะสรุปว่าควรเตรียมอะไรไว้ หากวันหนึ่งคุณไม่ได้อยู่แล้ว คำตอบถูกบันทึกทุกข้อ กลับมาทำต่อได้เสมอ';
+
+  @override
+  String prepAnswered(String count) {
+    return 'ตอบแล้ว $count ข้อ';
+  }
+
+  @override
+  String get prepBack => 'ย้อนกลับ';
+
+  @override
+  String get prepNext => 'ถัดไป';
+
+  @override
+  String get prepSkip => 'ข้าม';
+
+  @override
+  String get prepTypeHint => 'พิมพ์คำตอบของคุณ';
+
+  @override
+  String get prepPlanTitle => 'สิ่งที่ควรเตรียม';
+
+  @override
+  String get prepPlanIntro =>
+      'สรุปจากคำตอบของคุณ เป็นแนวทางเท่านั้น ไม่ใช่คำแนะนำทางกฎหมายหรือการเงิน';
+
+  @override
+  String get prepOpen => 'เปิด';
+
+  @override
+  String get prepChangeLast => 'แก้คำตอบข้อสุดท้าย';
+
+  @override
+  String get prepStartOver => 'เริ่มใหม่';
+
+  @override
+  String get prepStartOverTitle => 'เริ่มตอบใหม่ทั้งหมด?';
+
+  @override
+  String get prepStartOverBody => 'คำตอบเดิมจะถูกล้าง และเริ่มจากคำถามแรก';
+
+  @override
+  String get prepSourceNote =>
+      'ชุดคำถามมาจากระบบหลังบ้าน และเปลี่ยนตามคำตอบก่อนหน้า (ตอนนี้เป็นชุดสาธิตในเครื่อง)';
+
+  @override
+  String get prepHomeTitle => 'เตรียมตัวไว้ล่วงหน้า';
+
+  @override
+  String get prepHomeStart =>
+      'ตอบคำถามสั้น ๆ เพื่อดูว่าควรเตรียมอะไรไว้ให้ครอบครัว';
+
+  @override
+  String prepHomeInProgress(String count) {
+    return 'ตอบไปแล้ว $count ข้อ ทำต่อจากที่ค้างไว้ได้';
+  }
+
+  @override
+  String prepHomeDone(String count) {
+    return 'มี $count รายการที่ควรเตรียม';
+  }
+
+  @override
+  String get prepStartButton => 'เริ่มตอบ';
+
+  @override
+  String get prepContinueButton => 'ทำต่อ';
+
+  @override
+  String get prepViewPlanButton => 'ดูสิ่งที่ควรเตรียม';
+
+  @override
+  String get prepQTrustedPerson =>
+      'ถ้าวันหนึ่งคุณไม่อยู่แล้ว อยากให้ใครเป็นคนจัดการเรื่องต่าง ๆ แทน?';
+
+  @override
+  String get prepHelpTrustedPerson =>
+      'เลือกคนที่ใกล้เคียงที่สุด เปลี่ยนใจได้ภายหลัง';
+
+  @override
+  String get prepQAssets =>
+      'คุณมีทรัพย์สินที่อยากส่งต่อไหม เช่น บ้าน ที่ดิน เงินฝาก?';
+
+  @override
+  String get prepQWill => 'คุณมีพินัยกรรมแล้วหรือยัง?';
+
+  @override
+  String get prepQInsurance => 'คุณมีสิทธิ์หรือประกันเหล่านี้ไหม?';
+
+  @override
+  String get prepHelpMulti => 'เลือกได้มากกว่าหนึ่งข้อ';
+
+  @override
+  String get prepQCareWishes =>
+      'คุณได้บันทึกความประสงค์เรื่องการดูแลรักษาในวาระสุดท้ายไว้หรือยัง?';
+
+  @override
+  String get prepHelpCareWishes =>
+      'เช่น Living Will หรือการพูดคุยกับครอบครัวว่าต้องการหรือไม่ต้องการการรักษาแบบใด';
+
+  @override
+  String get prepQDependents => 'มีใครหรืออะไรที่ต้องพึ่งพาคุณอยู่ไหม?';
+
+  @override
+  String get prepQDigital =>
+      'คุณมีบัญชีออนไลน์ที่ครอบครัวอาจต้องจัดการไหม เช่น แอปธนาคาร โซเชียลมีเดีย รูปภาพ?';
+
+  @override
+  String get prepHelpDigital => 'ไม่ต้องใส่รหัสผ่านในแอปนี้';
+
+  @override
+  String get prepQReligion => 'อยากให้จัดพิธีตามความเชื่อแบบใด?';
+
+  @override
+  String get prepQDonation => 'คุณสนใจบริจาคอวัยวะหรือร่างกายไหม?';
+
+  @override
+  String get prepQMessage => 'มีข้อความที่อยากฝากถึงคนที่คุณรักไหม?';
+
+  @override
+  String get prepHelpMessage => 'ไม่บังคับ ข้ามได้';
+
+  @override
+  String get prepOptSpouse => 'คู่สมรส / คู่ชีวิต';
+
+  @override
+  String get prepOptChild => 'ลูก';
+
+  @override
+  String get prepOptSibling => 'พี่น้อง';
+
+  @override
+  String get prepOptFriend => 'เพื่อนที่ไว้ใจ';
+
+  @override
+  String get prepOptUnsure => 'ยังไม่แน่ใจ';
+
+  @override
+  String get prepOptYes => 'มี';
+
+  @override
+  String get prepOptNo => 'ไม่มี';
+
+  @override
+  String get prepOptHasWill => 'มีแล้ว';
+
+  @override
+  String get prepOptInProgress => 'กำลังทำ';
+
+  @override
+  String get prepOptNoWill => 'ยังไม่มี';
+
+  @override
+  String get prepOptLifeInsurance => 'ประกันชีวิต';
+
+  @override
+  String get prepOptSocialSecurity => 'ประกันสังคม';
+
+  @override
+  String get prepOptGovPension => 'บำเหน็จ / บำนาญข้าราชการ';
+
+  @override
+  String get prepOptNone => 'ไม่มีเลย';
+
+  @override
+  String get prepOptRecorded => 'บันทึกแล้ว';
+
+  @override
+  String get prepOptWantTo => 'ยังไม่ได้ทำ แต่อยากทำ';
+
+  @override
+  String get prepOptNotNow => 'ยังไม่พร้อมคิดตอนนี้';
+
+  @override
+  String get prepOptChildren => 'ลูกที่ยังเล็ก';
+
+  @override
+  String get prepOptElders => 'พ่อแม่หรือผู้สูงอายุ';
+
+  @override
+  String get prepOptPets => 'สัตว์เลี้ยง';
+
+  @override
+  String get prepOptBuddhist => 'พุทธ';
+
+  @override
+  String get prepOptChristian => 'คริสต์';
+
+  @override
+  String get prepOptMuslim => 'อิสลาม';
+
+  @override
+  String get prepOptOther => 'อื่น ๆ';
+
+  @override
+  String get prepOptOrgan => 'บริจาคอวัยวะ';
+
+  @override
+  String get prepOptBody => 'บริจาคร่างกาย';
+
+  @override
+  String get prepItemIdDocs =>
+      'เก็บสำเนาบัตรประชาชนและทะเบียนบ้านไว้ในที่เดียว';
+
+  @override
+  String get prepItemIdDocsDetail =>
+      'ครอบครัวต้องใช้เอกสารเหล่านี้ในการแจ้งตาย ปิดบัญชี และยื่นเรื่องต่าง ๆ บันทึกว่าเก็บไว้ที่ไหนในแอป';
+
+  @override
+  String get prepItemChoosePerson => 'เลือกคนที่ไว้ใจให้จัดการแทน';
+
+  @override
+  String get prepItemChoosePersonDetail =>
+      'เพิ่มผู้ติดต่อ แล้วคุยกับเขาว่าคุณอยากให้ช่วยเรื่องใดบ้าง';
+
+  @override
+  String get prepItemTellPerson => 'บอกคนที่คุณเลือกว่าเอกสารสำคัญอยู่ที่ไหน';
+
+  @override
+  String get prepItemTellPersonDetail =>
+      'แบ่งปันข้อมูลที่จำเป็นให้เขาในแอป เขาจะเห็นเฉพาะหมวดที่คุณเลือก';
+
+  @override
+  String get prepItemListAssets => 'ทำรายการทรัพย์สินและบัญชีเงินฝาก';
+
+  @override
+  String get prepItemListAssetsDetail =>
+      'ระบุชื่อธนาคาร ประเภทบัญชี และที่เก็บเอกสารสิทธิ์ ไม่ต้องใส่เลขบัญชีเต็มหรือรหัสผ่าน';
+
+  @override
+  String get prepItemWillLocation => 'บันทึกว่าพินัยกรรมเก็บไว้ที่ไหน';
+
+  @override
+  String get prepItemWillLocationDetail =>
+      'และใครเป็นผู้จัดการมรดกหรือที่ปรึกษากฎหมายที่ติดต่อได้';
+
+  @override
+  String get prepItemMakeWill => 'ทำพินัยกรรมให้เสร็จ';
+
+  @override
+  String get prepItemMakeWillDetail =>
+      'ทำได้หลายแบบ เช่น ที่สำนักงานเขต/อำเภอ หรือกับทนายความ แอปนี้ไม่ร่างพินัยกรรมให้';
+
+  @override
+  String get prepItemPolicies => 'รวบรวมกรมธรรม์และชื่อผู้รับผลประโยชน์';
+
+  @override
+  String get prepItemPoliciesDetail =>
+      'บันทึกบริษัท ชื่อกรมธรรม์ และผู้ติดต่อ เพื่อให้ครอบครัวยื่นเคลมได้';
+
+  @override
+  String get prepItemSocialSecurity => 'แจ้งครอบครัวเรื่องสิทธิ์ประกันสังคม';
+
+  @override
+  String get prepItemSocialSecurityDetail =>
+      'ครอบครัวอาจยื่นขอค่าทำศพและเงินสงเคราะห์กรณีตายได้ที่สำนักงานประกันสังคม';
+
+  @override
+  String get prepItemPension => 'เตรียมข้อมูลบำเหน็จ/บำนาญ';
+
+  @override
+  String get prepItemPensionDetail =>
+      'บันทึกหน่วยงานต้นสังกัดและผู้ติดต่อ ครอบครัวต้องแจ้งเพื่อขอสิทธิ์ที่เกี่ยวข้อง';
+
+  @override
+  String get prepItemLivingWill => 'บันทึกความประสงค์ในการดูแลวาระสุดท้าย';
+
+  @override
+  String get prepItemLivingWillDetail =>
+      'เริ่มจาก \"สิ่งที่สำคัญกับฉัน\" แล้วค่อยทำ Living Will เมื่อพร้อม';
+
+  @override
+  String get prepItemShareLivingWill => 'บอกครอบครัวว่า Living Will อยู่ที่ไหน';
+
+  @override
+  String get prepItemShareLivingWillDetail =>
+      'เพิ่มข้อมูลเอกสารในแอป และแบ่งปันกับผู้ดูแล';
+
+  @override
+  String get prepItemGuardian => 'วางแผนผู้ดูแลลูก';
+
+  @override
+  String get prepItemGuardianDetail =>
+      'คุยกับคนที่คุณอยากให้ดูแล และปรึกษาทนายความเรื่องการตั้งผู้ปกครอง';
+
+  @override
+  String get prepItemElders => 'วางแผนว่าใครจะดูแลพ่อแม่หรือผู้สูงอายุ';
+
+  @override
+  String get prepItemEldersDetail =>
+      'จดค่าใช้จ่ายประจำและผู้ที่ช่วยดูแลอยู่ตอนนี้';
+
+  @override
+  String get prepItemPets => 'หาบ้านใหม่ให้สัตว์เลี้ยง';
+
+  @override
+  String get prepItemPetsDetail => 'บอกชื่อผู้ที่รับดูแล และข้อมูลสัตวแพทย์';
+
+  @override
+  String get prepItemDigital => 'ทำรายการบัญชีออนไลน์';
+
+  @override
+  String get prepItemDigitalDetail =>
+      'จดชื่อบริการและสิ่งที่อยากให้ทำ เช่น ปิดบัญชีหรือเก็บรูปไว้ เก็บรหัสผ่านไว้นอกแอปนี้';
+
+  @override
+  String get prepItemFuneral => 'บันทึกความประสงค์งานศพ';
+
+  @override
+  String get prepItemFuneralDetail =>
+      'ระบุรูปแบบพิธี สถานที่ งบประมาณ และผู้ติดต่อ';
+
+  @override
+  String get prepItemFuneralBuddhistDetail =>
+      'ระบุวัดที่อยากให้จัดพิธี จำนวนวันสวดอภิธรรม และงบประมาณ';
+
+  @override
+  String get prepItemFuneralMuslimDetail =>
+      'ตามประเพณีอิสลามมักฝังภายในเวลาไม่นานหลังเสียชีวิต บันทึกมัสยิดและผู้ติดต่อไว้ล่วงหน้า';
+
+  @override
+  String get prepItemOrgan => 'ลงทะเบียนบริจาคอวัยวะ';
+
+  @override
+  String get prepItemOrganDetail =>
+      'ติดต่อศูนย์รับบริจาคอวัยวะ สภากาชาดไทย และบอกครอบครัวให้ทราบ';
+
+  @override
+  String get prepItemBody => 'ติดต่อเรื่องบริจาคร่างกาย';
+
+  @override
+  String get prepItemBodyDetail =>
+      'ติดต่อโรงเรียนแพทย์ที่รับบริจาคร่างกาย และบอกครอบครัวให้ทราบ';
+
+  @override
+  String get prepItemDonationTalk => 'คุยกับครอบครัวเรื่องการบริจาค';
+
+  @override
+  String get prepItemDonationTalkDetail =>
+      'ตัดสินใจเมื่อพร้อม การบอกครอบครัวไว้ช่วยให้ทำตามความประสงค์ได้';
+
+  @override
+  String get prepItemMessage => 'เขียนข้อความถึงคนที่คุณรัก';
+
+  @override
+  String get prepItemMessageDetail =>
+      'บันทึกไว้ใน \"สิ่งที่สำคัญกับฉัน\" เมื่อพร้อม';
+
+  @override
+  String get prepItemMessageSaved => 'ข้อความของคุณถูกบันทึกแล้ว';
+
+  @override
+  String get prepItemMessageSavedDetail =>
+      'ทบทวนได้ใน \"สิ่งที่สำคัญกับฉัน\" และแบ่งปันกับผู้ดูแลเมื่อพร้อม';
+
+  @override
+  String get onb2Body =>
+      'ตอบทีละข้อ คำถามถัดไปจะขึ้นกับคำตอบก่อนหน้า หยุดแล้วกลับมาทำต่อได้';
 }

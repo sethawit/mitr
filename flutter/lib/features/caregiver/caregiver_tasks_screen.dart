@@ -28,9 +28,6 @@ class CaregiverTasksScreen extends ConsumerWidget {
         AsyncBody(
           value: tasks,
           builder: (list) {
-            final daily = list
-                .where((t) => t.category == 'daily_care')
-                .toList();
             final after = list
                 .where((t) => t.category == 'after_death')
                 .toList();
@@ -82,26 +79,11 @@ class CaregiverTasksScreen extends ConsumerWidget {
                       ],
                     ),
                   );
-            final dailySection = SectionCard(
-              title: tr.dailyCare,
-              icon: Icons.checklist,
-              child: daily.isEmpty
-                  ? Text(tr.noTasks)
-                  : Column(
-                      children: [
-                        for (final t in daily)
-                          _TaskTile(patientId: pid, task: t),
-                      ],
-                    ),
-            );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (afterDeathFocus && afterSection == null)
-                  EmptyState(tr.noAfterDeathTasks),
+                if (afterSection == null) EmptyState(tr.noAfterDeathTasks),
                 ?afterSection,
-                const SizedBox(height: 12),
-                dailySection,
               ],
             );
           },

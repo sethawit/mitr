@@ -35,9 +35,9 @@ void main() {
     (UserRole.patient, '/onboarding', 'onboarding'),
     (UserRole.patient, '/patient/home', 'home'),
     (UserRole.patient, '/patient/wishes', 'wishes'),
+    (UserRole.patient, '/patient/prepare', 'prepare'),
     (UserRole.patient, '/patient/wishes/contacts', 'contacts'),
     (UserRole.caregiver, '/caregiver/today', 'caregiver'),
-    (UserRole.clinician, '/clinic/patients/pt-001', 'clinic'),
   ];
   for (final size in const [Size(390, 844), Size(1366, 860)]) {
     testWidgets('shots ${size.width}', (tester) async {
@@ -58,7 +58,7 @@ void main() {
       await MockRepository(store, latency: Duration.zero).updateAccess(
         DemoIds.patient,
         DemoIds.caregiver,
-        {ShareScope.careWishes, ShareScope.symptoms, ShareScope.treatment},
+        {ShareScope.careWishes},
       );
       await tester.pumpWidget(
         ProviderScope(

@@ -18,9 +18,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleCaregiver => 'Caregiver';
 
   @override
-  String get roleClinician => 'Clinician';
-
-  @override
   String get roleOrganizer => 'Funeral organizer';
 
   @override
@@ -32,12 +29,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scopeFuneralWishes => 'Funeral wishes';
-
-  @override
-  String get scopeTreatment => 'Treatment';
-
-  @override
-  String get scopeSymptoms => 'Symptoms & check-ins';
 
   @override
   String get scopeDocuments => 'General documents';
@@ -74,27 +65,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get docTypeOther => 'Other';
-
-  @override
-  String get symFever => 'Fever / chills';
-
-  @override
-  String get symPain => 'Pain';
-
-  @override
-  String get symNausea => 'Nausea / vomiting';
-
-  @override
-  String get symFatigue => 'Fatigue';
-
-  @override
-  String get symDiarrhea => 'Diarrhea';
-
-  @override
-  String get symDyspnea => 'Shortness of breath';
-
-  @override
-  String get symOther => 'Other (describe)';
 
   @override
   String get promptMattersMostQ =>
@@ -152,102 +122,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get promptCannotCommunicateLabel => 'If I cannot communicate';
 
   @override
-  String get sevMild => 'Mild';
-
-  @override
-  String get sevModerate => 'Moderate';
-
-  @override
-  String get sevSevere => 'Severe';
-
-  @override
-  String get trendBetter => 'Better';
-
-  @override
-  String get trendSame => 'Same';
-
-  @override
-  String get trendWorse => 'Worse';
-
-  @override
-  String get srcPatientSelf => 'Patient self-report';
-
-  @override
-  String get srcCaregiverObserved => 'Caregiver observed';
-
-  @override
-  String get srcCaregiverRelayed => 'Caregiver relayed for patient';
-
-  @override
-  String get checkInComfortable => 'Comfortable';
-
-  @override
-  String get checkInSomeSymptoms => 'Some symptoms';
-
-  @override
-  String get checkInNeedHelp => 'Need help';
-
-  @override
-  String get txChemotherapy => 'Chemotherapy';
-
-  @override
-  String get txRadiotherapy => 'Radiotherapy';
-
-  @override
-  String get txTargeted => 'Targeted therapy';
-
-  @override
-  String get txSupportive => 'Supportive medication';
-
-  @override
-  String get txLab => 'Lab result';
-
-  @override
-  String get txAdr => 'Adverse drug reaction';
-
-  @override
-  String get txDelay => 'Delay / hold';
-
-  @override
-  String get txDoseChange => 'Dose change (history)';
-
-  @override
-  String get txVisit => 'Hospital visit';
-
-  @override
-  String get txSymptom => 'Reported symptom';
-
-  @override
-  String get txStatusPlanned => 'Planned';
-
-  @override
-  String get txStatusAdministered => 'Administered';
-
-  @override
-  String get txStatusDelayed => 'Delayed';
-
-  @override
-  String get txStatusHeld => 'Held';
-
-  @override
-  String get txStatusCompleted => 'Completed';
-
-  @override
-  String get txStatusNoted => 'Noted';
-
-  @override
-  String get alertStatusNew => 'New';
-
-  @override
-  String get alertStatusAcknowledged => 'Acknowledged';
-
-  @override
-  String get alertStatusReviewed => 'Reviewed';
-
-  @override
-  String get alertStatusClosed => 'Closed';
-
-  @override
   String get frRequested => 'Requested';
 
   @override
@@ -293,21 +167,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessRevoked => 'Revoked';
 
   @override
-  String get monitoringDisclaimer =>
-      'This app is not monitored 24/7. In an emergency call 1669 or go to the nearest emergency department.';
-
-  @override
-  String get redFlagDyspnea =>
-      'Severe breathing difficulty: call 1669 or go to the emergency department now.';
-
-  @override
-  String get redFlagFever =>
-      'Fever ≥ 38°C during chemotherapy: contact your oncology team immediately.';
-
-  @override
-  String get redFlagNeedHelp => 'Patient checked in as \"Need help\".';
-
-  @override
   String get apiTimeout => 'Server did not respond (timeout)';
 
   @override
@@ -319,46 +178,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tplWishHeading => 'What I want the people who matter to know';
 
   @override
-  String tplVisitHeading(String days) {
-    return 'Pre-visit summary draft (TEMPLATE — not AI, must be reviewed), last $days days';
-  }
-
-  @override
-  String get tplVisitNoReports => 'No symptom reports in this period';
-
-  @override
-  String tplVisitReports(String count) {
-    return 'Reported symptoms ($count):';
-  }
-
-  @override
-  String get tplVisitNoTreatment => 'No treatment data in this period';
-
-  @override
-  String get tplVisitTreatment => 'Treatment:';
-
-  @override
-  String tplPlannedGiven(String planned, String given) {
-    return 'planned $planned / given $given';
-  }
-
-  @override
-  String get tplVisitNoCheckIns => 'No daily check-ins';
-
-  @override
-  String get tplVisitNoExam =>
-      'No physical exam findings — the system never generates them';
-
-  @override
-  String get tplNoReportsSelected => 'No symptom reports selected';
-
-  @override
   String get guideFallback =>
       'Nothing in the guide matches this question yet. Please ask your care team.';
-
-  @override
-  String get noteSignedLocked =>
-      'A signed note cannot be edited; add an addendum instead.';
 
   @override
   String taskNoteInterested(String organizer) {
@@ -419,13 +240,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Demo only. Not authentication, and not a server permission.';
 
   @override
-  String get personaPatient => 'Colorectal cancer patient, 62 — fictional';
+  String get personaPatient => 'Main user, 62 — fictional';
 
   @override
   String get personaCaregiver => 'Son / main caregiver — fictional';
-
-  @override
-  String get personaClinician => 'Oncology unit nurse — fictional';
 
   @override
   String get personaOrganizer =>
@@ -484,11 +302,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get understood => 'Got it';
 
   @override
-  String daysN(String n) {
-    return '$n days';
-  }
-
-  @override
   String get loading => 'Loading';
 
   @override
@@ -498,34 +311,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navWishes => 'Wishes';
 
   @override
-  String get navSymptoms => 'Symptoms';
-
-  @override
-  String get navTreatment => 'Treatment';
-
-  @override
   String get navMore => 'More';
 
   @override
   String get navToday => 'Today';
 
   @override
-  String get navReport => 'Report';
-
-  @override
   String get navTasks => 'Tasks';
 
   @override
   String get navGuide => 'Guide';
-
-  @override
-  String get navPatients => 'Patients';
-
-  @override
-  String get navAlerts => 'Alerts';
-
-  @override
-  String get navNotes => 'Nursing notes';
 
   @override
   String get languageLabel => 'Language';
@@ -831,10 +626,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No app account yet — you can share, but they cannot view yet';
 
   @override
-  String get careTeamNote =>
-      'Symptoms and treatment are part of the medical record; the care team already sees them.';
-
-  @override
   String scopeShared(String scope) {
     return 'Shared \"$scope\"';
   }
@@ -902,60 +693,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String byRole(String role) {
-    return 'by $role';
-  }
-
-  @override
   String doneNofM(String done, String total) {
     return '$done of $total done';
-  }
-
-  @override
-  String plannedOn(String date, String relative) {
-    return 'Planned $date ($relative)';
   }
 
   @override
   String get deathBannerTitle => 'Death verification received (SIMULATED)';
 
   @override
-  String get latestCheckIns => 'Latest check-ins';
-
-  @override
-  String get noCheckIns => 'No check-ins yet';
-
-  @override
-  String get symptomWarnings => 'Symptom warnings (DEMO)';
-
-  @override
-  String get noWarnings7d =>
-      'No symptoms met a warning rule in the last 7 days';
-
-  @override
-  String get homeCareToday => 'Home care today';
-
-  @override
   String get openList => 'Open list';
-
-  @override
-  String get upcomingTreatment => 'Upcoming treatment';
-
-  @override
-  String get noPlannedVisits => 'No planned appointments';
-
-  @override
-  String get symptomTimeline7d => '7-day symptom timeline';
-
-  @override
-  String get caregiverReportTitle => 'Caregiver report';
-
-  @override
-  String get caregiverReportBanner =>
-      'Your reports are stored separately from the patient\'s and show you as the reporter.';
-
-  @override
-  String get caregiverReportSection => 'Symptom report / observations';
 
   @override
   String get familyChecklistTitle => 'Family checklist';
@@ -989,12 +735,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentsShort => 'Documents';
-
-  @override
-  String get dailyCare => 'Daily care';
-
-  @override
-  String get noTasks => 'No tasks';
 
   @override
   String get addNote => 'Add note';
@@ -1115,238 +855,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestOrganizerQuote => 'Request a quote from an organizer';
 
   @override
-  String alertsCount(String count) {
-    return '$count alerts';
-  }
-
-  @override
-  String itemsCount(String count) {
-    return '$count items';
-  }
-
-  @override
-  String get rosterTitle => 'Patient roster (DEMO)';
-
-  @override
-  String get noPatients => 'No patients';
-
-  @override
-  String get lastCheckIn => 'Last check-in';
-
-  @override
-  String get symptomReports7d => 'Symptom reports (7 days)';
-
-  @override
-  String get lastTreatment => 'Last treatment';
-
-  @override
-  String get nextVisit => 'Next visit';
-
-  @override
-  String ageYears(String age) {
-    return 'age $age';
-  }
-
-  @override
-  String get clinicWishesNote =>
-      'Only care wishes the patient shared with the care team are shown. Funeral wishes, insurance and estate documents stay hidden.';
-
-  @override
-  String get pendingReview => 'pending review';
-
-  @override
-  String nextFollowUp(String title, String date) {
-    return 'Next follow-up: $title $date';
-  }
-
-  @override
-  String get localTemplateDraft => 'Local template draft — not AI';
-
-  @override
-  String missingData(String items) {
-    return 'Missing: $items';
-  }
-
-  @override
-  String sources(String ids) {
-    return 'Sources: $ids';
-  }
-
-  @override
-  String symptomTimelineWithTx(String days) {
-    return '$days-day symptoms + treatment';
-  }
-
-  @override
-  String get hideFullTimeline => 'Hide full treatment timeline';
-
-  @override
-  String get showFullTimeline =>
-      'Show full treatment timeline (planned vs given)';
-
-  @override
-  String get patientDetail => 'Patient detail';
-
-  @override
-  String get exportSummary => 'Export summary';
-
-  @override
-  String get diagnosis => 'Diagnosis';
-
-  @override
-  String get regimen => 'Regimen';
-
-  @override
-  String get patientAlerts => 'Alerts for this patient';
-
-  @override
-  String get alertInbox => 'Alert inbox';
-
-  @override
-  String get noOpenAlerts => 'No open alerts';
-
-  @override
-  String get medLabMonitoring => 'Medication & lab monitoring';
-
-  @override
-  String get medLabMonitoringSubtitle =>
-      'Previously flagged items — read-only, no prescribing';
-
-  @override
-  String get visitSummary => 'Pre-visit summary';
-
-  @override
-  String get draftNursingNote => 'Draft nursing note';
-
-  @override
-  String get alertsDisclaimer =>
-      'Alerts come from simple demo rules, not a validated clinical triage system.';
-
-  @override
-  String get filterOpen => 'Open';
-
-  @override
   String get filterAll => 'All';
-
-  @override
-  String statusChangedTo(String status) {
-    return 'Status changed to \"$status\"';
-  }
-
-  @override
-  String createdAtRule(String date, String rule) {
-    return 'Created $date • rule $rule';
-  }
-
-  @override
-  String reportId(String id) {
-    return 'report $id';
-  }
-
-  @override
-  String ownerId(String id) {
-    return 'owner $id';
-  }
-
-  @override
-  String followUpValue(String note) {
-    return 'Follow-up: $note';
-  }
-
-  @override
-  String get noAlerts => 'No alerts';
-
-  @override
-  String get followUp => 'Follow-up note';
-
-  @override
-  String get followUpHint =>
-      'e.g. called the patient; blood test booked for tomorrow';
-
-  @override
-  String get followUpSaved => 'Follow-up saved';
-
-  @override
-  String get acknowledge => 'Acknowledge';
-
-  @override
-  String get close => 'Close';
-
-  @override
-  String get assignedToYou => 'Assigned to you';
-
-  @override
-  String get takeOwnership => 'Take ownership';
-
-  @override
-  String get viewPatient => 'View patient';
-
-  @override
-  String draftFromNReports(String count) {
-    return 'Draft from $count reports';
-  }
-
-  @override
-  String get signConfirmTitle => 'Apply simulated signature?';
-
-  @override
-  String get signConfirmBody =>
-      'This signature is a simulation only — not EHR attestation, and nothing is sent to the HIS.\nAfter signing the note is locked; add an addendum instead.';
-
-  @override
-  String get signSimulated => 'Sign (simulated)';
-
-  @override
-  String noteTitle(String id) {
-    return 'Note $id';
-  }
-
-  @override
-  String signedAt(String date) {
-    return 'Signed (simulated) $date';
-  }
-
-  @override
-  String get noteDraftNotice =>
-      'This draft only pulls text the patient/caregiver reported. The system never invents exam findings or medication given. Review and complete it yourself.';
-
-  @override
-  String get selectReportsForNote =>
-      'Select symptom reports to draft from (30 days)';
-
-  @override
-  String get noSymptomReports => 'No symptom reports';
-
-  @override
-  String get noteDraftCreated => 'Draft note created';
-
-  @override
-  String get noNotesForPatient => 'No nursing notes for this patient yet';
-
-  @override
-  String get signedDone => 'Simulated signature applied';
-
-  @override
-  String get objectiveHint =>
-      'Entered by the nurse — the system never generates findings';
-
-  @override
-  String get draftSaved2 => 'Draft saved';
-
-  @override
-  String get saveDraftShort => 'Save draft';
-
-  @override
-  String get signSimulatedButton => 'Sign (simulated)';
-
-  @override
-  String get addAddendum => 'Add addendum';
-
-  @override
-  String get addendumAdded => 'Addendum added';
-
-  @override
-  String get saveAddendum => 'Save addendum';
 
   @override
   String get insProviderFictional => 'Insurer (fictional)';
@@ -1623,274 +1132,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demoReset => 'Demo data reset';
 
   @override
-  String get needHelpBody =>
-      'A demo alert (DEMO) is now visible to the nursing team in the app, but nobody has reviewed it until a nurse acknowledges it.';
-
-  @override
-  String get saving => 'Saving…';
-
-  @override
-  String get saveCheckIn => 'Save check-in';
-
-  @override
-  String get checkInSaved => 'Check-in saved';
-
-  @override
-  String get checkInToday => 'Today\'s check-in';
-
-  @override
-  String get extraNoteOptional => 'Additional note (optional)';
-
-  @override
-  String get chooseSymptom => 'Please choose a symptom';
-
-  @override
-  String get redFlagAlertCreated =>
-      'A demo alert was created in the app. No nurse has reviewed it until they acknowledge it, and no emergency call was made.';
-
-  @override
-  String reporterValue(String name) {
-    return 'Reporter: $name';
-  }
-
-  @override
-  String occurredAt(String date) {
-    return 'Started: $date';
-  }
-
-  @override
-  String get submitSymptom => 'Submit symptom report';
-
-  @override
-  String get symptomSaved => 'Symptom report saved';
-
-  @override
-  String get urgentAdvice => 'Urgent advice (DEMO)';
-
-  @override
-  String get iObserved => 'I observed it';
-
-  @override
-  String get patientToldMe => 'The patient told me';
-
-  @override
-  String get measuredTemp => 'Measured temperature (°C)';
-
-  @override
-  String get tempRange => 'Enter a number from 30 to 45';
-
-  @override
-  String get describeSymptom => 'Describe it in your own words';
-
-  @override
-  String get otherSymptomHint =>
-      'e.g. mouth sores, trouble swallowing, rash, tingling, bleeding, urinary, mood, memory';
-
-  @override
-  String get symptomHint => 'What happened, and how bad is it?';
-
-  @override
-  String get describeShort => 'Please describe it briefly';
-
-  @override
-  String get severity => 'Severity';
-
-  @override
-  String get trend => 'Trend';
-
-  @override
-  String get moreDetailsOptional => 'More details (optional)';
-
-  @override
-  String get frequency => 'Frequency';
-
-  @override
-  String get frequencyHint => 'e.g. 3 times a day';
-
-  @override
-  String get dailyImpact => 'Effect on daily activities';
-
-  @override
-  String get actionsTaken => 'What have you done so far';
-
-  @override
-  String get actionsHint => 'e.g. took a painkiller';
-
-  @override
-  String get outcome => 'Result';
-
-  @override
-  String get wantCallback => 'I want the care team to contact me';
-
-  @override
-  String givenOn(String date) {
-    return 'given $date';
-  }
-
-  @override
-  String plannedDate(String date) {
-    return 'planned $date';
-  }
-
-  @override
-  String severityValue(String value) {
-    return 'Severity: $value';
-  }
-
-  @override
-  String trendValue(String value) {
-    return 'Trend: $value';
-  }
-
-  @override
-  String temperatureValue(String temp) {
-    return 'Temperature $temp°C';
-  }
-
-  @override
-  String get nothingInRange => 'Nothing in this period';
-
-  @override
-  String symptomTimelineCount(String count) {
-    return 'Symptom timeline ($count)';
-  }
-
-  @override
-  String get mySymptoms => 'My symptoms';
-
-  @override
-  String get reportSymptom => 'Report a symptom';
-
-  @override
-  String get chemoDatesShown => 'Treatment dates are shown for comparison';
-
-  @override
-  String get reportSymptomText => 'Report a symptom (text)';
-
-  @override
-  String get labs => 'Labs';
-
-  @override
-  String referenceRange(String range) {
-    return 'Reference range $range';
-  }
-
-  @override
-  String get low => 'Low';
-
-  @override
-  String get high => 'High';
-
-  @override
-  String symptomValue(String symptom) {
-    return 'Symptom: $symptom';
-  }
-
-  @override
-  String get diffFromPlan => 'Difference from plan';
-
-  @override
-  String get stage => 'Stage';
-
-  @override
-  String get unknown => 'Unknown';
-
-  @override
-  String get treatmentType => 'Treatment type';
-
-  @override
-  String get exportHeading =>
-      'Treatment and symptom summary — fictional data (DEMO), not for medical use';
-
-  @override
-  String generatedAt(String date) {
-    return 'Generated $date';
-  }
-
-  @override
-  String exportPatient(String name, String hn) {
-    return 'Patient: $name ($hn)';
-  }
-
-  @override
-  String exportDiagnosis(String value) {
-    return 'Diagnosis: $value';
-  }
-
-  @override
-  String exportRegimen(String value) {
-    return 'Regimen: $value';
-  }
-
-  @override
-  String get exportTimeline => 'Treatment timeline:';
-
-  @override
-  String get exportSymptoms90 => 'Symptoms, last 90 days:';
-
-  @override
-  String get nothingForFilter => 'Nothing matches this filter';
-
-  @override
-  String get cycle => 'Cycle';
-
-  @override
-  String get plannedDateLabel => 'Planned date';
-
-  @override
-  String get givenDateLabel => 'Date given';
-
-  @override
-  String get dose => 'Dose';
-
-  @override
-  String get details => 'Details';
-
-  @override
-  String get nearbyLabs => 'Nearby labs (±7 days)';
-
-  @override
-  String get nearbySymptoms => 'Nearby reported symptoms (±7 days)';
-
-  @override
-  String get readOnlyNoDose =>
-      'Read-only. The app never calculates doses or approves treatment.';
-
-  @override
-  String get treatmentOverview => 'Treatment overview';
-
-  @override
-  String get regimenCycle => 'Regimen / current cycle';
-
-  @override
-  String get lastGiven => 'Last given';
-
-  @override
-  String get nextPlanned => 'Next (planned)';
-
-  @override
-  String get ancTrend => 'ANC trend (Mock FHIR)';
-
-  @override
-  String get exportTitle => 'Export summary (text)';
-
-  @override
-  String get copiedSummary => 'Summary copied — paste it to share';
-
-  @override
-  String get copyToShare => 'Copy to share';
-
-  @override
-  String get myTreatment => 'My treatment';
-
-  @override
-  String get exportShare => 'Export / share';
-
-  @override
-  String get treatmentBanner =>
-      'Treatment data is read-only. \"Mock FHIR\" marks simulated hospital-system data.';
-
-  @override
   String get onb1Eyebrow => 'What the app does';
 
   @override
@@ -1908,20 +1149,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb1Point2 => 'Funeral wishes';
 
   @override
-  String get onb1Point3 => 'Symptom reports and the treatment timeline';
+  String get onb1Point3 => 'What to prepare for your family';
 
   @override
-  String get onb2Eyebrow => 'Guidance, not an emergency room';
+  String get onb2Eyebrow => 'Prepare ahead';
 
   @override
-  String get onb2Title => 'The app offers information,\nnot a diagnosis';
+  String get onb2Title =>
+      'Questions that follow your answers,\nending in a plan';
 
   @override
-  String get onb2Point1 => 'Emergency: call 1669';
+  String get onb2Point1 => 'Documents, insurance, will and funeral';
 
   @override
   String get onb2Point2 =>
-      'Fever ≥ 38°C during chemo: contact your care team immediately';
+      'People who depend on you, and a message for loved ones';
 
   @override
   String get onb3Eyebrow => 'Privacy';
@@ -1937,7 +1179,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb3Point1 => 'This prototype uses fictional (DEMO) data only';
 
   @override
-  String get onb3Point2 => 'Please do not enter real health data or documents';
+  String get onb3Point2 => 'Please do not enter real data or documents';
 
   @override
   String get getStarted => 'Get started';
@@ -1973,15 +1215,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get latestStatus => 'Latest status';
-
-  @override
-  String get nextAppointments => 'Next appointments and treatment';
-
-  @override
-  String get seeAll => 'See all';
-
-  @override
   String get careGuideTitle => 'Self-care guide';
 
   @override
@@ -2007,13 +1240,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get careGuideSubtitle => 'Articles, search and questions';
-
-  @override
-  String get questionsForTeam => 'Questions for my care team';
-
-  @override
-  String get questionsHowTo =>
-      'Type a question in your check-in note (ending with ?) and it will appear here to take to your appointment.';
 
   @override
   String get profileDemo => 'Profile (DEMO)';
@@ -2068,77 +1294,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guideSource =>
       'Sample content for demonstration (DEMO) — not yet reviewed by the care team; not a substitute for individual advice';
-
-  @override
-  String get guideAfterChemoTitle =>
-      'Looking after yourself after chemotherapy';
-
-  @override
-  String get guideAfterChemoCategory => 'After treatment';
-
-  @override
-  String get guideAfterChemoBody =>
-      'Rest well, wash your hands often and stay away from people with colds. Note your symptoms every day and bring the notes to your next appointment.';
-
-  @override
-  String get guideAfterChemoKeywords =>
-      'chemo, chemotherapy, after treatment, self-care';
-
-  @override
-  String get guideHydrationTitle => 'Drinking enough fluids';
-
-  @override
-  String get guideHydrationCategory => 'Daily living';
-
-  @override
-  String get guideHydrationBody =>
-      'Sip water often through the day and watch the colour of your urine. If diarrhea or vomiting stops you drinking, contact your care team.';
-
-  @override
-  String get guideHydrationKeywords =>
-      'water, drink, fluids, dehydration, diarrhea, urine';
-
-  @override
-  String get guideMouthTitle => 'Mouth care';
-
-  @override
-  String get guideMouthCategory => 'Body care';
-
-  @override
-  String get guideMouthBody =>
-      'Use a soft toothbrush and rinse with mild salt water after meals. Avoid very spicy or very hot food. If pain stops you eating, tell your care team.';
-
-  @override
-  String get guideMouthKeywords => 'mouth, mouth sores, ulcer, swallow, teeth';
-
-  @override
-  String get guideFatigueTitle => 'Coping with fatigue';
-
-  @override
-  String get guideFatigueCategory => 'Symptoms';
-
-  @override
-  String get guideFatigueBody =>
-      'Split activities into short blocks, rest during the day, move gently as you can, and let family help with heavy housework.';
-
-  @override
-  String get guideFatigueKeywords =>
-      'tired, fatigue, exhausted, no energy, sleep';
-
-  @override
-  String get guideFeverTitle =>
-      'Fever and symptoms that need your care team now';
-
-  @override
-  String get guideFeverCategory => 'Urgent symptoms';
-
-  @override
-  String get guideFeverBody =>
-      'A fever of 38°C or higher during chemotherapy means contact your care team immediately. For severe breathing difficulty, chest pain or collapse, call 1669.';
-
-  @override
-  String get guideFeverKeywords =>
-      'fever, chills, temperature, emergency, breathing, bleeding';
 
   @override
   String get guideCaregiverTitle => 'Caring for the carer';
@@ -2198,5 +1353,376 @@ class AppLocalizationsEn extends AppLocalizations {
       'insurance, claim, funeral, beneficiary, cremation';
 
   @override
-  String get nextVisitShort => 'Next visit';
+  String get navPrepare => 'Prepare';
+
+  @override
+  String get prepTitle => 'Prepare for the people you love';
+
+  @override
+  String get prepIntro =>
+      'Answer one question at a time and the app will sum up what to prepare in case one day you are no longer here. Every answer is saved, so you can come back any time.';
+
+  @override
+  String prepAnswered(String count) {
+    return '$count answered';
+  }
+
+  @override
+  String get prepBack => 'Back';
+
+  @override
+  String get prepNext => 'Next';
+
+  @override
+  String get prepSkip => 'Skip';
+
+  @override
+  String get prepTypeHint => 'Type your answer';
+
+  @override
+  String get prepPlanTitle => 'What to prepare';
+
+  @override
+  String get prepPlanIntro =>
+      'Based on your answers. This is guidance only, not legal or financial advice.';
+
+  @override
+  String get prepOpen => 'Open';
+
+  @override
+  String get prepChangeLast => 'Change last answer';
+
+  @override
+  String get prepStartOver => 'Start over';
+
+  @override
+  String get prepStartOverTitle => 'Start all over?';
+
+  @override
+  String get prepStartOverBody =>
+      'Your current answers will be cleared and you will start from the first question.';
+
+  @override
+  String get prepSourceNote =>
+      'The backend sends the questions and picks each one from your earlier answers (currently a local demo set).';
+
+  @override
+  String get prepHomeTitle => 'Prepare ahead';
+
+  @override
+  String get prepHomeStart =>
+      'Answer a few short questions to see what to prepare for your family.';
+
+  @override
+  String prepHomeInProgress(String count) {
+    return '$count answered so far. Pick up where you left off.';
+  }
+
+  @override
+  String prepHomeDone(String count) {
+    return '$count things to prepare';
+  }
+
+  @override
+  String get prepStartButton => 'Start';
+
+  @override
+  String get prepContinueButton => 'Continue';
+
+  @override
+  String get prepViewPlanButton => 'See what to prepare';
+
+  @override
+  String get prepQTrustedPerson =>
+      'If one day you are no longer here, who would you want to take care of things?';
+
+  @override
+  String get prepHelpTrustedPerson =>
+      'Pick the closest match. You can change your mind later.';
+
+  @override
+  String get prepQAssets =>
+      'Do you have assets you want to pass on, such as a house, land or savings?';
+
+  @override
+  String get prepQWill => 'Do you have a will yet?';
+
+  @override
+  String get prepQInsurance => 'Do you have any of these benefits or policies?';
+
+  @override
+  String get prepHelpMulti => 'Choose all that apply.';
+
+  @override
+  String get prepQCareWishes =>
+      'Have you recorded your wishes about care at the end of life?';
+
+  @override
+  String get prepHelpCareWishes =>
+      'For example a Living Will, or telling your family which treatments you do or do not want.';
+
+  @override
+  String get prepQDependents => 'Is anyone depending on you?';
+
+  @override
+  String get prepQDigital =>
+      'Do you have online accounts your family may need to handle, such as banking apps, social media or photos?';
+
+  @override
+  String get prepHelpDigital => 'Never type passwords into this app.';
+
+  @override
+  String get prepQReligion => 'Which beliefs should your ceremony follow?';
+
+  @override
+  String get prepQDonation => 'Are you interested in organ or body donation?';
+
+  @override
+  String get prepQMessage =>
+      'Is there a message you would like to leave for the people you love?';
+
+  @override
+  String get prepHelpMessage => 'Optional. You can skip this.';
+
+  @override
+  String get prepOptSpouse => 'Spouse or partner';
+
+  @override
+  String get prepOptChild => 'A child';
+
+  @override
+  String get prepOptSibling => 'A sibling';
+
+  @override
+  String get prepOptFriend => 'A trusted friend';
+
+  @override
+  String get prepOptUnsure => 'Not sure yet';
+
+  @override
+  String get prepOptYes => 'Yes';
+
+  @override
+  String get prepOptNo => 'No';
+
+  @override
+  String get prepOptHasWill => 'I have one';
+
+  @override
+  String get prepOptInProgress => 'In progress';
+
+  @override
+  String get prepOptNoWill => 'Not yet';
+
+  @override
+  String get prepOptLifeInsurance => 'Life insurance';
+
+  @override
+  String get prepOptSocialSecurity => 'Social Security';
+
+  @override
+  String get prepOptGovPension => 'Government pension';
+
+  @override
+  String get prepOptNone => 'None';
+
+  @override
+  String get prepOptRecorded => 'Already recorded';
+
+  @override
+  String get prepOptWantTo => 'Not yet, but I want to';
+
+  @override
+  String get prepOptNotNow => 'Not ready to think about it';
+
+  @override
+  String get prepOptChildren => 'Young children';
+
+  @override
+  String get prepOptElders => 'Parents or elderly relatives';
+
+  @override
+  String get prepOptPets => 'Pets';
+
+  @override
+  String get prepOptBuddhist => 'Buddhist';
+
+  @override
+  String get prepOptChristian => 'Christian';
+
+  @override
+  String get prepOptMuslim => 'Muslim';
+
+  @override
+  String get prepOptOther => 'Other';
+
+  @override
+  String get prepOptOrgan => 'Organ donation';
+
+  @override
+  String get prepOptBody => 'Body donation';
+
+  @override
+  String get prepItemIdDocs =>
+      'Keep copies of your ID card and house registration together';
+
+  @override
+  String get prepItemIdDocsDetail =>
+      'Your family needs these to register the death, close accounts and make claims. Note in the app where they are kept.';
+
+  @override
+  String get prepItemChoosePerson => 'Choose a trusted person to act for you';
+
+  @override
+  String get prepItemChoosePersonDetail =>
+      'Add them as a contact and talk with them about what you would like them to handle.';
+
+  @override
+  String get prepItemTellPerson =>
+      'Tell the person you chose where your important papers are';
+
+  @override
+  String get prepItemTellPersonDetail =>
+      'Share what they need in the app. They only see the categories you choose.';
+
+  @override
+  String get prepItemListAssets => 'List your assets and bank accounts';
+
+  @override
+  String get prepItemListAssetsDetail =>
+      'Note the bank, account type and where title deeds are kept. No full account numbers or passwords.';
+
+  @override
+  String get prepItemWillLocation => 'Record where your will is kept';
+
+  @override
+  String get prepItemWillLocationDetail =>
+      'And who the executor or legal contact is.';
+
+  @override
+  String get prepItemMakeWill => 'Finish making your will';
+
+  @override
+  String get prepItemMakeWillDetail =>
+      'There are several ways, such as at the district office or with a lawyer. This app does not draft wills.';
+
+  @override
+  String get prepItemPolicies => 'Gather your policies and beneficiary details';
+
+  @override
+  String get prepItemPoliciesDetail =>
+      'Record the insurer, policy name and contact so your family can claim.';
+
+  @override
+  String get prepItemSocialSecurity =>
+      'Tell your family about your Social Security benefits';
+
+  @override
+  String get prepItemSocialSecurityDetail =>
+      'Your family may be able to claim funeral and death benefits at the Social Security Office.';
+
+  @override
+  String get prepItemPension => 'Prepare your pension details';
+
+  @override
+  String get prepItemPensionDetail =>
+      'Note your former agency and a contact. Your family must notify them to claim related benefits.';
+
+  @override
+  String get prepItemLivingWill => 'Record your end-of-life care wishes';
+
+  @override
+  String get prepItemLivingWillDetail =>
+      'Start with \"What matters to me\", then do a Living Will when you are ready.';
+
+  @override
+  String get prepItemShareLivingWill =>
+      'Tell your family where your Living Will is';
+
+  @override
+  String get prepItemShareLivingWillDetail =>
+      'Add the document details in the app and share them with your caregiver.';
+
+  @override
+  String get prepItemGuardian => 'Plan a guardian for your children';
+
+  @override
+  String get prepItemGuardianDetail =>
+      'Talk with the person you would choose, and ask a lawyer about naming a guardian.';
+
+  @override
+  String get prepItemElders =>
+      'Plan who will look after your parents or elderly relatives';
+
+  @override
+  String get prepItemEldersDetail =>
+      'Write down regular costs and who helps care for them now.';
+
+  @override
+  String get prepItemPets => 'Find a new home for your pets';
+
+  @override
+  String get prepItemPetsDetail =>
+      'Name who will take them and note their vet.';
+
+  @override
+  String get prepItemDigital => 'List your online accounts';
+
+  @override
+  String get prepItemDigitalDetail =>
+      'Note each service and what should happen to it, such as closing it or keeping the photos. Keep passwords outside this app.';
+
+  @override
+  String get prepItemFuneral => 'Record your funeral wishes';
+
+  @override
+  String get prepItemFuneralDetail =>
+      'Note the ceremony, place, budget and contact person.';
+
+  @override
+  String get prepItemFuneralBuddhistDetail =>
+      'Note the temple, how many nights of chanting, and the budget.';
+
+  @override
+  String get prepItemFuneralMuslimDetail =>
+      'Islamic tradition usually holds the burial soon after death. Record the mosque and a contact person in advance.';
+
+  @override
+  String get prepItemOrgan => 'Register as an organ donor';
+
+  @override
+  String get prepItemOrganDetail =>
+      'Contact the Thai Red Cross Organ Donation Centre and tell your family.';
+
+  @override
+  String get prepItemBody => 'Arrange body donation';
+
+  @override
+  String get prepItemBodyDetail =>
+      'Contact a medical school that accepts body donation and tell your family.';
+
+  @override
+  String get prepItemDonationTalk => 'Talk with your family about donation';
+
+  @override
+  String get prepItemDonationTalkDetail =>
+      'Decide when you are ready. Telling your family helps them follow your wishes.';
+
+  @override
+  String get prepItemMessage => 'Write a message for the people you love';
+
+  @override
+  String get prepItemMessageDetail =>
+      'Add it to \"What matters to me\" when you are ready.';
+
+  @override
+  String get prepItemMessageSaved => 'Your message is saved';
+
+  @override
+  String get prepItemMessageSavedDetail =>
+      'Review it in \"What matters to me\" and share it with your caregiver when ready.';
+
+  @override
+  String get onb2Body =>
+      'Answer one at a time; each question depends on the ones before. Stop and come back any time.';
 }

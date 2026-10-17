@@ -1,5 +1,6 @@
 import '../models/care.dart';
 import '../models/people.dart';
+import '../models/preparation.dart';
 import '../models/wishes.dart';
 
 /// Whole fictional demo dataset. Serialized as one JSON blob into
@@ -13,12 +14,7 @@ class MockState {
     required this.funerals,
     required this.documents,
     required this.insurance,
-    required this.symptoms,
-    required this.checkIns,
-    required this.treatment,
-    required this.labs,
-    required this.alerts,
-    required this.notes,
+    required this.preparation,
     required this.tasks,
     required this.organizers,
     required this.requests,
@@ -34,12 +30,9 @@ class MockState {
   final Map<String, FuneralPreference> funerals;
   final List<DocumentRecord> documents;
   final List<InsuranceRecord> insurance;
-  final List<SymptomReport> symptoms;
-  final List<CheckIn> checkIns;
-  final List<TreatmentEvent> treatment;
-  final List<LabResult> labs;
-  final List<Alert> alerts;
-  final List<NursingNote> notes;
+
+  /// Saved preparation answers per patient, in question order.
+  final Map<String, List<PrepAnswer>> preparation;
   final List<FamilyTask> tasks;
   final List<FuneralOrganizer> organizers;
   final List<FuneralRequest> requests;
@@ -62,12 +55,9 @@ class MockState {
     'funerals': funerals.map((k, v) => MapEntry(k, v.toJson())),
     'documents': documents.map((e) => e.toJson()).toList(),
     'insurance': insurance.map((e) => e.toJson()).toList(),
-    'symptoms': symptoms.map((e) => e.toJson()).toList(),
-    'checkIns': checkIns.map((e) => e.toJson()).toList(),
-    'treatment': treatment.map((e) => e.toJson()).toList(),
-    'labs': labs.map((e) => e.toJson()).toList(),
-    'alerts': alerts.map((e) => e.toJson()).toList(),
-    'notes': notes.map((e) => e.toJson()).toList(),
+    'preparation': preparation.map(
+      (k, v) => MapEntry(k, v.map((a) => a.toJson()).toList()),
+    ),
     'tasks': tasks.map((e) => e.toJson()).toList(),
     'organizers': organizers.map((e) => e.toJson()).toList(),
     'requests': requests.map((e) => e.toJson()).toList(),
@@ -99,12 +89,7 @@ class MockState {
       funerals: map('funerals', FuneralPreference.fromJson),
       documents: list('documents', DocumentRecord.fromJson),
       insurance: list('insurance', InsuranceRecord.fromJson),
-      symptoms: list('symptoms', SymptomReport.fromJson),
-      checkIns: list('checkIns', CheckIn.fromJson),
-      treatment: list('treatment', TreatmentEvent.fromJson),
-      labs: list('labs', LabResult.fromJson),
-      alerts: list('alerts', Alert.fromJson),
-      notes: list('notes', NursingNote.fromJson),
+      preparation: mapList('preparation', PrepAnswer.fromJson),
       tasks: list('tasks', FamilyTask.fromJson),
       organizers: list('organizers', FuneralOrganizer.fromJson),
       requests: list('requests', FuneralRequest.fromJson),

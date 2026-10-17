@@ -56,7 +56,6 @@ final currentUserProvider = Provider<DemoUser>((ref) {
 String homeRouteFor(UserRole role) => switch (role) {
   UserRole.patient => '/patient/home',
   UserRole.caregiver => '/caregiver/today',
-  UserRole.clinician => '/clinic/patients',
   UserRole.organizer => '/organizer/requests',
   UserRole.admin => '/demo-admin',
 };

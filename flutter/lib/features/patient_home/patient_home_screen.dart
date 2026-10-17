@@ -8,7 +8,6 @@ import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/motion.dart';
 import '../../theme/app_theme.dart';
-import '../symptoms/check_in_card.dart';
 import '../wishes/wishes_progress.dart';
 import '../../l10n/l10n.dart';
 
@@ -20,8 +19,6 @@ class PatientHomeScreen extends ConsumerWidget {
     final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final patient = ref.watch(patientProvider(pid));
-    final checkIns = ref.watch(checkInsProvider(pid));
-    final timeline = ref.watch(timelineProvider(pid));
     final t = Theme.of(context).textTheme;
 
     final greeting = AsyncBody(
@@ -39,97 +36,10 @@ class PatientHomeScreen extends ConsumerWidget {
       ),
     );
 
-    final status = SectionCard(
-      title: tr.latestStatus,
-      icon: Icons.self_improvement,
-      child: AsyncBody(
-        value: checkIns,
-        builder: (list) => list.isEmpty
-            ? Text(tr.noCheckIns, style: t.bodyMedium)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    checkInLabel(tr, list.first.status),
-                    style: t.titleLarge,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    fmtDateTime(list.first.recordedAt),
-                    style: monoStyle(size: 12, color: AppColors.inkMuted),
-                  ),
-                  if (list.first.note != null) ...[
-                    const SizedBox(height: 6),
-                    Text(list.first.note!, style: t.bodyMedium),
-                  ],
-                ],
-              ),
-      ),
-    );
-
-    final next = AsyncBody(
-      value: timeline,
-      builder: (events) {
-        final now = DateTime.now();
-        final upcoming =
-            events
-                .where((e) => e.status == 'planned' && e.when.isAfter(now))
-                .toList()
-              ..sort((a, b) => a.when.compareTo(b.when));
-        return SectionCard(
-          title: tr.nextAppointments,
-          icon: Icons.event_outlined,
-          trailing: TextButton(
-            onPressed: () => context.go('/patient/treatment'),
-            child: Text(tr.seeAll),
-          ),
-          child: upcoming.isEmpty
-              ? Text(tr.noPlannedVisits, style: t.bodyMedium)
-              : Column(
-                  children: [
-                    for (var i = 0; i < upcoming.take(3).length; i++) ...[
-                      if (i > 0) const Divider(height: 20),
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: 64,
-                            child: Text(
-                              relativeDays(upcoming[i].when),
-                              style: monoStyle(
-                                size: 12,
-                                color: AppColors.accent,
-                                weight: 500,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(upcoming[i].title, style: t.titleSmall),
-                          ),
-                          Text(
-                            fmtDate(upcoming[i].plannedAt),
-                            style: monoStyle(
-                              size: 12,
-                              color: AppColors.inkMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-        );
-      },
-    );
-
     final actions = Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
-        FilledButton.icon(
-          onPressed: () => context.go('/patient/symptoms/new'),
-          icon: const Icon(Icons.edit_note, size: 20),
-          label: Text(tr.reportSymptom),
-        ),
         OutlinedButton.icon(
           onPressed: () => context.go('/patient/guide/articles'),
           icon: const Icon(Icons.menu_book_outlined, size: 20),
@@ -146,10 +56,11 @@ class PatientHomeScreen extends ConsumerWidget {
         LayoutBuilder(
           builder: (context, c) {
             final hero = _WishesHero(patientId: pid);
+            final prepare = _PrepareCard(patientId: pid);
             if (c.maxWidth < 820) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [hero, const SizedBox(height: 14), status],
+                children: [hero, const SizedBox(height: 14), prepare],
               );
             }
             return Row(
@@ -157,32 +68,58 @@ class PatientHomeScreen extends ConsumerWidget {
               children: [
                 Expanded(flex: 3, child: hero),
                 const SizedBox(width: 14),
-                Expanded(flex: 2, child: status),
-              ],
-            );
-          },
-        ),
-        LayoutBuilder(
-          builder: (context, c) {
-            final checkIn = CheckInCard(patientId: pid);
-            if (c.maxWidth < 820) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [checkIn, const SizedBox(height: 14), next],
-              );
-            }
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 2, child: checkIn),
-                const SizedBox(width: 14),
-                Expanded(flex: 3, child: next),
+                Expanded(flex: 2, child: prepare),
               ],
             );
           },
         ),
         actions,
       ],
+    );
+  }
+}
+
+/// Entry to the adaptive "prepare for when I am gone" questions.
+class _PrepareCard extends ConsumerWidget {
+  const _PrepareCard({required this.patientId});
+
+  final String patientId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
+    return SectionCard(
+      key: const Key('home-prepare'),
+      title: tr.prepHomeTitle,
+      icon: Icons.inventory_2_outlined,
+      child: AsyncBody(
+        value: ref.watch(preparationProvider(patientId)),
+        builder: (s) {
+          final (body, button) = s.isDone
+              ? (tr.prepHomeDone('${s.plan.length}'), tr.prepViewPlanButton)
+              : s.answers.isEmpty
+              ? (tr.prepHomeStart, tr.prepStartButton)
+              : (
+                  tr.prepHomeInProgress('${s.answers.length}'),
+                  tr.prepContinueButton,
+                );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(body),
+              const SizedBox(height: 12),
+              LinearProgressIndicator(value: s.progress),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                key: const Key('home-prepare-open'),
+                onPressed: () => context.go('/patient/prepare'),
+                icon: const Icon(Icons.arrow_forward, size: 20),
+                label: Text(button),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

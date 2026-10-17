@@ -7,12 +7,8 @@ import 'mock_state.dart';
 class DemoIds {
   const DemoIds._();
   static const patient = 'pt-001';
-  static const patient2 = 'pt-002';
-  static const patient3 = 'pt-003';
   static const caregiver = 'cg-001';
   static const sister = 'cg-002';
-  static const careTeam = 'care-team';
-  static const nurse = 'rn-001';
   static const organizer = 'org-001';
   static const organizer2 = 'org-002';
   static const admin = 'admin-001';
@@ -31,7 +27,7 @@ const demoUsers = [
     name: 'คุณสมศรี ใจดี (DEMO)',
     role: UserRole.patient,
     patientId: DemoIds.patient,
-    subtitle: 'ผู้ป่วยมะเร็งลำไส้ใหญ่ อายุ 62 ปี — ข้อมูลสมมติ',
+    subtitle: 'ผู้ใช้หลัก อายุ 62 ปี — ข้อมูลสมมติ',
   ),
   DemoUser(
     id: DemoIds.caregiver,
@@ -40,13 +36,6 @@ const demoUsers = [
     patientId: DemoIds.patient,
     contactId: DemoIds.caregiver,
     subtitle: 'บุตรชาย / ผู้ดูแลหลัก — ข้อมูลสมมติ',
-  ),
-  DemoUser(
-    id: DemoIds.nurse,
-    name: 'พยาบาลกานดา (DEMO)',
-    role: UserRole.clinician,
-    contactId: DemoIds.careTeam,
-    subtitle: 'พยาบาลหน่วยมะเร็งวิทยา — ข้อมูลสมมติ',
   ),
   DemoUser(
     id: DemoIds.organizer,
@@ -120,36 +109,8 @@ MockState seedState(DateTime now) {
     DemoIds.patient: PatientSummary(
       id: DemoIds.patient,
       displayName: 'คุณสมศรี ใจดี (DEMO)',
-      demoHn: 'DEMO-0001',
       age: 62,
-      diagnosis: 'มะเร็งลำไส้ใหญ่ (DEMO)',
-      stage: 'ระยะที่ 4',
-      treatmentType: 'chemotherapy',
-      regimen: 'FOLFOX (DEMO) รอบที่ 4 จาก 12',
-      nextVisitAt: d(3, 10),
       afterDeathNomineeId: DemoIds.caregiver,
-    ),
-    DemoIds.patient2: PatientSummary(
-      id: DemoIds.patient2,
-      displayName: 'คุณประเสริฐ สุขสงบ (DEMO)',
-      demoHn: 'DEMO-0002',
-      age: 70,
-      diagnosis: 'มะเร็งปอด (DEMO)',
-      stage: 'ระยะที่ 3',
-      treatmentType: 'targeted',
-      regimen: 'ยามุ่งเป้าชนิดรับประทาน (DEMO)',
-      nextVisitAt: d(7, 13),
-    ),
-    DemoIds.patient3: PatientSummary(
-      id: DemoIds.patient3,
-      displayName: 'คุณอรุณี แสงทอง (DEMO)',
-      demoHn: 'DEMO-0003',
-      age: 54,
-      diagnosis: 'มะเร็งเต้านม (DEMO)',
-      stage: 'ไม่ระบุ',
-      treatmentType: 'radiotherapy',
-      regimen: 'รังสีรักษา 15 ครั้ง (DEMO)',
-      nextVisitAt: d(1, 9),
     ),
   };
 
@@ -161,8 +122,8 @@ MockState seedState(DateTime now) {
         relation: 'บุตรชาย',
         phone: '081-947-2603 (DEMO)',
         hasAppAccount: true,
-        scopes: {ShareScope.symptoms, ShareScope.treatment},
-        status: 'shared',
+        scopes: const {},
+        status: 'not_shared',
         updatedAt: d(-30),
       ),
       AccessGrant(
@@ -174,19 +135,7 @@ MockState seedState(DateTime now) {
         status: 'not_shared',
         updatedAt: d(-30),
       ),
-      AccessGrant(
-        contactId: DemoIds.careTeam,
-        contactName: 'ทีมรักษามะเร็ง (DEMO)',
-        relation: 'ทีมแพทย์/พยาบาล',
-        hasAppAccount: true,
-        isCareTeam: true,
-        scopes: const {},
-        status: 'not_shared',
-        updatedAt: d(-30),
-      ),
     ],
-    DemoIds.patient2: const [],
-    DemoIds.patient3: const [],
   };
 
   final wishVersions = {
@@ -261,327 +210,6 @@ MockState seedState(DateTime now) {
     ),
   ];
 
-  SymptomReport sr(
-    String id,
-    int day,
-    SymptomType s,
-    String text, {
-    String sev = 'mild',
-    String trend = 'same',
-    String role = 'patient',
-    double? temp,
-  }) => SymptomReport(
-    id: id,
-    patientId: DemoIds.patient,
-    reporterId: role == 'patient' ? DemoIds.patient : DemoIds.caregiver,
-    reporterName: role == 'patient'
-        ? 'คุณสมศรี ใจดี (DEMO)'
-        : 'คุณวิทยา ใจดี (DEMO)',
-    reporterRole: role == 'patient' ? UserRole.patient : UserRole.caregiver,
-    reporterSource: role == 'patient'
-        ? 'patient_self_report'
-        : 'caregiver_observed',
-    symptom: s,
-    freeText: text,
-    occurredAt: d(day, 8),
-    submittedAt: d(day, 10),
-    severity: sev,
-    trend: trend,
-    temperatureC: temp,
-  );
-
-  final symptoms = [
-    sr(
-      'sym-001',
-      -60,
-      SymptomType.fatigue,
-      'เหนื่อยง่ายหลังให้ยา นอนกลางวันบ่อย',
-    ),
-    sr(
-      'sym-002',
-      -54,
-      SymptomType.nausea,
-      'คลื่นไส้ 2 วันหลังให้ยา กินยาแก้คลื่นไส้แล้วดีขึ้น',
-      sev: 'moderate',
-      trend: 'better',
-    ),
-    sr(
-      'sym-003',
-      -40,
-      SymptomType.nausea,
-      'คลื่นไส้ อาเจียน 1 ครั้ง',
-      sev: 'moderate',
-    ),
-    sr(
-      'sym-004',
-      -26,
-      SymptomType.other,
-      'ปลายนิ้วชา โดยเฉพาะตอนจับของเย็น',
-      trend: 'worse',
-    ),
-    sr(
-      'sym-005',
-      -12,
-      SymptomType.pain,
-      'ปวดท้องด้านขวา ระดับ 4/10 กินยาแก้ปวดแล้วพอทนได้',
-      sev: 'moderate',
-    ),
-    sr(
-      'sym-006',
-      -3,
-      SymptomType.fatigue,
-      'แม่เดินในบ้านน้อยลง กินข้าวได้ครึ่งจาน',
-      sev: 'moderate',
-      trend: 'worse',
-      role: 'caregiver',
-    ),
-  ];
-
-  final checkIns = [
-    CheckIn(
-      id: 'ci-001',
-      patientId: DemoIds.patient,
-      status: 'comfortable',
-      reportedBy: DemoIds.patient,
-      reporterRole: UserRole.patient,
-      recordedAt: d(-2, 8),
-    ),
-    CheckIn(
-      id: 'ci-002',
-      patientId: DemoIds.patient,
-      status: 'some_symptoms',
-      reportedBy: DemoIds.patient,
-      reporterRole: UserRole.patient,
-      note: 'อ่อนเพลียเล็กน้อย',
-      recordedAt: d(-1, 8),
-    ),
-    CheckIn(
-      id: 'ci-003',
-      patientId: DemoIds.patient2,
-      status: 'comfortable',
-      reportedBy: DemoIds.patient2,
-      reporterRole: UserRole.patient,
-      recordedAt: d(-1, 9),
-    ),
-  ];
-
-  TreatmentEvent te(
-    String id,
-    String type,
-    String title, {
-    int? cycle,
-    int? planned,
-    int? given,
-    String status = 'administered',
-    String source = 'mock_fhir',
-    String? dose,
-    String? details,
-    String patientId = DemoIds.patient,
-  }) => TreatmentEvent(
-    id: id,
-    patientId: patientId,
-    type: type,
-    title: title,
-    cycle: cycle,
-    plannedAt: planned == null ? null : d(planned),
-    administeredAt: given == null ? null : d(given),
-    status: status,
-    source: source,
-    dose: dose,
-    details: details,
-  );
-
-  final treatment = [
-    te(
-      'tx-rt-1',
-      'radiotherapy',
-      'รังสีรักษาบริเวณอุ้งเชิงกราน (ประวัติ)',
-      planned: -170,
-      given: -170,
-      status: 'completed',
-      details: 'ครบ 25 ครั้ง (ข้อมูลสมมติ)',
-    ),
-    te(
-      'tx-tg-1',
-      'targeted',
-      'Bevacizumab (DEMO) — หยุดใช้แล้ว',
-      planned: -120,
-      given: -120,
-      status: 'completed',
-      details: 'หยุดยาตามการพิจารณาของแพทย์ (ประวัติ, DEMO)',
-    ),
-    te(
-      'tx-c1',
-      'chemotherapy',
-      'FOLFOX รอบที่ 1',
-      cycle: 1,
-      planned: -56,
-      given: -56,
-      dose: 'ตามแผนการรักษา (ไม่แสดงการคำนวณขนาดยา)',
-    ),
-    te(
-      'tx-c2',
-      'chemotherapy',
-      'FOLFOX รอบที่ 2',
-      cycle: 2,
-      planned: -42,
-      given: -42,
-    ),
-    te(
-      'tx-delay3',
-      'delay',
-      'เลื่อนรอบที่ 3 ออกไป 3 วัน',
-      cycle: 3,
-      planned: -28,
-      status: 'delayed',
-      details: 'ANC ต่ำ — เลื่อนตามคำสั่งแพทย์ (ประวัติ, DEMO)',
-    ),
-    te(
-      'tx-c3',
-      'chemotherapy',
-      'FOLFOX รอบที่ 3',
-      cycle: 3,
-      planned: -28,
-      given: -25,
-    ),
-    te(
-      'tx-dose4',
-      'dose_change',
-      'ปรับลดขนาด oxaliplatin (ประวัติ)',
-      cycle: 4,
-      planned: -11,
-      given: -11,
-      status: 'noted',
-      source: 'clinician_confirmed',
-      details:
-          'แพทย์ปรับลดเนื่องจากอาการชาปลายนิ้ว (ประวัติ, DEMO) — แอปไม่คำนวณหรืออนุมัติขนาดยา',
-    ),
-    te(
-      'tx-c4',
-      'chemotherapy',
-      'FOLFOX รอบที่ 4',
-      cycle: 4,
-      planned: -11,
-      given: -11,
-    ),
-    te(
-      'tx-sup1',
-      'supportive_med',
-      'Ondansetron (DEMO) ยาแก้คลื่นไส้',
-      planned: -11,
-      given: -11,
-      details: 'รับประทานเมื่อมีอาการ',
-    ),
-    te(
-      'tx-adr1',
-      'adr',
-      'สงสัย: อาการชาปลายประสาท (Suspected neuropathy)',
-      cycle: 3,
-      planned: -26,
-      status: 'noted',
-      source: 'patient_reported',
-      details: 'ผู้ป่วยรายงาน — ยังไม่ใช่การยืนยัน ADR โดยแพทย์',
-    ),
-    te(
-      'tx-adr2',
-      'adr',
-      'แพทย์ประเมิน: เม็ดเลือดขาวต่ำระดับ 2 (DEMO)',
-      cycle: 3,
-      planned: -28,
-      status: 'noted',
-      source: 'clinician_confirmed',
-    ),
-    te(
-      'tx-c5',
-      'chemotherapy',
-      'FOLFOX รอบที่ 5',
-      cycle: 5,
-      planned: 3,
-      status: 'planned',
-    ),
-    te(
-      'tx-visit1',
-      'visit',
-      'นัดตรวจติดตาม OPD มะเร็ง',
-      planned: 3,
-      status: 'planned',
-    ),
-    te(
-      'tx-p2-1',
-      'targeted',
-      'ยามุ่งเป้า (DEMO) เดือนที่ 3',
-      planned: -20,
-      given: -20,
-      patientId: DemoIds.patient2,
-    ),
-    te(
-      'tx-p3-1',
-      'radiotherapy',
-      'รังสีรักษาครั้งที่ 10/15',
-      planned: -1,
-      given: -1,
-      patientId: DemoIds.patient3,
-    ),
-  ];
-
-  LabResult lab(
-    String id,
-    int day,
-    String name,
-    double v,
-    String unit,
-    String range, [
-    String? flag,
-  ]) => LabResult(
-    id: id,
-    patientId: DemoIds.patient,
-    name: name,
-    value: v,
-    unit: unit,
-    measuredAt: d(day, 7),
-    referenceRange: range,
-    flag: flag,
-  );
-
-  final labs = [
-    lab('lab-1', -57, 'ANC', 2.4, '×10³/µL', '1.5–8.0'),
-    lab('lab-2', -43, 'ANC', 1.8, '×10³/µL', '1.5–8.0'),
-    lab('lab-3', -29, 'ANC', 1.1, '×10³/µL', '1.5–8.0', 'low'),
-    lab('lab-4', -26, 'ANC', 1.7, '×10³/µL', '1.5–8.0'),
-    lab('lab-5', -12, 'ANC', 1.9, '×10³/µL', '1.5–8.0'),
-    lab('lab-6', -12, 'Hemoglobin', 10.8, 'g/dL', '12–16', 'low'),
-    lab('lab-7', -12, 'Platelets', 180, '×10³/µL', '150–400'),
-  ];
-
-  final alerts = [
-    Alert(
-      id: 'al-001',
-      patientId: DemoIds.patient2,
-      ruleId: 'checkin_need_help',
-      severity: 'medium',
-      status: 'new',
-      message: 'ผู้ป่วยเช็กอิน "ต้องการความช่วยเหลือ" (DEMO)',
-      createdAt: d(-1, 15),
-    ),
-  ];
-
-  final tasks = [
-    for (final t in [
-      ('dc-water', 'ช่วยให้ดื่มน้ำอย่างน้อย 8 แก้ว'),
-      ('dc-temp', 'วัดอุณหภูมิเช้า-เย็น และจดบันทึก'),
-      ('dc-mouth', 'ตรวจช่องปาก และบ้วนปากหลังอาหาร'),
-      ('dc-meds', 'จัดยาตามเวลาที่แพทย์สั่ง'),
-      ('dc-walk', 'ชวนเดินเบา ๆ ในบ้าน 10 นาที'),
-    ])
-      FamilyTask(
-        id: t.$1,
-        patientId: DemoIds.patient,
-        title: t.$2,
-        category: 'daily_care',
-        isComplete: false,
-      ),
-  ];
-
   const organizers = [
     FuneralOrganizer(
       id: DemoIds.organizer,
@@ -605,13 +233,8 @@ MockState seedState(DateTime now) {
     funerals: funerals,
     documents: documents,
     insurance: insurance,
-    symptoms: symptoms,
-    checkIns: checkIns,
-    treatment: treatment,
-    labs: labs,
-    alerts: alerts,
-    notes: [],
-    tasks: tasks,
+    preparation: {},
+    tasks: [],
     organizers: [...organizers],
     requests: [],
     counter: 1000,

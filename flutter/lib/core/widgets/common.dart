@@ -284,7 +284,6 @@ Future<void> showRoleSwitcher(BuildContext context, WidgetRef ref) async {
 IconData roleIcon(UserRole r) => switch (r) {
   UserRole.patient => Icons.favorite_outline,
   UserRole.caregiver => Icons.family_restroom,
-  UserRole.clinician => Icons.medical_services_outlined,
   UserRole.organizer => Icons.local_florist_outlined,
   UserRole.admin => Icons.tune,
 };
@@ -785,29 +784,6 @@ class KeyValueRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// 7 / 30 / 90-day selector shared by symptom and clinician timelines.
-class RangeSelector extends StatelessWidget {
-  const RangeSelector({super.key, required this.days, required this.onChanged});
-
-  final int days;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: SegmentedButton<int>(
-      showSelectedIcon: false,
-      segments: [
-        ButtonSegment(value: 7, label: Text(context.l10n.daysN('7'))),
-        ButtonSegment(value: 30, label: Text(context.l10n.daysN('30'))),
-        ButtonSegment(value: 90, label: Text(context.l10n.daysN('90'))),
-      ],
-      selected: {days},
-      onSelectionChanged: (s) => onChanged(s.first),
-    ),
-  );
 }
 
 const demoPatientId = DemoIds.patient;

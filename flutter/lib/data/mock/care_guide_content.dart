@@ -9,46 +9,6 @@ List<CareGuideArticle> careGuideArticles(String lang) {
   List<String> kw(String csv) => csv.split(',').map((k) => k.trim()).toList();
   return [
     CareGuideArticle(
-      id: 'cg-after-chemo',
-      title: l.guideAfterChemoTitle,
-      category: l.guideAfterChemoCategory,
-      keywords: kw(l.guideAfterChemoKeywords),
-      body: l.guideAfterChemoBody,
-      source: l.guideSource,
-    ),
-    CareGuideArticle(
-      id: 'cg-hydration',
-      title: l.guideHydrationTitle,
-      category: l.guideHydrationCategory,
-      keywords: kw(l.guideHydrationKeywords),
-      body: l.guideHydrationBody,
-      source: l.guideSource,
-    ),
-    CareGuideArticle(
-      id: 'cg-mouth',
-      title: l.guideMouthTitle,
-      category: l.guideMouthCategory,
-      keywords: kw(l.guideMouthKeywords),
-      body: l.guideMouthBody,
-      source: l.guideSource,
-    ),
-    CareGuideArticle(
-      id: 'cg-fatigue',
-      title: l.guideFatigueTitle,
-      category: l.guideFatigueCategory,
-      keywords: kw(l.guideFatigueKeywords),
-      body: l.guideFatigueBody,
-      source: l.guideSource,
-    ),
-    CareGuideArticle(
-      id: 'cg-fever',
-      title: l.guideFeverTitle,
-      category: l.guideFeverCategory,
-      keywords: kw(l.guideFeverKeywords),
-      body: l.guideFeverBody,
-      source: l.guideSource,
-    ),
-    CareGuideArticle(
       id: 'cg-caregiver',
       title: l.guideCaregiverTitle,
       category: l.guideCaregiverCategory,

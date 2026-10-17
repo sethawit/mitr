@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/care.dart';
 import '../data/models/people.dart';
+import '../data/models/preparation.dart';
 import '../data/models/wishes.dart';
 import '../data/repositories/repositories.dart';
 import 'demo/demo_session.dart';
@@ -72,35 +73,9 @@ final insuranceProvider = FutureProvider.family<List<InsuranceRecord>, String>((
   return r.legacy.listInsurance(id, u);
 });
 
-typedef RangeArg = ({String patientId, int? days});
-
-final symptomsProvider = FutureProvider.family<List<SymptomReport>, RangeArg>((
-  ref,
-  a,
-) {
-  final (r, u) = _ctx(ref);
-  return r.symptoms.listSymptoms(a.patientId, u, days: a.days);
-});
-
-final checkInsProvider = FutureProvider.family<List<CheckIn>, String>((
-  ref,
-  id,
-) {
-  final (r, u) = _ctx(ref);
-  return r.symptoms.listCheckIns(id, u);
-});
-
-final timelineProvider = FutureProvider.family<List<TreatmentEvent>, String>((
-  ref,
-  id,
-) {
-  final (r, u) = _ctx(ref);
-  return r.treatment.getTimeline(id, u);
-});
-
-final labsProvider = FutureProvider.family<List<LabResult>, String>((ref, id) {
-  final (r, u) = _ctx(ref);
-  return r.treatment.getLabs(id, u);
+final preparationProvider = FutureProvider.family<PrepStep, String>((ref, id) {
+  final (r, _) = _ctx(ref);
+  return r.preparation.resume(id);
 });
 
 final guidesProvider = FutureProvider<List<CareGuideArticle>>((ref) {
@@ -114,35 +89,6 @@ final tasksProvider = FutureProvider.family<List<FamilyTask>, String>((
 ) {
   final (r, u) = _ctx(ref);
   return r.care.listTasks(id, u);
-});
-
-final rosterProvider = FutureProvider<List<RosterItem>>((ref) {
-  final (r, _) = _ctx(ref);
-  return r.clinic.roster();
-});
-
-final alertsProvider = FutureProvider.family<List<Alert>, String?>((
-  ref,
-  patientId,
-) {
-  final (r, _) = _ctx(ref);
-  return r.clinic.listAlerts(patientId: patientId);
-});
-
-final notesProvider = FutureProvider.family<List<NursingNote>, String>((
-  ref,
-  id,
-) {
-  final (r, _) = _ctx(ref);
-  return r.clinic.listNotes(id);
-});
-
-final visitSummaryProvider = FutureProvider.family<VisitSummary, RangeArg>((
-  ref,
-  a,
-) {
-  final (r, _) = _ctx(ref);
-  return r.clinic.visitSummary(a.patientId, days: a.days ?? 90);
 });
 
 final organizersProvider = FutureProvider<List<FuneralOrganizer>>((ref) {

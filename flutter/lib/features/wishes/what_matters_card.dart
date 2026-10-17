@@ -7,7 +7,7 @@ import '../../core/widgets/common.dart';
 import '../../theme/app_theme.dart';
 import '../../l10n/l10n.dart';
 
-/// "What matters to me" summary. Shared with caregivers/clinicians only when
+/// "What matters to me" summary. Shared with caregivers only when
 /// the patient grants `care_wishes`; others see a permission notice.
 class WhatMattersCard extends ConsumerWidget {
   const WhatMattersCard({super.key, required this.patientId});

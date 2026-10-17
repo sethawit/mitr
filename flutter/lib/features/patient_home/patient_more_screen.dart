@@ -15,10 +15,6 @@ class PatientMoreScreen extends ConsumerWidget {
     final tr = context.l10n;
     final pid = ref.watch(currentUserProvider).patientId!;
     final patient = ref.watch(patientProvider(pid));
-    final checkIns = ref.watch(checkInsProvider(pid));
-    final questions = (checkIns.value ?? const [])
-        .where((c) => c.note != null && c.note!.contains('?'))
-        .toList();
 
     return DemoScaffold(
       title: tr.navMore,
@@ -33,15 +29,6 @@ class PatientMoreScreen extends ConsumerWidget {
             onTap: () => context.go('/patient/guide/articles'),
           ),
         ),
-        SectionCard(
-          title: tr.questionsForTeam,
-          icon: Icons.question_answer_outlined,
-          child: Text(
-            questions.isEmpty
-                ? tr.questionsHowTo
-                : questions.map((c) => '• ${c.note}').join('\n'),
-          ),
-        ),
         AsyncBody(
           value: patient,
           builder: (p) => SectionCard(
@@ -50,9 +37,7 @@ class PatientMoreScreen extends ConsumerWidget {
             child: Column(
               children: [
                 KeyValueRow(tr.name, p.displayName),
-                KeyValueRow('HN', p.demoHn),
                 KeyValueRow(tr.age, p.age?.toString()),
-                KeyValueRow(tr.diagnosis, p.diagnosis),
               ],
             ),
           ),
@@ -60,7 +45,7 @@ class PatientMoreScreen extends ConsumerWidget {
         SectionCard(
           title: tr.consentPrivacy,
           icon: Icons.privacy_tip_outlined,
-          child: Text('${tr.consentBody}\n• ${tr.monitoringDisclaimer}'),
+          child: Text(tr.consentBody),
         ),
         SectionCard(
           title: tr.languageLabel,

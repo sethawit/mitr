@@ -1,5 +1,17 @@
 # CLAUDE.md — Oncology Care & Wishes (Flutter Frontend)
 
+## Scope revision (2026-10-17) — overrides the sections below
+
+The team is refocusing the app on **palliative care**. Already removed from the app:
+- The **Clinician / Nurse** role and everything only it used: patient roster, alert inbox, nursing notes, visit summary, the `care-team` sharing contact.
+- **Treatment / medication / lab records**: the Treatment tab, treatment timeline, labs, the `treatment` share scope, and regimen / treatment-type fields on the patient.
+
+- **Symptoms and health-condition data**: symptom reports, daily check-ins, red-flag warnings, diagnosis/HN fields, caregiver Report tab, caregiver daily-care tasks, and the health articles in the care guide.
+
+**Added — the near-death / after-death focus**: a backend-driven *Prepare* flow (`/patient/prepare`). FastAPI sends one question at a time, chosen from earlier answers, then a plan of things to prepare. Contract: `GET /patients/{id}/preparation` and `POST /patients/{id}/preparation/next` (see README). `lib/data/mock/preparation_flow.dart` is the local stand-in.
+
+Where sections 3–11 still mention removed features, ignore that part; do not rebuild them. Further revamp steps will be decided by the team.
+
 ## 0. READ THIS FIRST — NON-NEGOTIABLE SCOPE
 
 Build **ONLY the Flutter frontend** for a **one-day Siriraj × MIT Oncology Hackathon prototype**. A separate teammate owns **FastAPI**, any AI services, the database, and InterSystems/FHIR integration. Do not implement or scaffold a backend, Next.js, React, Node.js API server, Prisma, SQLite server, or Python service.

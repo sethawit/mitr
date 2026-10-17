@@ -2,14 +2,15 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/demo/red_flag_rules.dart';
 import '../models/care.dart';
 import '../models/people.dart';
+import '../models/preparation.dart';
 import '../models/wishes.dart';
 import '../repositories/repositories.dart';
 import 'care_guide_content.dart';
 import '../../l10n/l10n.dart';
 import 'mock_state.dart';
+import 'preparation_flow.dart';
 import 'seed.dart';
 import 'seed_en.dart';
 import 'templates.dart';
@@ -18,7 +19,7 @@ import 'templates.dart';
 class MockStore {
   MockStore._(this._prefs, this.state);
 
-  static const prefsKey = 'mitr_demo_db_v1';
+  static const prefsKey = 'mitr_demo_db_v3';
 
   final SharedPreferences? _prefs;
   MockState state;
@@ -59,10 +60,8 @@ class MockRepository
         PatientRepository,
         WishesRepository,
         LegacyRepository,
-        SymptomsRepository,
-        TreatmentRepository,
+        PreparationRepository,
         CareRepository,
-        ClinicRepository,
         FuneralRepository,
         DemoRepository {
   MockRepository(
@@ -86,10 +85,8 @@ class MockRepository
     patients: this,
     wishes: this,
     legacy: this,
-    symptoms: this,
-    treatment: this,
+    preparation: this,
     care: this,
-    clinic: this,
     funeral: this,
     demo: this,
   );
@@ -120,9 +117,6 @@ class MockRepository
   Object? _loc(Object? v) {
     if (languageCode != 'en' || v == null) return v;
     return switch (v) {
-      PatientSummary p => PatientSummary.fromJson(
-        _tj(p.toJson(), ['diagnosis', 'stage', 'regimen']),
-      ),
       AccessGrant g => AccessGrant.fromJson(
         _tj(g.toJson(), ['relation', 'contactName']),
       ),
@@ -139,15 +133,9 @@ class MockRepository
       InsuranceRecord i => InsuranceRecord.fromJson(
         _tj(i.toJson(), ['provider', 'policyNickname', 'contact']),
       ),
-      SymptomReport r => SymptomReport.fromJson(_tj(r.toJson(), ['freeText'])),
-      CheckIn c => CheckIn.fromJson(_tj(c.toJson(), ['note'])),
-      TreatmentEvent e => TreatmentEvent.fromJson(
-        _tj(e.toJson(), ['title', 'details', 'dose']),
-      ),
       FamilyTask t => FamilyTask.fromJson(
         _tj(t.toJson(), ['title', 'description']),
       ),
-      Alert a => Alert.fromJson(_tj(a.toJson(), ['message'])),
       FuneralOrganizer o => FuneralOrganizer.fromJson(
         _tj(o.toJson(), ['area', 'services']),
       ),
@@ -155,38 +143,17 @@ class MockRepository
         ...r.toJson(),
         'minimalDetails': r.minimalDetails.map((k, a) => MapEntry(k, _t(a))),
       }),
-      RosterItem r => RosterItem(
-        patient: _loc(r.patient) as PatientSummary,
-        openAlerts: r.openAlerts,
-        symptomReports7d: r.symptomReports7d,
-        lastCheckInAt: r.lastCheckInAt,
-        lastCheckInStatus: r.lastCheckInStatus,
-        lastTreatment: _t(r.lastTreatment),
-        lastTreatmentAt: r.lastTreatmentAt,
-      ),
-      SymptomSubmitResult r => SymptomSubmitResult(
-        _loc(r.report) as SymptomReport,
-        r.alert,
-      ),
-      List<PatientSummary> l =>
-        l.map((x) => _loc(x) as PatientSummary).toList(),
       List<AccessGrant> l => l.map((x) => _loc(x) as AccessGrant).toList(),
       List<Wish> l => l.map((x) => _loc(x) as Wish).toList(),
       List<DocumentRecord> l =>
         l.map((x) => _loc(x) as DocumentRecord).toList(),
       List<InsuranceRecord> l =>
         l.map((x) => _loc(x) as InsuranceRecord).toList(),
-      List<SymptomReport> l => l.map((x) => _loc(x) as SymptomReport).toList(),
-      List<CheckIn> l => l.map((x) => _loc(x) as CheckIn).toList(),
-      List<TreatmentEvent> l =>
-        l.map((x) => _loc(x) as TreatmentEvent).toList(),
       List<FamilyTask> l => l.map((x) => _loc(x) as FamilyTask).toList(),
-      List<Alert> l => l.map((x) => _loc(x) as Alert).toList(),
       List<FuneralOrganizer> l =>
         l.map((x) => _loc(x) as FuneralOrganizer).toList(),
       List<FuneralRequest> l =>
         l.map((x) => _loc(x) as FuneralRequest).toList(),
-      List<RosterItem> l => l.map((x) => _loc(x) as RosterItem).toList(),
       _ => v,
     };
   }
@@ -205,14 +172,6 @@ class MockRepository
         return viewer.patientId == patientId;
       case UserRole.caregiver:
         return _grant(patientId, viewer.contactId)?.allows(scope) ?? false;
-      case UserRole.clinician:
-        if (scope == ShareScope.symptoms || scope == ShareScope.treatment) {
-          return true;
-        }
-        if (scope == ShareScope.careWishes) {
-          return _grant(patientId, DemoIds.careTeam)?.allows(scope) ?? false;
-        }
-        return false;
       case UserRole.organizer:
       case UserRole.admin:
         return false;
@@ -498,106 +457,19 @@ class MockRepository
     return updated;
   });
 
-  // ---------------------------------------------------------------- symptoms
+  // ------------------------------------------------------------- preparation
 
   @override
-  Future<List<SymptomReport>> listSymptoms(
-    String patientId,
-    DemoUser viewer, {
-    int? days,
-  }) => _read(() {
-    _require(patientId, viewer, ShareScope.symptoms);
-    final from = days == null
-        ? null
-        : DateTime.now().subtract(Duration(days: days));
-    return _s.symptoms
-        .where(
-          (r) =>
-              r.patientId == patientId &&
-              (from == null || r.when.isAfter(from)),
-        )
-        .toList()
-      ..sort((a, b) => b.when.compareTo(a.when));
-  });
+  Future<PrepStep> resume(String patientId) => _read(
+    () => preparationStep(_s.preparation[patientId] ?? const [], languageCode),
+  );
 
   @override
-  Future<SymptomSubmitResult> addSymptom(SymptomReport report) => _write(() {
-    final saved = SymptomReport.fromJson({
-      ...report.toJson(),
-      'id': _s.nextId('sym'),
-      'submittedAt': DateTime.now().toUtc().toIso8601String(),
-    });
-    _s.symptoms.add(saved);
-    Alert? alert;
-    final flag = evaluateRedFlag(
-      saved,
-      onChemotherapy: _patient(saved.patientId).onChemotherapy,
-    );
-    if (flag != null) {
-      alert = Alert(
-        id: _s.nextId('al'),
-        patientId: saved.patientId,
-        ruleId: flag.ruleId,
-        severity: flag.severity,
-        status: 'new',
-        message: '${saved.symptom.label(_l)}: ${flag.instruction(_l)}',
-        sourceReportId: saved.id,
-        createdAt: DateTime.now(),
-      );
-      _s.alerts.add(alert);
-    }
-    return SymptomSubmitResult(saved, alert);
-  });
-
-  @override
-  Future<List<CheckIn>> listCheckIns(String patientId, DemoUser viewer) =>
-      _read(() {
-        _require(patientId, viewer, ShareScope.symptoms);
-        return _s.checkIns.where((c) => c.patientId == patientId).toList()
-          ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
-      });
-
-  @override
-  Future<CheckIn> addCheckIn(CheckIn checkIn) => _write(() {
-    final saved = CheckIn.fromJson({
-      ...checkIn.toJson(),
-      'id': _s.nextId('ci'),
-      'recordedAt': DateTime.now().toUtc().toIso8601String(),
-    });
-    _s.checkIns.add(saved);
-    if (saved.status == 'need_help') {
-      _s.alerts.add(
-        Alert(
-          id: _s.nextId('al'),
-          patientId: saved.patientId,
-          ruleId: 'checkin_need_help',
-          severity: 'medium',
-          status: 'new',
-          message:
-              '${_l.redFlagNeedHelp}${saved.note == null ? '' : ' ${saved.note}'}',
-          createdAt: DateTime.now(),
-        ),
-      );
-    }
-    return saved;
-  });
-
-  // --------------------------------------------------------------- treatment
-
-  @override
-  Future<List<TreatmentEvent>> getTimeline(String patientId, DemoUser viewer) =>
-      _read(() {
-        _require(patientId, viewer, ShareScope.treatment);
-        return _s.treatment.where((e) => e.patientId == patientId).toList()
-          ..sort((a, b) => b.when.compareTo(a.when));
-      });
-
-  @override
-  Future<List<LabResult>> getLabs(String patientId, DemoUser viewer) =>
-      _read(() {
-        _require(patientId, viewer, ShareScope.treatment);
-        return _s.labs.where((l) => l.patientId == patientId).toList()
-          ..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
+  Future<PrepStep> next(String patientId, List<PrepAnswer> answers) =>
+      _write(() {
+        final step = preparationStep(answers, languageCode);
+        _s.preparation[patientId] = step.answers;
+        return step;
       });
 
   // -------------------------------------------------------------------- care
@@ -625,13 +497,8 @@ class MockRepository
         final nominee =
             patient.deathVerifiedAt != null &&
             viewer.contactId == patient.afterDeathNomineeId;
-        return _s.tasks
-            .where(
-              (t) =>
-                  t.patientId == patientId &&
-                  (t.category == 'daily_care' || nominee),
-            )
-            .toList();
+        if (!nominee) return <FamilyTask>[];
+        return _s.tasks.where((t) => t.patientId == patientId).toList();
       });
 
   @override
@@ -648,179 +515,6 @@ class MockRepository
     _s.tasks[i] = updated;
     return updated;
   }
-
-  // ------------------------------------------------------------------ clinic
-
-  @override
-  Future<List<RosterItem>> roster() => _read(() {
-    final weekAgo = DateTime.now().subtract(const Duration(days: 7));
-    final now = DateTime.now();
-    return _s.patients.values.map((p) {
-      final checkIns = _s.checkIns.where((c) => c.patientId == p.id).toList()
-        ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
-      final given =
-          _s.treatment
-              .where(
-                (e) =>
-                    e.patientId == p.id &&
-                    e.administeredAt != null &&
-                    e.administeredAt!.isBefore(now),
-              )
-              .toList()
-            ..sort((a, b) => b.administeredAt!.compareTo(a.administeredAt!));
-      return RosterItem(
-        patient: p,
-        openAlerts: _s.alerts
-            .where((a) => a.patientId == p.id && a.isOpen)
-            .length,
-        symptomReports7d: _s.symptoms
-            .where((r) => r.patientId == p.id && r.when.isAfter(weekAgo))
-            .length,
-        lastCheckInAt: checkIns.isEmpty ? null : checkIns.first.recordedAt,
-        lastCheckInStatus: checkIns.isEmpty ? null : checkIns.first.status,
-        lastTreatment: given.isEmpty ? null : given.first.title,
-        lastTreatmentAt: given.isEmpty ? null : given.first.administeredAt,
-      );
-    }).toList();
-  });
-
-  @override
-  Future<List<Alert>> listAlerts({String? patientId}) => _read(
-    () =>
-        _s.alerts
-            .where((a) => patientId == null || a.patientId == patientId)
-            .toList()
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
-  );
-
-  @override
-  Future<Alert> updateAlert(
-    String alertId, {
-    String? status,
-    String? ownerId,
-    String? followUpNote,
-  }) => _write(() {
-    final i = _s.alerts.indexWhere((a) => a.id == alertId);
-    final updated = _s.alerts[i].copyWith(
-      status: status,
-      ownerId: ownerId,
-      followUpNote: followUpNote,
-      updatedAt: DateTime.now(),
-    );
-    _s.alerts[i] = updated;
-    return updated;
-  });
-
-  @override
-  Future<List<NursingNote>> listNotes(String patientId) => _read(
-    () =>
-        _s.notes.where((n) => n.patientId == patientId).toList()
-          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt)),
-  );
-
-  @override
-  Future<NursingNote> createDraftNote(
-    String patientId,
-    String authorId,
-    List<String> sourceReportIds,
-  ) => _write(() {
-    final reports = _s.symptoms
-        .where((r) => sourceReportIds.contains(r.id))
-        .toList();
-    final note = NursingNote(
-      id: _s.nextId('note'),
-      patientId: patientId,
-      authorId: authorId,
-      subjective: draftSubjective(
-        _loc(reports) as List<SymptomReport>,
-        languageCode,
-      ),
-      status: 'draft',
-      sourceIds: sourceReportIds,
-      updatedAt: DateTime.now(),
-    );
-    _s.notes.add(note);
-    return note;
-  });
-
-  @override
-  Future<NursingNote> updateNote(NursingNote note) => _write(() {
-    final i = _s.notes.indexWhere((n) => n.id == note.id);
-    if (_s.notes[i].isSigned) {
-      throw StateError(_l.noteSignedLocked);
-    }
-    final updated = note.copyWith(updatedAt: DateTime.now());
-    _s.notes[i] = updated;
-    return updated;
-  });
-
-  @override
-  Future<NursingNote> signNote(String noteId) => _write(() {
-    final i = _s.notes.indexWhere((n) => n.id == noteId);
-    final now = DateTime.now();
-    final updated = _s.notes[i].copyWith(
-      status: 'signed_demo',
-      signedAt: now,
-      updatedAt: now,
-    );
-    _s.notes[i] = updated;
-    return updated;
-  });
-
-  @override
-  Future<NursingNote> addAddendum(String noteId, String text) => _write(() {
-    final i = _s.notes.indexWhere((n) => n.id == noteId);
-    final n = _s.notes[i];
-    final updated = n.copyWith(
-      addenda: [
-        ...n.addenda,
-        '${DateTime.now().toUtc().toIso8601String()}|$text',
-      ],
-      updatedAt: DateTime.now(),
-    );
-    _s.notes[i] = updated;
-    return updated;
-  });
-
-  @override
-  Future<VisitSummary> visitSummary(
-    String patientId, {
-    int days = 90,
-  }) => _read(() {
-    final from = DateTime.now().subtract(Duration(days: days));
-    final to = DateTime.now().add(const Duration(days: 14));
-    return templateVisitSummary(
-      patientId: patientId,
-      days: days,
-      lang: languageCode,
-      reports:
-          _s.symptoms
-              .where((r) => r.patientId == patientId && r.when.isAfter(from))
-              .toList()
-            ..sort((a, b) => a.when.compareTo(b.when)),
-      events:
-          _loc(
-                _s.treatment
-                    .where(
-                      (e) =>
-                          e.patientId == patientId &&
-                          e.when.isAfter(from) &&
-                          e.when.isBefore(to) &&
-                          [
-                            'chemotherapy',
-                            'radiotherapy',
-                            'targeted',
-                          ].contains(e.type),
-                    )
-                    .toList()
-                  ..sort((a, b) => a.when.compareTo(b.when)),
-              )
-              as List<TreatmentEvent>,
-      checkIns: _s.checkIns
-          .where((c) => c.patientId == patientId && c.recordedAt.isAfter(from))
-          .toList(),
-    );
-  });
 
   // ----------------------------------------------------------------- funeral
 

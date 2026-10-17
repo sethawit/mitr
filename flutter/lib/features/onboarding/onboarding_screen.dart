@@ -23,10 +23,10 @@ List<_Panel> _panelsFor(AppLocalizations tr) => [
     tr.onb1Point3,
   ]),
   _Panel(
-    Icons.health_and_safety_outlined,
+    Icons.inventory_2_outlined,
     tr.onb2Eyebrow,
     tr.onb2Title,
-    tr.monitoringDisclaimer,
+    tr.onb2Body,
     [tr.onb2Point1, tr.onb2Point2],
   ),
   _Panel(Icons.lock_outline, tr.onb3Eyebrow, tr.onb3Title, tr.onb3Body, [

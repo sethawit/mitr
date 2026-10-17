@@ -7,7 +7,6 @@ import 'package:mitr/core/format.dart';
 import 'package:mitr/data/mock/mock_repository.dart';
 import 'package:mitr/data/mock/seed.dart';
 import 'package:mitr/data/mock/seed_en.dart';
-import 'package:mitr/data/models/care.dart';
 import 'package:mitr/data/models/people.dart';
 
 // Thai letters, vowels and marks; excludes the baht sign (U+0E3F), which
@@ -123,47 +122,35 @@ void main() {
     });
 
     test('seed records are overlaid, stored data is untouched', () async {
-      final reports = await en.listSymptoms(pid, patient, days: 90);
-      final seeded = reports.firstWhere((r) => r.id == 'sym-001');
+      final docs = await en.listDocuments(pid, patient);
+      final seeded = docs.firstWhere((d) => d.title.startsWith('Copy of'));
+      expect(seeded.title, 'Copy of life insurance policy (DEMO)');
       expect(
-        seeded.freeText,
-        'Tired easily after treatment, napping a lot during the day',
-      );
-      expect(
-        store.state.symptoms.firstWhere((r) => r.id == 'sym-001').freeText,
-        isNot(seeded.freeText),
+        store.state.documents.map((d) => d.title),
+        contains('สำเนากรมธรรม์ประกันชีวิต (DEMO)'),
       );
       final p = await en.getPatient(pid);
-      expect(p.diagnosis, 'Colorectal cancer (DEMO)');
       expect(p.displayName, contains('สมศรี'), reason: 'names stay Thai');
     });
 
     test('user-entered text is shown as typed', () async {
-      final saved = await en.addSymptom(
-        SymptomReport(
-          id: '',
-          patientId: pid,
-          reporterId: patient.id,
-          reporterName: patient.name,
-          reporterRole: UserRole.patient,
-          reporterSource: 'patient_self_report',
-          symptom: SymptomType.pain,
-          freeText: 'ปวดหลังนิดหน่อย',
-          submittedAt: DateTime.now(),
-        ),
-      );
-      final list = await en.listSymptoms(pid, patient);
-      expect(
-        list.firstWhere((r) => r.id == saved.report.id).freeText,
-        'ปวดหลังนิดหน่อย',
-      );
+      await en.addContact(pid, 'คุณใหม่ (DEMO)', 'เพื่อนบ้าน', null);
+      final grants = await en.getAccess(pid);
+      expect(grants.map((g) => g.relation), contains('เพื่อนบ้าน'));
+      expect(grants.map((g) => g.relation), contains('Son'));
+    });
+
+    test('preparation questions and plan come back in English', () async {
+      final first = await en.resume(pid);
+      expect(first.question!.text, startsWith('If one day'));
+      expect(_thai.hasMatch(first.question!.options.first.label), isFalse);
     });
 
     test('guide answers come back in English for either language', () async {
-      final a1 = await en.askQuestion('What if I have a fever?');
-      final a2 = await en.askQuestion('มีไข้ทำอย่างไร');
-      expect(a1.sourceArticleId, 'cg-fever');
-      expect(a2.sourceArticleId, 'cg-fever');
+      final a1 = await en.askQuestion('What is a living will?');
+      final a2 = await en.askQuestion('พินัยกรรมคืออะไร');
+      expect(a1.sourceArticleId, 'cg-living-will');
+      expect(a2.sourceArticleId, 'cg-living-will');
       expect(_thai.hasMatch(a1.text), isFalse);
       expect(
         (await en.listGuides()).every((g) => !_thai.hasMatch(g.title)),
@@ -171,25 +158,10 @@ void main() {
       );
     });
 
-    test('templates and generated alerts are English', () async {
-      final summary = await en.visitSummary(pid);
-      expect(summary.text, startsWith('Pre-visit summary draft'));
-      expect(_thai.hasMatch(summary.text), isFalse);
+    test('templates are English', () async {
       final wish = await en.generateSummary({'matters_most': 'family dinners'});
       expect(wish.text, contains('What matters most: family dinners'));
-      final r = await en.addCheckIn(
-        CheckIn(
-          id: '',
-          patientId: pid,
-          status: 'need_help',
-          reportedBy: patient.id,
-          reporterRole: UserRole.patient,
-          recordedAt: DateTime.now(),
-        ),
-      );
-      expect(r.status, 'need_help');
-      final alerts = await en.listAlerts(patientId: pid);
-      expect(alerts.first.message, startsWith('Patient checked in'));
+      expect(_thai.hasMatch(wish.text), isFalse);
     });
   });
 }

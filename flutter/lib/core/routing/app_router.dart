@@ -5,14 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../data/models/people.dart';
 import '../../features/care_guide/care_guide_screen.dart';
 import '../../features/caregiver/caregiver_funeral_screen.dart';
-import '../../features/caregiver/caregiver_report_screen.dart';
 import '../../features/caregiver/caregiver_tasks_screen.dart';
 import '../../features/caregiver/caregiver_today_screen.dart';
 import '../../features/caregiver/shared_wishes_screen.dart';
-import '../../features/clinician/alerts_screen.dart';
-import '../../features/clinician/clinic_patient_detail_screen.dart';
-import '../../features/clinician/clinic_patients_screen.dart';
-import '../../features/clinician/nursing_notes_screen.dart';
 import '../../features/demo_admin/demo_admin_screen.dart';
 import '../../features/legacy/documents_screen.dart';
 import '../../features/legacy/insurance_screen.dart';
@@ -23,9 +18,7 @@ import '../../features/organizer/organizer_request_detail_screen.dart';
 import '../../features/organizer/organizer_requests_screen.dart';
 import '../../features/patient_home/patient_home_screen.dart';
 import '../../features/patient_home/patient_more_screen.dart';
-import '../../features/symptoms/symptom_form_screen.dart';
-import '../../features/symptoms/symptoms_screen.dart';
-import '../../features/treatment/treatment_screen.dart';
+import '../../features/prepare/prepare_screen.dart';
 import '../../features/wishes/contacts_sharing_screen.dart';
 import '../../features/wishes/funeral_screen.dart';
 import '../../features/wishes/living_will_screen.dart';
@@ -42,14 +35,9 @@ final _patientNav = [
     '/patient/wishes',
   ),
   ShellDestination(
-    (l) => l.navSymptoms,
-    Icons.monitor_heart_outlined,
-    '/patient/symptoms',
-  ),
-  ShellDestination(
-    (l) => l.navTreatment,
-    Icons.medication_outlined,
-    '/patient/treatment',
+    (l) => l.navPrepare,
+    Icons.inventory_2_outlined,
+    '/patient/prepare',
   ),
   ShellDestination(
     (l) => l.navMore,
@@ -60,7 +48,6 @@ final _patientNav = [
 
 final _caregiverNav = [
   ShellDestination((l) => l.navToday, Icons.today_outlined, '/caregiver/today'),
-  ShellDestination((l) => l.navReport, Icons.edit_note, '/caregiver/report'),
   ShellDestination(
     (l) => l.navWishes,
     Icons.favorite_outline,
@@ -74,28 +61,9 @@ final _caregiverNav = [
   ),
 ];
 
-final _clinicNav = [
-  ShellDestination(
-    (l) => l.navPatients,
-    Icons.people_outline,
-    '/clinic/patients',
-  ),
-  ShellDestination(
-    (l) => l.navAlerts,
-    Icons.notifications_outlined,
-    '/clinic/alerts',
-  ),
-  ShellDestination(
-    (l) => l.navNotes,
-    Icons.description_outlined,
-    '/clinic/notes',
-  ),
-];
-
 UserRole? _roleForPath(String path) {
   if (path.startsWith('/patient')) return UserRole.patient;
   if (path.startsWith('/caregiver')) return UserRole.caregiver;
-  if (path.startsWith('/clinic')) return UserRole.clinician;
   if (path.startsWith('/organizer')) return UserRole.organizer;
   if (path.startsWith('/demo-admin')) return UserRole.admin;
   return null;
@@ -153,10 +121,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             _r('insurance', (_) => const InsuranceScreen()),
             _r('last-will', (_) => const LastWillScreen()),
           ]),
-          _r('/patient/symptoms', (_) => const SymptomsScreen(), [
-            _r('new', (_) => const SymptomFormScreen()),
-          ]),
-          _r('/patient/treatment', (_) => const TreatmentScreen()),
+          _r('/patient/prepare', (_) => const PrepareScreen()),
           _r('/patient/guide', (_) => const PatientMoreScreen(), [
             _r('articles', (_) => const CareGuideScreen()),
           ]),
@@ -170,7 +135,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
         routes: [
           _r('/caregiver/today', (_) => const CaregiverTodayScreen()),
-          _r('/caregiver/report', (_) => const CaregiverReportScreen()),
           _r('/caregiver/shared-wishes', (_) => const SharedWishesScreen(), [
             _r('documents', (_) => const DocumentsScreen()),
             _r('insurance', (_) => const InsuranceScreen()),
@@ -183,29 +147,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             (_) => const CaregiverTasksScreen(afterDeathFocus: true),
           ),
           _r('/caregiver/guide', (_) => const CareGuideScreen()),
-        ],
-      ),
-      ShellRoute(
-        builder: (_, _, child) => RoleShell(
-          role: UserRole.clinician,
-          destinations: _clinicNav,
-          child: child,
-        ),
-        routes: [
-          _r('/clinic/patients', (_) => const ClinicPatientsScreen(), [
-            _r(
-              ':id',
-              (s) =>
-                  ClinicPatientDetailScreen(patientId: s.pathParameters['id']!),
-            ),
-          ]),
-          _r('/clinic/alerts', (_) => const AlertsScreen()),
-          _r(
-            '/clinic/notes',
-            (s) => NursingNotesScreen(
-              patientId: s.uri.queryParameters['patientId'],
-            ),
-          ),
         ],
       ),
       _r('/organizer/requests', (_) => const OrganizerRequestsScreen(), [

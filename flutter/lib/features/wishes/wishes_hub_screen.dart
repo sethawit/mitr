@@ -370,20 +370,14 @@ class _Initial extends StatelessWidget {
             color: shared ? AppColors.accent : AppColors.border,
           ),
         ),
-        child: grant.isCareTeam
-            ? Icon(
-                Icons.medical_services_outlined,
-                size: 14,
-                color: shared ? Colors.white : AppColors.inkMuted,
-              )
-            : Text(
-                name.isEmpty ? '?' : name.characters.first,
-                style: typeStyle(
-                  13,
-                  600,
-                  color: shared ? Colors.white : AppColors.inkMuted,
-                ),
-              ),
+        child: Text(
+          name.isEmpty ? '?' : name.characters.first,
+          style: typeStyle(
+            13,
+            600,
+            color: shared ? Colors.white : AppColors.inkMuted,
+          ),
+        ),
       ),
     );
   }

@@ -3,7 +3,6 @@ import 'json.dart';
 enum UserRole {
   patient,
   caregiver,
-  clinician,
   organizer,
   admin;
 
@@ -15,8 +14,6 @@ enum UserRole {
 enum ShareScope {
   careWishes('care_wishes'),
   funeralWishes('funeral_wishes'),
-  treatment('treatment'),
-  symptoms('symptoms'),
   documents('documents'),
   insurance('insurance'),
   lastWill('last_will');
@@ -76,32 +73,18 @@ class PatientSummary {
   const PatientSummary({
     required this.id,
     required this.displayName,
-    this.demoHn,
     this.age,
-    this.diagnosis,
-    this.stage,
-    this.treatmentType,
-    this.regimen,
-    this.nextVisitAt,
     this.deathVerifiedAt,
     this.afterDeathNomineeId,
   });
 
   final String id;
   final String displayName;
-  final String? demoHn;
   final int? age;
-  final String? diagnosis;
-  final String? stage;
-  final String? treatmentType;
-  final String? regimen;
-  final DateTime? nextVisitAt;
 
   /// SIMULATED only — set by the demo admin.
   final DateTime? deathVerifiedAt;
   final String? afterDeathNomineeId;
-
-  bool get onChemotherapy => treatmentType == 'chemotherapy';
 
   PatientSummary copyWith({
     DateTime? deathVerifiedAt,
@@ -109,13 +92,7 @@ class PatientSummary {
   }) => PatientSummary(
     id: id,
     displayName: displayName,
-    demoHn: demoHn,
     age: age,
-    diagnosis: diagnosis,
-    stage: stage,
-    treatmentType: treatmentType,
-    regimen: regimen,
-    nextVisitAt: nextVisitAt,
     deathVerifiedAt: clearDeath
         ? null
         : (deathVerifiedAt ?? this.deathVerifiedAt),
@@ -125,13 +102,7 @@ class PatientSummary {
   factory PatientSummary.fromJson(Map<String, dynamic> j) => PatientSummary(
     id: j['id'] as String,
     displayName: j['displayName'] as String,
-    demoHn: j['demoHn'] as String?,
     age: j['age'] as int?,
-    diagnosis: j['diagnosis'] as String?,
-    stage: j['stage'] as String?,
-    treatmentType: j['treatmentType'] as String?,
-    regimen: j['regimen'] as String?,
-    nextVisitAt: parseDate(j['nextVisitAt']),
     deathVerifiedAt: parseDate(j['deathVerifiedAt']),
     afterDeathNomineeId: j['afterDeathNomineeId'] as String?,
   );
@@ -139,13 +110,7 @@ class PatientSummary {
   Map<String, dynamic> toJson() => {
     'id': id,
     'displayName': displayName,
-    'demoHn': demoHn,
     'age': age,
-    'diagnosis': diagnosis,
-    'stage': stage,
-    'treatmentType': treatmentType,
-    'regimen': regimen,
-    'nextVisitAt': dateToJson(nextVisitAt),
     'deathVerifiedAt': dateToJson(deathVerifiedAt),
     'afterDeathNomineeId': afterDeathNomineeId,
   };
@@ -162,7 +127,6 @@ class AccessGrant {
     required this.updatedAt,
     this.phone,
     this.hasAppAccount = false,
-    this.isCareTeam = false,
   });
 
   final String contactId;
@@ -170,7 +134,6 @@ class AccessGrant {
   final String relation;
   final String? phone;
   final bool hasAppAccount;
-  final bool isCareTeam;
   final Set<ShareScope> scopes;
 
   /// `not_shared`, `shared`, `revoked`.
@@ -189,7 +152,6 @@ class AccessGrant {
     relation: relation,
     phone: phone,
     hasAppAccount: hasAppAccount,
-    isCareTeam: isCareTeam,
     scopes: scopes ?? this.scopes,
     status: status ?? this.status,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -201,7 +163,6 @@ class AccessGrant {
     relation: j['relation'] as String? ?? '',
     phone: j['phone'] as String?,
     hasAppAccount: j['hasAppAccount'] as bool? ?? false,
-    isCareTeam: j['isCareTeam'] as bool? ?? false,
     scopes: stringList(
       j['scopes'],
     ).map(ShareScope.fromCode).whereType<ShareScope>().toSet(),
@@ -215,7 +176,6 @@ class AccessGrant {
     'relation': relation,
     'phone': phone,
     'hasAppAccount': hasAppAccount,
-    'isCareTeam': isCareTeam,
     'scopes': scopes.map((s) => s.code).toList(),
     'status': status,
     'updatedAt': dateToJson(updatedAt),

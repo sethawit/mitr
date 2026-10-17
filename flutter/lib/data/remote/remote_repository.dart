@@ -3,6 +3,7 @@ import '../../core/network/api_paths.dart';
 import '../mock/templates.dart';
 import '../models/care.dart';
 import '../models/people.dart';
+import '../models/preparation.dart';
 import '../models/wishes.dart';
 import '../../l10n/l10n.dart';
 import '../repositories/repositories.dart';
@@ -18,10 +19,8 @@ class RemoteRepository
         PatientRepository,
         WishesRepository,
         LegacyRepository,
-        SymptomsRepository,
-        TreatmentRepository,
+        PreparationRepository,
         CareRepository,
-        ClinicRepository,
         FuneralRepository,
         DemoRepository {
   RemoteRepository(this.api);
@@ -32,10 +31,8 @@ class RemoteRepository
     patients: this,
     wishes: this,
     legacy: this,
-    symptoms: this,
-    treatment: this,
+    preparation: this,
     care: this,
-    clinic: this,
     funeral: this,
     demo: this,
   );
@@ -294,83 +291,23 @@ class RemoteRepository
     ),
   );
 
-  // ---------------------------------------------------------------- symptoms
+  // ------------------------------------------------------------- preparation
 
   @override
-  Future<List<SymptomReport>> listSymptoms(
-    String patientId,
-    DemoUser viewer, {
-    int? days,
-  }) async => _list(
-    await _guard(
-      () => api.get(
-        ApiPaths.symptoms(patientId),
-        query: days == null ? null : {'days': '$days'},
-      ),
-      ShareScope.symptoms,
-    ),
-    SymptomReport.fromJson,
+  Future<PrepStep> resume(String patientId) async => PrepStep.fromJson(
+    _obj(await _guard(() => api.get(ApiPaths.preparation(patientId)))),
   );
 
   @override
-  Future<SymptomSubmitResult> addSymptom(SymptomReport report) async {
-    final j = _obj(
-      await _guard(
-        () => api.post(ApiPaths.symptoms(report.patientId), report.toJson()),
-      ),
-    );
-    // Accept either `{report, alert}` or a bare report.
-    final reportJson = j['report'] is Map
-        ? j['report'] as Map<String, dynamic>
-        : j;
-    final alertJson = j['alert'];
-    return SymptomSubmitResult(
-      SymptomReport.fromJson(reportJson),
-      alertJson is Map<String, dynamic> ? Alert.fromJson(alertJson) : null,
-    );
-  }
-
-  @override
-  Future<List<CheckIn>> listCheckIns(String patientId, DemoUser viewer) async =>
-      _list(
-        await _guard(
-          () => api.get(ApiPaths.checkIns(patientId)),
-          ShareScope.symptoms,
+  Future<PrepStep> next(String patientId, List<PrepAnswer> answers) async =>
+      PrepStep.fromJson(
+        _obj(
+          await _guard(
+            () => api.post(ApiPaths.preparationNext(patientId), {
+              'answers': [for (final a in answers) a.toJson()],
+            }),
+          ),
         ),
-        CheckIn.fromJson,
-      );
-
-  @override
-  Future<CheckIn> addCheckIn(CheckIn checkIn) async => CheckIn.fromJson(
-    _obj(
-      await _guard(
-        () => api.post(ApiPaths.checkIns(checkIn.patientId), checkIn.toJson()),
-      ),
-    ),
-  );
-
-  // --------------------------------------------------------------- treatment
-
-  @override
-  Future<List<TreatmentEvent>> getTimeline(
-    String patientId,
-    DemoUser viewer,
-  ) async => _list(
-    await _guard(
-      () => api.get(ApiPaths.treatmentTimeline(patientId)),
-      ShareScope.treatment,
-    ),
-    TreatmentEvent.fromJson,
-  );
-
-  @override
-  Future<List<LabResult>> getLabs(String patientId, DemoUser viewer) async =>
-      _list(
-        await _guard(
-          () => api.get(ApiPaths.labs(patientId)),
-          ShareScope.treatment,
-        ),
-        LabResult.fromJson,
       );
 
   // -------------------------------------------------------------------- care
@@ -417,108 +354,6 @@ class RemoteRepository
       ),
     ),
   );
-
-  // ------------------------------------------------------------------ clinic
-
-  @override
-  Future<List<RosterItem>> roster() async => _list(
-    await _guard(() => api.get(ApiPaths.clinicPatients)),
-    RosterItem.fromJson,
-  );
-
-  @override
-  Future<List<Alert>> listAlerts({String? patientId}) async => _list(
-    await _guard(
-      () => api.get(
-        ApiPaths.clinicAlerts,
-        query: patientId == null ? null : {'patientId': patientId},
-      ),
-    ),
-    Alert.fromJson,
-  );
-
-  @override
-  Future<Alert> updateAlert(
-    String alertId, {
-    String? status,
-    String? ownerId,
-    String? followUpNote,
-  }) async => Alert.fromJson(
-    _obj(
-      await _guard(
-        () => api.patch(ApiPaths.clinicAlert(alertId), {
-          'status': ?status,
-          'ownerId': ?ownerId,
-          'followUpNote': ?followUpNote,
-        }),
-      ),
-    ),
-  );
-
-  @override
-  Future<List<NursingNote>> listNotes(String patientId) async => _list(
-    await _guard(() => api.get(ApiPaths.nursingNotes(patientId))),
-    NursingNote.fromJson,
-  );
-
-  @override
-  Future<NursingNote> createDraftNote(
-    String patientId,
-    String authorId,
-    List<String> sourceReportIds,
-  ) async => NursingNote.fromJson(
-    _obj(
-      await _guard(
-        () => api.post(ApiPaths.nursingNotes(patientId), {
-          'authorId': authorId,
-          'sourceIds': sourceReportIds,
-        }),
-      ),
-    ),
-  );
-
-  @override
-  Future<NursingNote> updateNote(NursingNote note) async =>
-      NursingNote.fromJson(
-        _obj(
-          await _guard(
-            () => api.patch(ApiPaths.nursingNote(note.id), note.toJson()),
-          ),
-        ),
-      );
-
-  @override
-  Future<NursingNote> signNote(String noteId) async => NursingNote.fromJson(
-    _obj(
-      await _guard(
-        () =>
-            api.patch(ApiPaths.nursingNote(noteId), {'status': 'signed_demo'}),
-      ),
-    ),
-  );
-
-  @override
-  Future<NursingNote> addAddendum(String noteId, String text) async =>
-      NursingNote.fromJson(
-        _obj(
-          await _guard(
-            () => api.patch(ApiPaths.nursingNote(noteId), {'addendum': text}),
-          ),
-        ),
-      );
-
-  @override
-  Future<VisitSummary> visitSummary(String patientId, {int days = 90}) async =>
-      VisitSummary.fromJson(
-        _obj(
-          await _guard(
-            () => api.get(
-              ApiPaths.visitSummary(patientId),
-              query: {'days': '$days'},
-            ),
-          ),
-        ),
-      );
 
   // ----------------------------------------------------------------- funeral
 

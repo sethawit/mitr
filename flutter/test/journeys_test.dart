@@ -183,43 +183,55 @@ void main() {
     },
   );
 
-  testWidgets('Journey 3: red-flag symptom -> clinician acknowledges', (
+  testWidgets('Journey 3: adaptive preparation questions -> plan', (
     tester,
   ) async {
-    await pumpApp(tester, size: const Size(1280, 1000));
+    await pumpApp(tester);
     await tester.tap(find.text('ข้าม'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('role-patient')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('อาการ').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('new-symptom')));
-    await tester.pumpAndSettle();
-    await tapVisible(tester, find.byKey(const Key('symptom-fever')));
-    await tester.enterText(find.byKey(const Key('symptom-temp')), '38.6');
-    await tester.enterText(
-      find.byKey(const Key('symptom-text')),
-      'หนาวสั่น ตัวร้อน',
-    );
-    await tapVisible(tester, find.byKey(const Key('symptom-submit')));
-    expect(
-      find.textContaining('ติดต่อทีมรักษามะเร็งของคุณทันที'),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const Key('red-flag-ok')));
-    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const Key('home-prepare-open')));
+    Future<void> answer(String question, List<String> options) async {
+      expect(find.byKey(Key('prep-q-$question')), findsOneWidget);
+      for (final o in options) {
+        await tapVisible(tester, find.byKey(Key('prep-opt-$o')));
+      }
+      await tapVisible(tester, find.byKey(const Key('prep-next')));
+    }
 
-    await switchRole(tester, UserRole.clinician);
-    await tester.tap(find.text('การแจ้งเตือน').last);
-    await tester.pumpAndSettle();
-    final ack = find.byWidgetPredicate(
-      (w) =>
-          w.key is ValueKey<String> &&
-          (w.key! as ValueKey<String>).value.startsWith('ack-al-1'),
+    await answer('trusted_person', ['child']);
+    await answer('assets', ['yes']);
+    await answer('will', ['no_will']);
+    await tapVisible(tester, find.byKey(const Key('prep-back')));
+    expect(find.byKey(const Key('prep-q-will')), findsOneWidget);
+    await tapVisible(tester, find.byKey(const Key('prep-back')));
+    await answer('assets', ['no']);
+    await answer('insurance', ['life', 'none']);
+    await answer('care_wishes', ['recorded']);
+    await answer('dependents', ['pets']);
+    await answer('digital', ['yes']);
+    await answer('religion', ['buddhist']);
+    await answer('donation', ['unsure']);
+    await tester.enterText(find.byKey(const Key('prep-text')), 'รักทุกคน');
+    await tapVisible(tester, find.byKey(const Key('prep-next')));
+
+    expect(find.byKey(const Key('prep-plan')), findsOneWidget);
+    expect(find.byKey(const Key('prep-item-will')), findsNothing);
+    expect(
+      find.byKey(const Key('prep-item-insurance')),
+      findsNothing,
+      reason: '"none" cleared "life"',
     );
-    expect(ack, findsOneWidget);
-    await tapVisible(tester, ack);
-    expect(find.text('รับทราบแล้ว'), findsWidgets);
+    expect(find.byKey(const Key('prep-item-pets')), findsOneWidget);
+    expect(find.textContaining('สวดอภิธรรม'), findsOneWidget);
+
+    final openFuneral = find.descendant(
+      of: find.byKey(const Key('prep-item-funeral')),
+      matching: find.byType(TextButton),
+    );
+    await tapVisible(tester, openFuneral);
+    expect(find.byKey(const Key('funeral-confirm')), findsOneWidget);
   });
 }

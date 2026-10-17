@@ -114,9 +114,6 @@ class _GrantCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
-    final scopes = grant.isCareTeam
-        ? const [ShareScope.careWishes]
-        : ShareScope.values;
     Future<void> setScopes(Set<ShareScope> s, String msg) => runMutation(
       context,
       ref,
@@ -128,13 +125,10 @@ class _GrantCard extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: SectionCard(
         title: '${grant.contactName} • ${grant.relation}',
-        icon: grant.isCareTeam
-            ? Icons.medical_services_outlined
-            : Icons.person_outline,
+        icon: Icons.person_outline,
         subtitle: [
           if (grant.phone != null) grant.phone!,
           grant.hasAppAccount ? tr.hasAppAccount : tr.noAppAccount,
-          if (grant.isCareTeam) tr.careTeamNote,
         ].join('\n'),
         trailing: StatusChip(
           accessStatusLabel(tr, grant.status),
@@ -145,7 +139,7 @@ class _GrantCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final s in scopes)
+            for (final s in ShareScope.values)
               SwitchListTile(
                 key: Key('scope-${grant.contactId}-${s.code}'),
                 contentPadding: EdgeInsets.zero,

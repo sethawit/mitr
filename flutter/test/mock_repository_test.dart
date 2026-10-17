@@ -3,6 +3,7 @@ import 'package:mitr/data/mock/mock_repository.dart';
 import 'package:mitr/data/mock/seed.dart';
 import 'package:mitr/data/models/care.dart';
 import 'package:mitr/data/models/people.dart';
+import 'package:mitr/data/models/preparation.dart';
 import 'package:mitr/data/models/wishes.dart';
 import 'package:mitr/data/repositories/repositories.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,7 +12,6 @@ void main() {
   late MockRepository repo;
   final patient = demoUserFor(UserRole.patient);
   final caregiver = demoUserFor(UserRole.caregiver);
-  final nurse = demoUserFor(UserRole.clinician);
   const pid = DemoIds.patient;
 
   setUp(
@@ -63,28 +63,6 @@ void main() {
 
         final none = await repo.updateAccess(pid, DemoIds.caregiver, {});
         expect(none.status, 'revoked');
-      },
-    );
-
-    test(
-      'clinician sees care wishes only when granted, never funeral or insurance',
-      () async {
-        await confirmedWish();
-        expect(
-          () => repo.getWish(pid, nurse),
-          throwsA(isA<PermissionDeniedException>()),
-        );
-        await grant(DemoIds.careTeam, {ShareScope.careWishes});
-        expect(await repo.getWish(pid, nurse), isNotNull);
-        expect(
-          () => repo.getFuneral(pid, nurse),
-          throwsA(isA<PermissionDeniedException>()),
-        );
-        expect(
-          () => repo.listInsurance(pid, nurse),
-          throwsA(isA<PermissionDeniedException>()),
-        );
-        expect(await repo.listSymptoms(pid, nurse), isNotEmpty);
       },
     );
 
@@ -201,71 +179,85 @@ void main() {
     });
   });
 
-  group('symptoms and clinic', () {
-    SymptomReport fever(double t) => SymptomReport(
-      id: '',
-      patientId: pid,
-      reporterId: caregiver.id,
-      reporterName: caregiver.name,
-      reporterRole: UserRole.caregiver,
-      reporterSource: 'caregiver_observed',
-      symptom: SymptomType.fever,
-      freeText: 'ตัวร้อน',
-      submittedAt: DateTime.now(),
-      temperatureC: t,
-    );
+  group('preparation questions', () {
+    PrepAnswer pick(String q, List<String> o) =>
+        PrepAnswer(questionId: q, optionIds: o);
+    final start = [
+      pick('trusted_person', ['child']),
+    ];
+
+    test('next question depends on the previous answer', () async {
+      final withAssets = await repo.next(pid, [
+        ...start,
+        pick('assets', ['yes']),
+      ]);
+      expect(withAssets.question!.id, 'will');
+      final noAssets = await repo.next(pid, [
+        ...start,
+        pick('assets', ['no']),
+      ]);
+      expect(noAssets.question!.id, 'insurance');
+    });
+
+    test('changing an earlier answer drops the abandoned branch', () async {
+      final step = await repo.next(pid, [
+        ...start,
+        pick('will', ['has_will']),
+        pick('assets', ['no']),
+      ]);
+      expect(step.answers.map((a) => a.questionId), [
+        'trusted_person',
+        'assets',
+      ]);
+    });
+
+    test('an invalid answer keeps the same question', () async {
+      final step = await repo.next(pid, [
+        pick('trusted_person', ['nobody']),
+      ]);
+      expect(step.question!.id, 'trusted_person');
+      expect(step.answers, isEmpty);
+    });
 
     test(
-      'fever >= 38 during chemo creates a demo alert the clinician can work',
+      'a full path ends in a plan built from the answers and is saved',
       () async {
-        final low = await repo.addSymptom(fever(37.5));
-        expect(low.alert, isNull);
-        final high = await repo.addSymptom(fever(38.4));
-        expect(high.alert, isNotNull);
-        expect(high.report.reporterSource, 'caregiver_observed');
-
-        final ack = await repo.updateAlert(
-          high.alert!.id,
-          status: 'acknowledged',
-          ownerId: nurse.id,
-          followUpNote: 'โทรติดตามแล้ว',
+        final done = await repo.next(pid, [
+          ...start,
+          pick('assets', ['yes']),
+          pick('will', ['no_will']),
+          pick('insurance', ['social_security']),
+          pick('care_wishes', ['want_to']),
+          pick('dependents', ['children', 'pets']),
+          pick('digital', ['no']),
+          pick('religion', ['muslim']),
+          pick('donation', ['organ']),
+          const PrepAnswer(questionId: 'message'),
+        ]);
+        expect(done.isDone, isTrue);
+        expect(done.progress, 1);
+        final ids = done.plan.map((i) => i.id).toList();
+        expect(
+          ids,
+          containsAll([
+            'will',
+            'social_security',
+            'guardian',
+            'pets',
+            'donation',
+          ]),
         );
-        expect(ack.status, 'acknowledged');
-        final closed = await repo.updateAlert(ack.id, status: 'closed');
-        expect(closed.followUpNote, 'โทรติดตามแล้ว');
-        expect(closed.isOpen, isFalse);
+        expect(ids, isNot(contains('digital')));
+        expect(ids, isNot(contains('insurance')));
+        final funeral = done.plan.firstWhere((i) => i.id == 'funeral');
+        expect(funeral.detail, contains('มัสยิด'));
+        expect(done.plan.firstWhere((i) => i.id == 'will').action, 'last_will');
+
+        final resumed = await repo.resume(pid);
+        expect(resumed.isDone, isTrue);
+        expect(resumed.answers, hasLength(10));
       },
     );
-
-    test('nursing note draft, sign, then only addendum allowed', () async {
-      final reports = await repo.listSymptoms(pid, nurse, days: 90);
-      final note = await repo.createDraftNote(pid, nurse.id, [
-        reports.first.id,
-      ]);
-      expect(note.subjective, contains(reports.first.id));
-      expect(note.objective, isEmpty, reason: 'never invent exam findings');
-      final signed = await repo.signNote(note.id);
-      expect(signed.isSigned, isTrue);
-      expect(
-        () => repo.updateNote(signed.copyWith(plan: 'x')),
-        throwsStateError,
-      );
-      final withAdd = await repo.addAddendum(note.id, 'เพิ่มเติม');
-      expect(withAdd.addenda, hasLength(1));
-    });
-
-    test('symptom range filter', () async {
-      final d7 = await repo.listSymptoms(pid, patient, days: 7);
-      final d90 = await repo.listSymptoms(pid, patient, days: 90);
-      expect(d7.length, lessThan(d90.length));
-    });
-
-    test('visit summary is labeled template and cites source IDs', () async {
-      final s = await repo.visitSummary(pid, days: 90);
-      expect(s.source, 'template');
-      expect(s.sourceIds, isNotEmpty);
-      expect(s.text, contains(s.sourceIds.first));
-    });
   });
 
   test('mock state persists through shared_preferences and resets', () async {
@@ -287,7 +279,7 @@ void main() {
       again.state.grants[pid]!
           .firstWhere((g) => g.contactId == DemoIds.caregiver)
           .scopes,
-      {ShareScope.symptoms, ShareScope.treatment},
+      isEmpty,
     );
   });
 }
