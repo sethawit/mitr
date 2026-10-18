@@ -46,4 +46,20 @@ describe('admin console', () => {
     expect(await within(box).findByText('ยืนยันอาหารวันเสาร์ค่ะ')).toBeInTheDocument()
     expect(await within(box).findByText(/150 ท่าน|มังสวิรัติ/)).toBeInTheDocument()
   })
+
+  it('shows a therapy booking that waits for the passing, linked to the therapist', async () => {
+    renderAt('/requests/req-008')
+    expect(await screen.findByTestId('therapy-status')).toHaveTextContent('รอเริ่ม')
+    const links = await screen.findAllByRole('link', { name: /คุณณิชา วัฒนกุล/ })
+    await userEvent.click(links[0])
+    expect(await screen.findByTestId('shop-call')).toHaveAttribute('href', 'tel:024126630')
+    expect(screen.getAllByText('จต. 0418').length).toBeGreaterThan(0)
+  })
+
+  it("shows the patient's funeral wishes with the order", async () => {
+    renderAt('/requests/req-002')
+    const prefs = await screen.findByTestId('order-prefs')
+    expect(prefs).toHaveTextContent('ลาวดวงเดือน')
+    expect(prefs).toHaveTextContent('ตามประเพณี')
+  })
 })

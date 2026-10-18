@@ -28,6 +28,12 @@ class PrepOption {
     label: j['label'] as String? ?? j['id'] as String,
     exclusive: j['exclusive'] as bool? ?? false,
   );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'label': label,
+    'exclusive': exclusive,
+  };
 }
 
 /// One question in the "prepare for when I am gone" flow. The backend owns
@@ -60,6 +66,15 @@ class PrepQuestion {
     ],
     optional: j['optional'] as bool? ?? false,
   );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'type': type.name,
+    'text': text,
+    'help': help,
+    'options': options.map((o) => o.toJson()).toList(),
+    'optional': optional,
+  };
 }
 
 class PrepAnswer {

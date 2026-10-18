@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/account.dart';
+import '../../data/models/chat.dart';
 import '../../data/models/preparation.dart';
 import '../providers.dart';
 
@@ -42,35 +43,48 @@ final accountProvider = Provider<Account?>(
   (ref) => ref.watch(sessionProvider)?.account,
 );
 
-/// What someone did before signing up: who they are and their answers so
-/// far. Kept so they come back to the same place, and handed to sign-up so
-/// the plan they saw is the plan they keep.
+/// The conversation in progress: before sign-up it is what the person
+/// said so far, kept so they come back to the same place and handed to
+/// sign-up so the plan they saw is the plan they keep. Signed in, it is the
+/// conversation that will replace the plan when saved.
 class OnboardingDraft {
   const OnboardingDraft({
     this.role,
-    this.answers = const [],
+    this.chat = const ChatState(),
     this.planReady = false,
   });
 
   final AccountRole? role;
-  final List<PrepAnswer> answers;
+  final ChatState chat;
 
-  /// The patient reached the result; next launch goes to sign-up with the
-  /// plan below.
+  /// The patient chose to keep the plan; next launch goes to sign-up with
+  /// the plan below.
   final bool planReady;
+
+  /// The structured answers the plan is built from.
+  List<PrepAnswer> get answers => chat.slots;
+
+  OnboardingDraft copyWith({
+    AccountRole? role,
+    ChatState? chat,
+    bool? planReady,
+  }) => OnboardingDraft(
+    role: role ?? this.role,
+    chat: chat ?? this.chat,
+    planReady: planReady ?? this.planReady,
+  );
 
   factory OnboardingDraft.fromJson(Map<String, dynamic> j) => OnboardingDraft(
     role: j['role'] == null ? null : AccountRole.fromName(j['role'] as String),
-    answers: [
-      for (final a in (j['answers'] as List? ?? const []))
-        PrepAnswer.fromJson(a as Map<String, dynamic>),
-    ],
+    chat: j['chat'] is Map<String, dynamic>
+        ? ChatState.fromJson(j['chat'] as Map<String, dynamic>)
+        : const ChatState(),
     planReady: j['planReady'] as bool? ?? false,
   );
 
   Map<String, dynamic> toJson() => {
     'role': role?.name,
-    'answers': answers.map((a) => a.toJson()).toList(),
+    'chat': chat.toJson(),
     'planReady': planReady,
   };
 }
@@ -94,15 +108,11 @@ class DraftNotifier extends Notifier<OnboardingDraft> {
     state = d;
   }
 
-  void setRole(AccountRole role) =>
-      _set(OnboardingDraft(role: role, answers: state.answers));
+  void setRole(AccountRole role) => _set(state.copyWith(role: role));
 
-  void setAnswers(List<PrepAnswer> answers) =>
-      _set(OnboardingDraft(role: state.role, answers: answers));
+  void setChat(ChatState chat) => _set(state.copyWith(chat: chat));
 
-  void markPlanReady() => _set(
-    OnboardingDraft(role: state.role, answers: state.answers, planReady: true),
-  );
+  void markPlanReady() => _set(state.copyWith(planReady: true));
 
   void clear() {
     ref.read(prefsProvider).remove(_key);

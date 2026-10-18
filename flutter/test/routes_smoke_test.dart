@@ -14,7 +14,7 @@ import 'helpers.dart';
 const publicRoutes = [
   '/welcome',
   '/intro',
-  '/questions',
+  '/talk',
   '/signup',
   '/join',
   '/signin',
@@ -24,11 +24,14 @@ const publicRoutes = [
 const patientRoutes = [
   '/home',
   '/plan',
-  '/plan/renew',
+  '/plan/talk',
   '/plan/living-will',
   '/plan/funeral',
   '/plan/funeral/pay',
   '/plan/documents',
+  '/plan/therapy',
+  '/plan/therapy/t/th-01',
+  '/plan/therapy/pay/tp-none',
   '/settings',
   '/settings/family',
 ];

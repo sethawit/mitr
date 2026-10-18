@@ -1,6 +1,7 @@
 import '../models/account.dart';
 import '../models/funeral.dart';
 import '../models/preparation.dart';
+import '../models/therapy.dart';
 import '../models/vault.dart';
 
 /// An account plus its DEMO credentials (hashed, see `demoHash`).
@@ -45,23 +46,29 @@ class MockPayment {
     required this.patientId,
     required this.method,
     required this.amount,
+    this.therapyPlanId,
   });
 
   final String patientId;
   final PaymentMethod method;
   final double amount;
 
+  /// Set when the payment is for therapy sessions, not the funeral.
+  final String? therapyPlanId;
+
   factory MockPayment.fromJson(Map<String, dynamic> j) => MockPayment(
     patientId: j['patientId'] as String,
     method:
         PaymentMethod.fromCode(j['method'] as String?) ?? PaymentMethod.card,
     amount: (j['amount'] as num).toDouble(),
+    therapyPlanId: j['therapyPlanId'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
     'patientId': patientId,
     'method': method.code,
     'amount': amount,
+    'therapyPlanId': therapyPlanId,
   };
 }
 
@@ -79,6 +86,9 @@ class MockState {
     required this.messages,
     required this.requests,
     required this.payments,
+    required this.hospitals,
+    required this.therapists,
+    required this.therapyPlans,
     required this.counter,
   });
 
@@ -97,6 +107,9 @@ class MockState {
   final Map<String, List<LastMessage>> messages;
   final List<ServiceRequest> requests;
   final Map<String, MockPayment> payments;
+  final List<Hospital> hospitals;
+  final List<Therapist> therapists;
+  final List<TherapyPlan> therapyPlans;
   int counter;
 
   String nextId(String prefix) {
@@ -119,6 +132,9 @@ class MockState {
     ),
     'requests': requests.map((e) => e.toJson()).toList(),
     'payments': payments.map((k, v) => MapEntry(k, v.toJson())),
+    'hospitals': hospitals.map((e) => e.toJson()).toList(),
+    'therapists': therapists.map((e) => e.toJson()).toList(),
+    'therapyPlans': therapyPlans.map((e) => e.toJson()).toList(),
     'counter': counter,
   };
 
@@ -150,6 +166,9 @@ class MockState {
       messages: mapList('messages', LastMessage.fromJson),
       requests: list('requests', ServiceRequest.fromJson),
       payments: map('payments', MockPayment.fromJson),
+      hospitals: list('hospitals', Hospital.fromJson),
+      therapists: list('therapists', Therapist.fromJson),
+      therapyPlans: list('therapyPlans', TherapyPlan.fromJson),
       counter: j['counter'] as int? ?? 1000,
     );
   }

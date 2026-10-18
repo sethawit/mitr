@@ -28,6 +28,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Mitr listens when you tap the microphone so you can talk instead of typing.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Mitr turns what you say into text on your phone so you can talk instead of typing.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

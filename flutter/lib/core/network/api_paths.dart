@@ -17,6 +17,7 @@ class ApiPaths {
   static String invite(String code) => '$prefix/invites/$code';
 
   static const preparationNext = '$prefix/preparation/next';
+  static const chatNext = '$prefix/chat/next';
 
   static const plan = '$prefix/me/plan';
   static String planItem(String id) => '$prefix/me/plan/items/$id';
@@ -24,8 +25,18 @@ class ApiPaths {
   static const funeralAreas = '$prefix/funeral/areas';
   static const funeralVendors = '$prefix/funeral/vendors';
   static const funeralOrder = '$prefix/me/funeral-order';
+  static const funeralPackage = '$prefix/funeral/package';
   static const payments = '$prefix/me/funeral-order/payments';
   static String payment(String ref) => '$prefix/me/funeral-order/payments/$ref';
+
+  static const hospitals = '$prefix/hospitals';
+  static const therapists = '$prefix/therapists';
+  static String therapist(String id) => '$prefix/therapists/$id';
+  static const therapyPlans = '$prefix/me/therapy-plans';
+  static String therapyPayments(String planId) =>
+      '$prefix/me/therapy-plans/$planId/payments';
+  static String therapyPayment(String ref) =>
+      '$prefix/me/therapy-plans/payments/$ref';
 
   static const files = '$prefix/me/files';
   static String file(String id) => '$prefix/me/files/$id';

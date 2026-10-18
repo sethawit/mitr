@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/forgot_password_screen.dart';
+import '../../features/chat/chat_screen.dart';
 import '../../features/auth/sign_in_screen.dart';
 import '../../features/auth/sign_up_screen.dart';
 import '../../features/documents/documents_screen.dart';
@@ -11,13 +12,13 @@ import '../../features/funeral/funeral_screen.dart';
 import '../../features/funeral/payment_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/living_will/living_will_screen.dart';
-import '../../features/onboarding/questions_screen.dart';
 import '../../features/onboarding/respect_screen.dart';
 import '../../features/onboarding/welcome_screen.dart';
 import '../../features/plan/plan_screen.dart';
-import '../../features/plan/renew_screen.dart';
 import '../../features/settings/family_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/therapy/therapy_book_screen.dart';
+import '../../features/therapy/therapy_screen.dart';
 import '../session/session.dart';
 import '../widgets/common.dart';
 
@@ -36,7 +37,7 @@ final _familyNav = [
 const _publicPaths = {
   '/welcome',
   '/intro',
-  '/questions',
+  '/talk',
   '/signup',
   '/join',
   '/signin',
@@ -80,7 +81,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _r('/', (_) => const SizedBox.shrink()),
       _r('/welcome', (_) => const WelcomeScreen()),
       _r('/intro', (_) => const RespectScreen()),
-      _r('/questions', (_) => const QuestionsScreen()),
+      _r('/talk', (_) => const ChatScreen()),
       _r('/signup', (_) => const SignUpScreen()),
       _r('/join', (_) => const SignUpScreen(family: true)),
       _r('/signin', (_) => const SignInScreen()),
@@ -103,12 +104,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           _r('/home', (_) => const HomeScreen()),
           _r('/plan', (_) => const PlanScreen(), [
-            _r('renew', (_) => const RenewScreen()),
+            _r('talk', (_) => const ChatScreen(signedIn: true)),
             _r('living-will', (_) => const LivingWillScreen()),
             _r('funeral', (_) => const FuneralScreen(), [
               _r('pay', (_) => const PaymentScreen()),
             ]),
             _r('documents', (_) => const DocumentsScreen()),
+            _r('therapy', (_) => const TherapyScreen(), [
+              _r(
+                't/:id',
+                (s) => TherapyBookScreen(therapistId: s.pathParameters['id']!),
+              ),
+              _r(
+                'pay/:planId',
+                (s) => TherapyPayScreen(planId: s.pathParameters['planId']!),
+              ),
+            ]),
           ]),
           _r('/family', (_) => const FamilyHomeScreen()),
           _r('/settings', (_) => const SettingsScreen(), [

@@ -102,7 +102,7 @@ class PlanScreen extends ConsumerWidget {
                     alignment: Alignment.centerLeft,
                     child: OutlinedButton.icon(
                       key: const Key('plan-renew'),
-                      onPressed: () => context.go('/plan/renew'),
+                      onPressed: () => context.go('/plan/talk'),
                       icon: const Icon(Icons.refresh),
                       label: Text(tr.renewStart),
                     ),

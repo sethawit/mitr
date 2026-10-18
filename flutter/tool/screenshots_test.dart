@@ -15,6 +15,7 @@ import 'package:mitr/app.dart';
 import 'package:mitr/core/providers.dart';
 import 'package:mitr/core/routing/app_router.dart';
 import 'package:mitr/core/session/session.dart';
+import 'package:mitr/core/voice/voice_service.dart';
 import 'package:mitr/data/mock/mock_repository.dart';
 import 'package:mitr/data/mock/seed.dart';
 import 'package:mitr/data/models/account.dart';
@@ -34,13 +35,15 @@ void main() {
   // (account, path, name); null account = signed out.
   final shots = [
     (null, '/welcome', 'welcome'),
-    (null, '/questions', 'questions'),
+    (null, '/talk', 'talk'),
     (null, '/signup', 'signup'),
     (DemoIds.patientAccount, '/home', 'home'),
     (DemoIds.patientAccount, '/plan', 'plan'),
     (DemoIds.patientAccount, '/plan/living-will', 'living_will'),
     (DemoIds.patientAccount, '/plan/funeral', 'funeral'),
     (DemoIds.patientAccount, '/plan/documents', 'documents'),
+    (DemoIds.patientAccount, '/plan/therapy', 'therapy'),
+    (DemoIds.patientAccount, '/plan/therapy/t/th-01', 'therapy_book'),
     (DemoIds.patientAccount, '/settings/family', 'family_manage'),
     (DemoIds.familyAccount, '/family', 'family_home'),
   ];
@@ -72,6 +75,7 @@ void main() {
             prefsProvider.overrideWithValue(prefs),
             mockStoreProvider.overrideWithValue(store),
             mockLatencyProvider.overrideWithValue(Duration.zero),
+            voiceServiceProvider.overrideWithValue(_SilentVoice()),
           ],
           child: const RepaintBoundary(key: Key('root'), child: MitrApp()),
         ),
@@ -104,4 +108,17 @@ void main() {
       }
     });
   }
+}
+
+class _SilentVoice implements VoiceService {
+  @override
+  Future<bool> init() async => false;
+  @override
+  Future<void> listen(String lang, void Function(String, bool) onWords) async {}
+  @override
+  Future<void> stopListening() async {}
+  @override
+  Future<void> speak(String text, String lang) async {}
+  @override
+  Future<void> stopSpeaking() async {}
 }

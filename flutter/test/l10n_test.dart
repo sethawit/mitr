@@ -125,10 +125,7 @@ void main() {
 
     test('seed records are overlaid, stored data is untouched', () async {
       final vendors = await en.listVendors('bangkok_noi');
-      expect(
-        vendors.firstWhere((v) => v.id == 'tp-01').name,
-        'Wat Santitham',
-      );
+      expect(vendors.firstWhere((v) => v.id == 'tp-01').name, 'Wat Santitham');
       expect(store.state.vendors.first.name, 'วัดศานติธรรม');
       final files = await en.listFiles();
       expect(files.single.name, 'House registration copy.pdf');

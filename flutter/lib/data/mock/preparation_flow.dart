@@ -63,6 +63,7 @@ const _followUps = <String, _Node>{
   'loved_one': _Node('loved_one', PrepAnswerType.single, [
     'spouse',
     'child',
+    'parent',
     'sibling',
     'friend',
     'other',
@@ -209,6 +210,7 @@ String _optionLabel(AppLocalizations l, String q, String o) => switch (o) {
   'none' => l.optNoReligion,
   'spouse' => l.optSpouse,
   'child' => l.optChild,
+  'parent' => l.optParent,
   'sibling' => l.optSibling,
   'friend' => l.optFriend,
   'property' => l.optProperty,
@@ -268,6 +270,8 @@ List<PrepItem> _plan(AppLocalizations l, List<PrepAnswer> answers) {
     ),
     if (topics.contains('loved_one'))
       item('family', l.itemFamily, l.itemFamilyDetail, 'family'),
+    if (topics.contains('loved_one'))
+      item('therapy', l.itemTherapy, l.itemTherapyDetail, 'therapy'),
     if (topics.contains('assets'))
       item('assets', l.itemAssets, l.itemAssetsDetail, 'documents'),
     if (topics.contains('lawyer'))
@@ -283,3 +287,36 @@ List<PrepItem> _plan(AppLocalizations l, List<PrepAnswer> answers) {
     item('id_documents', l.itemIdDocs, l.itemIdDocsDetail, 'documents'),
   ];
 }
+
+// ------------------------------------------------- shared with the chat engine
+
+/// Topics in the order the follow-ups are asked: Living Will and funeral
+/// first.
+List<String> get topicPriority => _followUps.keys.toList();
+
+/// The follow-up question id for [topic] (`living_will` → `lw_status`).
+String followUpFor(String topic) => _followUps[topic]!.id;
+
+/// Any question of the flow by id, in [lang].
+PrepQuestion prepQuestion(String id, String lang) {
+  final node = id == _readiness.id
+      ? _readiness
+      : id == _topics.id
+      ? _topics
+      : _followUps.values.firstWhere((n) => n.id == id);
+  return _question(l10nFor(lang), node);
+}
+
+/// Whether [a] is a complete answer to its question.
+bool prepAnswerValid(PrepAnswer a) {
+  final node = a.questionId == _readiness.id
+      ? _readiness
+      : a.questionId == _topics.id
+      ? _topics
+      : _followUps.values.where((n) => n.id == a.questionId).firstOrNull;
+  return node != null && _valid(node, a);
+}
+
+/// The topics a `topics` answer stands for ("not sure" → Living Will and
+/// funeral).
+Set<String> chosenTopics(PrepAnswer topics) => _chosenTopics(topics);

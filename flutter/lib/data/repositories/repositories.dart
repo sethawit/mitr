@@ -1,6 +1,8 @@
 import '../models/account.dart';
+import '../models/chat.dart';
 import '../models/funeral.dart';
 import '../models/preparation.dart';
+import '../models/therapy.dart';
 import '../models/vault.dart';
 
 /// The signed-in account may not do this (e.g. a family member opening the
@@ -43,6 +45,14 @@ abstract class PreparationRepository {
   Future<PrepStep> next(List<PrepAnswer> answers);
 }
 
+/// The conversation that replaces the onboarding questions. Stateless: the
+/// app sends the whole conversation and the newest input, the backend
+/// (FastAPI + InterSystems IRIS) returns it with Mitr's next messages.
+/// Works before sign-up.
+abstract class ChatRepository {
+  Future<ChatState> send(ChatState state, ChatInput input);
+}
+
 /// The signed-in patient's plan. Family members are refused.
 abstract class PlanRepository {
   Future<CarePlan?> getPlan();
@@ -56,10 +66,23 @@ abstract class PlanRepository {
 abstract class FuneralRepository {
   Future<List<ServiceArea>> listAreas();
 
-  /// Every vendor, nearest to [areaId] first.
-  Future<List<Vendor>> listVendors(String areaId);
+  /// Every vendor, nearest to [areaId] first; with [prefs], places of
+  /// worship of another faith are left out and the best fits come first.
+  Future<List<Vendor>> listVendors(String areaId, {FuneralPreferences? prefs});
+
+  /// The cheapest fitting shop per kind, for a low budget.
+  Future<Map<VendorKind, String>> suggestPackage(
+    String areaId,
+    FuneralPreferences prefs,
+  );
   Future<FuneralOrder> getOrder();
-  Future<FuneralOrder> saveOrder(String areaId, Map<VendorKind, String> picks);
+
+  /// Saves the picks; [preferences] null keeps the saved ones.
+  Future<FuneralOrder> saveOrder(
+    String areaId,
+    Map<VendorKind, String> picks, {
+    FuneralPreferences? preferences,
+  });
 
   /// Opens a 2C2P payment for the current order total.
   Future<PaymentSession> startPayment(PaymentMethod method);
@@ -67,6 +90,30 @@ abstract class FuneralRepository {
   /// Reads the order again after 2C2P returns; paid once the backend got
   /// 2C2P's callback.
   Future<FuneralOrder> refreshPayment(String ref);
+}
+
+/// Licensed therapists for the people the patient leaves behind, booked now
+/// or held until the family reports the passing.
+abstract class TherapyRepository {
+  Future<List<Hospital>> listHospitals();
+
+  /// Therapists for [need]'s age group and language within [TherapyNeed.maxKm]
+  /// of the hospital, grief specialists first, then nearest.
+  Future<List<Therapist>> searchTherapists(TherapyNeed need);
+  Future<Therapist?> getTherapist(String id);
+  Future<List<TherapyPlan>> listTherapyPlans();
+  Future<TherapyPlan> createTherapyPlan({
+    required String therapistId,
+    required TherapyNeed need,
+    required int sessions,
+    required TherapyMode mode,
+    List<DateTime> dates = const [],
+  });
+  Future<PaymentSession> startTherapyPayment(
+    String planId,
+    PaymentMethod method,
+  );
+  Future<TherapyPlan> refreshTherapyPayment(String ref);
 }
 
 abstract class VaultRepository {
@@ -98,7 +145,7 @@ abstract class ServiceRepository {
 
 /// DEMO controls; not part of the product.
 abstract class DemoRepository {
-  /// Simulates 2C2P confirming [ref].
+  /// Simulates 2C2P confirming [ref] (a funeral order or therapy sessions).
   Future<void> simulatePaid(String ref);
 
   /// Moves the plan date back so the 5-year review shows.
@@ -111,8 +158,10 @@ class AppRepositories {
   const AppRepositories({
     required this.auth,
     required this.preparation,
+    required this.chat,
     required this.plan,
     required this.funeral,
+    required this.therapy,
     required this.vault,
     required this.family,
     required this.services,
@@ -121,8 +170,10 @@ class AppRepositories {
 
   final AuthRepository auth;
   final PreparationRepository preparation;
+  final ChatRepository chat;
   final PlanRepository plan;
   final FuneralRepository funeral;
+  final TherapyRepository therapy;
   final VaultRepository vault;
   final FamilyRepository family;
   final ServiceRepository services;

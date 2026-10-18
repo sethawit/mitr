@@ -4,6 +4,7 @@ import 'package:mitr/data/mock/seed.dart';
 import 'package:mitr/data/models/account.dart';
 import 'package:mitr/data/models/funeral.dart';
 import 'package:mitr/data/models/preparation.dart';
+import 'package:mitr/data/models/therapy.dart';
 import 'package:mitr/data/models/vault.dart';
 import 'package:mitr/data/repositories/repositories.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -349,6 +350,204 @@ void main() {
       final list = await patient.listMessages();
       expect(list.where((x) => x.id == m.id).single.body, 'รักมาก');
     });
+  });
+
+  group('therapy', () {
+    const kid = TherapyNeed(
+      recipientName: 'น้องฟ้า',
+      relation: 'child',
+      recipientAge: 9,
+      hospitalId: 'siriraj',
+      maxKm: 5,
+    );
+
+    test(
+      'matches age group, language and distance; grief and nearest first',
+      () async {
+        final found = await patient.searchTherapists(kid);
+        expect(found, isNotEmpty);
+        for (final t in found) {
+          expect(t.specialties, contains(TherapySpecialty.child));
+          expect(t.languages, contains('th'));
+          expect(t.distanceKm!, lessThanOrEqualTo(5));
+        }
+        expect(
+          found.map((t) => t.id),
+          isNot(contains('th-09')),
+          reason: 'Nonthaburi is too far',
+        );
+        expect(found.first.specialties, contains(TherapySpecialty.grief));
+        final grief = found.where(
+          (t) => t.specialties.contains(TherapySpecialty.grief),
+        );
+        final km = grief.map((t) => t.distanceKm!).toList();
+        expect(km, orderedEquals([...km]..sort()));
+
+        final elderly = await patient.searchTherapists(
+          const TherapyNeed(
+            recipientName: 'แม่',
+            relation: 'parent',
+            recipientAge: 84,
+            hospitalId: 'ramathibodi',
+            maxKm: 5,
+          ),
+        );
+        expect(
+          elderly.every(
+            (t) => t.specialties.contains(TherapySpecialty.elderly),
+          ),
+          isTrue,
+        );
+        final english = await patient.searchTherapists(
+          const TherapyNeed(
+            recipientName: 'Ann',
+            relation: 'spouse',
+            recipientAge: 45,
+            hospitalId: 'chulalongkorn',
+            maxKm: 10,
+            language: 'en',
+          ),
+        );
+        expect(english.map((t) => t.id), contains('th-07'));
+      },
+    );
+
+    test(
+      'after-passing sessions wait, then start when family reports the passing',
+      () async {
+        final plan = await patient.createTherapyPlan(
+          therapistId: 'th-01',
+          need: kid,
+          sessions: 4,
+          mode: TherapyMode.afterPassing,
+        );
+        expect(plan.status, TherapyStatus.draft);
+        expect(plan.total, 6000);
+        expect(
+          (await family.familyView()).therapy,
+          isEmpty,
+          reason: 'unpaid is not shown',
+        );
+
+        final pay = await patient.startTherapyPayment(
+          plan.id,
+          PaymentMethod.card,
+        );
+        expect(pay.amount, 6000);
+        await patient.simulatePaid(pay.ref);
+        expect(
+          (await patient.refreshTherapyPayment(pay.ref)).status,
+          TherapyStatus.waitingActivation,
+        );
+        expect((await patient.getPlan())!.isDone('therapy'), isTrue);
+        expect(
+          (await patient.getOrder()).isPaid,
+          isFalse,
+          reason: 'the funeral is untouched',
+        );
+
+        final seen = (await family.familyView()).therapy.single;
+        expect(seen.therapist!.name, contains('ณิชา'));
+        await family.request(ServiceKind.passing);
+        expect(
+          (await patient.listTherapyPlans()).single.status,
+          TherapyStatus.active,
+        );
+      },
+    );
+
+    test('sessions booked now get weekly dates and stay scheduled', () async {
+      final first = DateTime(2026, 11, 2, 10);
+      final plan = await patient.createTherapyPlan(
+        therapistId: 'th-02',
+        need: kid,
+        sessions: 2,
+        mode: TherapyMode.now,
+        dates: [first, first.add(const Duration(days: 7))],
+      );
+      final pay = await patient.startTherapyPayment(
+        plan.id,
+        PaymentMethod.promptPay,
+      );
+      await patient.simulatePaid(pay.ref);
+      await family.request(ServiceKind.passing);
+      final after = (await patient.listTherapyPlans()).single;
+      expect(after.status, TherapyStatus.scheduled);
+      expect(after.dates, hasLength(2));
+    });
+
+    test('family cannot book', () async {
+      await expectLater(
+        family.listTherapyPlans(),
+        throwsA(isA<PermissionDeniedException>()),
+      );
+    });
+  });
+
+  group('funeral preferences', () {
+    test(
+      'places of worship follow the faith; halal first for a Muslim funeral',
+      () async {
+        const muslim = FuneralPreferences(religion: 'muslim', food: 'halal');
+        final list = await patient.listVendors('bang_kapi', prefs: muslim);
+        final places = list.where((v) => v.kind == VendorKind.temple);
+        expect(places.map((v) => v.id), ['tp-06']);
+        expect(list.firstWhere((v) => v.kind == VendorKind.food).id, 'fd-03');
+
+        const christian = FuneralPreferences(religion: 'christian');
+        final c = await patient.listVendors('pathum_wan', prefs: christian);
+        expect(c.where((v) => v.kind == VendorKind.temple).map((v) => v.id), [
+          'tp-05',
+        ]);
+
+        const none = FuneralPreferences(religion: 'none');
+        final all = await patient.listVendors('bangkok_noi', prefs: none);
+        expect(all.where((v) => v.kind == VendorKind.temple).length, 6);
+      },
+    );
+
+    test('vegetarian food ranks first', () async {
+      const veg = FuneralPreferences(food: 'vegetarian');
+      final list = await patient.listVendors('bang_phlat', prefs: veg);
+      expect(list.firstWhere((v) => v.kind == VendorKind.food).id, 'fd-04');
+    });
+
+    test('a low budget gets the cheapest fitting near package', () async {
+      const low = FuneralPreferences(
+        budget: 'low',
+        coffin: 'simple',
+        flowers: 'colourful',
+      );
+      final pkg = await patient.suggestPackage('nonthaburi', low);
+      expect(pkg[VendorKind.temple], 'tp-04');
+      expect(pkg[VendorKind.coffin], 'cf-02');
+      expect(pkg[VendorKind.flower], 'fl-03');
+      final muslimLow = await patient.suggestPackage(
+        'bang_kapi',
+        const FuneralPreferences(
+          religion: 'muslim',
+          food: 'halal',
+          budget: 'low',
+        ),
+      );
+      expect(muslimLow[VendorKind.temple], 'tp-06');
+      expect(muslimLow[VendorKind.food], 'fd-03');
+    });
+
+    test(
+      'preferences are saved with the order and kept when picks change',
+      () async {
+        const prefs = FuneralPreferences(
+          religion: 'christian',
+          song: 'Amazing Grace',
+        );
+        await patient.saveOrder('pathum_wan', const {}, preferences: prefs);
+        await patient.saveOrder('pathum_wan', {VendorKind.temple: 'tp-05'});
+        final o = await patient.getOrder();
+        expect(o.preferences?.song, 'Amazing Grace');
+        expect(o.picks[VendorKind.temple], 'tp-05');
+      },
+    );
   });
 
   test('state persists through shared_preferences', () async {

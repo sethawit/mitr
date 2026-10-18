@@ -12,6 +12,8 @@ Features that remain (team spec):
 
 The Mitr team's admin console (requests, shops, chat) is a separate React + Vite site in `../web` (see `web/README.md`); the user approved React there. The Flutter app stays Flutter-only.
 
+**Added 2026-10-18 (team request):** onboarding is now a conversation (text or on-device voice, Thai/English) that follows the patient's worries; therapist matching and booking for loved ones (now or after the passing); funeral wishes with matching and a low-cost package. **Voice is now in scope** (on-device speech-to-text and text-to-speech only) — this overrides the "no voice" rules below.
+
 Removed and not to be rebuilt: the DEMO role switcher, clinician/nurse, organizer console, demo admin screen, caregiver dashboards and tasks, care guide, wishes hub (values conversation, contacts and sharing scopes, insurance, last-will metadata), symptoms, treatment and every health-record feature. Payments are now in scope (through the backend and 2C2P only; the app never handles card numbers).
 
 ## 0. READ THIS FIRST — NON-NEGOTIABLE SCOPE

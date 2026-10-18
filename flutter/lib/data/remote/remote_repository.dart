@@ -1,8 +1,10 @@
 import '../../core/network/api_client.dart';
 import '../../core/network/api_paths.dart';
 import '../models/account.dart';
+import '../models/chat.dart';
 import '../models/funeral.dart';
 import '../models/preparation.dart';
+import '../models/therapy.dart';
 import '../models/vault.dart';
 import '../repositories/repositories.dart';
 
@@ -14,8 +16,10 @@ class RemoteRepository
     implements
         AuthRepository,
         PreparationRepository,
+        ChatRepository,
         PlanRepository,
         FuneralRepository,
+        TherapyRepository,
         VaultRepository,
         FamilyRepository,
         ServiceRepository,
@@ -27,8 +31,10 @@ class RemoteRepository
   AppRepositories asBundle() => AppRepositories(
     auth: this,
     preparation: this,
+    chat: this,
     plan: this,
     funeral: this,
+    therapy: this,
     vault: this,
     family: this,
     services: this,
@@ -122,6 +128,21 @@ class RemoteRepository
     ),
   );
 
+  // -------------------------------------------------------------------- chat
+
+  @override
+  Future<ChatState> send(ChatState state, ChatInput input) async =>
+      ChatState.fromJson(
+        _obj(
+          await _guard(
+            () => api.post(ApiPaths.chatNext, {
+              'state': state.toJson(),
+              'input': input.toJson(),
+            }),
+          ),
+        ),
+      );
+
   // -------------------------------------------------------------------- plan
 
   @override
@@ -167,12 +188,41 @@ class RemoteRepository
   );
 
   @override
-  Future<List<Vendor>> listVendors(String areaId) async => _list(
+  Future<List<Vendor>> listVendors(
+    String areaId, {
+    FuneralPreferences? prefs,
+  }) async => _list(
     await _guard(
-      () => api.get(ApiPaths.funeralVendors, query: {'area': areaId}),
+      () => api.get(
+        ApiPaths.funeralVendors,
+        query: {
+          'area': areaId,
+          if (prefs != null)
+            for (final e in prefs.toJson().entries)
+              if (e.value != null) e.key: '${e.value}',
+        },
+      ),
     ),
     Vendor.fromJson,
   );
+
+  @override
+  Future<Map<VendorKind, String>> suggestPackage(
+    String areaId,
+    FuneralPreferences prefs,
+  ) async {
+    final j = _obj(
+      await _guard(
+        () => api.post(ApiPaths.funeralPackage, {
+          'areaId': areaId,
+          'preferences': prefs.toJson(),
+        }),
+      ),
+    );
+    return {
+      for (final e in j.entries) VendorKind.fromName(e.key): e.value as String,
+    };
+  }
 
   @override
   Future<FuneralOrder> getOrder() async => FuneralOrder.fromJson(
@@ -182,13 +232,15 @@ class RemoteRepository
   @override
   Future<FuneralOrder> saveOrder(
     String areaId,
-    Map<VendorKind, String> picks,
-  ) async => FuneralOrder.fromJson(
+    Map<VendorKind, String> picks, {
+    FuneralPreferences? preferences,
+  }) async => FuneralOrder.fromJson(
     _obj(
       await _guard(
         () => api.put(ApiPaths.funeralOrder, {
           'areaId': areaId,
           'picks': picks.map((k, v) => MapEntry(k.name, v)),
+          'preferences': ?preferences?.toJson(),
         }),
       ),
     ),
@@ -208,6 +260,80 @@ class RemoteRepository
   Future<FuneralOrder> refreshPayment(String ref) async =>
       FuneralOrder.fromJson(
         _obj(await _guard(() => api.get(ApiPaths.payment(ref)))),
+      );
+
+  // ----------------------------------------------------------------- therapy
+
+  @override
+  Future<List<Hospital>> listHospitals() async =>
+      _list(await _guard(() => api.get(ApiPaths.hospitals)), Hospital.fromJson);
+
+  @override
+  Future<List<Therapist>> searchTherapists(TherapyNeed need) async => _list(
+    await _guard(
+      () => api.get(
+        ApiPaths.therapists,
+        query: {
+          'hospital': need.hospitalId,
+          'age': '${need.recipientAge}',
+          'maxKm': '${need.maxKm}',
+          'language': need.language,
+          'grief': '${need.grief}',
+        },
+      ),
+    ),
+    Therapist.fromJson,
+  );
+
+  @override
+  Future<Therapist?> getTherapist(String id) async => Therapist.fromJson(
+    _obj(await _guard(() => api.get(ApiPaths.therapist(id)))),
+  );
+
+  @override
+  Future<List<TherapyPlan>> listTherapyPlans() async => _list(
+    await _guard(() => api.get(ApiPaths.therapyPlans)),
+    TherapyPlan.fromJson,
+  );
+
+  @override
+  Future<TherapyPlan> createTherapyPlan({
+    required String therapistId,
+    required TherapyNeed need,
+    required int sessions,
+    required TherapyMode mode,
+    List<DateTime> dates = const [],
+  }) async => TherapyPlan.fromJson(
+    _obj(
+      await _guard(
+        () => api.post(ApiPaths.therapyPlans, {
+          'therapistId': therapistId,
+          'need': need.toJson(),
+          'sessions': sessions,
+          'mode': mode.code,
+          'dates': dates.map((d) => d.toUtc().toIso8601String()).toList(),
+        }),
+      ),
+    ),
+  );
+
+  @override
+  Future<PaymentSession> startTherapyPayment(
+    String planId,
+    PaymentMethod method,
+  ) async => PaymentSession.fromJson(
+    _obj(
+      await _guard(
+        () =>
+            api.post(ApiPaths.therapyPayments(planId), {'method': method.code}),
+      ),
+    ),
+  );
+
+  @override
+  Future<TherapyPlan> refreshTherapyPayment(String ref) async =>
+      TherapyPlan.fromJson(
+        _obj(await _guard(() => api.get(ApiPaths.therapyPayment(ref)))),
       );
 
   // ------------------------------------------------------------------- vault

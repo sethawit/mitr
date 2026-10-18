@@ -10,6 +10,7 @@ import '../../data/models/vault.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../funeral/funeral_screen.dart';
+import '../therapy/therapy_screen.dart';
 
 /// A family member sees only where the funeral is and which company takes
 /// care of the body, plus one button to tell the team the patient has
@@ -59,6 +60,18 @@ class FamilyHomeScreen extends ConsumerWidget {
                   v.paid ? tr.familyPaid : tr.familyNotPaid,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
+              ],
+              if (v.therapy.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text(
+                  tr.familyTherapyTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                for (final p in v.therapy) ...[
+                  TherapyPlanCard(plan: p),
+                  const SizedBox(height: 10),
+                ],
               ],
               const SizedBox(height: 14),
               _PassingCard(reportedAt: v.passingReportedAt),

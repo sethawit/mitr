@@ -15,6 +15,7 @@ const planActionRoutes = {
   'documents': '/plan/documents',
   'message': '/plan/documents',
   'family': '/settings/family',
+  'therapy': '/plan/therapy',
 };
 
 /// `service:<kind>` actions ask the team to call instead of opening a screen.

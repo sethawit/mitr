@@ -5,9 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mitr/app.dart';
 import 'package:mitr/core/providers.dart';
 import 'package:mitr/core/session/session.dart';
+import 'package:mitr/core/voice/voice_service.dart';
 import 'package:mitr/data/mock/mock_repository.dart';
 import 'package:mitr/data/models/account.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_voice.dart';
 
 /// Pumps the app on a fresh in-memory store with no latency.
 Future<(MockStore, ProviderContainer)> pumpApp(
@@ -16,6 +19,7 @@ Future<(MockStore, ProviderContainer)> pumpApp(
   Map<String, Object> prefs = const {},
   MockStore? store,
   List<Override> overrides = const [],
+  FakeVoice? voice,
 }) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
@@ -33,6 +37,7 @@ Future<(MockStore, ProviderContainer)> pumpApp(
         prefsProvider.overrideWithValue(p),
         mockStoreProvider.overrideWithValue(s),
         mockLatencyProvider.overrideWithValue(Duration.zero),
+        voiceServiceProvider.overrideWithValue(voice ?? FakeVoice()),
         ...overrides,
       ],
       child: const MitrApp(),

@@ -131,6 +131,12 @@ function ShopBody({ shop }: { shop: Shop }) {
             <dt className="text-xs text-muted">{t.area}</dt>
             <dd className="font-medium">{pick(shop.area, lang)}</dd>
           </div>
+          {shop.license && (
+            <div>
+              <dt className="text-xs text-muted">{t.license}</dt>
+              <dd className="font-mono">{shop.license}</dd>
+            </div>
+          )}
           <div>
             <dt className="text-xs text-muted">{t.phone}</dt>
             <dd className="font-mono" data-testid="shop-phone">

@@ -1,5 +1,6 @@
 import '../data/models/account.dart';
 import '../data/models/funeral.dart';
+import '../data/models/therapy.dart';
 import '../data/models/vault.dart';
 import 'app_localizations.dart';
 
@@ -38,3 +39,58 @@ extension ServiceKindLabel on ServiceKind {
     ServiceKind.passing => l.passingTitle,
   };
 }
+
+extension TherapySpecialtyLabel on TherapySpecialty {
+  String label(AppLocalizations l) => switch (this) {
+    TherapySpecialty.child => l.specChild,
+    TherapySpecialty.teen => l.specTeen,
+    TherapySpecialty.adult => l.specAdult,
+    TherapySpecialty.elderly => l.specElderly,
+    TherapySpecialty.grief => l.specGrief,
+    TherapySpecialty.family => l.specFamily,
+  };
+}
+
+extension TherapyStatusLabel on TherapyStatus {
+  String label(AppLocalizations l) => switch (this) {
+    TherapyStatus.draft => l.therapyStatusDraft,
+    TherapyStatus.scheduled => l.therapyStatusScheduled,
+    TherapyStatus.waitingActivation => l.therapyStatusWaiting,
+    TherapyStatus.active => l.therapyStatusActive,
+  };
+}
+
+/// `child`, `parent`, ... as said in the UI.
+String relationLabel(AppLocalizations l, String code) => switch (code) {
+  'child' => l.optChild,
+  'parent' => l.optParent,
+  'spouse' => l.optSpouse,
+  'sibling' => l.optSibling,
+  _ => l.optOther,
+};
+
+String religionLabel(AppLocalizations l, String code) => switch (code) {
+  'buddhist' => l.optBuddhist,
+  'christian' => l.optChristian,
+  'muslim' => l.optMuslim,
+  'other' => l.optOther,
+  _ => l.optNoReligion,
+};
+
+String themeLabel(AppLocalizations l, String code) => switch (code) {
+  'simple' => l.themeSimple,
+  'celebration' => l.themeCelebration,
+  _ => l.themeTraditional,
+};
+
+String foodLabel(AppLocalizations l, String code) => switch (code) {
+  'halal' => l.foodHalal,
+  'vegetarian' => l.foodVegetarian,
+  _ => l.foodThai,
+};
+
+String budgetLabel(AppLocalizations l, String code) => switch (code) {
+  'low' => l.budgetLow,
+  'premium' => l.budgetPremium,
+  _ => l.budgetStandard,
+};

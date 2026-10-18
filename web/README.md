@@ -21,12 +21,12 @@ Environment (`.env.local`):
 
 ## What it does
 
-- **Requests** (`/requests`): every passing notice, funeral order and call-back (lawyer, house cleaning, organize everything). Search by patient name in Thai or English, partial or full ("สมศรี", "somsri"); filter by type and status. Open passing notices come first. The detail shows the patient, family members with *Call* buttons, the funeral order (each shop links to its page, total, paid or not, payment reference), a note, and Start / Mark done / Reopen.
-- **Shops** (`/shops`): search by name or area, filter by type. The detail has package, price, area, phone with *Call* (`tel:`), *Copy*, *Open map*, *Chat with shop*, and the funerals that picked the shop.
+- **Requests** (`/requests`): every passing notice, funeral order, therapy booking and call-back (lawyer, house cleaning, organize everything). Search by patient name in Thai or English, partial or full ("สมศรี", "somsri"); filter by type and status. Open passing notices come first. The detail shows the patient, family members with *Call* buttons, the funeral order (each shop links to its page, the patient's wishes: faith, feel, song, food, budget; total, paid or not, payment reference), a therapy booking (who it is for, the licensed therapist, sessions, booked now or waiting for the passing), a note, and Start / Mark done / Reopen.
+- **Shops** (`/shops`): funeral shops and the therapists patients book; search by name or area, filter by type (therapists show their licence number). The detail has package, price, area, phone with *Call* (`tel:`), *Copy*, *Open map*, *Chat with shop*, and the funerals that picked the shop.
 - **Chat** (`/chat`): conversations with shops, unread counts in the menu, messages can be tagged with the funeral they are about. In mock mode the shop answers automatically after a second or two.
 - Thai by default, `TH | EN` switch in the menu. Filters live in the URL.
 
-Mock data is kept in `localStorage` under `mitr_admin_v2`; clear it to start over. Shop ids, prices and the first patient (คุณสมศรี ใจดี) match the Flutter app's demo seed.
+Mock data is kept in `localStorage` under `mitr_admin_v3`; clear it to start over. Shop ids, prices and the first patient (คุณสมศรี ใจดี) match the Flutter app's demo seed.
 
 ## Code
 
@@ -61,7 +61,7 @@ All under `/api/v1/admin`, JSON, `Authorization: Bearer <admin token>`.
 | `POST /shops/{id}/messages/read` | 204 |
 | `WS /chat?token=` | server pushes `{shopId, message}` on every new message |
 
-`kind`: `passing | funeral_order | lawyer | cleaning | organize`. `status`: `new | in_progress | done`. Request kinds map to the app's service requests and funeral orders.
+`kind`: `passing | funeral_order | lawyer | cleaning | organize | therapy`. A `therapy` request carries `therapy {recipient, relation, age, therapistId, sessions, mode: now|after_passing, status: scheduled|waiting|active, dates?}`; a funeral order carries `preferences {religion, theme, song?, food, budget}`. Shops include `kind: therapist` with `license`. `status`: `new | in_progress | done`. Request kinds map to the app's service requests and funeral orders.
 
 ## Simulated vs. real
 

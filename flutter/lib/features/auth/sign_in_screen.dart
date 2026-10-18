@@ -160,6 +160,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 child: Text(tr.demoFillPatient),
               ),
               OutlinedButton(
+                key: const Key('demo-fill-mali'),
+                onPressed: () => fill(DemoLogins.maliEmail),
+                child: Text(tr.demoFillMali),
+              ),
+              OutlinedButton(
                 key: const Key('demo-fill-family'),
                 onPressed: () => fill(DemoLogins.familyEmail),
                 child: Text(tr.demoFillFamily),

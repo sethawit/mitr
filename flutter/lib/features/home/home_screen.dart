@@ -27,6 +27,22 @@ class HomeScreen extends ConsumerWidget {
           tr.homeGreeting(account.name),
           style: Theme.of(context).textTheme.headlineSmall,
         ),
+        SectionCard(
+          key: const Key('home-talk'),
+          title: tr.homeTalkTitle,
+          icon: Icons.chat_bubble_outline,
+          color: AppColors.accentSoft,
+          subtitle: tr.homeTalkBody,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              key: const Key('home-talk-open'),
+              onPressed: () => context.go('/plan/talk'),
+              icon: const Icon(Icons.mic_none),
+              label: Text(tr.homeTalkButton),
+            ),
+          ),
+        ),
         AsyncBody(
           value: ref.watch(planProvider),
           builder: (plan) => plan == null
@@ -192,7 +208,7 @@ class RenewBanner extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: FilledButton(
           key: const Key('renew-start'),
-          onPressed: () => context.go('/plan/renew'),
+          onPressed: () => context.go('/plan/talk'),
           child: Text(tr.renewStart),
         ),
       ),

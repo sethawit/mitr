@@ -22,7 +22,7 @@ import {
   pick,
   requestKinds,
   requestStatuses,
-  shopKinds,
+  funeralKinds,
   type RequestKind,
   type RequestStatus,
   type RequestView,
@@ -196,7 +196,13 @@ function DetailBody({ r }: { r: RequestView }) {
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        {r.order ? <OrderCard r={r} /> : <NoteCard note={note} setNote={setNote} save={saveNote} savedAt={savedAt} />}
+        {r.therapy ? (
+          <TherapyCard r={r} />
+        ) : r.order ? (
+          <OrderCard r={r} />
+        ) : (
+          <NoteCard note={note} setNote={setNote} save={saveNote} savedAt={savedAt} />
+        )}
         <Card>
           <SectionTitle>{t.family}</SectionTitle>
           <ul className="divide-y divide-line">
@@ -216,7 +222,7 @@ function DetailBody({ r }: { r: RequestView }) {
           </ul>
         </Card>
       </div>
-      {r.order && <NoteCard note={note} setNote={setNote} save={saveNote} savedAt={savedAt} />}
+      {(r.order || r.therapy) && <NoteCard note={note} setNote={setNote} save={saveNote} savedAt={savedAt} />}
     </div>
   )
 }
@@ -231,7 +237,7 @@ function OrderCard({ r }: { r: RequestView }) {
       <Async value={shops} rows={2}>
         {(all) => {
           const byId = new Map<string, Shop>(all.map((s) => [s.id, s]))
-          const picked = shopKinds.map((k) => [k, o.picks[k] ? byId.get(o.picks[k]!) : undefined] as const)
+          const picked = funeralKinds.map((k) => [k, o.picks[k] ? byId.get(o.picks[k]!) : undefined] as const)
           const total = picked.reduce((s, [, shop]) => s + (shop?.price ?? 0), 0)
           return (
             <>
@@ -264,6 +270,7 @@ function OrderCard({ r }: { r: RequestView }) {
                   </li>
                 ))}
               </ul>
+              {o.preferences && <PrefsBlock prefs={o.preferences} />}
               <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
                 <span className="font-semibold">{t.total}</span>
                 <span className="font-mono text-lg font-medium">{fmtBaht(total, t)}</span>
@@ -318,6 +325,84 @@ function NoteCard({
         </button>
         {savedAt > 0 && <span className="text-sm text-teal">{t.saved}</span>}
       </div>
+    </Card>
+  )
+}
+
+function PrefsBlock({ prefs }: { prefs: NonNullable<RequestView['order']>['preferences'] }) {
+  const { t } = useApp()
+  if (!prefs) return null
+  const rows: [string, string | undefined][] = [
+    [t.pref.religion, t.prefValue[prefs.religion]],
+    [t.pref.theme, t.prefValue[prefs.theme]],
+    [t.pref.song, prefs.song],
+    [t.pref.food, t.prefValue[prefs.food]],
+    [t.pref.budget, t.prefValue[prefs.budget]],
+  ]
+  return (
+    <div className="mt-3 rounded-2xl bg-sage/60 p-3" data-testid="order-prefs">
+      <p className="mb-1 text-xs font-semibold text-teal-dark">{t.preferences}</p>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        {rows
+          .filter(([, v]) => v)
+          .map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-muted">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+      </dl>
+    </div>
+  )
+}
+
+function TherapyCard({ r }: { r: RequestView }) {
+  const { t, lang } = useApp()
+  const b = r.therapy!
+  const therapist = useData((repo) => repo.getShop(b.therapistId), [b.therapistId])
+  const tone =
+    b.status === 'waiting'
+      ? 'bg-peach-soft text-peach-ink'
+      : 'bg-sage text-teal-dark'
+  return (
+    <Card>
+      <SectionTitle>{t.therapyBooking}</SectionTitle>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+        <dt className="text-muted">{t.therapyFor}</dt>
+        <dd className="font-medium">
+          {b.recipient} ({pick(b.relation, lang)}, {t.ageYears(b.age)})
+        </dd>
+        <dt className="text-muted">{t.therapist}</dt>
+        <dd>
+          <Async value={therapist} rows={1}>
+            {(s) =>
+              s ? (
+                <Link to={`/shops/${s.id}`} className="font-medium hover:text-teal">
+                  {pick(s.name, lang)}
+                  <span className="ml-2 font-mono text-xs text-muted">{s.license}</span>
+                </Link>
+              ) : (
+                <span>{b.therapistId}</span>
+              )
+            }
+          </Async>
+        </dd>
+        <dt className="text-muted">{t.sessions(b.sessions)}</dt>
+        <dd>
+          {t.startsWhen}: {b.mode === 'now' ? t.modeNow : t.modeAfter}
+        </dd>
+        {b.dates && b.dates.length > 0 && (
+          <>
+            <dt className="text-muted">{t.modeNow}</dt>
+            <dd className="font-mono text-xs">
+              {b.dates.map((d) => fmtDateTime(d, lang)).join(' · ')}
+            </dd>
+          </>
+        )}
+      </dl>
+      <p className={`mt-4 rounded-xl px-3 py-2 text-sm ${tone}`} data-testid="therapy-status">
+        {t.therapyStatus[b.status]}
+      </p>
     </Card>
   )
 }

@@ -58,9 +58,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
-  String get nextOrSkip => 'Next / Skip';
-
-  @override
   String get save => 'Save';
 
   @override
@@ -80,9 +77,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get total => 'Total';
-
-  @override
-  String get typeHere => 'Type here';
 
   @override
   String openLinkFailed(String url) {
@@ -155,30 +149,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get respectContinue => 'Start the questions';
 
   @override
-  String get questionsTitle => 'How prepared are you?';
-
-  @override
-  String get questionsIntro =>
-      'Each question is chosen from your earlier answers. About 3 minutes.';
-
-  @override
   String get questionsSourceNote =>
       'Questions and the plan come from the team\'s service (DEMO mode uses a local question set). General information, not legal or medical advice.';
 
   @override
-  String answeredCount(String count) {
-    return '$count answered';
-  }
-
-  @override
   String get keepPlan => 'Keep this plan, sign up';
-
-  @override
-  String get keepPlanNote =>
-      'Sign up with your email to keep the plan, track what is left and invite family.';
-
-  @override
-  String get changeLastAnswer => 'Change last answer';
 
   @override
   String get startQuestions => 'Start the questions';
@@ -679,10 +654,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get renewIntro =>
-      'Answer again. Finished items stay finished if they are still in the new plan.';
-
-  @override
   String get renewSave => 'Use this new plan';
 
   @override
@@ -775,19 +746,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get funeralTitle => 'Funeral';
 
   @override
-  String get funeralIntro =>
-      'Choose an area, then a venue, coffin and body care, flowers and food. The nearest shops are at the top.';
-
-  @override
   String get funeralArea => 'Area for the funeral';
 
   @override
   String funeralReplaceNote(String km) {
     return 'If a shop you pick is more than $km km from the area, we will replace it with a nearby partner at a similar price.';
   }
-
-  @override
-  String get nearestFirst => 'Nearest first';
 
   @override
   String get kindTemple => 'Temple / place of worship';
@@ -1101,17 +1065,527 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brandTagline => 'Warm companionship';
 
   @override
-  String get titleQuestions => 'Prepare';
-
-  @override
   String get titleJoin => 'Join';
 
   @override
   String get titleForgot => 'Password';
 
   @override
-  String get titleRenew => 'Review';
+  String get titleDocuments => 'Documents';
 
   @override
-  String get titleDocuments => 'Documents';
+  String get chatTitle => 'Mitr';
+
+  @override
+  String get chatGreeting =>
+      'Hello, I\'m Mitr. I\'m here to help you prepare what matters, at your own pace.';
+
+  @override
+  String get chatAskWorry =>
+      'What worries you most right now? Tell me in your own words, or pick below.';
+
+  @override
+  String get chatNotSure =>
+      'That\'s okay. Many people don\'t know where to start. These are what most people prepare; pick any.';
+
+  @override
+  String get chatAnythingElse =>
+      'Is there anything else you would like to prepare?';
+
+  @override
+  String get chatLeadLivingWill =>
+      'If you worry about more pain, or treatments you would not want at the very end, a Living Will lets you decide ahead. Do you know about it?';
+
+  @override
+  String get chatLeadLovedOne =>
+      'The people you love won\'t have to face this alone. Who do you worry about most?';
+
+  @override
+  String get chatLeadFuneral =>
+      'Let\'s plan a farewell the way you want it. What kind of ceremony would you like?';
+
+  @override
+  String get chatLeadAssets => 'What kinds of assets need sorting out?';
+
+  @override
+  String get chatLeadLawyer => 'About your will: do you have one now?';
+
+  @override
+  String get chatLeadHouse =>
+      'What help with the house and your belongings would you like?';
+
+  @override
+  String get chatLeadDigital => 'Which online accounts need taking care of?';
+
+  @override
+  String get chatLeadMessage =>
+      'Who would you like to leave a message for? Names are enough for now.';
+
+  @override
+  String get chatLwExplain =>
+      'A Living Will says which treatments you do not want if they would only prolong dying, such as a breathing tube. You still get care that keeps you comfortable. You can make it online on the official site; when you come back, I will check in.';
+
+  @override
+  String get chatAskLwDone =>
+      'Welcome back. Did you finish your e-Living Will?';
+
+  @override
+  String get optDoneYes => 'Yes, done';
+
+  @override
+  String get optDoneNotYet => 'Not yet';
+
+  @override
+  String get chatLwDoneYes => 'Well done. Your family will know what you want.';
+
+  @override
+  String get chatLwDoneNotYet =>
+      'That\'s fine. Finish when you\'re ready; it stays in your plan.';
+
+  @override
+  String get chatTherapistLead =>
+      'I can find a licensed therapist for them. Book now, or set sessions to start after you pass.';
+
+  @override
+  String chatTherapistCard(String who) {
+    return 'Find a therapist for your $who';
+  }
+
+  @override
+  String get chatTherapistBody =>
+      'Licensed, specialised in their age, near your hospital.';
+
+  @override
+  String get chatFuneralLead =>
+      'I can match the place, food, flowers and budget to what you want.';
+
+  @override
+  String get chatFuneralCard => 'Plan the funeral';
+
+  @override
+  String get chatFuneralBody =>
+      'Choose the place of worship, theme, music, food, flowers and budget. A low-cost package is available.';
+
+  @override
+  String get chatDocsLead =>
+      'Keep the papers in one place so your family doesn\'t have to search.';
+
+  @override
+  String get chatDocsCard => 'Keep your asset papers';
+
+  @override
+  String get chatDocsBody =>
+      'Title deeds, bank books, vehicle books, policies.';
+
+  @override
+  String get chatAskReadiness =>
+      'One last question: how prepared do you feel now?';
+
+  @override
+  String get chatPlanReady => 'Here is your plan, most important first.';
+
+  @override
+  String get chatTypeHint => 'Type a message…';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatNote =>
+      'Mitr gives general information, not medical or legal advice. Talk to your doctor before deciding about treatment.';
+
+  @override
+  String get chatStartOver => 'Start over';
+
+  @override
+  String get chatStartOverBody =>
+      'Clear this conversation and start again. A plan you already saved stays.';
+
+  @override
+  String get chatAfterSignUp => 'Available after you sign up';
+
+  @override
+  String get homeTalkTitle => 'Talk to Mitr';
+
+  @override
+  String get homeTalkBody =>
+      'Tell Mitr what worries you and it will update your plan.';
+
+  @override
+  String get homeTalkButton => 'Start talking';
+
+  @override
+  String get chatMic => 'Speak';
+
+  @override
+  String get chatMicStop => 'Stop listening';
+
+  @override
+  String get chatListening => 'Listening… go ahead';
+
+  @override
+  String get chatSpeakOn => 'Read replies aloud';
+
+  @override
+  String get chatSpeakOff => 'Stop reading aloud';
+
+  @override
+  String get chatVoiceUnavailable =>
+      'Voice isn\'t available on this device, or the microphone isn\'t allowed. You can type instead.';
+
+  @override
+  String get optParent => 'Parent';
+
+  @override
+  String get therapyTitle => 'Support for loved ones';
+
+  @override
+  String get therapyIntro =>
+      'Licensed therapists help the people you worry about through the hardest time. Book now, or set sessions to start after you pass.';
+
+  @override
+  String get therapyNone =>
+      'No sessions yet\nFind a therapist for someone you love below.';
+
+  @override
+  String get therapyFind => 'Find a therapist';
+
+  @override
+  String get therapyForWho => 'Who it is for';
+
+  @override
+  String get fieldAge => 'Age (years)';
+
+  @override
+  String get errAge => 'Enter an age from 1 to 110';
+
+  @override
+  String get fieldHospital => 'Your hospital';
+
+  @override
+  String get fieldDistance => 'Within this distance of the hospital';
+
+  @override
+  String kmValue(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get fieldLanguage => 'Language';
+
+  @override
+  String get langThai => 'Thai';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get griefFocus => 'Specialises in grief';
+
+  @override
+  String get therapySearch => 'Search';
+
+  @override
+  String therapyResults(String count) {
+    return '$count matching therapists';
+  }
+
+  @override
+  String get therapyNoResults =>
+      'No therapist in this range\nTry a longer distance or another language.';
+
+  @override
+  String licenseLabel(String no) {
+    return 'Licence $no';
+  }
+
+  @override
+  String perSession(String price) {
+    return '$price / session';
+  }
+
+  @override
+  String get specChild => 'Children (up to 12)';
+
+  @override
+  String get specTeen => 'Teenagers';
+
+  @override
+  String get specAdult => 'Adults';
+
+  @override
+  String get specElderly => 'Older adults';
+
+  @override
+  String get specGrief => 'Grief';
+
+  @override
+  String get specFamily => 'Family';
+
+  @override
+  String get therapyBookTitle => 'Book sessions';
+
+  @override
+  String get therapySessions => 'Sessions';
+
+  @override
+  String sessionsCount(String n) {
+    return '$n sessions';
+  }
+
+  @override
+  String get therapyWhen => 'When to start';
+
+  @override
+  String get modeNow => 'Book dates now';
+
+  @override
+  String get modeNowBody => 'First session on the date you pick, then weekly.';
+
+  @override
+  String get modeAfter => 'Start after I pass away';
+
+  @override
+  String modeAfterBody(String name) {
+    return 'Paid ahead. When your family tells our team, the therapist contacts $name for the first session.';
+  }
+
+  @override
+  String get firstSession => 'First session';
+
+  @override
+  String get pickDate => 'Pick the first date';
+
+  @override
+  String get therapySummary => 'Session summary';
+
+  @override
+  String get therapistLabel => 'Therapist';
+
+  @override
+  String get therapyStatusDraft => 'Not paid';
+
+  @override
+  String get therapyStatusScheduled => 'Booked';
+
+  @override
+  String get therapyStatusWaiting => 'Starts after passing';
+
+  @override
+  String get therapyStatusActive => 'Started';
+
+  @override
+  String therapyFor(String name, String relation, String therapist) {
+    return '$name ($relation) with $therapist';
+  }
+
+  @override
+  String therapyDates(String dates) {
+    return 'Sessions: $dates';
+  }
+
+  @override
+  String therapyWaitingBody(String name) {
+    return 'When your family tells our team, the therapist will contact $name.';
+  }
+
+  @override
+  String get therapyPaid => 'See all bookings';
+
+  @override
+  String get therapyNote =>
+      'DEMO mode: therapists, licence numbers and reviews are fictional.';
+
+  @override
+  String get itemTherapy => 'Arrange a therapist for the one you worry about';
+
+  @override
+  String get itemTherapyDetail =>
+      'Book now, or set it to start after you pass.';
+
+  @override
+  String get familyTherapyTitle => 'Support the patient arranged';
+
+  @override
+  String get funeralPrefsTitle => 'The farewell you want';
+
+  @override
+  String get funeralPrefsIntro =>
+      'Tell Mitr how you want it, and Mitr matches the shops to you.';
+
+  @override
+  String get prefReligion => 'Faith / ceremony';
+
+  @override
+  String get prefTheme => 'Feel of the day';
+
+  @override
+  String get themeTraditional => 'Traditional';
+
+  @override
+  String get themeSimple => 'Simple';
+
+  @override
+  String get themeCelebration => 'Celebration of life';
+
+  @override
+  String get prefSong => 'A song to play';
+
+  @override
+  String get prefSongHint => 'e.g. Lao Duang Duean';
+
+  @override
+  String get prefFood => 'Food for guests';
+
+  @override
+  String get foodThai => 'Thai';
+
+  @override
+  String get foodHalal => 'Halal';
+
+  @override
+  String get foodVegetarian => 'Vegetarian';
+
+  @override
+  String get prefFlowers => 'Flowers';
+
+  @override
+  String get flowersWhite => 'White';
+
+  @override
+  String get flowersColourful => 'Colourful';
+
+  @override
+  String get prefCoffin => 'Coffin';
+
+  @override
+  String get coffinSimple => 'Plain';
+
+  @override
+  String get coffinCarved => 'Carved';
+
+  @override
+  String get prefHospital => 'Hospital to collect from';
+
+  @override
+  String get prefBudget => 'Budget';
+
+  @override
+  String get budgetLow => 'Low cost';
+
+  @override
+  String get budgetStandard => 'Standard';
+
+  @override
+  String get budgetPremium => 'Premium';
+
+  @override
+  String get prefBudgetLowNote =>
+      'Mitr puts together the lowest-cost package that fits; you can still change any item.';
+
+  @override
+  String get prefsSave => 'Find matching shops';
+
+  @override
+  String get prefsEdit => 'Edit';
+
+  @override
+  String get packageTitle => 'Low-cost package';
+
+  @override
+  String packageBody(String total) {
+    return 'The lowest-priced shops near you that fit, $total in total.';
+  }
+
+  @override
+  String get packageUse => 'Use this package';
+
+  @override
+  String get bestFitFirst => 'Best fit first';
+
+  @override
+  String get fitsYou => 'Fits you';
+
+  @override
+  String get titleTherapy => 'Support';
+
+  @override
+  String ratingReviews(String rating, String count) {
+    return '$rating ($count reviews)';
+  }
+
+  @override
+  String yearsExp(String n) {
+    return '$n yrs experience';
+  }
+
+  @override
+  String sessionsDone(String n) {
+    return '$n sessions given';
+  }
+
+  @override
+  String get aboutTherapist => 'About';
+
+  @override
+  String get currentWork => 'Current work and experience';
+
+  @override
+  String currentWorkLine(String work, String years) {
+    return '$work · $years years of experience';
+  }
+
+  @override
+  String get education => 'Education';
+
+  @override
+  String get approaches => 'Specialties and approach';
+
+  @override
+  String get availability => 'When and where';
+
+  @override
+  String get callClinic => 'Call the clinic';
+
+  @override
+  String get openMap => 'Open map';
+
+  @override
+  String get reviewsTitle => 'What families said';
+
+  @override
+  String get therapyWhoFirst => 'Tell us who it is for first';
+
+  @override
+  String get chatAnswerLivingWill =>
+      'Your care team can help manage pain. A living will records your treatment wishes, and I can help you prepare one.';
+
+  @override
+  String get chatAnswerTherapyShe =>
+      'Yes. You can reserve sessions with an experienced child grief therapist, so she has support whenever she\'s ready.';
+
+  @override
+  String get chatAnswerTherapyHe =>
+      'Yes. You can reserve sessions with an experienced child grief therapist, so he has support whenever he\'s ready.';
+
+  @override
+  String get chatAnswerTherapyChild =>
+      'Yes. You can reserve sessions with an experienced child grief therapist, so your child has support whenever they\'re ready.';
+
+  @override
+  String get chatAnswerTherapyAdult =>
+      'Yes. You can reserve sessions with an experienced grief therapist, so they have support whenever they\'re ready.';
+
+  @override
+  String get chatTherapistCardChild => 'Find a child grief therapist';
+
+  @override
+  String get chatTherapistCardAdult => 'Find a grief therapist';
+
+  @override
+  String get chatAnswerFuneral =>
+      'Of course. I\'ll help you find the right funeral provider.';
+
+  @override
+  String get demoFillMali => 'Patient: Mali (single mom)';
 }

@@ -57,6 +57,14 @@ describe('requests', () => {
     expect(storage.getItem(storageKey)).toContain('โทรหาภรรยาแล้ว')
   })
 
+  it('filters therapy bookings and links them to the therapist', async () => {
+    const repo = make()
+    const therapy = await repo.listRequests({ kind: 'therapy' })
+    expect(therapy.map((r) => r.id).sort()).toEqual(['req-008', 'req-009'])
+    expect((await repo.requestsForShop('th-01')).map((r) => r.id)).toEqual(['req-008'])
+    expect((await repo.listShops({ kind: 'therapist' })).length).toBe(3)
+  })
+
   it('links shops to the funerals that picked them', async () => {
     const rows = await make().requestsForShop('cf-01')
     expect(rows.map((r) => r.patient.id)).toEqual(['pt-001'])

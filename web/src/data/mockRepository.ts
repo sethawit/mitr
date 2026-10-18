@@ -10,7 +10,7 @@ import type {
   ShopQuery,
 } from './types'
 
-export const storageKey = 'mitr_admin_v2'
+export const storageKey = 'mitr_admin_v3'
 
 const replies: Record<ShopKind, string[]> = {
   temple: [
@@ -28,6 +28,10 @@ const replies: Record<ShopKind, string[]> = {
   food: [
     'รับทราบครับ ยืนยันอาหาร 3 คืน ประมาณ 150 ท่าน',
     'ได้ครับ มีแขกที่ทานมังสวิรัติไหมครับ',
+  ],
+  therapist: [
+    'รับทราบค่ะ จะติดต่อครอบครัวเพื่อนัดครั้งแรกภายในสัปดาห์นี้',
+    'ได้ค่ะ ขอเบอร์ผู้ปกครองที่ติดต่อสะดวกด้วยนะคะ',
   ],
 }
 
@@ -136,7 +140,9 @@ export class MockRepository implements AdminRepository {
         .map((o) => o.patientId),
     )
     return (await this.listRequests({})).filter(
-      (r) => r.kind === 'funeral_order' && patients.has(r.patientId),
+      (r) =>
+        (r.kind === 'funeral_order' && patients.has(r.patientId)) ||
+        r.therapy?.therapistId === shopId,
     )
   }
 

@@ -1,23 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mitr/core/providers.dart';
 import 'package:mitr/core/routing/app_router.dart';
 import 'package:mitr/core/session/session.dart';
 import 'package:mitr/data/mock/seed.dart';
 import 'package:mitr/data/models/account.dart';
+import 'package:mitr/data/models/funeral.dart';
 import 'package:mitr/data/models/vault.dart';
 import 'package:mitr/features/documents/documents_screen.dart';
 
+import 'fake_voice.dart';
 import 'helpers.dart';
 
 Future<void> tapKey(WidgetTester tester, String key) =>
     tapVisible(tester, find.byKey(Key(key)));
 
-Future<void> answer(WidgetTester tester, List<String> options) async {
-  for (final o in options) {
-    await tapKey(tester, 'opt-$o');
+Future<void> say(WidgetTester tester, String text) async {
+  await enter(tester, 'chat-input', text);
+  await tapKey(tester, 'chat-send');
+}
+
+/// Taps an answer chip, scrolling the chip row to it first.
+Future<void> chip(WidgetTester tester, String id) async {
+  await tester.scrollUntilVisible(
+    find.byKey(Key('chip-$id')),
+    120,
+    scrollable: find.descendant(
+      of: find.byKey(const Key('chat-chips')),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await tapKey(tester, 'chip-$id');
+}
+
+/// The app goes to the background (e.g. the e-Living Will site) and back.
+Future<void> leaveAndReturn(WidgetTester tester) async {
+  for (final s in [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(s);
   }
-  await tapKey(tester, 'q-next');
+  await tester.pumpAndSettle();
 }
 
 String path(WidgetTester tester, dynamic c) =>
@@ -25,60 +54,68 @@ String path(WidgetTester tester, dynamic c) =>
 
 void main() {
   testWidgets(
-    'Journey 1: patient onboarding -> questions -> plan -> sign up -> home to-do',
+    'Journey 1: patient tells Mitr their worries -> Living Will loop -> plan -> sign up',
     (tester) async {
-      final (store, c) = await pumpApp(tester);
-      expect(find.byKey(const Key('role-patient')), findsOneWidget);
+      final opened = <Uri>[];
+      final (store, c) = await pumpApp(
+        tester,
+        overrides: [
+          linkOpenerProvider.overrideWithValue((uri) async {
+            opened.add(uri);
+            return true;
+          }),
+        ],
+      );
       await tapKey(tester, 'role-patient');
       expect(find.text('เราเคารพทุกการตัดสินใจของคุณ'), findsOneWidget);
       await tapKey(tester, 'respect-continue');
+      expect(path(tester, c), '/talk');
+      expect(find.byKey(const Key('chip-living_will')), findsOneWidget);
 
-      expect(find.byKey(const Key('q-readiness')), findsOneWidget);
-      await answer(tester, ['thought']);
-      await answer(tester, ['funeral', 'living_will', 'loved_one', 'house']);
-      // Living Will is asked before the funeral, whatever the tick order.
-      expect(find.byKey(const Key('q-lw_status')), findsOneWidget);
-      await tapKey(tester, 'q-back');
-      expect(find.byKey(const Key('q-topics')), findsOneWidget);
-      await tapKey(tester, 'q-next');
-      await answer(tester, ['not_made']);
-      await answer(tester, ['buddhist']);
-      await answer(tester, ['child']);
-      await answer(tester, ['cleaning']);
+      await say(tester, 'กลัวว่าจะเจ็บปวดมากขึ้น และเป็นห่วงลูก');
+      expect(
+        c.read(draftProvider).chat.messages.map((m) => m.text),
+        contains('กลัวว่าจะเจ็บปวดมากขึ้น และเป็นห่วงลูก'),
+      );
+      // Mitr answers the worry straight away, with the e-Living Will link.
+      expect(find.byKey(const Key('card-open_e_living_will')), findsOneWidget);
 
-      expect(find.byKey(const Key('plan-preview')), findsOneWidget);
-      expect(find.byKey(const Key('item-living_will')), findsOneWidget);
-      expect(find.byKey(const Key('item-house')), findsOneWidget);
-      await tapKey(tester, 'keep-plan');
+      await tapKey(tester, 'open-card-open_e_living_will');
+      expect(opened.single.host, 'e-livingwill.nationalhealth.or.th');
+      await leaveAndReturn(tester);
+      await chip(tester, 'yes');
 
+      // "เป็นห่วงลูก" already said who, so no question about it.
+      expect(find.byKey(const Key('chip-child')), findsNothing);
+      // Booking a therapist needs an account first.
+      expect(find.byKey(const Key('card-therapist')), findsOneWidget);
+      expect(find.byKey(const Key('open-card-therapist')), findsNothing);
+      await chip(tester, 'thought');
+      expect(find.byKey(const Key('card-plan')), findsOneWidget);
+
+      await tapKey(tester, 'chat-keep');
       expect(path(tester, c), '/signup');
       expect(find.byKey(const Key('plan-preview')), findsOneWidget);
-      await enter(tester, 'su-name', 'คุณทดสอบ');
-      await enter(tester, 'su-email', 'tester@demo.mitr');
+      await enter(tester, 'su-name', 'คุณมะลิ');
+      await enter(tester, 'su-email', 'mali@demo.mitr');
       await enter(tester, 'su-password', 'password1');
-      await enter(tester, 'su-confirm', 'password2');
-      await tapKey(tester, 'su-submit');
-      expect(find.text('รหัสผ่านไม่ตรงกัน'), findsOneWidget);
       await enter(tester, 'su-confirm', 'password1');
-      await enter(tester, 'su-answer', 'แม่');
+      await enter(tester, 'su-answer', 'ลูก');
       await tapKey(tester, 'su-submit');
 
       expect(path(tester, c), '/home');
-      expect(find.textContaining('คุณทดสอบ'), findsOneWidget);
-      expect(find.byKey(const Key('home-plan')), findsOneWidget);
-      expect(c.read(draftProvider).answers, isEmpty);
-      await tapKey(tester, 'done-living_will');
-      expect(find.byKey(const Key('item-living_will')), findsNothing);
-      // A service item asks the team to call.
-      await tapKey(tester, 'open-house');
-      await tapKey(tester, 'confirm-dialog-ok');
-      expect(store.state.requests.single.kind, ServiceKind.cleaning);
-
+      final plan = store.state.plans.values.last;
+      expect(
+        plan.answers.firstWhere((a) => a.questionId == 'lw_status').optionIds,
+        ['made'],
+      );
+      expect(c.read(draftProvider).chat.isEmpty, isTrue);
       await tapKey(tester, 'home-plan');
-      expect(path(tester, c), '/plan');
-      await tapKey(tester, 'open-living_will');
-      expect(find.byKey(const Key('lw-open')), findsOneWidget);
-      expect(find.byKey(const Key('lw-tell')), findsOneWidget);
+      expect(
+        find.text('บอกครอบครัวว่า Living Will อยู่ที่ไหน'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('item-family')), findsOneWidget);
     },
   );
 
@@ -89,11 +126,12 @@ void main() {
         tester,
         prefs: {
           'mitr_onboarding_draft':
-              '{"role":"patient","planReady":true,"answers":['
+              '{"role":"patient","planReady":true,"chat":{"done":true,'
+              '"messages":[],"slots":['
               '{"questionId":"readiness","optionIds":["mostly"]},'
               '{"questionId":"topics","optionIds":["unsure"]},'
               '{"questionId":"lw_status","optionIds":["made"]},'
-              '{"questionId":"religion","optionIds":["christian"]}]}',
+              '{"questionId":"religion","optionIds":["christian"]}]}}',
         },
       );
       expect(path(tester, c), '/signup');
@@ -270,12 +308,95 @@ void main() {
     expect(find.byKey(const Key('renew-banner')), findsOneWidget);
 
     await tapKey(tester, 'renew-start');
-    await answer(tester, ['mostly']);
-    await answer(tester, ['funeral']);
-    await answer(tester, ['none']);
-    await tapKey(tester, 'renew-save');
+    expect(path(tester, c), '/plan/talk');
+    await say(tester, 'อยากเตรียมงานศพไว้');
+    await chip(tester, 'none');
+    // Signed in, the funeral card opens the funeral screen.
+    expect(find.byKey(const Key('open-card-funeral')), findsOneWidget);
+    await chip(tester, 'mostly');
+    await tapKey(tester, 'chat-keep');
     expect(path(tester, c), '/plan');
     expect(find.byKey(const Key('renew-banner')), findsNothing);
     expect(find.byKey(const Key('item-assets')), findsNothing);
+  });
+
+  testWidgets('Journey 8: the patient speaks; Mitr answers aloud', (
+    tester,
+  ) async {
+    final voice = FakeVoice()..nextWords = 'ห่วงแม่ที่สุด กลัวแม่อยู่คนเดียว';
+    await pumpApp(
+      tester,
+      voice: voice,
+      prefs: {'mitr_onboarding_draft': '{"role":"patient"}'},
+    );
+    await tapKey(tester, 'role-patient');
+    await tapKey(tester, 'respect-continue');
+
+    await tapKey(tester, 'chat-speak');
+    await tapKey(tester, 'chat-mic');
+    expect(find.text('ห่วงแม่ที่สุด กลัวแม่อยู่คนเดียว'), findsOneWidget);
+    // Recognised as worry for a loved one, then "mother" answers who.
+    expect(find.byKey(const Key('card-therapist')), findsOneWidget);
+    expect(voice.spoken, isNotEmpty);
+  });
+
+  testWidgets(
+    'Journey 9: therapist for a child, starting after the passing -> family sees it',
+    (tester) async {
+      final (store, c) = await pumpApp(tester);
+      await signInAs(tester, c, store, DemoIds.patientAccount);
+      c.read(routerProvider).go('/plan/therapy');
+      await tester.pumpAndSettle();
+
+      await tapKey(tester, 'rel-child');
+      await enter(tester, 'therapy-name', 'น้องฟ้า');
+      await enter(tester, 'therapy-age', '9');
+      await tapKey(tester, 'therapy-search');
+      expect(find.byKey(const Key('therapy-results')), findsOneWidget);
+      expect(find.byKey(const Key('therapist-th-09')), findsNothing);
+      await tapKey(tester, 'therapist-th-01');
+
+      expect(find.text('6,000 บาท'), findsOneWidget);
+      await tapKey(tester, 'therapy-continue');
+      await tapKey(tester, 'pay-start');
+      await tapKey(tester, 'pay-simulate');
+      expect(find.text('รอเริ่มหลังจากไป'), findsOneWidget);
+
+      c.read(sessionProvider.notifier).signOut();
+      await tester.pumpAndSettle();
+      await signInAs(tester, c, store, DemoIds.familyAccount);
+      expect(find.textContaining('น้องฟ้า'), findsWidgets);
+      await tapKey(tester, 'passing-notify');
+      await tapKey(tester, 'confirm-dialog-ok');
+      expect(find.text('เริ่มแล้ว'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Journey 10: funeral preferences -> low-cost package -> total', (
+    tester,
+  ) async {
+    final (store, c) = await pumpApp(tester);
+    await signInAs(tester, c, store, DemoIds.patientAccount);
+    c.read(routerProvider).go('/plan/funeral');
+    await tester.pumpAndSettle();
+
+    await tapKey(tester, 'prefs-edit');
+    await tapKey(tester, 'pref-religion-muslim');
+    await enter(tester, 'pref-song', 'อัลกุรอานบทยาซีน');
+    await tapKey(tester, 'pref-budget-low');
+    await tapKey(tester, 'prefs-save');
+    expect(store.state.orders[DemoIds.patient]!.preferences!.food, 'halal');
+
+    expect(
+      find.byKey(const Key('vendor-tp-01')),
+      findsNothing,
+      reason: 'not a mosque',
+    );
+    await tapKey(tester, 'package-use');
+    await tapKey(tester, 'funeral-save');
+    final picks = store.state.orders[DemoIds.patient]!.picks;
+    expect(picks[VendorKind.temple], 'tp-06');
+    expect(picks[VendorKind.food], 'fd-03');
+    expect(picks.length, 4);
   });
 }

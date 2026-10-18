@@ -230,6 +230,55 @@ export const seedShops: Shop[] = [
   },
 ]
 
+/** Same fictional therapists as the app's seed. */
+const seedTherapists: Shop[] = [
+  {
+    id: 'th-01',
+    kind: 'therapist',
+    name: { th: 'คุณณิชา วัฒนกุล', en: 'Nicha Wattanakul' },
+    area: { th: 'คลินิกใจฟู บางกอกน้อย', en: 'Jaifoo Clinic, Bangkok Noi' },
+    detail: {
+      th: 'นักจิตวิทยาคลินิก · เด็ก (ไม่เกิน 12 ปี) · การสูญเสีย',
+      en: 'Clinical psychologist · children up to 12 · grief',
+    },
+    price: 1500,
+    phone: '02-412-6630',
+    lat: 13.7605,
+    lng: 100.483,
+    license: 'จต. 0418',
+  },
+  {
+    id: 'th-02',
+    kind: 'therapist',
+    name: { th: 'คุณภาคิน ศรีสุข', en: 'Phakin Srisuk' },
+    area: { th: 'ศูนย์ครอบครัวอุ่นใจ ราชเทวี', en: 'Unjai Family Centre, Ratchathewi' },
+    detail: {
+      th: 'นักจิตวิทยาเด็กและวัยรุ่น · ครอบครัว',
+      en: 'Child and adolescent psychologist · family',
+    },
+    price: 1200,
+    phone: '02-354-1187',
+    lat: 13.768,
+    lng: 100.529,
+    license: 'จต. 0732',
+  },
+  {
+    id: 'th-05',
+    kind: 'therapist',
+    name: { th: 'คุณวรรณวิภา ใจเย็น', en: 'Wanwipa Jaiyen' },
+    area: { th: 'บ้านพักใจ พญาไท', en: 'Baan Pakjai, Phaya Thai' },
+    detail: {
+      th: 'นักจิตวิทยาผู้สูงอายุ · การสูญเสีย',
+      en: 'Geriatric psychologist · grief',
+    },
+    price: 1000,
+    phone: '02-644-3318',
+    lat: 13.762,
+    lng: 100.53,
+    license: 'จต. 0587',
+  },
+]
+
 export const seedPatients: Patient[] = [
   {
     id: 'pt-001',
@@ -305,6 +354,13 @@ export const seedOrders: FuneralOrder[] = [
   {
     patientId: 'pt-001',
     picks: { temple: 'tp-01', coffin: 'cf-01', flower: 'fl-01', food: 'fd-01' },
+    preferences: {
+      religion: 'buddhist',
+      theme: 'traditional',
+      song: 'ลาวดวงเดือน',
+      food: 'thai',
+      budget: 'standard',
+    },
     method: 'promptpay',
     paymentRef: 'PAY-1007',
   },
@@ -312,6 +368,12 @@ export const seedOrders: FuneralOrder[] = [
   {
     patientId: 'pt-004',
     picks: { temple: 'tp-06', coffin: 'cf-03', flower: 'fl-02', food: 'fd-03' },
+    preferences: {
+      religion: 'muslim',
+      theme: 'simple',
+      food: 'halal',
+      budget: 'standard',
+    },
     method: 'card',
     paymentRef: 'PAY-1019',
   },
@@ -337,7 +399,7 @@ export function seedState(now = new Date()): SeedState {
   )
   return {
     patients: seedPatients,
-    shops: seedShops,
+    shops: [...seedShops, ...seedTherapists],
     orders,
     requests: [
       {
@@ -385,6 +447,40 @@ export function seedState(now = new Date()): SeedState {
         status: 'done',
         createdAt: ago(10080),
         note: 'ส่งรายการสิ่งที่ต้องเตรียมให้ครอบครัวทางอีเมลแล้ว',
+      },
+      {
+        id: 'req-008',
+        patientId: 'pt-003',
+        kind: 'therapy',
+        status: 'new',
+        createdAt: ago(95),
+        therapy: {
+          recipient: 'น้องฟ้า',
+          relation: { th: 'ลูกสาว', en: 'daughter' },
+          age: 9,
+          therapistId: 'th-01',
+          sessions: 4,
+          mode: 'after_passing',
+          status: 'waiting',
+        },
+        note: 'แม่เลี้ยงเดี่ยว ขอให้นักบำบัดติดต่อป้าของน้องฟ้าเมื่อถึงเวลา',
+      },
+      {
+        id: 'req-009',
+        patientId: 'pt-002',
+        kind: 'therapy',
+        status: 'in_progress',
+        createdAt: ago(2100),
+        therapy: {
+          recipient: 'คุณสมพร วงศ์ทอง',
+          relation: { th: 'ภรรยา', en: 'wife' },
+          age: 72,
+          therapistId: 'th-05',
+          sessions: 8,
+          mode: 'now',
+          status: 'scheduled',
+          dates: [ago(-4320), ago(-14400)],
+        },
       },
       {
         id: 'req-007',

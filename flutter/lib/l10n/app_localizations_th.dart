@@ -58,9 +58,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get next => 'ถัดไป';
 
   @override
-  String get nextOrSkip => 'ถัดไป / ข้าม';
-
-  @override
   String get save => 'บันทึก';
 
   @override
@@ -80,9 +77,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get total => 'รวมทั้งหมด';
-
-  @override
-  String get typeHere => 'พิมพ์ที่นี่';
 
   @override
   String openLinkFailed(String url) {
@@ -153,30 +147,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get respectContinue => 'เริ่มตอบคำถาม';
 
   @override
-  String get questionsTitle => 'คุณเตรียมตัวไว้แค่ไหน';
-
-  @override
-  String get questionsIntro =>
-      'คำถามถัดไปจะเลือกจากคำตอบก่อนหน้า ใช้เวลาประมาณ 3 นาที';
-
-  @override
   String get questionsSourceNote =>
       'คำถามและแผนมาจากระบบของทีม (โหมด DEMO ใช้ชุดคำถามในเครื่อง) เป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำทางกฎหมายหรือการแพทย์';
 
   @override
-  String answeredCount(String count) {
-    return 'ตอบแล้ว $count ข้อ';
-  }
-
-  @override
   String get keepPlan => 'เก็บแผนนี้ไว้ สมัครใช้งาน';
-
-  @override
-  String get keepPlanNote =>
-      'สมัครด้วยอีเมลเพื่อเก็บแผน ติดตามสิ่งที่ต้องทำ และเชิญครอบครัว';
-
-  @override
-  String get changeLastAnswer => 'แก้คำตอบล่าสุด';
 
   @override
   String get startQuestions => 'เริ่มตอบคำถาม';
@@ -664,10 +639,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get renewIntro =>
-      'ตอบคำถามอีกครั้ง สิ่งที่ทำเสร็จแล้วจะยังคงเสร็จ ถ้ายังอยู่ในแผนใหม่';
-
-  @override
   String get renewSave => 'ใช้แผนใหม่นี้';
 
   @override
@@ -758,19 +729,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get funeralTitle => 'งานศพ';
 
   @override
-  String get funeralIntro =>
-      'เลือกพื้นที่ แล้วเลือกสถานที่ โลงศพและบริการรับศพ ดอกไม้ และอาหาร ร้านที่ใกล้ที่สุดอยู่ด้านบน';
-
-  @override
   String get funeralArea => 'พื้นที่จัดงาน';
 
   @override
   String funeralReplaceNote(String km) {
     return 'ถ้าร้านที่เลือกอยู่ไกลจากพื้นที่เกิน $km กม. เราจะเปลี่ยนเป็นร้านพันธมิตรใกล้พื้นที่ในราคาใกล้เคียงกัน';
   }
-
-  @override
-  String get nearestFirst => 'ใกล้ที่สุดก่อน';
 
   @override
   String get kindTemple => 'วัด / ศาสนสถาน';
@@ -1082,17 +1046,520 @@ class AppLocalizationsTh extends AppLocalizations {
   String get brandTagline => 'เพื่อนร่วมทางที่อบอุ่น';
 
   @override
-  String get titleQuestions => 'เตรียมตัว';
-
-  @override
   String get titleJoin => 'เข้าร่วม';
 
   @override
   String get titleForgot => 'ลืมรหัสผ่าน';
 
   @override
-  String get titleRenew => 'ทบทวนแผน';
+  String get titleDocuments => 'เอกสาร';
 
   @override
-  String get titleDocuments => 'เอกสาร';
+  String get chatTitle => 'มิตร';
+
+  @override
+  String get chatGreeting =>
+      'สวัสดีค่ะ มิตรอยู่ตรงนี้เพื่อช่วยเตรียมสิ่งที่สำคัญ ในจังหวะของคุณเอง';
+
+  @override
+  String get chatAskWorry =>
+      'ตอนนี้มีเรื่องไหนที่กังวลใจที่สุดคะ พิมพ์เล่าได้เลย หรือเลือกจากด้านล่าง';
+
+  @override
+  String get chatNotSure =>
+      'ไม่เป็นไรเลยค่ะ หลายคนไม่รู้จะเริ่มตรงไหน นี่คือเรื่องที่คนส่วนใหญ่เตรียมไว้ เลือกได้หลายข้อ';
+
+  @override
+  String get chatAnythingElse => 'มีเรื่องอื่นที่อยากเตรียมอีกไหมคะ';
+
+  @override
+  String get chatLeadLivingWill =>
+      'ถ้ากังวลว่าอาการจะทรมานขึ้น หรือไม่อยากได้การรักษาบางอย่างในวาระสุดท้าย Living Will ช่วยให้คุณเลือกไว้ล่วงหน้าได้ค่ะ คุณรู้จัก Living Will ไหมคะ';
+
+  @override
+  String get chatLeadLovedOne =>
+      'คนที่คุณห่วงจะไม่ต้องเผชิญเรื่องนี้ลำพังค่ะ คนที่คุณห่วงที่สุดคือใครคะ';
+
+  @override
+  String get chatLeadFuneral =>
+      'เรามาวางแผนงานให้เป็นแบบที่คุณต้องการกันค่ะ อยากให้เป็นพิธีแบบใดคะ';
+
+  @override
+  String get chatLeadAssets => 'ทรัพย์สินที่ต้องจัดการมีแบบไหนบ้างคะ';
+
+  @override
+  String get chatLeadLawyer => 'เรื่องพินัยกรรม ตอนนี้มีแล้วหรือยังคะ';
+
+  @override
+  String get chatLeadHouse => 'อยากให้ช่วยเรื่องบ้านและข้าวของแบบไหนคะ';
+
+  @override
+  String get chatLeadDigital => 'มีบัญชีออนไลน์แบบไหนบ้างที่ต้องจัดการคะ';
+
+  @override
+  String get chatLeadMessage =>
+      'อยากฝากข้อความถึงใครบ้างคะ พิมพ์ชื่อไว้ก่อนได้ค่ะ';
+
+  @override
+  String get chatLwExplain =>
+      'Living Will คือหนังสือแสดงเจตนาว่าคุณไม่ต้องการการรักษาที่เพียงยื้อการตาย เช่น การใส่ท่อช่วยหายใจ คุณยังได้รับการดูแลให้สบายตามปกติ ทำออนไลน์ได้ที่ระบบทางการ เมื่อกลับมา มิตรจะถามต่อค่ะ';
+
+  @override
+  String get chatAskLwDone => 'กลับมาแล้ว ทำ e-Living Will เสร็จไหมคะ';
+
+  @override
+  String get optDoneYes => 'เสร็จแล้ว';
+
+  @override
+  String get optDoneNotYet => 'ยังไม่เสร็จ';
+
+  @override
+  String get chatLwDoneYes => 'ดีมากค่ะ ครอบครัวจะรู้ว่าคุณต้องการอะไร';
+
+  @override
+  String get chatLwDoneNotYet =>
+      'ไม่เป็นไรค่ะ ทำต่อเมื่อพร้อม มิตรเก็บไว้ในแผนให้แล้ว';
+
+  @override
+  String get chatTherapistLead =>
+      'มิตรหานักบำบัดที่มีใบอนุญาตให้ได้ค่ะ จองไว้ตอนนี้ หรือให้เริ่มหลังคุณจากไปก็ได้';
+
+  @override
+  String chatTherapistCard(String who) {
+    return 'หานักบำบัดให้$who';
+  }
+
+  @override
+  String get chatTherapistBody =>
+      'เชี่ยวชาญตามวัย มีใบอนุญาต และอยู่ใกล้โรงพยาบาลของคุณ';
+
+  @override
+  String get chatFuneralLead =>
+      'มิตรช่วยจับคู่สถานที่ อาหาร ดอกไม้ และงบประมาณให้ตรงกับที่คุณต้องการค่ะ';
+
+  @override
+  String get chatFuneralCard => 'วางแผนงานศพ';
+
+  @override
+  String get chatFuneralBody =>
+      'เลือกศาสนสถาน ธีม เพลง อาหาร ดอกไม้ และงบประมาณ มีแพ็กเกจประหยัด';
+
+  @override
+  String get chatDocsLead => 'เก็บเอกสารไว้ที่เดียว ครอบครัวจะไม่ต้องตามหาค่ะ';
+
+  @override
+  String get chatDocsCard => 'เก็บเอกสารทรัพย์สิน';
+
+  @override
+  String get chatDocsBody => 'โฉนด สมุดบัญชี เล่มทะเบียนรถ กรมธรรม์';
+
+  @override
+  String get chatAskReadiness =>
+      'คำถามสุดท้ายค่ะ ตอนนี้รู้สึกว่าเตรียมตัวไว้แค่ไหน';
+
+  @override
+  String get chatPlanReady =>
+      'นี่คือแผนของคุณค่ะ เรียงสิ่งที่สำคัญที่สุดไว้ก่อน';
+
+  @override
+  String get chatTypeHint => 'พิมพ์ข้อความ…';
+
+  @override
+  String get chatSend => 'ส่ง';
+
+  @override
+  String get chatNote =>
+      'มิตรให้ข้อมูลทั่วไป ไม่ใช่คำแนะนำทางการแพทย์หรือกฎหมาย ปรึกษาแพทย์ก่อนตัดสินใจเรื่องการรักษา';
+
+  @override
+  String get chatStartOver => 'เริ่มคุยใหม่';
+
+  @override
+  String get chatStartOverBody =>
+      'ลบบทสนทนานี้และเริ่มใหม่ แผนที่บันทึกไว้แล้วจะยังอยู่';
+
+  @override
+  String get chatAfterSignUp => 'ใช้ได้หลังสมัครใช้งาน';
+
+  @override
+  String get homeTalkTitle => 'คุยกับมิตร';
+
+  @override
+  String get homeTalkBody => 'เล่าเรื่องที่กังวล แล้วมิตรจะช่วยปรับแผนให้';
+
+  @override
+  String get homeTalkButton => 'เริ่มคุย';
+
+  @override
+  String get chatMic => 'พูด';
+
+  @override
+  String get chatMicStop => 'หยุดฟัง';
+
+  @override
+  String get chatListening => 'กำลังฟัง… พูดได้เลย';
+
+  @override
+  String get chatSpeakOn => 'อ่านคำตอบออกเสียง';
+
+  @override
+  String get chatSpeakOff => 'หยุดอ่านออกเสียง';
+
+  @override
+  String get chatVoiceUnavailable =>
+      'อุปกรณ์นี้ใช้เสียงไม่ได้ หรือยังไม่ได้อนุญาตไมโครโฟน พิมพ์แทนได้เลยค่ะ';
+
+  @override
+  String get optParent => 'พ่อหรือแม่';
+
+  @override
+  String get therapyTitle => 'ดูแลใจคนที่คุณรัก';
+
+  @override
+  String get therapyIntro =>
+      'นักบำบัดที่มีใบอนุญาต ช่วยคนที่คุณห่วงผ่านช่วงเวลาที่ยากที่สุด จองไว้ตอนนี้ หรือให้เริ่มหลังคุณจากไปก็ได้';
+
+  @override
+  String get therapyNone => 'ยังไม่มีการจอง\nหานักบำบัดให้คนที่คุณห่วงด้านล่าง';
+
+  @override
+  String get therapyFind => 'หานักบำบัด';
+
+  @override
+  String get therapyForWho => 'สำหรับใคร';
+
+  @override
+  String get fieldAge => 'อายุ (ปี)';
+
+  @override
+  String get errAge => 'ใส่อายุ 1–110';
+
+  @override
+  String get fieldHospital => 'โรงพยาบาลที่คุณรักษา';
+
+  @override
+  String get fieldDistance => 'อยู่ห่างจากโรงพยาบาลไม่เกิน';
+
+  @override
+  String kmValue(String km) {
+    return '$km กม.';
+  }
+
+  @override
+  String get fieldLanguage => 'ภาษาที่ใช้คุย';
+
+  @override
+  String get langThai => 'ไทย';
+
+  @override
+  String get langEnglish => 'อังกฤษ';
+
+  @override
+  String get griefFocus => 'เชี่ยวชาญการรับมือกับการสูญเสีย';
+
+  @override
+  String get therapySearch => 'ค้นหา';
+
+  @override
+  String therapyResults(String count) {
+    return 'ตรงกับความต้องการ $count คน';
+  }
+
+  @override
+  String get therapyNoResults =>
+      'ไม่พบนักบำบัดในระยะนี้\nลองเพิ่มระยะทางหรือเปลี่ยนภาษา';
+
+  @override
+  String licenseLabel(String no) {
+    return 'ใบอนุญาต $no';
+  }
+
+  @override
+  String perSession(String price) {
+    return '$price / ครั้ง';
+  }
+
+  @override
+  String get specChild => 'เด็ก (ไม่เกิน 12 ปี)';
+
+  @override
+  String get specTeen => 'วัยรุ่น';
+
+  @override
+  String get specAdult => 'ผู้ใหญ่';
+
+  @override
+  String get specElderly => 'ผู้สูงอายุ';
+
+  @override
+  String get specGrief => 'การสูญเสีย';
+
+  @override
+  String get specFamily => 'ครอบครัว';
+
+  @override
+  String get therapyBookTitle => 'จองการบำบัด';
+
+  @override
+  String get therapySessions => 'จำนวนครั้ง';
+
+  @override
+  String sessionsCount(String n) {
+    return '$n ครั้ง';
+  }
+
+  @override
+  String get therapyWhen => 'เริ่มเมื่อไร';
+
+  @override
+  String get modeNow => 'จองวันตอนนี้';
+
+  @override
+  String get modeNowBody => 'ครั้งแรกวันที่เลือก แล้วต่อเนื่องทุกสัปดาห์';
+
+  @override
+  String get modeAfter => 'เริ่มหลังฉันจากไป';
+
+  @override
+  String modeAfterBody(String name) {
+    return 'ชำระไว้ก่อน เมื่อครอบครัวแจ้งทีม นักบำบัดจะติดต่อ$nameเพื่อนัดครั้งแรก';
+  }
+
+  @override
+  String get firstSession => 'ครั้งแรก';
+
+  @override
+  String get pickDate => 'เลือกวันครั้งแรก';
+
+  @override
+  String get therapySummary => 'สรุปการบำบัด';
+
+  @override
+  String get therapistLabel => 'นักบำบัด';
+
+  @override
+  String get therapyStatusDraft => 'ยังไม่ชำระ';
+
+  @override
+  String get therapyStatusScheduled => 'นัดแล้ว';
+
+  @override
+  String get therapyStatusWaiting => 'รอเริ่มหลังจากไป';
+
+  @override
+  String get therapyStatusActive => 'เริ่มแล้ว';
+
+  @override
+  String therapyFor(String name, String relation, String therapist) {
+    return '$name ($relation) กับ $therapist';
+  }
+
+  @override
+  String therapyDates(String dates) {
+    return 'นัด: $dates';
+  }
+
+  @override
+  String therapyWaitingBody(String name) {
+    return 'เมื่อครอบครัวแจ้งทีม นักบำบัดจะติดต่อ$name';
+  }
+
+  @override
+  String get therapyPaid => 'ดูการจองทั้งหมด';
+
+  @override
+  String get therapyNote =>
+      'โหมด DEMO: นักบำบัด ใบอนุญาต และรีวิวเป็นข้อมูลสมมติ';
+
+  @override
+  String get itemTherapy => 'จองนักบำบัดให้คนที่คุณห่วง';
+
+  @override
+  String get itemTherapyDetail => 'จองไว้ตอนนี้ หรือให้เริ่มหลังคุณจากไป';
+
+  @override
+  String get familyTherapyTitle => 'การดูแลใจที่ผู้ป่วยจองไว้ให้';
+
+  @override
+  String get funeralPrefsTitle => 'งานแบบที่คุณต้องการ';
+
+  @override
+  String get funeralPrefsIntro =>
+      'บอกมิตรว่าอยากให้งานเป็นแบบไหน แล้วมิตรจะจับคู่ร้านที่ตรงใจให้';
+
+  @override
+  String get prefReligion => 'ศาสนา / พิธี';
+
+  @override
+  String get prefTheme => 'บรรยากาศงาน';
+
+  @override
+  String get themeTraditional => 'ตามประเพณี';
+
+  @override
+  String get themeSimple => 'เรียบง่าย';
+
+  @override
+  String get themeCelebration => 'เฉลิมฉลองชีวิต';
+
+  @override
+  String get prefSong => 'เพลงที่อยากให้เปิด';
+
+  @override
+  String get prefSongHint => 'เช่น ลาวดวงเดือน';
+
+  @override
+  String get prefFood => 'อาหารเลี้ยงแขก';
+
+  @override
+  String get foodThai => 'อาหารไทย';
+
+  @override
+  String get foodHalal => 'ฮาลาล';
+
+  @override
+  String get foodVegetarian => 'เจ / มังสวิรัติ';
+
+  @override
+  String get prefFlowers => 'ดอกไม้';
+
+  @override
+  String get flowersWhite => 'โทนขาว';
+
+  @override
+  String get flowersColourful => 'หลากสี';
+
+  @override
+  String get prefCoffin => 'โลงศพ';
+
+  @override
+  String get coffinSimple => 'เรียบ';
+
+  @override
+  String get coffinCarved => 'แกะสลัก';
+
+  @override
+  String get prefHospital => 'โรงพยาบาลที่รับร่าง';
+
+  @override
+  String get prefBudget => 'งบประมาณ';
+
+  @override
+  String get budgetLow => 'ประหยัด';
+
+  @override
+  String get budgetStandard => 'มาตรฐาน';
+
+  @override
+  String get budgetPremium => 'พิเศษ';
+
+  @override
+  String get prefBudgetLowNote =>
+      'มิตรจะจัดแพ็กเกจที่ตรงใจในราคาต่ำสุดให้ ปรับเปลี่ยนเองได้ทุกรายการ';
+
+  @override
+  String get prefsSave => 'หาร้านที่ตรงใจ';
+
+  @override
+  String get prefsEdit => 'แก้ไข';
+
+  @override
+  String get packageTitle => 'แพ็กเกจประหยัด';
+
+  @override
+  String packageBody(String total) {
+    return 'ร้านที่ตรงใจและราคาต่ำสุดใกล้คุณ รวม $total';
+  }
+
+  @override
+  String get packageUse => 'ใช้แพ็กเกจนี้';
+
+  @override
+  String get bestFitFirst => 'ตรงใจที่สุดก่อน';
+
+  @override
+  String get fitsYou => 'ตรงใจ';
+
+  @override
+  String get titleTherapy => 'ดูแลใจ';
+
+  @override
+  String ratingReviews(String rating, String count) {
+    return '$rating ($count รีวิว)';
+  }
+
+  @override
+  String yearsExp(String n) {
+    return 'ประสบการณ์ $n ปี';
+  }
+
+  @override
+  String sessionsDone(String n) {
+    return 'ให้คำปรึกษาแล้ว $n ครั้ง';
+  }
+
+  @override
+  String get aboutTherapist => 'เกี่ยวกับ';
+
+  @override
+  String get currentWork => 'งานปัจจุบันและประสบการณ์';
+
+  @override
+  String currentWorkLine(String work, String years) {
+    return '$work · ประสบการณ์ $years ปี';
+  }
+
+  @override
+  String get education => 'การศึกษา';
+
+  @override
+  String get approaches => 'ความเชี่ยวชาญและแนวทาง';
+
+  @override
+  String get availability => 'วันเวลาและสถานที่';
+
+  @override
+  String get callClinic => 'โทรหาคลินิก';
+
+  @override
+  String get openMap => 'เปิดแผนที่';
+
+  @override
+  String get reviewsTitle => 'รีวิวจากครอบครัว';
+
+  @override
+  String get therapyWhoFirst => 'บอกก่อนว่าจองให้ใคร';
+
+  @override
+  String get chatAnswerLivingWill =>
+      'ทีมแพทย์ช่วยดูแลเรื่องความเจ็บปวดได้ค่ะ ส่วน Living Will จะบันทึกว่าคุณต้องการการรักษาแบบไหน มิตรช่วยคุณเตรียมได้ค่ะ';
+
+  @override
+  String get chatAnswerTherapyShe =>
+      'ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์ดูแลเด็กที่สูญเสียไว้ล่วงหน้าได้ เพื่อให้ลูกสาวมีคนดูแลใจเมื่อเธอพร้อม';
+
+  @override
+  String get chatAnswerTherapyHe =>
+      'ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์ดูแลเด็กที่สูญเสียไว้ล่วงหน้าได้ เพื่อให้ลูกชายมีคนดูแลใจเมื่อเขาพร้อม';
+
+  @override
+  String get chatAnswerTherapyChild =>
+      'ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์ดูแลเด็กที่สูญเสียไว้ล่วงหน้าได้ เพื่อให้ลูกมีคนดูแลใจเมื่อพร้อม';
+
+  @override
+  String get chatAnswerTherapyAdult =>
+      'ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์เรื่องการสูญเสียไว้ล่วงหน้าได้ เพื่อให้เขามีคนดูแลใจเมื่อพร้อม';
+
+  @override
+  String get chatTherapistCardChild => 'หานักบำบัดเด็กที่ดูแลเรื่องการสูญเสีย';
+
+  @override
+  String get chatTherapistCardAdult => 'หานักบำบัดเรื่องการสูญเสีย';
+
+  @override
+  String get chatAnswerFuneral =>
+      'ได้เลยค่ะ มิตรจะช่วยหาผู้ให้บริการงานศพที่เหมาะกับคุณ';
+
+  @override
+  String get demoFillMali => 'ผู้ป่วย: คุณมะลิ (แม่เลี้ยงเดี่ยว)';
 }

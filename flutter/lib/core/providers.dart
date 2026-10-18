@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/mock/mock_repository.dart';
 import '../data/remote/remote_repository.dart';
@@ -91,4 +92,10 @@ class RefreshNotifier extends Notifier<int> {
 
 final refreshProvider = NotifierProvider<RefreshNotifier, int>(
   RefreshNotifier.new,
+);
+
+/// Opens an outside link (e-Living Will, 2C2P). Swapped out in tests.
+final linkOpenerProvider = Provider<Future<bool> Function(Uri)>(
+  (ref) =>
+      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
 );

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'json.dart';
+import 'therapy.dart';
 
 /// The four things a patient picks for their funeral.
 enum VendorKind {
@@ -54,6 +55,7 @@ class Vendor {
     this.detail,
     this.phone,
     this.distanceKm,
+    this.tags = const {},
   });
 
   /// Shops further than this from the chosen area may be swapped for a
@@ -75,6 +77,11 @@ class Vendor {
   /// From the chosen area; set by the repository.
   final double? distanceKm;
 
+  /// What preferences it fits: `buddhist`, `christian`, `muslim`, `thai`,
+  /// `halal`, `vegetarian`, `white`, `colourful`, `simple`, `carved`,
+  /// `budget`, `premium`.
+  final Set<String> tags;
+
   bool get isNear => (distanceKm ?? 0) <= nearKm;
 
   Vendor withDistance(double km) => Vendor(
@@ -88,6 +95,7 @@ class Vendor {
     detail: detail,
     phone: phone,
     distanceKm: km,
+    tags: tags,
   );
 
   factory Vendor.fromJson(Map<String, dynamic> j) => Vendor(
@@ -101,6 +109,7 @@ class Vendor {
     detail: j['detail'] as String?,
     phone: j['phone'] as String?,
     distanceKm: parseDouble(j['distanceKm']),
+    tags: stringList(j['tags']).toSet(),
   );
 
   Map<String, dynamic> toJson() => {
@@ -114,8 +123,78 @@ class Vendor {
     'detail': detail,
     'phone': phone,
     'distanceKm': distanceKm,
+    'tags': tags.toList(),
   };
 }
+
+/// How the patient wants the funeral to feel and what it may cost.
+class FuneralPreferences {
+  const FuneralPreferences({
+    this.religion = 'buddhist',
+    this.theme = 'traditional',
+    this.song,
+    this.food = 'thai',
+    this.flowers = 'white',
+    this.coffin = 'simple',
+    this.hospitalId,
+    this.budget = 'standard',
+  });
+
+  /// `buddhist`, `christian`, `muslim`, `other`, `none`.
+  final String religion;
+
+  /// `traditional`, `simple`, `celebration`.
+  final String theme;
+
+  /// A song or music to play, in the patient's words.
+  final String? song;
+
+  /// `thai`, `halal`, `vegetarian`.
+  final String food;
+
+  /// `white`, `colourful`.
+  final String flowers;
+
+  /// `simple`, `carved`.
+  final String coffin;
+
+  /// Where the body is collected from.
+  final String? hospitalId;
+
+  /// `low`, `standard`, `premium`.
+  final String budget;
+
+  factory FuneralPreferences.fromJson(Map<String, dynamic> j) =>
+      FuneralPreferences(
+        religion: j['religion'] as String? ?? 'buddhist',
+        theme: j['theme'] as String? ?? 'traditional',
+        song: j['song'] as String?,
+        food: j['food'] as String? ?? 'thai',
+        flowers: j['flowers'] as String? ?? 'white',
+        coffin: j['coffin'] as String? ?? 'simple',
+        hospitalId: j['hospitalId'] as String?,
+        budget: j['budget'] as String? ?? 'standard',
+      );
+
+  Map<String, dynamic> toJson() => {
+    'religion': religion,
+    'theme': theme,
+    'song': song,
+    'food': food,
+    'flowers': flowers,
+    'coffin': coffin,
+    'hospitalId': hospitalId,
+    'budget': budget,
+  };
+}
+
+/// Whether [v] has what the patient asked for its kind.
+bool matchesPreference(Vendor v, FuneralPreferences p) => switch (v.kind) {
+  VendorKind.temple => v.tags.contains(p.religion),
+  VendorKind.coffin => v.tags.contains(p.coffin),
+  VendorKind.flower => v.tags.contains(p.flowers),
+  VendorKind.food => v.tags.contains(p.food),
+};
 
 /// Great-circle distance in km.
 double distanceKm(double lat1, double lng1, double lat2, double lng2) {
@@ -156,10 +235,12 @@ class FuneralOrder {
     this.paidAt,
     this.paymentMethod,
     this.paymentRef,
+    this.preferences,
   });
 
   final String patientId;
   final String? areaId;
+  final FuneralPreferences? preferences;
 
   /// Vendor id per kind.
   final Map<VendorKind, String> picks;
@@ -181,8 +262,10 @@ class FuneralOrder {
     DateTime? paidAt,
     PaymentMethod? paymentMethod,
     String? paymentRef,
+    FuneralPreferences? preferences,
   }) => FuneralOrder(
     patientId: patientId,
+    preferences: preferences ?? this.preferences,
     areaId: areaId ?? this.areaId,
     picks: picks ?? this.picks,
     vendors: vendors ?? this.vendors,
@@ -207,10 +290,14 @@ class FuneralOrder {
     paidAt: parseDate(j['paidAt']),
     paymentMethod: PaymentMethod.fromCode(j['paymentMethod'] as String?),
     paymentRef: j['paymentRef'] as String?,
+    preferences: j['preferences'] is Map<String, dynamic>
+        ? FuneralPreferences.fromJson(j['preferences'] as Map<String, dynamic>)
+        : null,
   );
 
   Map<String, dynamic> toJson() => {
     'patientId': patientId,
+    'preferences': preferences?.toJson(),
     'areaId': areaId,
     'picks': picks.map((k, v) => MapEntry(k.name, v)),
     'vendors': vendors.map((k, v) => MapEntry(k.name, v.toJson())),
@@ -257,9 +344,13 @@ class FamilyView {
     this.bodyCare,
     this.paid = false,
     this.passingReportedAt,
+    this.therapy = const [],
   });
 
   final String patientName;
+
+  /// Sessions the patient arranged for the people they love.
+  final List<TherapyPlan> therapy;
   final Vendor? temple;
   final Vendor? bodyCare;
   final bool paid;
@@ -275,5 +366,9 @@ class FamilyView {
         : Vendor.fromJson(j['bodyCare'] as Map<String, dynamic>),
     paid: j['paid'] as bool? ?? false,
     passingReportedAt: parseDate(j['passingReportedAt']),
+    therapy: [
+      for (final t in (j['therapy'] as List? ?? const []))
+        TherapyPlan.fromJson(t as Map<String, dynamic>),
+    ],
   );
 }

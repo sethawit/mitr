@@ -47,7 +47,7 @@ class RespectScreen extends StatelessWidget {
           children: [
             FilledButton(
               key: const Key('respect-continue'),
-              onPressed: () => context.go('/questions'),
+              onPressed: () => context.go('/talk'),
               child: Text(tr.respectContinue),
             ),
             TextButton(

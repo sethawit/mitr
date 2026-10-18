@@ -3,10 +3,14 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/account.dart';
+import '../models/chat.dart';
 import '../models/funeral.dart';
 import '../models/preparation.dart';
+import '../models/therapy.dart';
 import '../models/vault.dart';
 import '../repositories/repositories.dart';
+import 'chat_engine.dart';
+import 'funeral_match.dart';
 import 'mock_state.dart';
 import 'preparation_flow.dart';
 import 'seed.dart';
@@ -16,7 +20,7 @@ import 'seed_en.dart';
 class MockStore {
   MockStore._(this._prefs, this.state);
 
-  static const prefsKey = 'mitr_demo_db_v5';
+  static const prefsKey = 'mitr_demo_db_v8';
 
   final SharedPreferences? _prefs;
   MockState state;
@@ -56,8 +60,10 @@ class MockRepository
     implements
         AuthRepository,
         PreparationRepository,
+        ChatRepository,
         PlanRepository,
         FuneralRepository,
+        TherapyRepository,
         VaultRepository,
         FamilyRepository,
         ServiceRepository,
@@ -82,8 +88,10 @@ class MockRepository
   AppRepositories asBundle() => AppRepositories(
     auth: this,
     preparation: this,
+    chat: this,
     plan: this,
     funeral: this,
+    therapy: this,
     vault: this,
     family: this,
     services: this,
@@ -111,6 +119,31 @@ class MockRepository
     for (final f in fields)
       if (j[f] is String) f: _t(j[f] as String),
   };
+
+  Therapist _therapist(Therapist t) {
+    if (languageCode != 'en') return t;
+    final j = _tj(t.toJson(), [
+      'name',
+      'title',
+      'clinic',
+      'currentWork',
+      'bio',
+      'availability',
+    ]);
+    return Therapist.fromJson({
+      ...j,
+      'education': t.education.map(_t).toList(),
+      'approaches': t.approaches.map(_t).toList(),
+      'reviews': [
+        for (final r in t.reviews)
+          {'author': _t(r.author), 'rating': r.rating, 'text': _t(r.text)},
+      ],
+    });
+  }
+
+  TherapyPlan _plan(TherapyPlan p) => p.copyWith(
+    therapist: p.therapist == null ? null : _therapist(p.therapist!),
+  );
 
   Vendor _vendor(Vendor v) =>
       Vendor.fromJson(_tj(v.toJson(), ['name', 'area', 'detail']));
@@ -141,7 +174,14 @@ class MockRepository
         bodyCare: f.bodyCare == null ? null : _vendor(f.bodyCare!),
         paid: f.paid,
         passingReportedAt: f.passingReportedAt,
+        therapy: f.therapy.map(_plan).toList(),
       ),
+      Therapist t => _therapist(t),
+      TherapyPlan p => _plan(p),
+      Hospital h => Hospital.fromJson(_tj(h.toJson(), ['name'])),
+      List<Therapist> l => l.map(_therapist).toList(),
+      List<TherapyPlan> l => l.map(_plan).toList(),
+      List<Hospital> l => l.map((x) => _loc(x) as Hospital).toList(),
       List<Vendor> l => l.map(_vendor).toList(),
       List<ServiceArea> l => l.map((x) => _loc(x) as ServiceArea).toList(),
       List<FamilyMember> l => l.map((x) => _loc(x) as FamilyMember).toList(),
@@ -282,6 +322,12 @@ class MockRepository
   Future<PrepStep> next(List<PrepAnswer> answers) =>
       _read(() => preparationStep(answers, languageCode));
 
+  // -------------------------------------------------------------------- chat
+
+  @override
+  Future<ChatState> send(ChatState state, ChatInput input) =>
+      _read(() => chatReply(state, input, languageCode));
+
   // -------------------------------------------------------------------- plan
 
   CarePlan _storePlan(String patientId, List<PrepAnswer> answers) {
@@ -344,14 +390,28 @@ class MockRepository
   @override
   Future<List<ServiceArea>> listAreas() => _read(() => List.of(_s.areas));
 
-  @override
-  Future<List<Vendor>> listVendors(String areaId) => _read(() {
+  List<Vendor> _vendorsNear(String areaId) {
     final area = _s.areas.firstWhere((a) => a.id == areaId);
     return [
       for (final v in _s.vendors)
         v.withDistance(distanceKm(area.lat, area.lng, v.lat, v.lng)),
     ]..sort((a, b) => a.distanceKm!.compareTo(b.distanceKm!));
+  }
+
+  @override
+  Future<List<Vendor>> listVendors(
+    String areaId, {
+    FuneralPreferences? prefs,
+  }) => _read(() {
+    final near = _vendorsNear(areaId);
+    return prefs == null ? near : rankVendors(near, prefs);
   });
+
+  @override
+  Future<Map<VendorKind, String>> suggestPackage(
+    String areaId,
+    FuneralPreferences prefs,
+  ) => _read(() => budgetPackage(_vendorsNear(areaId), prefs));
 
   FuneralOrder _order(String patientId) {
     final o = _s.orders[patientId] ?? FuneralOrder(patientId: patientId);
@@ -376,8 +436,9 @@ class MockRepository
   @override
   Future<FuneralOrder> saveOrder(
     String areaId,
-    Map<VendorKind, String> picks,
-  ) => _write(() {
+    Map<VendorKind, String> picks, {
+    FuneralPreferences? preferences,
+  }) => _write(() {
     final id = _patientId;
     if (_s.orders[id]?.isPaid ?? false) {
       throw const PermissionDeniedException();
@@ -386,6 +447,7 @@ class MockRepository
       patientId: id,
       areaId: areaId,
       picks: {...picks},
+      preferences: preferences ?? _s.orders[id]?.preferences,
     );
     return _order(id);
   });
@@ -409,6 +471,108 @@ class MockRepository
   @override
   Future<FuneralOrder> refreshPayment(String ref) =>
       _read(() => _order(_s.payments[ref]!.patientId));
+
+  // ----------------------------------------------------------------- therapy
+
+  @override
+  Future<List<Hospital>> listHospitals() => _read(() => List.of(_s.hospitals));
+
+  @override
+  Future<List<Therapist>> searchTherapists(TherapyNeed need) => _read(() {
+    final h = _s.hospitals.firstWhere((x) => x.id == need.hospitalId);
+    final found = [
+      for (final t in _s.therapists)
+        if (t.specialties.contains(need.ageGroup) &&
+            t.languages.contains(need.language))
+          t.withDistance(distanceKm(h.lat, h.lng, t.lat, t.lng)),
+    ].where((t) => t.distanceKm! <= need.maxKm).toList();
+    int griefFirst(Therapist t) =>
+        need.grief && t.specialties.contains(TherapySpecialty.grief) ? 0 : 1;
+    return found..sort((a, b) {
+      final g = griefFirst(a) - griefFirst(b);
+      return g != 0 ? g : a.distanceKm!.compareTo(b.distanceKm!);
+    });
+  });
+
+  @override
+  Future<Therapist?> getTherapist(String id) =>
+      _read(() => _s.therapists.where((t) => t.id == id).firstOrNull);
+
+  TherapyPlan _withTherapist(TherapyPlan p) => p.copyWith(
+    therapist: _s.therapists.firstWhere((t) => t.id == p.therapistId),
+  );
+
+  @override
+  Future<List<TherapyPlan>> listTherapyPlans() => _read(() {
+    final id = _patientId;
+    return _s.therapyPlans
+        .where((p) => p.patientId == id)
+        .map(_withTherapist)
+        .toList()
+        .reversed
+        .toList();
+  });
+
+  @override
+  Future<TherapyPlan> createTherapyPlan({
+    required String therapistId,
+    required TherapyNeed need,
+    required int sessions,
+    required TherapyMode mode,
+    List<DateTime> dates = const [],
+  }) => _write(() {
+    final plan = TherapyPlan(
+      id: _s.nextId('tp'),
+      patientId: _patientId,
+      therapistId: therapistId,
+      need: need,
+      sessions: sessions,
+      mode: mode,
+      status: TherapyStatus.draft,
+      createdAt: DateTime.now(),
+      dates: mode == TherapyMode.now ? dates : const [],
+    );
+    _s.therapyPlans.add(plan);
+    return _withTherapist(plan);
+  });
+
+  @override
+  Future<PaymentSession> startTherapyPayment(
+    String planId,
+    PaymentMethod method,
+  ) => _write(() {
+    final plan = _withTherapist(
+      _s.therapyPlans.firstWhere(
+        (p) => p.id == planId && p.patientId == _patientId,
+      ),
+    );
+    if (plan.isPaid) throw StateError('Already paid');
+    final ref = _s.nextId('PAY');
+    _s.payments[ref] = MockPayment(
+      patientId: plan.patientId,
+      method: method,
+      amount: plan.total,
+      therapyPlanId: plan.id,
+    );
+    return PaymentSession(ref: ref, method: method, amount: plan.total);
+  });
+
+  @override
+  Future<TherapyPlan> refreshTherapyPayment(String ref) => _read(() {
+    final id = _s.payments[ref]!.therapyPlanId!;
+    return _withTherapist(_s.therapyPlans.firstWhere((p) => p.id == id));
+  });
+
+  /// The family reported the passing: sessions held for it start now.
+  void _activateTherapy(String patientId) {
+    for (var i = 0; i < _s.therapyPlans.length; i++) {
+      final p = _s.therapyPlans[i];
+      if (p.patientId == patientId &&
+          p.status == TherapyStatus.waitingActivation) {
+        _s.therapyPlans[i] = p.copyWith(status: TherapyStatus.active);
+      }
+    }
+  }
 
   // ------------------------------------------------------------------- vault
 
@@ -500,6 +664,10 @@ class MockRepository
       bodyCare: order.vendors[VendorKind.coffin],
       paid: order.isPaid,
       passingReportedAt: passing?.createdAt,
+      therapy: _s.therapyPlans
+          .where((p) => p.patientId == me.patientId && p.isPaid)
+          .map(_withTherapist)
+          .toList(),
     );
   });
 
@@ -526,6 +694,7 @@ class MockRepository
           note: note,
         );
         _s.requests.add(r);
+        if (kind == ServiceKind.passing) _activateTherapy(me.patientId);
         return r;
       });
 
@@ -534,6 +703,18 @@ class MockRepository
   @override
   Future<void> simulatePaid(String ref) => _write(() {
     final p = _s.payments[ref]!;
+    if (p.therapyPlanId case final planId?) {
+      final i = _s.therapyPlans.indexWhere((x) => x.id == planId);
+      final plan = _s.therapyPlans[i];
+      _s.therapyPlans[i] = plan.copyWith(
+        status: plan.mode == TherapyMode.now
+            ? TherapyStatus.scheduled
+            : TherapyStatus.waitingActivation,
+        paymentRef: ref,
+      );
+      _markDone(p.patientId, 'therapy');
+      return;
+    }
     _s.orders[p.patientId] = _s.orders[p.patientId]!.copyWith(
       paidAt: DateTime.now(),
       paymentMethod: p.method,

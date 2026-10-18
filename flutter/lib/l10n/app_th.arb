@@ -29,7 +29,6 @@
   "permissionDenied": "บัญชีนี้ไม่มีสิทธิ์ดูหรือแก้ไขส่วนนี้",
   "back": "ย้อนกลับ",
   "next": "ถัดไป",
-  "nextOrSkip": "ถัดไป / ข้าม",
   "save": "บันทึก",
   "delete": "ลบ",
   "open": "เปิด",
@@ -37,7 +36,6 @@
   "copied": "คัดลอกแล้ว",
   "upload": "อัปโหลด",
   "total": "รวมทั้งหมด",
-  "typeHere": "พิมพ์ที่นี่",
   "openLinkFailed": "เปิดลิงก์ไม่ได้: {url}",
   "@openLinkFailed": {
     "placeholders": {
@@ -66,20 +64,8 @@
   "respectPoint2": "คุณเป็นผู้ตัดสินใจว่าใครเห็นอะไร",
   "respectPoint3": "แผนนี้เป็นของคุณ ไม่ใช่สัญญาผูกมัด",
   "respectContinue": "เริ่มตอบคำถาม",
-  "questionsTitle": "คุณเตรียมตัวไว้แค่ไหน",
-  "questionsIntro": "คำถามถัดไปจะเลือกจากคำตอบก่อนหน้า ใช้เวลาประมาณ 3 นาที",
   "questionsSourceNote": "คำถามและแผนมาจากระบบของทีม (โหมด DEMO ใช้ชุดคำถามในเครื่อง) เป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำทางกฎหมายหรือการแพทย์",
-  "answeredCount": "ตอบแล้ว {count} ข้อ",
-  "@answeredCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "keepPlan": "เก็บแผนนี้ไว้ สมัครใช้งาน",
-  "keepPlanNote": "สมัครด้วยอีเมลเพื่อเก็บแผน ติดตามสิ่งที่ต้องทำ และเชิญครอบครัว",
-  "changeLastAnswer": "แก้คำตอบล่าสุด",
   "startQuestions": "เริ่มตอบคำถาม",
   "qReadiness": "ตอนนี้คุณรู้สึกว่าเตรียมตัวไว้แค่ไหน",
   "qReadinessHelp": "ไม่มีคำตอบที่ถูกหรือผิด",
@@ -297,7 +283,6 @@
       }
     }
   },
-  "renewIntro": "ตอบคำถามอีกครั้ง สิ่งที่ทำเสร็จแล้วจะยังคงเสร็จ ถ้ายังอยู่ในแผนใหม่",
   "renewSave": "ใช้แผนใหม่นี้",
   "renewSaved": "บันทึกแผนใหม่แล้ว",
   "serviceLawyer": "ทนายช่วยทำพินัยกรรม",
@@ -326,7 +311,6 @@
   "teamLineLabel": "LINE",
   "lwMarkDone": "ฉันทำ e-Living Will แล้ว",
   "funeralTitle": "งานศพ",
-  "funeralIntro": "เลือกพื้นที่ แล้วเลือกสถานที่ โลงศพและบริการรับศพ ดอกไม้ และอาหาร ร้านที่ใกล้ที่สุดอยู่ด้านบน",
   "funeralArea": "พื้นที่จัดงาน",
   "funeralReplaceNote": "ถ้าร้านที่เลือกอยู่ไกลจากพื้นที่เกิน {km} กม. เราจะเปลี่ยนเป็นร้านพันธมิตรใกล้พื้นที่ในราคาใกล้เคียงกัน",
   "@funeralReplaceNote": {
@@ -336,7 +320,6 @@
       }
     }
   },
-  "nearestFirst": "ใกล้ที่สุดก่อน",
   "kindTemple": "วัด / ศาสนสถาน",
   "kindCoffin": "โลงศพและบริการรับศพ",
   "kindFlower": "ดอกไม้",
@@ -500,9 +483,274 @@
   "passingSent": "แจ้งทีมแล้ว",
   "brandName": "มิตร — Mitr",
   "brandTagline": "เพื่อนร่วมทางที่อบอุ่น",
-  "titleQuestions": "เตรียมตัว",
   "titleJoin": "เข้าร่วม",
   "titleForgot": "ลืมรหัสผ่าน",
-  "titleRenew": "ทบทวนแผน",
-  "titleDocuments": "เอกสาร"
+  "titleDocuments": "เอกสาร",
+  "chatTitle": "มิตร",
+  "chatGreeting": "สวัสดีค่ะ มิตรอยู่ตรงนี้เพื่อช่วยเตรียมสิ่งที่สำคัญ ในจังหวะของคุณเอง",
+  "chatAskWorry": "ตอนนี้มีเรื่องไหนที่กังวลใจที่สุดคะ พิมพ์เล่าได้เลย หรือเลือกจากด้านล่าง",
+  "chatNotSure": "ไม่เป็นไรเลยค่ะ หลายคนไม่รู้จะเริ่มตรงไหน นี่คือเรื่องที่คนส่วนใหญ่เตรียมไว้ เลือกได้หลายข้อ",
+  "chatAnythingElse": "มีเรื่องอื่นที่อยากเตรียมอีกไหมคะ",
+  "chatLeadLivingWill": "ถ้ากังวลว่าอาการจะทรมานขึ้น หรือไม่อยากได้การรักษาบางอย่างในวาระสุดท้าย Living Will ช่วยให้คุณเลือกไว้ล่วงหน้าได้ค่ะ คุณรู้จัก Living Will ไหมคะ",
+  "chatLeadLovedOne": "คนที่คุณห่วงจะไม่ต้องเผชิญเรื่องนี้ลำพังค่ะ คนที่คุณห่วงที่สุดคือใครคะ",
+  "chatLeadFuneral": "เรามาวางแผนงานให้เป็นแบบที่คุณต้องการกันค่ะ อยากให้เป็นพิธีแบบใดคะ",
+  "chatLeadAssets": "ทรัพย์สินที่ต้องจัดการมีแบบไหนบ้างคะ",
+  "chatLeadLawyer": "เรื่องพินัยกรรม ตอนนี้มีแล้วหรือยังคะ",
+  "chatLeadHouse": "อยากให้ช่วยเรื่องบ้านและข้าวของแบบไหนคะ",
+  "chatLeadDigital": "มีบัญชีออนไลน์แบบไหนบ้างที่ต้องจัดการคะ",
+  "chatLeadMessage": "อยากฝากข้อความถึงใครบ้างคะ พิมพ์ชื่อไว้ก่อนได้ค่ะ",
+  "chatLwExplain": "Living Will คือหนังสือแสดงเจตนาว่าคุณไม่ต้องการการรักษาที่เพียงยื้อการตาย เช่น การใส่ท่อช่วยหายใจ คุณยังได้รับการดูแลให้สบายตามปกติ ทำออนไลน์ได้ที่ระบบทางการ เมื่อกลับมา มิตรจะถามต่อค่ะ",
+  "chatAskLwDone": "กลับมาแล้ว ทำ e-Living Will เสร็จไหมคะ",
+  "optDoneYes": "เสร็จแล้ว",
+  "optDoneNotYet": "ยังไม่เสร็จ",
+  "chatLwDoneYes": "ดีมากค่ะ ครอบครัวจะรู้ว่าคุณต้องการอะไร",
+  "chatLwDoneNotYet": "ไม่เป็นไรค่ะ ทำต่อเมื่อพร้อม มิตรเก็บไว้ในแผนให้แล้ว",
+  "chatTherapistLead": "มิตรหานักบำบัดที่มีใบอนุญาตให้ได้ค่ะ จองไว้ตอนนี้ หรือให้เริ่มหลังคุณจากไปก็ได้",
+  "chatTherapistCard": "หานักบำบัดให้{who}",
+  "@chatTherapistCard": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTherapistBody": "เชี่ยวชาญตามวัย มีใบอนุญาต และอยู่ใกล้โรงพยาบาลของคุณ",
+  "chatFuneralLead": "มิตรช่วยจับคู่สถานที่ อาหาร ดอกไม้ และงบประมาณให้ตรงกับที่คุณต้องการค่ะ",
+  "chatFuneralCard": "วางแผนงานศพ",
+  "chatFuneralBody": "เลือกศาสนสถาน ธีม เพลง อาหาร ดอกไม้ และงบประมาณ มีแพ็กเกจประหยัด",
+  "chatDocsLead": "เก็บเอกสารไว้ที่เดียว ครอบครัวจะไม่ต้องตามหาค่ะ",
+  "chatDocsCard": "เก็บเอกสารทรัพย์สิน",
+  "chatDocsBody": "โฉนด สมุดบัญชี เล่มทะเบียนรถ กรมธรรม์",
+  "chatAskReadiness": "คำถามสุดท้ายค่ะ ตอนนี้รู้สึกว่าเตรียมตัวไว้แค่ไหน",
+  "chatPlanReady": "นี่คือแผนของคุณค่ะ เรียงสิ่งที่สำคัญที่สุดไว้ก่อน",
+  "chatTypeHint": "พิมพ์ข้อความ…",
+  "chatSend": "ส่ง",
+  "chatNote": "มิตรให้ข้อมูลทั่วไป ไม่ใช่คำแนะนำทางการแพทย์หรือกฎหมาย ปรึกษาแพทย์ก่อนตัดสินใจเรื่องการรักษา",
+  "chatStartOver": "เริ่มคุยใหม่",
+  "chatStartOverBody": "ลบบทสนทนานี้และเริ่มใหม่ แผนที่บันทึกไว้แล้วจะยังอยู่",
+  "chatAfterSignUp": "ใช้ได้หลังสมัครใช้งาน",
+  "homeTalkTitle": "คุยกับมิตร",
+  "homeTalkBody": "เล่าเรื่องที่กังวล แล้วมิตรจะช่วยปรับแผนให้",
+  "homeTalkButton": "เริ่มคุย",
+  "chatMic": "พูด",
+  "chatMicStop": "หยุดฟัง",
+  "chatListening": "กำลังฟัง… พูดได้เลย",
+  "chatSpeakOn": "อ่านคำตอบออกเสียง",
+  "chatSpeakOff": "หยุดอ่านออกเสียง",
+  "chatVoiceUnavailable": "อุปกรณ์นี้ใช้เสียงไม่ได้ หรือยังไม่ได้อนุญาตไมโครโฟน พิมพ์แทนได้เลยค่ะ",
+  "optParent": "พ่อหรือแม่",
+  "therapyTitle": "ดูแลใจคนที่คุณรัก",
+  "therapyIntro": "นักบำบัดที่มีใบอนุญาต ช่วยคนที่คุณห่วงผ่านช่วงเวลาที่ยากที่สุด จองไว้ตอนนี้ หรือให้เริ่มหลังคุณจากไปก็ได้",
+  "therapyNone": "ยังไม่มีการจอง\nหานักบำบัดให้คนที่คุณห่วงด้านล่าง",
+  "therapyFind": "หานักบำบัด",
+  "therapyForWho": "สำหรับใคร",
+  "fieldAge": "อายุ (ปี)",
+  "errAge": "ใส่อายุ 1–110",
+  "fieldHospital": "โรงพยาบาลที่คุณรักษา",
+  "fieldDistance": "อยู่ห่างจากโรงพยาบาลไม่เกิน",
+  "kmValue": "{km} กม.",
+  "@kmValue": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldLanguage": "ภาษาที่ใช้คุย",
+  "langThai": "ไทย",
+  "langEnglish": "อังกฤษ",
+  "griefFocus": "เชี่ยวชาญการรับมือกับการสูญเสีย",
+  "therapySearch": "ค้นหา",
+  "therapyResults": "ตรงกับความต้องการ {count} คน",
+  "@therapyResults": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "therapyNoResults": "ไม่พบนักบำบัดในระยะนี้\nลองเพิ่มระยะทางหรือเปลี่ยนภาษา",
+  "licenseLabel": "ใบอนุญาต {no}",
+  "@licenseLabel": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "perSession": "{price} / ครั้ง",
+  "@perSession": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "specChild": "เด็ก (ไม่เกิน 12 ปี)",
+  "specTeen": "วัยรุ่น",
+  "specAdult": "ผู้ใหญ่",
+  "specElderly": "ผู้สูงอายุ",
+  "specGrief": "การสูญเสีย",
+  "specFamily": "ครอบครัว",
+  "therapyBookTitle": "จองการบำบัด",
+  "therapySessions": "จำนวนครั้ง",
+  "sessionsCount": "{n} ครั้ง",
+  "@sessionsCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "therapyWhen": "เริ่มเมื่อไร",
+  "modeNow": "จองวันตอนนี้",
+  "modeNowBody": "ครั้งแรกวันที่เลือก แล้วต่อเนื่องทุกสัปดาห์",
+  "modeAfter": "เริ่มหลังฉันจากไป",
+  "modeAfterBody": "ชำระไว้ก่อน เมื่อครอบครัวแจ้งทีม นักบำบัดจะติดต่อ{name}เพื่อนัดครั้งแรก",
+  "@modeAfterBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firstSession": "ครั้งแรก",
+  "pickDate": "เลือกวันครั้งแรก",
+  "therapySummary": "สรุปการบำบัด",
+  "therapistLabel": "นักบำบัด",
+  "therapyStatusDraft": "ยังไม่ชำระ",
+  "therapyStatusScheduled": "นัดแล้ว",
+  "therapyStatusWaiting": "รอเริ่มหลังจากไป",
+  "therapyStatusActive": "เริ่มแล้ว",
+  "therapyFor": "{name} ({relation}) กับ {therapist}",
+  "@therapyFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relation": {
+        "type": "String"
+      },
+      "therapist": {
+        "type": "String"
+      }
+    }
+  },
+  "therapyDates": "นัด: {dates}",
+  "@therapyDates": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "therapyWaitingBody": "เมื่อครอบครัวแจ้งทีม นักบำบัดจะติดต่อ{name}",
+  "@therapyWaitingBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "therapyPaid": "ดูการจองทั้งหมด",
+  "therapyNote": "โหมด DEMO: นักบำบัด ใบอนุญาต และรีวิวเป็นข้อมูลสมมติ",
+  "itemTherapy": "จองนักบำบัดให้คนที่คุณห่วง",
+  "itemTherapyDetail": "จองไว้ตอนนี้ หรือให้เริ่มหลังคุณจากไป",
+  "familyTherapyTitle": "การดูแลใจที่ผู้ป่วยจองไว้ให้",
+  "funeralPrefsTitle": "งานแบบที่คุณต้องการ",
+  "funeralPrefsIntro": "บอกมิตรว่าอยากให้งานเป็นแบบไหน แล้วมิตรจะจับคู่ร้านที่ตรงใจให้",
+  "prefReligion": "ศาสนา / พิธี",
+  "prefTheme": "บรรยากาศงาน",
+  "themeTraditional": "ตามประเพณี",
+  "themeSimple": "เรียบง่าย",
+  "themeCelebration": "เฉลิมฉลองชีวิต",
+  "prefSong": "เพลงที่อยากให้เปิด",
+  "prefSongHint": "เช่น ลาวดวงเดือน",
+  "prefFood": "อาหารเลี้ยงแขก",
+  "foodThai": "อาหารไทย",
+  "foodHalal": "ฮาลาล",
+  "foodVegetarian": "เจ / มังสวิรัติ",
+  "prefFlowers": "ดอกไม้",
+  "flowersWhite": "โทนขาว",
+  "flowersColourful": "หลากสี",
+  "prefCoffin": "โลงศพ",
+  "coffinSimple": "เรียบ",
+  "coffinCarved": "แกะสลัก",
+  "prefHospital": "โรงพยาบาลที่รับร่าง",
+  "prefBudget": "งบประมาณ",
+  "budgetLow": "ประหยัด",
+  "budgetStandard": "มาตรฐาน",
+  "budgetPremium": "พิเศษ",
+  "prefBudgetLowNote": "มิตรจะจัดแพ็กเกจที่ตรงใจในราคาต่ำสุดให้ ปรับเปลี่ยนเองได้ทุกรายการ",
+  "prefsSave": "หาร้านที่ตรงใจ",
+  "prefsEdit": "แก้ไข",
+  "packageTitle": "แพ็กเกจประหยัด",
+  "packageBody": "ร้านที่ตรงใจและราคาต่ำสุดใกล้คุณ รวม {total}",
+  "@packageBody": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "packageUse": "ใช้แพ็กเกจนี้",
+  "bestFitFirst": "ตรงใจที่สุดก่อน",
+  "fitsYou": "ตรงใจ",
+  "titleTherapy": "ดูแลใจ",
+  "ratingReviews": "{rating} ({count} รีวิว)",
+  "@ratingReviews": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "yearsExp": "ประสบการณ์ {n} ปี",
+  "@yearsExp": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsDone": "ให้คำปรึกษาแล้ว {n} ครั้ง",
+  "@sessionsDone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutTherapist": "เกี่ยวกับ",
+  "currentWork": "งานปัจจุบันและประสบการณ์",
+  "currentWorkLine": "{work} · ประสบการณ์ {years} ปี",
+  "@currentWorkLine": {
+    "placeholders": {
+      "work": {
+        "type": "String"
+      },
+      "years": {
+        "type": "String"
+      }
+    }
+  },
+  "education": "การศึกษา",
+  "approaches": "ความเชี่ยวชาญและแนวทาง",
+  "availability": "วันเวลาและสถานที่",
+  "callClinic": "โทรหาคลินิก",
+  "openMap": "เปิดแผนที่",
+  "reviewsTitle": "รีวิวจากครอบครัว",
+  "therapyWhoFirst": "บอกก่อนว่าจองให้ใคร",
+  "chatAnswerLivingWill": "ทีมแพทย์ช่วยดูแลเรื่องความเจ็บปวดได้ค่ะ ส่วน Living Will จะบันทึกว่าคุณต้องการการรักษาแบบไหน มิตรช่วยคุณเตรียมได้ค่ะ",
+  "chatAnswerTherapyShe": "ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์ดูแลเด็กที่สูญเสียไว้ล่วงหน้าได้ เพื่อให้ลูกสาวมีคนดูแลใจเมื่อเธอพร้อม",
+  "chatAnswerTherapyHe": "ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์ดูแลเด็กที่สูญเสียไว้ล่วงหน้าได้ เพื่อให้ลูกชายมีคนดูแลใจเมื่อเขาพร้อม",
+  "chatAnswerTherapyChild": "ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์ดูแลเด็กที่สูญเสียไว้ล่วงหน้าได้ เพื่อให้ลูกมีคนดูแลใจเมื่อพร้อม",
+  "chatAnswerTherapyAdult": "ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์เรื่องการสูญเสียไว้ล่วงหน้าได้ เพื่อให้เขามีคนดูแลใจเมื่อพร้อม",
+  "chatTherapistCardChild": "หานักบำบัดเด็กที่ดูแลเรื่องการสูญเสีย",
+  "chatTherapistCardAdult": "หานักบำบัดเรื่องการสูญเสีย",
+  "chatAnswerFuneral": "ได้เลยค่ะ มิตรจะช่วยหาผู้ให้บริการงานศพที่เหมาะกับคุณ",
+  "demoFillMali": "ผู้ป่วย: คุณมะลิ (แม่เลี้ยงเดี่ยว)"
 }
