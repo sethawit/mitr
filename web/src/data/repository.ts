@@ -2,7 +2,6 @@ import type {
   AdminRequest,
   ChatMessage,
   ChatThread,
-  Lang,
   RequestQuery,
   RequestStatus,
   RequestView,
@@ -10,8 +9,7 @@ import type {
   ShopQuery,
 } from './types'
 
-/** Everything the admin console reads and writes. Mock and FastAPI
- * implementations are swapped by `VITE_API_MODE`. */
+/** Everything the admin console reads and writes. */
 export interface AdminRepository {
   listRequests(query: RequestQuery): Promise<RequestView[]>
   getRequest(id: string): Promise<RequestView | undefined>
@@ -37,13 +35,3 @@ export interface AdminRepository {
   /** Called when anything changes (a new shop reply, a status update). */
   subscribe(listener: () => void): () => void
 }
-
-/** Lower-case, no spaces, no "คุณ" honorific, so "สมศรี" or "somsri jai"
- * both find "คุณสมศรี ใจดี". */
-export const normalize = (s: string) =>
-  s.toLowerCase().replace(/คุณ/g, '').replace(/[\s.()-]/g, '')
-
-export const matches = (q: string | undefined, ...texts: (string | undefined)[]) =>
-  !q?.trim() || texts.some((t) => t && normalize(t).includes(normalize(q)))
-
-export type { Lang }

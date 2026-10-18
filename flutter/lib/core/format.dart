@@ -61,22 +61,3 @@ String fmtBaht(double v) {
   final n = NumberFormat('#,##0', 'en').format(v);
   return _en() ? '฿$n' : '$n บาท';
 }
-
-String relativeDays(DateTime d, {DateTime? now}) {
-  final n = now ?? DateTime.now();
-  final days = DateTime(
-    d.year,
-    d.month,
-    d.day,
-  ).difference(DateTime(n.year, n.month, n.day)).inDays;
-  if (_en()) {
-    if (days == 0) return 'today';
-    if (days == 1) return 'tomorrow';
-    if (days == -1) return 'yesterday';
-    return days > 0 ? 'in $days days' : '${-days} days ago';
-  }
-  if (days == 0) return 'วันนี้';
-  if (days == 1) return 'พรุ่งนี้';
-  if (days == -1) return 'เมื่อวาน';
-  return days > 0 ? 'อีก $days วัน' : '${-days} วันที่แล้ว';
-}

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// "Warm companionship": warm ivory ground, deep-ink text, one deep-teal
 /// brand accent, soft sage for guidance surfaces and gentle peach for
-/// highlights. Danger and DEMO colors are reserved for status.
+/// highlights. Danger and peach colors are reserved for status.
 class AppColors {
   static const background = Color(0xFFFAF7F2); // warm ivory
   static const surface = Color(0xFFFFFFFF);
@@ -27,9 +27,8 @@ class AppColors {
   static const danger = Color(0xFFA63D32);
   static const dangerSoft = Color(0xFFF6E4E1);
 
-  /// DEMO labels and notices: a darkened peach so it reads on ivory.
-  static const demo = Color(0xFF9A5434);
-  static const demoSoft = peachSoft;
+  /// A darkened peach so it reads on ivory.
+  static const peachDeep = Color(0xFF9A5434);
 }
 
 const fontFamily = 'Anuphan';
@@ -87,7 +86,7 @@ ThemeData buildTheme() {
         secondary: AppColors.inkMuted,
         secondaryContainer: AppColors.accentSoft,
         onSecondaryContainer: AppColors.ink,
-        tertiary: AppColors.demo,
+        tertiary: AppColors.peachDeep,
         tertiaryContainer: AppColors.peachSoft,
         surface: AppColors.surface,
         onSurface: AppColors.ink,

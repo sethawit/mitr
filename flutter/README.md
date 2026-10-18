@@ -1,28 +1,24 @@
 # มิตร (Mitr) — Plan Ahead with Care · Flutter frontend
 
-Siriraj × MIT hackathon prototype. Mitr helps a person prepare for the end of life and for what comes after: a Living Will, the funeral, belongings, a will, and messages to the people they love. Family members join with an invitation code and see only what they need on the day.
+Mitr helps a person prepare for the end of life and for what comes after: a Living Will, the funeral, belongings, a will, and messages to the people they love. Family members join with an invitation code and see only what they need on the day.
 
-**Flutter frontend only.** The FastAPI service, the RAG question engine, the database and the 2C2P merchant integration belong to the backend teammate and are not in this repo. All people, shops and records are fictional and marked **DEMO**. Everything is text; there is no voice.
+**Flutter frontend only.** The FastAPI service, the RAG question engine, the database and the 2C2P merchant integration are not in this repo. The app has no local data of its own: every screen reads from and writes to the backend.
 
 ## Run
 
 ```bash
 flutter pub get
 
-# Mock mode (default): fully offline, no backend needed
-flutter run --dart-define=API_MODE=mock
-
-# Remote mode: calls the teammate's FastAPI
-flutter run --dart-define=API_MODE=remote --dart-define=API_BASE_URL=http://10.0.2.2:8000
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 
 # Flutter Web
 flutter run -d chrome
 flutter build web
 ```
 
-Optional defines: `API_DEV_TOKEN` (bearer token used while signed out, for integration testing only) and `LIVING_WILL_URL` (default `https://e-livingwill.nationalhealth.or.th/`, the NHCO e-Living Will service; confirm this address before a real launch).
+Optional defines: `TEAM_PHONE` and `TEAM_LINE` (the team contact shown on the Living Will and family screens; hidden while empty), `API_DEV_TOKEN` (bearer token used while signed out, for integration testing only) and `LIVING_WILL_URL` (default `https://e-livingwill.nationalhealth.or.th/`, the NHCO e-Living Will service; confirm this address before a real launch).
 
-Checks: `flutter analyze` (no issues) and `flutter test` (58 tests: the chat engine, account, plan, funeral matching, therapist matching, payment and family rules in the mock backend; ten end-to-end journeys including voice; translations; every route at phone and desktop width in Thai and English).
+Checks: `flutter analyze` and `flutter test` (translations and date formatting).
 
 | Target | `API_BASE_URL` |
 |---|---|
@@ -41,7 +37,7 @@ Checks: `flutter analyze` (no issues) and `flutter test` (58 tests: the chat eng
    - someone they worry about ("ห่วงแม่", "my kids") → offers a licensed therapist for that person;
    - the funeral → asks the faith and offers funeral planning;
    - assets, a will, the house, online accounts, a last message → the matching follow-up.
-   The backend (FastAPI + InterSystems IRIS, RAG over approved guidance) owns the real conversation; `lib/data/mock/chat_engine.dart` is the local stand-in with the same contract.
+   The backend (FastAPI + InterSystems IRIS, RAG over approved guidance) writes every Mitr reply and builds the plan.
 4. The result: a personal plan, Living Will first, then the funeral, then the rest.
 5. *Keep this plan* leads to sign-up, with the plan shown under the form. Closing the app and coming back lands on the same sign-up screen with the plan below.
 
@@ -64,63 +60,31 @@ Checks: `flutter analyze` (no issues) and `flutter test` (58 tests: the chat eng
 
 **Family app: Home, Settings.** Home shows only the funeral venue and the company caring for the body (with its phone number), whether it is paid, and one button: *Tell our team the patient has passed away*.
 
-## Recording Mali's demo
-
-`integration_test/demo_mali_test.dart` plays Mali's story (a single mother: the Living Will, a child grief therapist for her daughter, a funeral within budget) on a simulator at a watchable pace, about 80 seconds:
-
-```bash
-xcrun simctl boot "iPhone 17 Pro" && open -a Simulator
-xcrun simctl io booted recordVideo --codec=h264 ../demo/mali_demo_en.mp4 &   # Ctrl-C / kill -INT to stop
-flutter test integration_test/demo_mali_test.dart -d "iPhone 17 Pro"          # add --dart-define=DEMO_LANG=th for Thai
-```
-
-The first launch builds the app first; trim the start of the video to where the app appears.
-
-## Demo walkthrough (mock mode)
-
-The sign-in screen has buttons that fill in the demo accounts (password `demo1234`):
-
-| Account | Email | Security answer |
-|---|---|---|
-| Patient คุณสมศรี ใจดี | `somsri@demo.mitr` | น้ำใส |
-| Patient คุณมะลิ ใจงาม (single mother, daughter 9; no plan yet, low funeral budget) | `mali@demo.mitr` | ฟ้า |
-| Family คุณวิทยา ใจดี (son) | `witaya@demo.mitr` | แม่ |
-
-A pending invitation `MITR-4QX9` (for คุณมาลี, the patient's sister) is ready for trying the family sign-up.
-
-1. **New patient.** Choose *Patient*, answer the questions, keep the plan, sign up. Home lists what is left.
-2. **Funeral and payment.** As คุณสมศรี: Plan → Funeral. Temple and coffin are already picked; pick flowers and food, *Go to payment*, PromptPay, then *Simulate successful payment*.
-3. **Family.** Sign out, sign in as คุณวิทยา. Home shows the temple and the body-care company. Tap *Tell the team*.
-4. **Invite.** As คุณสมศรี: Settings → Family → *Add a family member*. Sign out, choose *Family member* and use the new code.
-5. **Five-year review.** Settings → *Pretend 5 years have passed*, then Home shows the review banner.
-
-Settings → *Reset demo data* restores the sample data and signs out.
-
 ## Architecture
 
 ```
 lib/
-  core/config/app_config.dart     API_MODE, API_BASE_URL, API_DEV_TOKEN, LIVING_WILL_URL
+  core/config/app_config.dart     API_BASE_URL, API_DEV_TOKEN, LIVING_WILL_URL, TEAM_*
   core/network/api_client.dart    http client: base URL, timeout, bearer token, upload
   core/network/api_paths.dart     ALL endpoint strings
   core/session/session.dart       signed-in session; onboarding draft (role, answers)
-  core/providers.dart             mock/remote switch -> AppRepositories; refresh bus
+  core/providers.dart             config, AppRepositories, refresh bus
   core/queries.dart               read-side FutureProviders
   core/routing/app_router.dart    routes, sign-in and role guards, one responsive shell
   data/models/                    DTOs with manual fromJson/toJson
-  data/repositories/              interfaces: Auth, Preparation, Plan, Funeral, Vault,
-                                  Family, Service, Demo
-  data/mock/                      seeded dataset, persistence, local question set
-  data/remote/                    FastAPI implementation of the same interfaces
-  features/                       onboarding, auth, home, plan, living_will, funeral,
-                                  documents, settings, family
+  data/repositories/              interfaces: Auth, Preparation, Chat, Plan, Funeral,
+                                  Therapy, Vault, Family, Service
+  data/remote/                    FastAPI implementation of the interfaces
+  core/voice/                     on-device speech-to-text and text-to-speech
+  features/                       onboarding, chat, auth, home, plan, living_will,
+                                  funeral, therapy, payment, documents, settings, family
 ```
 
-UI code only talks to repository interfaces; `API_MODE` picks `MockRepository` or `RemoteRepository`. The mock acts as the signed-in account the way FastAPI acts on a bearer token, so a family member is refused the patient's plan, files and messages in both modes.
+UI code only talks to repository interfaces, implemented by `RemoteRepository`. FastAPI acts on the bearer token, so it decides what a family member may see.
 
 ## Language (Thai / English)
 
-All display text is in `lib/l10n/app_th.arb` (template) and `lib/l10n/app_en.arb`; `flutter gen-l10n` (run automatically on build) generates the Dart. English for the Thai demo fixtures is in `assets/i18n/seed_en.json`. Person names stay Thai; anything a user types is shown as typed. Remote mode sends `Accept-Language: th|en`, so FastAPI should return questions and plan text in that language. `python3 tool/prune_arb.py` drops unused keys.
+All display text is in `lib/l10n/app_th.arb` (template) and `lib/l10n/app_en.arb`; `flutter gen-l10n` (run automatically on build) generates the Dart. Anything a user types is shown as typed. Every request sends `Accept-Language: th|en`, so FastAPI returns Mitr's replies, questions, plan text and shop details in that language. `python3 tool/prune_arb.py` drops unused keys.
 
 ## Visual design
 
@@ -131,17 +95,16 @@ Palette "Warm companionship", defined once in `lib/theme/app_theme.dart`:
 | Deep teal | `#2F665B` | brand wordmark, primary buttons, links, selected states |
 | Warm ivory | `#FAF7F2` | app background |
 | Soft sage | `#DCE8DF` | guidance surfaces: the plan, selected vendor, nav indicator |
-| Gentle peach | `#F2C6AE` | highlights only: plan progress, family icon, demo-account card |
+| Gentle peach | `#F2C6AE` | highlights only: plan progress, family icon |
 | Deep ink | `#243B35` | headings, body text, the dark plan card on Home |
 | White | `#FFFFFF` | cards, text on primary buttons |
 
-Peach is too light for text, so DEMO labels use a darkened peach (`#9A5434`). Type is Anuphan (Thai + Latin) with IBM Plex Mono for amounts and dates. `SHOT_DIR=build/shots flutter test tool/screenshots_test.dart` renders key screens at 390px and 1366px.
+Peach is too light for text, so status labels use a darkened peach (`#9A5434`). Type is Anuphan (Thai + Latin) with IBM Plex Mono for amounts and dates.
 
 ## Storage and security notes
 
-- Mock data is one JSON blob under the `shared_preferences` key `mitr_demo_db_v8`. The session is under `mitr_session`, the onboarding draft under `mitr_onboarding_draft`. None of this is encrypted.
-- Demo passwords and security answers are stored as salted SHA-256, only so typed text never sits in plain storage. Real password hashing is the backend's job.
-- Uploaded files: mock mode keeps only the name and size. Do not upload real documents.
+- On the device, `shared_preferences` holds only the session (`mitr_session`), the onboarding draft (`mitr_onboarding_draft`), the language and the read-aloud switch. None of this is encrypted yet; the session token should move to the platform keychain before launch.
+- Passwords, security answers, files and payments are handled by the backend. Card details are entered only on 2C2P's hosted page.
 
 ## FastAPI contract — PROPOSED, nothing confirmed yet
 
@@ -163,20 +126,10 @@ Paths live in `lib/core/network/api_paths.dart`, prefixed `/api/v1`. JSON bodies
 | Files | `GET/POST(multipart "file") /me/files`, `DELETE /me/files/{id}` | |
 | Messages | `GET/POST /me/messages`, `PUT/DELETE /me/messages/{id}` | `{recipients, body}` |
 | Family | `GET/POST /me/family {name, relation}` → member with `code`; `GET /me/family-view` | family view: `{patientName, temple?, bodyCare?, paid, passingReportedAt?}` |
-| Call-backs | `GET/POST /me/service-requests {kind: lawyer\|cleaning\|organize\|passing}` | family accounts may send only `passing` |
-| Demo | `POST /demo/reset`, `POST /demo/payments/{ref}/paid`, `POST /demo/me/plan/age {years}` | |
+| Call-backs | `POST /me/service-requests {kind: lawyer\|cleaning\|organize\|passing}` | family accounts may send only `passing` |
 
 Question objects: `{id, type: single|multi|text, text, help?, options[{id, label, exclusive?}], optional}`. Plan items: `{id, title, detail, action?}`, where `action` is `living_will`, `funeral`, `documents`, `message`, `family`, `service:lawyer` or `service:cleaning`. Auth failures return 4xx with `detail` set to `email_taken`, `wrong_credentials`, `unknown_email`, `wrong_answer` or `invalid_invite`. HTTP 403 shows the permission-denied state.
 
-## Simulated vs. real
+## Not built yet
 
-| Simulated | Real in this prototype |
-|---|---|
-| The conversation, question set and plan (local stand-in for the RAG backend) | UI, navigation, forms, validation |
-| 2C2P payment (a DEMO button confirms it) | Mock persistence across restarts |
-| Shops, therapists, licence numbers, prices, distances, phone numbers | Account rules: sign-up, sign-in, reset, invitation codes |
-| Call-backs and the passing notice (nobody is called) | Opening the official e-Living Will site |
-| File storage (name and size only) | Remote HTTP client, ready for FastAPI |
-| Therapist bookings (nobody is contacted) | Voice in and out, on the device |
-
-**Not built**: FastAPI or any backend, real 2C2P or PromptPay integration, sending messages to recipients, push notifications, government notification, legal execution.
+FastAPI or any backend, the 2C2P merchant integration, sending messages to recipients, push notifications, government notification, legal execution.

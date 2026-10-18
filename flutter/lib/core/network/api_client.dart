@@ -12,8 +12,6 @@ class ApiException implements Exception {
   final String message;
   final int? statusCode;
 
-  bool get isUnreachable => statusCode == null;
-
   @override
   String toString() => statusCode == null
       ? 'ApiException: $message'

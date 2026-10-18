@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/config/app_config.dart';
 import '../../core/format.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/common.dart';
@@ -64,18 +63,6 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
     if (paid == false) {
       showMessage(ScaffoldMessenger.of(context), context.l10n.payNotYet);
     }
-  }
-
-  Future<void> _simulate() async {
-    final s = _session!;
-    setState(() => _busy = true);
-    await runMutation(
-      context,
-      ref,
-      (r) => r.demo.simulatePaid(s.ref),
-      success: context.l10n.paySuccess,
-    );
-    if (mounted) setState(() => _busy = false);
   }
 
   @override
@@ -154,8 +141,6 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
 
   Widget _pending(PaymentSession s) {
     final tr = context.l10n;
-    final t = Theme.of(context).textTheme;
-    final mock = ref.watch(apiModeProvider) == ApiMode.mock;
     final promptPay = s.method == PaymentMethod.promptPay;
     return SectionCard(
       key: const Key('pay-pending'),
@@ -177,16 +162,10 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
                 ),
                 child: s.qrImageUrl != null
                     ? Image.network(s.qrImageUrl!, fit: BoxFit.contain)
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.qr_code_2,
-                            size: 96,
-                            color: AppColors.inkFaint,
-                          ),
-                          Text(tr.payQrDemo, style: t.bodySmall),
-                        ],
+                    : const Icon(
+                        Icons.qr_code_2,
+                        size: 96,
+                        color: AppColors.inkFaint,
                       ),
               ),
             ),
@@ -215,23 +194,6 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
               ),
             ],
           ),
-          if (mock) ...[
-            const SizedBox(height: 14),
-            InfoBanner(
-              tr.payDemoNote,
-              icon: Icons.science_outlined,
-              color: AppColors.demo,
-            ),
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FilledButton(
-                key: const Key('pay-simulate'),
-                onPressed: _busy ? null : _simulate,
-                child: Text(tr.paySimulate),
-              ),
-            ),
-          ],
         ],
       ),
     );

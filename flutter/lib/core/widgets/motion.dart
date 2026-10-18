@@ -116,7 +116,11 @@ class _PressableState extends State<Pressable> {
 
 /// Perpetual "breathing" status dot. Static under reduce-motion.
 class BreathingDot extends StatefulWidget {
-  const BreathingDot({super.key, this.color = AppColors.demo, this.size = 8});
+  const BreathingDot({
+    super.key,
+    this.color = AppColors.peachDeep,
+    this.size = 8,
+  });
 
   final Color color;
   final double size;

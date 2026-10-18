@@ -47,8 +47,4 @@ class ApiPaths {
   static const familyView = '$prefix/me/family-view';
 
   static const serviceRequests = '$prefix/me/service-requests';
-
-  static const demoReset = '$prefix/demo/reset';
-  static String demoPaid(String ref) => '$prefix/demo/payments/$ref/paid';
-  static const demoAgePlan = '$prefix/demo/me/plan/age';
 }

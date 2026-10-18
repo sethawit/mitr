@@ -6,18 +6,15 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { MockRepository } from '../data/mockRepository'
 import { RemoteRepository } from '../data/remoteRepository'
 import type { AdminRepository } from '../data/repository'
 import type { Lang } from '../data/types'
 import { strings, type Strings } from '../i18n/strings'
 
-/** `VITE_API_MODE=remote` plus `VITE_API_BASE_URL` talks to FastAPI. */
+/** Talks to FastAPI at `VITE_API_BASE_URL`. */
 export function createRepository(): AdminRepository {
   const env = import.meta.env
-  return env.VITE_API_MODE === 'remote'
-    ? new RemoteRepository(env.VITE_API_BASE_URL ?? 'http://localhost:8000', env.VITE_API_TOKEN)
-    : new MockRepository()
+  return new RemoteRepository(env.VITE_API_BASE_URL ?? 'http://localhost:8000', env.VITE_API_TOKEN)
 }
 
 type AppContext = {

@@ -44,15 +44,6 @@ enum TherapySpecialty {
     }
     return null;
   }
-
-  /// The age group someone of [age] belongs to.
-  static TherapySpecialty forAge(int age) => age <= 12
-      ? child
-      : age <= 19
-      ? teen
-      : age < 60
-      ? adult
-      : elderly;
 }
 
 /// What a family said after their sessions.
@@ -161,9 +152,6 @@ class Therapist {
       .map((w) => String.fromCharCode(w.runes.first))
       .join();
 
-  Therapist withDistance(double km) =>
-      Therapist.fromJson({...toJson(), 'distanceKm': km});
-
   factory Therapist.fromJson(Map<String, dynamic> j) => Therapist(
     id: j['id'] as String,
     name: j['name'] as String? ?? '',
@@ -245,8 +233,6 @@ class TherapyNeed {
   final bool grief;
   final double maxKm;
   final String language;
-
-  TherapySpecialty get ageGroup => TherapySpecialty.forAge(recipientAge);
 
   factory TherapyNeed.fromJson(Map<String, dynamic> j) => TherapyNeed(
     recipientName: j['recipientName'] as String? ?? '',

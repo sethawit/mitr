@@ -26,7 +26,7 @@ class _FuneralScreenState extends ConsumerState<FuneralScreen> {
   @override
   Widget build(BuildContext context) {
     final tr = context.l10n;
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.funeralTitle,
       children: [
         AsyncBody(
@@ -147,7 +147,7 @@ class _PickerState extends ConsumerState<_Picker> {
         InfoBanner(
           tr.funeralReplaceNote('${Vendor.nearKm.round()}'),
           icon: Icons.swap_horiz,
-          color: AppColors.demo,
+          color: AppColors.peachDeep,
         ),
         const SizedBox(height: 14),
         if (widget.prefs.budget == 'low')
@@ -269,7 +269,10 @@ class _VendorTile extends StatelessWidget {
                         if (fits)
                           StatusChip(tr.fitsYou, color: AppColors.accent),
                         if (!vendor.isNear)
-                          StatusChip(tr.mayBeReplaced, color: AppColors.demo),
+                          StatusChip(
+                            tr.mayBeReplaced,
+                            color: AppColors.peachDeep,
+                          ),
                       ],
                     ),
                   ],

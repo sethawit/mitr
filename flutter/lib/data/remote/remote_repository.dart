@@ -22,8 +22,7 @@ class RemoteRepository
         TherapyRepository,
         VaultRepository,
         FamilyRepository,
-        ServiceRepository,
-        DemoRepository {
+        ServiceRepository {
   RemoteRepository(this.api);
 
   final ApiClient api;
@@ -38,7 +37,6 @@ class RemoteRepository
     vault: this,
     family: this,
     services: this,
-    demo: this,
   );
 
   /// 403 becomes [PermissionDeniedException]; a 4xx whose `detail` is a known
@@ -407,12 +405,6 @@ class RemoteRepository
   // ---------------------------------------------------------------- services
 
   @override
-  Future<List<ServiceRequest>> listRequests() async => _list(
-    await _guard(() => api.get(ApiPaths.serviceRequests)),
-    ServiceRequest.fromJson,
-  );
-
-  @override
   Future<ServiceRequest> request(ServiceKind kind, {String? note}) async =>
       ServiceRequest.fromJson(
         _obj(
@@ -424,17 +416,4 @@ class RemoteRepository
           ),
         ),
       );
-
-  // -------------------------------------------------------------------- demo
-
-  @override
-  Future<void> simulatePaid(String ref) =>
-      _guard(() => api.post(ApiPaths.demoPaid(ref)));
-
-  @override
-  Future<void> agePlan(int years) =>
-      _guard(() => api.post(ApiPaths.demoAgePlan, {'years': years}));
-
-  @override
-  Future<void> resetDemo() => _guard(() => api.post(ApiPaths.demoReset));
 }

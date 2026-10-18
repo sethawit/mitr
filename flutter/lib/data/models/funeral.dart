@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'json.dart';
 import 'therapy.dart';
 
@@ -83,20 +81,6 @@ class Vendor {
   final Set<String> tags;
 
   bool get isNear => (distanceKm ?? 0) <= nearKm;
-
-  Vendor withDistance(double km) => Vendor(
-    id: id,
-    kind: kind,
-    name: name,
-    area: area,
-    price: price,
-    lat: lat,
-    lng: lng,
-    detail: detail,
-    phone: phone,
-    distanceKm: km,
-    tags: tags,
-  );
 
   factory Vendor.fromJson(Map<String, dynamic> j) => Vendor(
     id: j['id'] as String,
@@ -195,20 +179,6 @@ bool matchesPreference(Vendor v, FuneralPreferences p) => switch (v.kind) {
   VendorKind.flower => v.tags.contains(p.flowers),
   VendorKind.food => v.tags.contains(p.food),
 };
-
-/// Great-circle distance in km.
-double distanceKm(double lat1, double lng1, double lat2, double lng2) {
-  const r = 6371.0;
-  double rad(double d) => d * math.pi / 180;
-  final dLat = rad(lat2 - lat1);
-  final dLng = rad(lng2 - lng1);
-  final a =
-      math.pow(math.sin(dLat / 2), 2) +
-      math.cos(rad(lat1)) *
-          math.cos(rad(lat2)) *
-          math.pow(math.sin(dLng / 2), 2);
-  return 2 * r * math.asin(math.sqrt(a));
-}
 
 enum PaymentMethod {
   card('card'),

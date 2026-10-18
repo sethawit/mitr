@@ -4,9 +4,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:mitr/core/format.dart';
-import 'package:mitr/data/mock/mock_repository.dart';
-import 'package:mitr/data/mock/seed.dart';
-import 'package:mitr/data/mock/seed_en.dart';
 
 // Thai letters, vowels and marks; excludes the baht sign (U+0E3F), which
 // English amounts use too.
@@ -100,52 +97,6 @@ void main() {
       expect(fmtDate(d), '17 Oct 2026');
       expect(fmtDateTime(d), '17 Oct 2026, 09:30');
       expect(fmtBaht(150000), '฿150,000');
-      expect(
-        relativeDays(d, now: d.add(const Duration(days: 2))),
-        '2 days ago',
-      );
-    });
-  });
-
-  group('mock repository in English', () {
-    setUpAll(() => setSeedOverlay(File(seedOverlayAsset).readAsStringSync()));
-
-    late MockStore store;
-    late MockRepository en;
-
-    setUp(() {
-      store = MockStore.memory();
-      en = MockRepository(
-        store,
-        accountId: DemoIds.patientAccount,
-        latency: Duration.zero,
-        languageCode: 'en',
-      );
-    });
-
-    test('seed records are overlaid, stored data is untouched', () async {
-      final vendors = await en.listVendors('bangkok_noi');
-      expect(vendors.firstWhere((v) => v.id == 'tp-01').name, 'Wat Santitham');
-      expect(store.state.vendors.first.name, 'วัดศานติธรรม');
-      final files = await en.listFiles();
-      expect(files.single.name, 'House registration copy.pdf');
-    });
-
-    test('user-entered text is shown as typed', () async {
-      await en.saveMessage(null, 'เพื่อนบ้าน', 'ขอบคุณนะ');
-      final messages = await en.listMessages();
-      expect(messages.map((m) => m.recipients), contains('เพื่อนบ้าน'));
-      expect(messages.map((m) => m.recipients), contains('my grandchildren'));
-    });
-
-    test('questions and the saved plan come back in English', () async {
-      final first = await en.next(const []);
-      expect(first.question!.text, 'How prepared do you feel right now?');
-      final plan = (await en.getPlan())!;
-      expect(plan.items.first.title, 'Make your Living Will');
-      for (final i in plan.items) {
-        expect(_thai.hasMatch(i.title + i.detail), isFalse, reason: i.id);
-      }
     });
   });
 }

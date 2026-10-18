@@ -19,7 +19,7 @@ class PlanScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.navPlan,
       children: [
         Wrap(

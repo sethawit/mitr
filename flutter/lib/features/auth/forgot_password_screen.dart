@@ -78,7 +78,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
     final q = _question;
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.titleForgot,
       showLanguage: true,
       children: [

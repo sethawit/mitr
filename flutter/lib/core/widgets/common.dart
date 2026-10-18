@@ -13,8 +13,8 @@ import 'motion.dart';
 /// width-constrained body whose sections cascade in. Screens before sign-in
 /// show the language switch in the app bar; after sign-in it lives in
 /// Settings.
-class DemoScaffold extends ConsumerWidget {
-  const DemoScaffold({
+class PageScaffold extends ConsumerWidget {
+  const PageScaffold({
     super.key,
     required this.title,
     required this.children,
@@ -453,7 +453,6 @@ class ErrorPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final remote = ref.watch(apiModeProvider) == ApiMode.remote;
     final message = error is ApiException
         ? (error as ApiException).message
         : '$error';
@@ -490,12 +489,6 @@ class ErrorPanel extends ConsumerWidget {
                 icon: const Icon(Icons.refresh, size: 18),
                 label: Text(context.l10n.retry),
               ),
-              if (remote)
-                FilledButton(
-                  onPressed: () =>
-                      ref.read(apiModeProvider.notifier).set(ApiMode.mock),
-                  child: Text(context.l10n.switchToMock),
-                ),
             ],
           ),
         ],
@@ -567,6 +560,26 @@ Future<bool> confirmDialog(
 }
 
 /// Label / value pair. Labels sit above values on narrow widths.
+/// The Mitr team's phone and LINE, from [AppConfig]; empty ones are left out.
+class TeamContact extends ConsumerWidget {
+  const TeamContact({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
+    final c = ref.watch(configProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (c.teamPhone.isNotEmpty)
+          KeyValueRow(tr.teamPhoneLabel, c.teamPhone, mono: true),
+        if (c.teamLine.isNotEmpty)
+          KeyValueRow(tr.teamLineLabel, c.teamLine, mono: true),
+      ],
+    );
+  }
+}
+
 class KeyValueRow extends StatelessWidget {
   const KeyValueRow(this.label, this.value, {super.key, this.mono = false});
 

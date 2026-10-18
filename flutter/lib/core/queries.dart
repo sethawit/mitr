@@ -70,10 +70,6 @@ final familyViewProvider = FutureProvider<FamilyView>(
   (ref) => _repos(ref).family.familyView(),
 );
 
-final requestsProvider = FutureProvider<List<ServiceRequest>>(
-  (ref) => _repos(ref).services.listRequests(),
-);
-
 final hospitalsProvider = FutureProvider<List<Hospital>>(
   (ref) => _repos(ref).therapy.listHospitals(),
 );

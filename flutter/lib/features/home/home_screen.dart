@@ -20,7 +20,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
     final account = ref.watch(accountProvider)!;
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.navHome,
       children: [
         Text(
@@ -202,7 +202,7 @@ class RenewBanner extends StatelessWidget {
       key: const Key('renew-banner'),
       title: tr.renewTitle,
       icon: Icons.event_repeat,
-      color: AppColors.demoSoft,
+      color: AppColors.peachSoft,
       subtitle: tr.renewBody(fmtDate(plan.createdAt)),
       child: Align(
         alignment: Alignment.centerLeft,

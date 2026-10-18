@@ -15,7 +15,7 @@ class PaymentScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.payTitle,
       children: [
         AsyncBody(

@@ -136,24 +136,12 @@ abstract class FamilyRepository {
 }
 
 abstract class ServiceRepository {
-  Future<List<ServiceRequest>> listRequests();
-
   /// Asks the team to call about [kind]. A family member may only send
   /// [ServiceKind.passing].
   Future<ServiceRequest> request(ServiceKind kind, {String? note});
 }
 
-/// DEMO controls; not part of the product.
-abstract class DemoRepository {
-  /// Simulates 2C2P confirming [ref] (a funeral order or therapy sessions).
-  Future<void> simulatePaid(String ref);
-
-  /// Moves the plan date back so the 5-year review shows.
-  Future<void> agePlan(int years);
-  Future<void> resetDemo();
-}
-
-/// Bundle handed to the UI; mock and remote implementations are swapped here.
+/// Bundle handed to the UI.
 class AppRepositories {
   const AppRepositories({
     required this.auth,
@@ -165,7 +153,6 @@ class AppRepositories {
     required this.vault,
     required this.family,
     required this.services,
-    required this.demo,
   });
 
   final AuthRepository auth;
@@ -177,5 +164,4 @@ class AppRepositories {
   final VaultRepository vault;
   final FamilyRepository family;
   final ServiceRepository services;
-  final DemoRepository demo;
 }

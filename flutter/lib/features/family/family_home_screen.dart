@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/format.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
-import '../../data/mock/seed.dart';
 import '../../data/models/funeral.dart';
 import '../../data/models/vault.dart';
 import '../../l10n/l10n.dart';
@@ -21,7 +20,7 @@ class FamilyHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.navHome,
       children: [
         AsyncBody(
@@ -140,8 +139,7 @@ class _PassingCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          KeyValueRow(tr.teamPhoneLabel, teamPhone, mono: true),
-          KeyValueRow(tr.teamLineLabel, teamLine, mono: true),
+          const TeamContact(),
           const SizedBox(height: 10),
           if (reported == null)
             Align(

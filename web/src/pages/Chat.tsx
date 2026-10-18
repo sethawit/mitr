@@ -154,7 +154,6 @@ function Thread({
       </header>
 
       <div className="flex-1 space-y-2 overflow-y-auto bg-ivory px-4 py-5" data-testid="messages">
-        <p className="mx-auto w-fit rounded-full bg-peach-soft px-3 py-1 text-xs text-peach-ink">{t.chatDemo}</p>
         <AnimatePresence initial={false}>
           {messages.map((m) => {
             const mine = m.from === 'admin'

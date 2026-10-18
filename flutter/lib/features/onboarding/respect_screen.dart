@@ -14,14 +14,14 @@ class RespectScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.brandName,
       showLanguage: true,
       children: [
         IconTile(
           Icons.spa_outlined,
           size: 52,
-          color: AppColors.demo,
+          color: AppColors.peachDeep,
           background: AppColors.peachSoft,
         ),
         Text(tr.respectTitle, style: t.headlineMedium),

@@ -168,7 +168,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Future<void> _openCard(String action) async {
     if (action == 'open_e_living_will') {
       _awayAtLink = true;
-      final url = ref.read(initialConfigProvider).livingWillUrl;
+      final url = ref.read(configProvider).livingWillUrl;
       final ok = await ref.read(linkOpenerProvider)(Uri.parse(url));
       if (!ok && mounted) {
         _awayAtLink = false;
@@ -424,7 +424,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
           icon: Icon(
             _listening ? Icons.stop_rounded : Icons.mic_none,
-            color: _listening ? AppColors.demo : AppColors.accent,
+            color: _listening ? AppColors.peachDeep : AppColors.accent,
           ),
         ),
         const SizedBox(width: 8),

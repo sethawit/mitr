@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../data/mock/mock_repository.dart';
 import '../data/remote/remote_repository.dart';
 import '../data/repositories/repositories.dart';
 import 'config/app_config.dart';
@@ -15,27 +14,8 @@ import 'network/api_client.dart';
 final prefsProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError(),
 );
-final mockStoreProvider = Provider<MockStore>(
-  (ref) => throw UnimplementedError(),
-);
-final initialConfigProvider = Provider<AppConfig>(
+final configProvider = Provider<AppConfig>(
   (ref) => AppConfig.fromEnvironment(),
-);
-final mockLatencyProvider = Provider<Duration>(
-  (ref) => const Duration(milliseconds: 150),
-);
-
-/// Current API mode. Starts from `--dart-define=API_MODE`; the user may switch
-/// to mock explicitly (labeled) when the backend is unreachable.
-class ApiModeNotifier extends Notifier<ApiMode> {
-  @override
-  ApiMode build() => ref.watch(initialConfigProvider).apiMode;
-
-  void set(ApiMode mode) => state = mode;
-}
-
-final apiModeProvider = NotifierProvider<ApiModeNotifier, ApiMode>(
-  ApiModeNotifier.new,
 );
 
 /// App language (TH default, EN optional), remembered across restarts.
@@ -64,20 +44,14 @@ final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
 );
 
 final reposProvider = Provider<AppRepositories>((ref) {
-  final mode = ref.watch(apiModeProvider);
   final lang = ref.watch(localeProvider).languageCode;
   final session = ref.watch(sessionProvider);
-  if (mode == ApiMode.mock) {
-    return MockRepository(
-      ref.watch(mockStoreProvider),
-      accountId: session?.account.id,
-      latency: ref.watch(mockLatencyProvider),
-      languageCode: lang,
-    ).asBundle();
-  }
-  final config = ref.watch(initialConfigProvider).copyWith(apiMode: mode);
   return RemoteRepository(
-    ApiClient(config, token: session?.token, languageCode: lang),
+    ApiClient(
+      ref.watch(configProvider),
+      token: session?.token,
+      languageCode: lang,
+    ),
   ).asBundle();
 });
 

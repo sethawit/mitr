@@ -16,7 +16,7 @@ class FamilyScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.familiesTitle,
       children: [
         Text(
@@ -152,7 +152,7 @@ class _MemberCard extends StatelessWidget {
       icon: Icons.person_outline,
       trailing: StatusChip(
         member.joined ? tr.familyJoined : tr.familyPending,
-        color: member.joined ? AppColors.accent : AppColors.demo,
+        color: member.joined ? AppColors.accent : AppColors.peachDeep,
       ),
       child: member.joined
           ? Text(

@@ -128,12 +128,6 @@ abstract class AppLocalizations {
   /// **'ลองใหม่'**
   String get retry;
 
-  /// No description provided for @switchToMock.
-  ///
-  /// In th, this message translates to:
-  /// **'สลับไปใช้ข้อมูล DEMO (mock)'**
-  String get switchToMock;
-
   /// No description provided for @saveFailed.
   ///
   /// In th, this message translates to:
@@ -359,7 +353,7 @@ abstract class AppLocalizations {
   /// No description provided for @questionsSourceNote.
   ///
   /// In th, this message translates to:
-  /// **'คำถามและแผนมาจากระบบของทีม (โหมด DEMO ใช้ชุดคำถามในเครื่อง) เป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำทางกฎหมายหรือการแพทย์'**
+  /// **'คำถามและแผนมาจากระบบของทีม เป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำทางกฎหมายหรือการแพทย์'**
   String get questionsSourceNote;
 
   /// No description provided for @keepPlan.
@@ -373,144 +367,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'เริ่มตอบคำถาม'**
   String get startQuestions;
-
-  /// No description provided for @qReadiness.
-  ///
-  /// In th, this message translates to:
-  /// **'ตอนนี้คุณรู้สึกว่าเตรียมตัวไว้แค่ไหน'**
-  String get qReadiness;
-
-  /// No description provided for @qReadinessHelp.
-  ///
-  /// In th, this message translates to:
-  /// **'ไม่มีคำตอบที่ถูกหรือผิด'**
-  String get qReadinessHelp;
-
-  /// No description provided for @optNotStarted.
-  ///
-  /// In th, this message translates to:
-  /// **'ยังไม่ได้เริ่มเลย'**
-  String get optNotStarted;
-
-  /// No description provided for @optThought.
-  ///
-  /// In th, this message translates to:
-  /// **'เคยคิดไว้บ้าง'**
-  String get optThought;
-
-  /// No description provided for @optStarted.
-  ///
-  /// In th, this message translates to:
-  /// **'เริ่มทำไปบางส่วน'**
-  String get optStarted;
-
-  /// No description provided for @optMostly.
-  ///
-  /// In th, this message translates to:
-  /// **'เกือบพร้อมแล้ว'**
-  String get optMostly;
-
-  /// No description provided for @qTopics.
-  ///
-  /// In th, this message translates to:
-  /// **'เรื่องไหนที่คุณอยากเตรียมไว้'**
-  String get qTopics;
-
-  /// No description provided for @qTopicsHelp.
-  ///
-  /// In th, this message translates to:
-  /// **'เลือกได้หลายข้อ'**
-  String get qTopicsHelp;
-
-  /// No description provided for @optTopicLivingWill.
-  ///
-  /// In th, this message translates to:
-  /// **'ทำ Living Will'**
-  String get optTopicLivingWill;
-
-  /// No description provided for @optTopicLovedOne.
-  ///
-  /// In th, this message translates to:
-  /// **'มีคนที่ห่วงใยอยากให้รู้เรื่อง'**
-  String get optTopicLovedOne;
-
-  /// No description provided for @optTopicAssets.
-  ///
-  /// In th, this message translates to:
-  /// **'จัดการทรัพย์สิน'**
-  String get optTopicAssets;
-
-  /// No description provided for @optTopicFuneral.
-  ///
-  /// In th, this message translates to:
-  /// **'เตรียมงานศพ'**
-  String get optTopicFuneral;
-
-  /// No description provided for @optTopicLawyer.
-  ///
-  /// In th, this message translates to:
-  /// **'ให้ทนายช่วยทำพินัยกรรม'**
-  String get optTopicLawyer;
-
-  /// No description provided for @optTopicHouse.
-  ///
-  /// In th, this message translates to:
-  /// **'ทำความสะอาดบ้าน / ย้ายของที่ไม่ใช้'**
-  String get optTopicHouse;
-
-  /// No description provided for @optTopicMessage.
-  ///
-  /// In th, this message translates to:
-  /// **'ฝากข้อความถึงคนที่รัก'**
-  String get optTopicMessage;
-
-  /// No description provided for @optTopicDigital.
-  ///
-  /// In th, this message translates to:
-  /// **'บัญชีโซเชียลและออนไลน์ที่ต้องปิด'**
-  String get optTopicDigital;
-
-  /// No description provided for @optTopicUnsure.
-  ///
-  /// In th, this message translates to:
-  /// **'ยังไม่แน่ใจ ช่วยแนะนำ'**
-  String get optTopicUnsure;
-
-  /// No description provided for @qLivingWill.
-  ///
-  /// In th, this message translates to:
-  /// **'คุณรู้จัก Living Will หรือยัง'**
-  String get qLivingWill;
-
-  /// No description provided for @qLivingWillHelp.
-  ///
-  /// In th, this message translates to:
-  /// **'หนังสือแสดงเจตนาเรื่องการรักษาในวาระสุดท้าย ตามมาตรา 12 พ.ร.บ.สุขภาพแห่งชาติ'**
-  String get qLivingWillHelp;
-
-  /// No description provided for @optNeverHeard.
-  ///
-  /// In th, this message translates to:
-  /// **'ไม่เคยได้ยิน'**
-  String get optNeverHeard;
-
-  /// No description provided for @optNotMade.
-  ///
-  /// In th, this message translates to:
-  /// **'รู้จัก แต่ยังไม่ได้ทำ'**
-  String get optNotMade;
-
-  /// No description provided for @optMade.
-  ///
-  /// In th, this message translates to:
-  /// **'ทำไว้แล้ว'**
-  String get optMade;
-
-  /// No description provided for @qReligion.
-  ///
-  /// In th, this message translates to:
-  /// **'งานศพควรเป็นพิธีแบบใด'**
-  String get qReligion;
 
   /// No description provided for @optBuddhist.
   ///
@@ -542,12 +398,6 @@ abstract class AppLocalizations {
   /// **'ไม่ต้องมีพิธีทางศาสนา'**
   String get optNoReligion;
 
-  /// No description provided for @qLovedOne.
-  ///
-  /// In th, this message translates to:
-  /// **'คนที่คุณห่วงใยที่สุดคือใคร'**
-  String get qLovedOne;
-
   /// No description provided for @optSpouse.
   ///
   /// In th, this message translates to:
@@ -565,306 +415,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'พี่น้อง'**
   String get optSibling;
-
-  /// No description provided for @optFriend.
-  ///
-  /// In th, this message translates to:
-  /// **'เพื่อน'**
-  String get optFriend;
-
-  /// No description provided for @qAssets.
-  ///
-  /// In th, this message translates to:
-  /// **'มีทรัพย์สินประเภทใดบ้างที่ต้องจัดการ'**
-  String get qAssets;
-
-  /// No description provided for @qPickAny.
-  ///
-  /// In th, this message translates to:
-  /// **'เลือกได้หลายข้อ'**
-  String get qPickAny;
-
-  /// No description provided for @optProperty.
-  ///
-  /// In th, this message translates to:
-  /// **'บ้าน / ที่ดิน'**
-  String get optProperty;
-
-  /// No description provided for @optBank.
-  ///
-  /// In th, this message translates to:
-  /// **'บัญชีธนาคาร'**
-  String get optBank;
-
-  /// No description provided for @optVehicle.
-  ///
-  /// In th, this message translates to:
-  /// **'รถยนต์'**
-  String get optVehicle;
-
-  /// No description provided for @optInvestment.
-  ///
-  /// In th, this message translates to:
-  /// **'หุ้น / กองทุน / ประกัน'**
-  String get optInvestment;
-
-  /// No description provided for @qWill.
-  ///
-  /// In th, this message translates to:
-  /// **'ตอนนี้มีพินัยกรรมหรือยัง'**
-  String get qWill;
-
-  /// No description provided for @optHasWill.
-  ///
-  /// In th, this message translates to:
-  /// **'มีแล้ว'**
-  String get optHasWill;
-
-  /// No description provided for @optNeedLawyer.
-  ///
-  /// In th, this message translates to:
-  /// **'ยังไม่มี อยากให้ทนายช่วย'**
-  String get optNeedLawyer;
-
-  /// No description provided for @optUnsure.
-  ///
-  /// In th, this message translates to:
-  /// **'ไม่แน่ใจ'**
-  String get optUnsure;
-
-  /// No description provided for @qHouse.
-  ///
-  /// In th, this message translates to:
-  /// **'อยากให้ช่วยเรื่องบ้านแบบไหน'**
-  String get qHouse;
-
-  /// No description provided for @optCleaning.
-  ///
-  /// In th, this message translates to:
-  /// **'ทำความสะอาดบ้าน'**
-  String get optCleaning;
-
-  /// No description provided for @optMoveItems.
-  ///
-  /// In th, this message translates to:
-  /// **'ขนย้ายของที่ไม่ใช้'**
-  String get optMoveItems;
-
-  /// No description provided for @optDonateItems.
-  ///
-  /// In th, this message translates to:
-  /// **'บริจาคของ'**
-  String get optDonateItems;
-
-  /// No description provided for @qDigital.
-  ///
-  /// In th, this message translates to:
-  /// **'มีบัญชีออนไลน์แบบไหนบ้าง'**
-  String get qDigital;
-
-  /// No description provided for @optSocial.
-  ///
-  /// In th, this message translates to:
-  /// **'โซเชียลมีเดีย'**
-  String get optSocial;
-
-  /// No description provided for @optEmail.
-  ///
-  /// In th, this message translates to:
-  /// **'อีเมล'**
-  String get optEmail;
-
-  /// No description provided for @optBanking.
-  ///
-  /// In th, this message translates to:
-  /// **'แอปธนาคาร / e-wallet'**
-  String get optBanking;
-
-  /// No description provided for @optSubscriptions.
-  ///
-  /// In th, this message translates to:
-  /// **'บริการรายเดือน'**
-  String get optSubscriptions;
-
-  /// No description provided for @qMessage.
-  ///
-  /// In th, this message translates to:
-  /// **'อยากฝากข้อความถึงใครบ้าง'**
-  String get qMessage;
-
-  /// No description provided for @qMessageHelp.
-  ///
-  /// In th, this message translates to:
-  /// **'พิมพ์ชื่อไว้ก่อน เขียนข้อความเต็มได้ภายหลังในเอกสาร (ข้ามได้)'**
-  String get qMessageHelp;
-
-  /// No description provided for @summaryNotStarted.
-  ///
-  /// In th, this message translates to:
-  /// **'เริ่มจากสองเรื่องแรกก่อน ที่เหลือค่อย ๆ ทำได้'**
-  String get summaryNotStarted;
-
-  /// No description provided for @summaryThought.
-  ///
-  /// In th, this message translates to:
-  /// **'คุณคิดไว้แล้ว ถึงเวลาเขียนให้คนอื่นเข้าใจตรงกัน'**
-  String get summaryThought;
-
-  /// No description provided for @summaryStarted.
-  ///
-  /// In th, this message translates to:
-  /// **'คุณเริ่มไปแล้ว นี่คือสิ่งที่เหลือ'**
-  String get summaryStarted;
-
-  /// No description provided for @summaryMostly.
-  ///
-  /// In th, this message translates to:
-  /// **'ใกล้พร้อมแล้ว ตรวจสิ่งสุดท้ายเหล่านี้'**
-  String get summaryMostly;
-
-  /// No description provided for @itemLivingWill.
-  ///
-  /// In th, this message translates to:
-  /// **'ทำ Living Will'**
-  String get itemLivingWill;
-
-  /// No description provided for @itemLivingWillDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'ทำออนไลน์ผ่านระบบ e-Living Will ของ สช. แล้วบอกคนที่รับผิดชอบ'**
-  String get itemLivingWillDetail;
-
-  /// No description provided for @itemShareLivingWill.
-  ///
-  /// In th, this message translates to:
-  /// **'บอกครอบครัวว่า Living Will อยู่ที่ไหน'**
-  String get itemShareLivingWill;
-
-  /// No description provided for @itemShareLivingWillDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'ให้คนที่รับผิดชอบรู้วิธีเปิดดู และติดต่อทีมเราเมื่อถึงเวลา'**
-  String get itemShareLivingWillDetail;
-
-  /// No description provided for @itemFuneral.
-  ///
-  /// In th, this message translates to:
-  /// **'เลือกสถานที่ โลงศพ ดอกไม้ และอาหาร'**
-  String get itemFuneral;
-
-  /// No description provided for @itemFuneralDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'เลือกจากร้านใกล้บ้าน ดูราคารวม และชำระล่วงหน้าได้'**
-  String get itemFuneralDetail;
-
-  /// No description provided for @itemFuneralChristianDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'เลือกโบสถ์และร้านใกล้บ้าน ดูราคารวม และชำระล่วงหน้าได้'**
-  String get itemFuneralChristianDetail;
-
-  /// No description provided for @itemFuneralMuslimDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'พิธีอิสลามจัดภายใน 24 ชั่วโมง เลือกมัสยิดและบริการไว้ล่วงหน้าช่วยครอบครัวได้มาก'**
-  String get itemFuneralMuslimDetail;
-
-  /// No description provided for @itemFamily.
-  ///
-  /// In th, this message translates to:
-  /// **'เชิญคนที่คุณห่วงใยเข้ามาในแอป'**
-  String get itemFamily;
-
-  /// No description provided for @itemFamilyDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'เขาจะเห็นเฉพาะสถานที่จัดงานและบริษัทที่ดูแลร่าง'**
-  String get itemFamilyDetail;
-
-  /// No description provided for @itemAssets.
-  ///
-  /// In th, this message translates to:
-  /// **'ทำรายการทรัพย์สินและอัปโหลดเอกสาร'**
-  String get itemAssets;
-
-  /// No description provided for @itemAssetsDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'โฉนด สมุดบัญชี เล่มทะเบียนรถ กรมธรรม์'**
-  String get itemAssetsDetail;
-
-  /// No description provided for @itemKeepWill.
-  ///
-  /// In th, this message translates to:
-  /// **'เก็บสำเนาพินัยกรรมไว้ในเอกสาร'**
-  String get itemKeepWill;
-
-  /// No description provided for @itemKeepWillDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'บอกว่าต้นฉบับเก็บไว้ที่ใด และใครเป็นผู้จัดการมรดก'**
-  String get itemKeepWillDetail;
-
-  /// No description provided for @itemLawyer.
-  ///
-  /// In th, this message translates to:
-  /// **'ให้ทีมหาทนายช่วยทำพินัยกรรม'**
-  String get itemLawyer;
-
-  /// No description provided for @itemLawyerDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'เราจะโทรกลับเพื่อนัดทนาย'**
-  String get itemLawyerDetail;
-
-  /// No description provided for @itemHouse.
-  ///
-  /// In th, this message translates to:
-  /// **'นัดทำความสะอาดบ้านและจัดการของ'**
-  String get itemHouse;
-
-  /// No description provided for @itemHouseDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'ทำความสะอาด ขนย้าย หรือบริจาคของที่ไม่ใช้'**
-  String get itemHouseDetail;
-
-  /// No description provided for @itemDigital.
-  ///
-  /// In th, this message translates to:
-  /// **'ทำรายการบัญชีออนไลน์ที่ต้องปิด'**
-  String get itemDigital;
-
-  /// No description provided for @itemDigitalDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'จดชื่อบัญชีและสิ่งที่อยากให้ทำ (ห้ามจดรหัสผ่าน)'**
-  String get itemDigitalDetail;
-
-  /// No description provided for @itemMessage.
-  ///
-  /// In th, this message translates to:
-  /// **'เขียนข้อความถึงคนที่รัก'**
-  String get itemMessage;
-
-  /// No description provided for @itemMessageDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'ส่งถึงพวกเขาเมื่อถึงเวลา'**
-  String get itemMessageDetail;
-
-  /// No description provided for @itemIdDocs.
-  ///
-  /// In th, this message translates to:
-  /// **'อัปโหลดสำเนาบัตรประชาชนและทะเบียนบ้าน'**
-  String get itemIdDocs;
-
-  /// No description provided for @itemIdDocsDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'ครอบครัวต้องใช้เมื่อแจ้งเสียชีวิตและจัดงาน'**
-  String get itemIdDocsDetail;
 
   /// No description provided for @planTitle.
   ///
@@ -1172,30 +722,6 @@ abstract class AppLocalizations {
   /// **'บันทึกแผนใหม่ที่เพิ่งทำแทนแผนเดิมแล้ว'**
   String get planUpdatedOnSignIn;
 
-  /// No description provided for @demoLoginsTitle.
-  ///
-  /// In th, this message translates to:
-  /// **'บัญชีทดลอง'**
-  String get demoLoginsTitle;
-
-  /// No description provided for @demoLoginsBody.
-  ///
-  /// In th, this message translates to:
-  /// **'รหัสผ่านของทั้งสองบัญชีคือ {password}'**
-  String demoLoginsBody(String password);
-
-  /// No description provided for @demoFillPatient.
-  ///
-  /// In th, this message translates to:
-  /// **'ผู้ป่วย: คุณสมศรี'**
-  String get demoFillPatient;
-
-  /// No description provided for @demoFillFamily.
-  ///
-  /// In th, this message translates to:
-  /// **'ครอบครัว: คุณวิทยา'**
-  String get demoFillFamily;
-
   /// No description provided for @homeGreeting.
   ///
   /// In th, this message translates to:
@@ -1313,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @serviceConfirmBody.
   ///
   /// In th, this message translates to:
-  /// **'ทีมของเราจะโทรกลับภายใน 1 วันทำการเพื่อคุยรายละเอียดและค่าใช้จ่าย (DEMO ไม่มีการโทรจริง)'**
+  /// **'ทีมของเราจะโทรกลับภายใน 1 วันทำการเพื่อคุยรายละเอียดและค่าใช้จ่าย'**
   String get serviceConfirmBody;
 
   /// No description provided for @serviceConfirm.
@@ -1616,12 +1142,6 @@ abstract class AppLocalizations {
   /// **'ทำรายการบนหน้า 2C2P ให้เสร็จ แล้วกลับมาตรวจสอบ'**
   String get payCardPending;
 
-  /// No description provided for @payQrDemo.
-  ///
-  /// In th, this message translates to:
-  /// **'QR ตัวอย่าง'**
-  String get payQrDemo;
-
   /// No description provided for @payCheck.
   ///
   /// In th, this message translates to:
@@ -1645,24 +1165,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ยังไม่ได้รับการชำระเงิน'**
   String get payNotYet;
-
-  /// No description provided for @payDemoNote.
-  ///
-  /// In th, this message translates to:
-  /// **'โหมด DEMO: ไม่มีการตัดเงินจริง กดปุ่มด้านล่างเพื่อจำลองว่า 2C2P ยืนยันแล้ว'**
-  String get payDemoNote;
-
-  /// No description provided for @paySimulate.
-  ///
-  /// In th, this message translates to:
-  /// **'จำลองการชำระสำเร็จ'**
-  String get paySimulate;
-
-  /// No description provided for @paySuccess.
-  ///
-  /// In th, this message translates to:
-  /// **'ชำระเงินสำเร็จ'**
-  String get paySuccess;
 
   /// No description provided for @backToPlan.
   ///
@@ -1772,12 +1274,6 @@ abstract class AppLocalizations {
   /// **'บันทึกข้อความแล้ว'**
   String get messageSaved;
 
-  /// No description provided for @documentsDemoNote.
-  ///
-  /// In th, this message translates to:
-  /// **'โหมด DEMO เก็บเพียงชื่อและขนาดไฟล์ในเครื่องนี้ อย่าอัปโหลดเอกสารจริง'**
-  String get documentsDemoNote;
-
   /// No description provided for @signOut.
   ///
   /// In th, this message translates to:
@@ -1819,48 +1315,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'จัดการครอบครัว'**
   String get manageFamily;
-
-  /// No description provided for @demoTitle.
-  ///
-  /// In th, this message translates to:
-  /// **'เครื่องมือสาธิต'**
-  String get demoTitle;
-
-  /// No description provided for @demoBody.
-  ///
-  /// In th, this message translates to:
-  /// **'ใช้ระหว่างนำเสนอเท่านั้น'**
-  String get demoBody;
-
-  /// No description provided for @demoAgePlan.
-  ///
-  /// In th, this message translates to:
-  /// **'จำลองว่าผ่านไป 5 ปี'**
-  String get demoAgePlan;
-
-  /// No description provided for @demoAgePlanDone.
-  ///
-  /// In th, this message translates to:
-  /// **'ย้อนวันที่แผนไป 5 ปีแล้ว'**
-  String get demoAgePlanDone;
-
-  /// No description provided for @demoReset.
-  ///
-  /// In th, this message translates to:
-  /// **'รีเซ็ตข้อมูลสาธิต'**
-  String get demoReset;
-
-  /// No description provided for @demoResetTitle.
-  ///
-  /// In th, this message translates to:
-  /// **'รีเซ็ตข้อมูลสาธิต?'**
-  String get demoResetTitle;
-
-  /// No description provided for @demoResetBody.
-  ///
-  /// In th, this message translates to:
-  /// **'ลบทุกอย่างที่เปลี่ยนในเครื่องนี้ กลับเป็นข้อมูลตัวอย่าง และออกจากระบบ'**
-  String get demoResetBody;
 
   /// No description provided for @familyIntro.
   ///
@@ -2003,7 +1457,7 @@ abstract class AppLocalizations {
   /// No description provided for @passingConfirmBody.
   ///
   /// In th, this message translates to:
-  /// **'ทีมของเราจะโทรหาคุณเพื่อยืนยันและเริ่มดำเนินการ (DEMO ไม่มีการแจ้งหน่วยงานใด)'**
+  /// **'ทีมของเราจะโทรหาคุณเพื่อยืนยันและเริ่มดำเนินการ'**
   String get passingConfirmBody;
 
   /// No description provided for @passingSent.
@@ -2047,180 +1501,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'มิตร'**
   String get chatTitle;
-
-  /// No description provided for @chatGreeting.
-  ///
-  /// In th, this message translates to:
-  /// **'สวัสดีค่ะ มิตรอยู่ตรงนี้เพื่อช่วยเตรียมสิ่งที่สำคัญ ในจังหวะของคุณเอง'**
-  String get chatGreeting;
-
-  /// No description provided for @chatAskWorry.
-  ///
-  /// In th, this message translates to:
-  /// **'ตอนนี้มีเรื่องไหนที่กังวลใจที่สุดคะ พิมพ์เล่าได้เลย หรือเลือกจากด้านล่าง'**
-  String get chatAskWorry;
-
-  /// No description provided for @chatNotSure.
-  ///
-  /// In th, this message translates to:
-  /// **'ไม่เป็นไรเลยค่ะ หลายคนไม่รู้จะเริ่มตรงไหน นี่คือเรื่องที่คนส่วนใหญ่เตรียมไว้ เลือกได้หลายข้อ'**
-  String get chatNotSure;
-
-  /// No description provided for @chatAnythingElse.
-  ///
-  /// In th, this message translates to:
-  /// **'มีเรื่องอื่นที่อยากเตรียมอีกไหมคะ'**
-  String get chatAnythingElse;
-
-  /// No description provided for @chatLeadLivingWill.
-  ///
-  /// In th, this message translates to:
-  /// **'ถ้ากังวลว่าอาการจะทรมานขึ้น หรือไม่อยากได้การรักษาบางอย่างในวาระสุดท้าย Living Will ช่วยให้คุณเลือกไว้ล่วงหน้าได้ค่ะ คุณรู้จัก Living Will ไหมคะ'**
-  String get chatLeadLivingWill;
-
-  /// No description provided for @chatLeadLovedOne.
-  ///
-  /// In th, this message translates to:
-  /// **'คนที่คุณห่วงจะไม่ต้องเผชิญเรื่องนี้ลำพังค่ะ คนที่คุณห่วงที่สุดคือใครคะ'**
-  String get chatLeadLovedOne;
-
-  /// No description provided for @chatLeadFuneral.
-  ///
-  /// In th, this message translates to:
-  /// **'เรามาวางแผนงานให้เป็นแบบที่คุณต้องการกันค่ะ อยากให้เป็นพิธีแบบใดคะ'**
-  String get chatLeadFuneral;
-
-  /// No description provided for @chatLeadAssets.
-  ///
-  /// In th, this message translates to:
-  /// **'ทรัพย์สินที่ต้องจัดการมีแบบไหนบ้างคะ'**
-  String get chatLeadAssets;
-
-  /// No description provided for @chatLeadLawyer.
-  ///
-  /// In th, this message translates to:
-  /// **'เรื่องพินัยกรรม ตอนนี้มีแล้วหรือยังคะ'**
-  String get chatLeadLawyer;
-
-  /// No description provided for @chatLeadHouse.
-  ///
-  /// In th, this message translates to:
-  /// **'อยากให้ช่วยเรื่องบ้านและข้าวของแบบไหนคะ'**
-  String get chatLeadHouse;
-
-  /// No description provided for @chatLeadDigital.
-  ///
-  /// In th, this message translates to:
-  /// **'มีบัญชีออนไลน์แบบไหนบ้างที่ต้องจัดการคะ'**
-  String get chatLeadDigital;
-
-  /// No description provided for @chatLeadMessage.
-  ///
-  /// In th, this message translates to:
-  /// **'อยากฝากข้อความถึงใครบ้างคะ พิมพ์ชื่อไว้ก่อนได้ค่ะ'**
-  String get chatLeadMessage;
-
-  /// No description provided for @chatLwExplain.
-  ///
-  /// In th, this message translates to:
-  /// **'Living Will คือหนังสือแสดงเจตนาว่าคุณไม่ต้องการการรักษาที่เพียงยื้อการตาย เช่น การใส่ท่อช่วยหายใจ คุณยังได้รับการดูแลให้สบายตามปกติ ทำออนไลน์ได้ที่ระบบทางการ เมื่อกลับมา มิตรจะถามต่อค่ะ'**
-  String get chatLwExplain;
-
-  /// No description provided for @chatAskLwDone.
-  ///
-  /// In th, this message translates to:
-  /// **'กลับมาแล้ว ทำ e-Living Will เสร็จไหมคะ'**
-  String get chatAskLwDone;
-
-  /// No description provided for @optDoneYes.
-  ///
-  /// In th, this message translates to:
-  /// **'เสร็จแล้ว'**
-  String get optDoneYes;
-
-  /// No description provided for @optDoneNotYet.
-  ///
-  /// In th, this message translates to:
-  /// **'ยังไม่เสร็จ'**
-  String get optDoneNotYet;
-
-  /// No description provided for @chatLwDoneYes.
-  ///
-  /// In th, this message translates to:
-  /// **'ดีมากค่ะ ครอบครัวจะรู้ว่าคุณต้องการอะไร'**
-  String get chatLwDoneYes;
-
-  /// No description provided for @chatLwDoneNotYet.
-  ///
-  /// In th, this message translates to:
-  /// **'ไม่เป็นไรค่ะ ทำต่อเมื่อพร้อม มิตรเก็บไว้ในแผนให้แล้ว'**
-  String get chatLwDoneNotYet;
-
-  /// No description provided for @chatTherapistLead.
-  ///
-  /// In th, this message translates to:
-  /// **'มิตรหานักบำบัดที่มีใบอนุญาตให้ได้ค่ะ จองไว้ตอนนี้ หรือให้เริ่มหลังคุณจากไปก็ได้'**
-  String get chatTherapistLead;
-
-  /// No description provided for @chatTherapistCard.
-  ///
-  /// In th, this message translates to:
-  /// **'หานักบำบัดให้{who}'**
-  String chatTherapistCard(String who);
-
-  /// No description provided for @chatTherapistBody.
-  ///
-  /// In th, this message translates to:
-  /// **'เชี่ยวชาญตามวัย มีใบอนุญาต และอยู่ใกล้โรงพยาบาลของคุณ'**
-  String get chatTherapistBody;
-
-  /// No description provided for @chatFuneralLead.
-  ///
-  /// In th, this message translates to:
-  /// **'มิตรช่วยจับคู่สถานที่ อาหาร ดอกไม้ และงบประมาณให้ตรงกับที่คุณต้องการค่ะ'**
-  String get chatFuneralLead;
-
-  /// No description provided for @chatFuneralCard.
-  ///
-  /// In th, this message translates to:
-  /// **'วางแผนงานศพ'**
-  String get chatFuneralCard;
-
-  /// No description provided for @chatFuneralBody.
-  ///
-  /// In th, this message translates to:
-  /// **'เลือกศาสนสถาน ธีม เพลง อาหาร ดอกไม้ และงบประมาณ มีแพ็กเกจประหยัด'**
-  String get chatFuneralBody;
-
-  /// No description provided for @chatDocsLead.
-  ///
-  /// In th, this message translates to:
-  /// **'เก็บเอกสารไว้ที่เดียว ครอบครัวจะไม่ต้องตามหาค่ะ'**
-  String get chatDocsLead;
-
-  /// No description provided for @chatDocsCard.
-  ///
-  /// In th, this message translates to:
-  /// **'เก็บเอกสารทรัพย์สิน'**
-  String get chatDocsCard;
-
-  /// No description provided for @chatDocsBody.
-  ///
-  /// In th, this message translates to:
-  /// **'โฉนด สมุดบัญชี เล่มทะเบียนรถ กรมธรรม์'**
-  String get chatDocsBody;
-
-  /// No description provided for @chatAskReadiness.
-  ///
-  /// In th, this message translates to:
-  /// **'คำถามสุดท้ายค่ะ ตอนนี้รู้สึกว่าเตรียมตัวไว้แค่ไหน'**
-  String get chatAskReadiness;
-
-  /// No description provided for @chatPlanReady.
-  ///
-  /// In th, this message translates to:
-  /// **'นี่คือแผนของคุณค่ะ เรียงสิ่งที่สำคัญที่สุดไว้ก่อน'**
-  String get chatPlanReady;
 
   /// No description provided for @chatTypeHint.
   ///
@@ -2588,24 +1868,6 @@ abstract class AppLocalizations {
   /// **'ดูการจองทั้งหมด'**
   String get therapyPaid;
 
-  /// No description provided for @therapyNote.
-  ///
-  /// In th, this message translates to:
-  /// **'โหมด DEMO: นักบำบัด ใบอนุญาต และรีวิวเป็นข้อมูลสมมติ'**
-  String get therapyNote;
-
-  /// No description provided for @itemTherapy.
-  ///
-  /// In th, this message translates to:
-  /// **'จองนักบำบัดให้คนที่คุณห่วง'**
-  String get itemTherapy;
-
-  /// No description provided for @itemTherapyDetail.
-  ///
-  /// In th, this message translates to:
-  /// **'จองไว้ตอนนี้ หรือให้เริ่มหลังคุณจากไป'**
-  String get itemTherapyDetail;
-
   /// No description provided for @familyTherapyTitle.
   ///
   /// In th, this message translates to:
@@ -2887,60 +2149,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'บอกก่อนว่าจองให้ใคร'**
   String get therapyWhoFirst;
-
-  /// No description provided for @chatAnswerLivingWill.
-  ///
-  /// In th, this message translates to:
-  /// **'ทีมแพทย์ช่วยดูแลเรื่องความเจ็บปวดได้ค่ะ ส่วน Living Will จะบันทึกว่าคุณต้องการการรักษาแบบไหน มิตรช่วยคุณเตรียมได้ค่ะ'**
-  String get chatAnswerLivingWill;
-
-  /// No description provided for @chatAnswerTherapyShe.
-  ///
-  /// In th, this message translates to:
-  /// **'ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์ดูแลเด็กที่สูญเสียไว้ล่วงหน้าได้ เพื่อให้ลูกสาวมีคนดูแลใจเมื่อเธอพร้อม'**
-  String get chatAnswerTherapyShe;
-
-  /// No description provided for @chatAnswerTherapyHe.
-  ///
-  /// In th, this message translates to:
-  /// **'ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์ดูแลเด็กที่สูญเสียไว้ล่วงหน้าได้ เพื่อให้ลูกชายมีคนดูแลใจเมื่อเขาพร้อม'**
-  String get chatAnswerTherapyHe;
-
-  /// No description provided for @chatAnswerTherapyChild.
-  ///
-  /// In th, this message translates to:
-  /// **'ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์ดูแลเด็กที่สูญเสียไว้ล่วงหน้าได้ เพื่อให้ลูกมีคนดูแลใจเมื่อพร้อม'**
-  String get chatAnswerTherapyChild;
-
-  /// No description provided for @chatAnswerTherapyAdult.
-  ///
-  /// In th, this message translates to:
-  /// **'ได้ค่ะ คุณจองการบำบัดกับนักบำบัดที่มีประสบการณ์เรื่องการสูญเสียไว้ล่วงหน้าได้ เพื่อให้เขามีคนดูแลใจเมื่อพร้อม'**
-  String get chatAnswerTherapyAdult;
-
-  /// No description provided for @chatTherapistCardChild.
-  ///
-  /// In th, this message translates to:
-  /// **'หานักบำบัดเด็กที่ดูแลเรื่องการสูญเสีย'**
-  String get chatTherapistCardChild;
-
-  /// No description provided for @chatTherapistCardAdult.
-  ///
-  /// In th, this message translates to:
-  /// **'หานักบำบัดเรื่องการสูญเสีย'**
-  String get chatTherapistCardAdult;
-
-  /// No description provided for @chatAnswerFuneral.
-  ///
-  /// In th, this message translates to:
-  /// **'ได้เลยค่ะ มิตรจะช่วยหาผู้ให้บริการงานศพที่เหมาะกับคุณ'**
-  String get chatAnswerFuneral;
-
-  /// No description provided for @demoFillMali.
-  ///
-  /// In th, this message translates to:
-  /// **'ผู้ป่วย: คุณมะลิ (แม่เลี้ยงเดี่ยว)'**
-  String get demoFillMali;
 }
 
 class _AppLocalizationsDelegate

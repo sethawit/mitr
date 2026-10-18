@@ -98,7 +98,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     final needsPlan = !widget.family && !planReady;
     final needsCode = widget.family && _invite == null;
 
-    return DemoScaffold(
+    return PageScaffold(
       title: widget.family ? tr.titleJoin : tr.signUp,
       showLanguage: true,
       children: [

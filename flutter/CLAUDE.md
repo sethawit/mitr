@@ -1,5 +1,9 @@
 # CLAUDE.md — Oncology Care & Wishes (Flutter Frontend)
 
+## Post-hackathon (2026-10-18) — overrides everything below
+
+The hackathon is over and Mitr is being prepared to run for real. The mock layer is gone: no `MockRepository`, seed data, `API_MODE` switch, DEMO controls (demo logins, simulated payment, reset/age plan) or demo recording tests. The app talks only to the backend through `RemoteRepository`. Do not add fake data, fake repositories or DEMO labels back into `lib/`; the rules below about mock mode, fictional data and DEMO marking are obsolete.
+
 ## Scope revision (2026-10-17) — overrides everything below
 
 The app is now **Mitr — Plan Ahead with Care**: end-of-life and after-death preparation for a patient and their family. `README.md` describes the current product and the PROPOSED FastAPI contract; it wins over sections 0–12 below wherever they differ.

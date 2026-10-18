@@ -9,6 +9,6 @@ extension L10nContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
 }
 
-/// For data-layer code without a BuildContext (mock templates, alerts).
+/// For data-layer code without a BuildContext (API errors).
 AppLocalizations l10nFor(String languageCode) =>
     lookupAppLocalizations(Locale(languageCode));

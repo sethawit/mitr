@@ -22,7 +22,7 @@ class WelcomeScreen extends ConsumerWidget {
       context.go(role == AccountRole.patient ? '/intro' : '/join');
     }
 
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.welcomeEyebrow,
       showLanguage: true,
       children: [
@@ -70,7 +70,7 @@ class WelcomeScreen extends ConsumerWidget {
           key: const Key('role-family'),
           icon: Icons.family_restroom,
           tint: AppColors.peachSoft,
-          iconColor: AppColors.demo,
+          iconColor: AppColors.peachDeep,
           title: tr.welcomeFamily,
           body: tr.welcomeFamilyBody,
           onTap: () => pick(AccountRole.family),

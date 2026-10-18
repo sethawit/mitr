@@ -40,7 +40,7 @@ class DocumentsScreen extends ConsumerWidget {
       );
     }
 
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.titleDocuments,
       children: [
         Text(
@@ -134,7 +134,6 @@ class DocumentsScreen extends ConsumerWidget {
                   ),
           ),
         ),
-        InfoBanner(tr.documentsDemoNote, icon: Icons.science_outlined),
       ],
     );
   }

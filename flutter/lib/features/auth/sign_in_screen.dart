@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/providers.dart';
 import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
-import '../../data/mock/seed.dart';
 import '../../data/repositories/repositories.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
@@ -71,12 +70,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    void fill(String email) {
-      _email.text = email;
-      _password.text = DemoLogins.password;
-    }
-
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.signInTitle,
       showLanguage: true,
       children: [
@@ -144,33 +138,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               child: Text(tr.signUp),
             ),
           ],
-        ),
-        SectionCard(
-          title: tr.demoLoginsTitle,
-          icon: Icons.science_outlined,
-          color: AppColors.demoSoft,
-          subtitle: tr.demoLoginsBody(DemoLogins.password),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton(
-                key: const Key('demo-fill-patient'),
-                onPressed: () => fill(DemoLogins.patientEmail),
-                child: Text(tr.demoFillPatient),
-              ),
-              OutlinedButton(
-                key: const Key('demo-fill-mali'),
-                onPressed: () => fill(DemoLogins.maliEmail),
-                child: Text(tr.demoFillMali),
-              ),
-              OutlinedButton(
-                key: const Key('demo-fill-family'),
-                onPressed: () => fill(DemoLogins.familyEmail),
-                child: Text(tr.demoFillFamily),
-              ),
-            ],
-          ),
         ),
         const PlanBelow(),
       ],

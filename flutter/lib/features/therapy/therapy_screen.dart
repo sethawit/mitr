@@ -34,7 +34,7 @@ class TherapyScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.titleTherapy,
       children: [
         Text(tr.therapyTitle, style: Theme.of(context).textTheme.headlineSmall),
@@ -325,7 +325,7 @@ class TherapistAvatar extends StatelessWidget {
 
   static const _tones = [
     (AppColors.accentSoft, AppColors.accent),
-    (AppColors.peachSoft, AppColors.demo),
+    (AppColors.peachSoft, AppColors.peachDeep),
     (AppColors.surfaceSunken, AppColors.ink),
   ];
 
@@ -377,7 +377,11 @@ class TherapistStats extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.star_rounded, size: 16, color: AppColors.demo),
+              const Icon(
+                Icons.star_rounded,
+                size: 16,
+                color: AppColors.peachDeep,
+              ),
               const SizedBox(width: 2),
               Flexible(
                 child: Text(
@@ -624,7 +628,7 @@ class TherapistProfile extends ConsumerWidget {
                                       ? Icons.star_rounded
                                       : Icons.star_outline_rounded,
                                   size: 14,
-                                  color: AppColors.demo,
+                                  color: AppColors.peachDeep,
                                 ),
                               const SizedBox(width: 6),
                               Expanded(
@@ -669,7 +673,7 @@ class TherapyPlanCard extends StatelessWidget {
       color: waiting ? AppColors.peachSoft : AppColors.accentSoft,
       trailing: StatusChip(
         p.status.label(tr),
-        color: p.isPaid ? AppColors.accent : AppColors.demo,
+        color: p.isPaid ? AppColors.accent : AppColors.peachDeep,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

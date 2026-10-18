@@ -24,9 +24,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
-  String get switchToMock => 'Switch to DEMO data (mock)';
-
-  @override
   String saveFailed(String error) {
     return 'Could not save: $error';
   }
@@ -150,83 +147,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get questionsSourceNote =>
-      'Questions and the plan come from the team\'s service (DEMO mode uses a local question set). General information, not legal or medical advice.';
+      'Questions and the plan come from the team\'s service. General information, not legal or medical advice.';
 
   @override
   String get keepPlan => 'Keep this plan, sign up';
 
   @override
   String get startQuestions => 'Start the questions';
-
-  @override
-  String get qReadiness => 'How prepared do you feel right now?';
-
-  @override
-  String get qReadinessHelp => 'There is no right or wrong answer.';
-
-  @override
-  String get optNotStarted => 'Not started yet';
-
-  @override
-  String get optThought => 'I have thought about it';
-
-  @override
-  String get optStarted => 'I have done some of it';
-
-  @override
-  String get optMostly => 'Mostly ready';
-
-  @override
-  String get qTopics => 'Which of these would you like to take care of?';
-
-  @override
-  String get qTopicsHelp => 'Pick as many as you like.';
-
-  @override
-  String get optTopicLivingWill => 'Make a Living Will';
-
-  @override
-  String get optTopicLovedOne => 'Someone I care about should know';
-
-  @override
-  String get optTopicAssets => 'Manage my assets';
-
-  @override
-  String get optTopicFuneral => 'Prepare my funeral';
-
-  @override
-  String get optTopicLawyer => 'A lawyer for my will';
-
-  @override
-  String get optTopicHouse => 'House cleaning / moving unused things';
-
-  @override
-  String get optTopicMessage => 'A last message to loved ones';
-
-  @override
-  String get optTopicDigital => 'Social and online accounts to close';
-
-  @override
-  String get optTopicUnsure => 'Not sure, suggest for me';
-
-  @override
-  String get qLivingWill => 'Do you know about the Living Will?';
-
-  @override
-  String get qLivingWillHelp =>
-      'A written wish about end-of-life treatment, under Section 12 of Thailand\'s National Health Act.';
-
-  @override
-  String get optNeverHeard => 'Never heard of it';
-
-  @override
-  String get optNotMade => 'I know it, but have not made one';
-
-  @override
-  String get optMade => 'I have made one';
-
-  @override
-  String get qReligion => 'What kind of ceremony would you like?';
 
   @override
   String get optBuddhist => 'Buddhist';
@@ -244,9 +171,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optNoReligion => 'No religious ceremony';
 
   @override
-  String get qLovedOne => 'Who do you care about most?';
-
-  @override
   String get optSpouse => 'Partner';
 
   @override
@@ -254,172 +178,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get optSibling => 'Sibling';
-
-  @override
-  String get optFriend => 'Friend';
-
-  @override
-  String get qAssets => 'What kinds of assets need sorting out?';
-
-  @override
-  String get qPickAny => 'Pick any that apply.';
-
-  @override
-  String get optProperty => 'House / land';
-
-  @override
-  String get optBank => 'Bank accounts';
-
-  @override
-  String get optVehicle => 'Vehicles';
-
-  @override
-  String get optInvestment => 'Shares / funds / insurance';
-
-  @override
-  String get qWill => 'Do you have a will now?';
-
-  @override
-  String get optHasWill => 'Yes, I have one';
-
-  @override
-  String get optNeedLawyer => 'Not yet, I want a lawyer\'s help';
-
-  @override
-  String get optUnsure => 'Not sure';
-
-  @override
-  String get qHouse => 'What help with the house would you like?';
-
-  @override
-  String get optCleaning => 'Clean the house';
-
-  @override
-  String get optMoveItems => 'Move unused things';
-
-  @override
-  String get optDonateItems => 'Donate belongings';
-
-  @override
-  String get qDigital => 'Which online accounts do you have?';
-
-  @override
-  String get optSocial => 'Social media';
-
-  @override
-  String get optEmail => 'Email';
-
-  @override
-  String get optBanking => 'Banking apps / e-wallets';
-
-  @override
-  String get optSubscriptions => 'Subscriptions';
-
-  @override
-  String get qMessage => 'Who would you like to leave a message for?';
-
-  @override
-  String get qMessageHelp =>
-      'Just their names for now; write the message later in Documents (optional).';
-
-  @override
-  String get summaryNotStarted =>
-      'Start with the first two; the rest can come slowly.';
-
-  @override
-  String get summaryThought =>
-      'You have thought about it; now write it down so others understand.';
-
-  @override
-  String get summaryStarted => 'You have started. Here is what is left.';
-
-  @override
-  String get summaryMostly => 'Nearly there. Check these last few things.';
-
-  @override
-  String get itemLivingWill => 'Make your Living Will';
-
-  @override
-  String get itemLivingWillDetail =>
-      'Make it online with the NHCO e-Living Will service, then tell the person responsible.';
-
-  @override
-  String get itemShareLivingWill =>
-      'Tell your family where your Living Will is';
-
-  @override
-  String get itemShareLivingWillDetail =>
-      'Make sure the person responsible can find it and knows to contact our team.';
-
-  @override
-  String get itemFuneral => 'Choose the venue, coffin, flowers and food';
-
-  @override
-  String get itemFuneralDetail =>
-      'Pick from shops near you, see the total and pay ahead if you wish.';
-
-  @override
-  String get itemFuneralChristianDetail =>
-      'Pick a church and shops near you, see the total and pay ahead.';
-
-  @override
-  String get itemFuneralMuslimDetail =>
-      'Islamic funerals happen within 24 hours, so choosing the mosque and services ahead helps your family a lot.';
-
-  @override
-  String get itemFamily => 'Invite the person you care about';
-
-  @override
-  String get itemFamilyDetail =>
-      'They will see only the funeral venue and the company caring for the body.';
-
-  @override
-  String get itemAssets => 'List your assets and upload the papers';
-
-  @override
-  String get itemAssetsDetail =>
-      'Title deeds, bank books, vehicle books, policies.';
-
-  @override
-  String get itemKeepWill => 'Keep a copy of your will in Documents';
-
-  @override
-  String get itemKeepWillDetail =>
-      'Note where the original is and who the executor is.';
-
-  @override
-  String get itemLawyer => 'Let our team find a lawyer for your will';
-
-  @override
-  String get itemLawyerDetail => 'We will call you back to arrange a lawyer.';
-
-  @override
-  String get itemHouse => 'Arrange cleaning and your belongings';
-
-  @override
-  String get itemHouseDetail =>
-      'Cleaning, moving or donating things you no longer use.';
-
-  @override
-  String get itemDigital => 'List online accounts to close';
-
-  @override
-  String get itemDigitalDetail =>
-      'Note each account and what should happen to it (never the password).';
-
-  @override
-  String get itemMessage => 'Write messages to the people you love';
-
-  @override
-  String get itemMessageDetail => 'They receive them when the time comes.';
-
-  @override
-  String get itemIdDocs =>
-      'Upload copies of your ID card and house registration';
-
-  @override
-  String get itemIdDocsDetail =>
-      'Your family needs them to register the death and hold the funeral.';
 
   @override
   String get planTitle => 'Your plan';
@@ -585,20 +343,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Saved the plan you just made in place of your old one';
 
   @override
-  String get demoLoginsTitle => 'Demo accounts';
-
-  @override
-  String demoLoginsBody(String password) {
-    return 'Both use the password $password';
-  }
-
-  @override
-  String get demoFillPatient => 'Patient: Somsri';
-
-  @override
-  String get demoFillFamily => 'Family: Witaya';
-
-  @override
   String homeGreeting(String name) {
     return 'Hello, $name';
   }
@@ -670,7 +414,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serviceConfirmBody =>
-      'Our team will call you within 1 business day to talk through details and costs (DEMO: no real call).';
+      'Our team will call you within 1 business day to talk through details and costs.';
 
   @override
   String get serviceConfirm => 'Ask the team to call';
@@ -840,9 +584,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finish on the 2C2P page, then come back and check.';
 
   @override
-  String get payQrDemo => 'Sample QR';
-
-  @override
   String get payCheck => 'Check payment';
 
   @override
@@ -853,16 +594,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payNotYet => 'Payment not received yet';
-
-  @override
-  String get payDemoNote =>
-      'DEMO mode: no money moves. Use the button below to simulate 2C2P confirming.';
-
-  @override
-  String get paySimulate => 'Simulate successful payment';
-
-  @override
-  String get paySuccess => 'Payment complete';
 
   @override
   String get backToPlan => 'Back to plan';
@@ -924,10 +655,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageSaved => 'Message saved';
 
   @override
-  String get documentsDemoNote =>
-      'DEMO mode keeps only the file name and size on this device. Do not upload real documents.';
-
-  @override
   String get signOut => 'Sign out';
 
   @override
@@ -950,28 +677,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manageFamily => 'Manage family';
-
-  @override
-  String get demoTitle => 'Demo tools';
-
-  @override
-  String get demoBody => 'For demos only';
-
-  @override
-  String get demoAgePlan => 'Pretend 5 years have passed';
-
-  @override
-  String get demoAgePlanDone => 'Plan date moved back 5 years';
-
-  @override
-  String get demoReset => 'Reset demo data';
-
-  @override
-  String get demoResetTitle => 'Reset demo data?';
-
-  @override
-  String get demoResetBody =>
-      'Erases every change on this device, restores the sample data and signs you out.';
 
   @override
   String get familyIntro =>
@@ -1053,7 +758,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passingConfirmBody =>
-      'Our team will call you to confirm and begin (DEMO: no one is actually notified).';
+      'Our team will call you to confirm and begin.';
 
   @override
   String get passingSent => 'Team notified';
@@ -1075,114 +780,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatTitle => 'Mitr';
-
-  @override
-  String get chatGreeting =>
-      'Hello, I\'m Mitr. I\'m here to help you prepare what matters, at your own pace.';
-
-  @override
-  String get chatAskWorry =>
-      'What worries you most right now? Tell me in your own words, or pick below.';
-
-  @override
-  String get chatNotSure =>
-      'That\'s okay. Many people don\'t know where to start. These are what most people prepare; pick any.';
-
-  @override
-  String get chatAnythingElse =>
-      'Is there anything else you would like to prepare?';
-
-  @override
-  String get chatLeadLivingWill =>
-      'If you worry about more pain, or treatments you would not want at the very end, a Living Will lets you decide ahead. Do you know about it?';
-
-  @override
-  String get chatLeadLovedOne =>
-      'The people you love won\'t have to face this alone. Who do you worry about most?';
-
-  @override
-  String get chatLeadFuneral =>
-      'Let\'s plan a farewell the way you want it. What kind of ceremony would you like?';
-
-  @override
-  String get chatLeadAssets => 'What kinds of assets need sorting out?';
-
-  @override
-  String get chatLeadLawyer => 'About your will: do you have one now?';
-
-  @override
-  String get chatLeadHouse =>
-      'What help with the house and your belongings would you like?';
-
-  @override
-  String get chatLeadDigital => 'Which online accounts need taking care of?';
-
-  @override
-  String get chatLeadMessage =>
-      'Who would you like to leave a message for? Names are enough for now.';
-
-  @override
-  String get chatLwExplain =>
-      'A Living Will says which treatments you do not want if they would only prolong dying, such as a breathing tube. You still get care that keeps you comfortable. You can make it online on the official site; when you come back, I will check in.';
-
-  @override
-  String get chatAskLwDone =>
-      'Welcome back. Did you finish your e-Living Will?';
-
-  @override
-  String get optDoneYes => 'Yes, done';
-
-  @override
-  String get optDoneNotYet => 'Not yet';
-
-  @override
-  String get chatLwDoneYes => 'Well done. Your family will know what you want.';
-
-  @override
-  String get chatLwDoneNotYet =>
-      'That\'s fine. Finish when you\'re ready; it stays in your plan.';
-
-  @override
-  String get chatTherapistLead =>
-      'I can find a licensed therapist for them. Book now, or set sessions to start after you pass.';
-
-  @override
-  String chatTherapistCard(String who) {
-    return 'Find a therapist for your $who';
-  }
-
-  @override
-  String get chatTherapistBody =>
-      'Licensed, specialised in their age, near your hospital.';
-
-  @override
-  String get chatFuneralLead =>
-      'I can match the place, food, flowers and budget to what you want.';
-
-  @override
-  String get chatFuneralCard => 'Plan the funeral';
-
-  @override
-  String get chatFuneralBody =>
-      'Choose the place of worship, theme, music, food, flowers and budget. A low-cost package is available.';
-
-  @override
-  String get chatDocsLead =>
-      'Keep the papers in one place so your family doesn\'t have to search.';
-
-  @override
-  String get chatDocsCard => 'Keep your asset papers';
-
-  @override
-  String get chatDocsBody =>
-      'Title deeds, bank books, vehicle books, policies.';
-
-  @override
-  String get chatAskReadiness =>
-      'One last question: how prepared do you feel now?';
-
-  @override
-  String get chatPlanReady => 'Here is your plan, most important first.';
 
   @override
   String get chatTypeHint => 'Type a message…';
@@ -1393,17 +990,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get therapyPaid => 'See all bookings';
 
   @override
-  String get therapyNote =>
-      'DEMO mode: therapists, licence numbers and reviews are fictional.';
-
-  @override
-  String get itemTherapy => 'Arrange a therapist for the one you worry about';
-
-  @override
-  String get itemTherapyDetail =>
-      'Book now, or set it to start after you pass.';
-
-  @override
   String get familyTherapyTitle => 'Support the patient arranged';
 
   @override
@@ -1555,37 +1141,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get therapyWhoFirst => 'Tell us who it is for first';
-
-  @override
-  String get chatAnswerLivingWill =>
-      'Your care team can help manage pain. A living will records your treatment wishes, and I can help you prepare one.';
-
-  @override
-  String get chatAnswerTherapyShe =>
-      'Yes. You can reserve sessions with an experienced child grief therapist, so she has support whenever she\'s ready.';
-
-  @override
-  String get chatAnswerTherapyHe =>
-      'Yes. You can reserve sessions with an experienced child grief therapist, so he has support whenever he\'s ready.';
-
-  @override
-  String get chatAnswerTherapyChild =>
-      'Yes. You can reserve sessions with an experienced child grief therapist, so your child has support whenever they\'re ready.';
-
-  @override
-  String get chatAnswerTherapyAdult =>
-      'Yes. You can reserve sessions with an experienced grief therapist, so they have support whenever they\'re ready.';
-
-  @override
-  String get chatTherapistCardChild => 'Find a child grief therapist';
-
-  @override
-  String get chatTherapistCardAdult => 'Find a grief therapist';
-
-  @override
-  String get chatAnswerFuneral =>
-      'Of course. I\'ll help you find the right funeral provider.';
-
-  @override
-  String get demoFillMali => 'Patient: Mali (single mom)';
 }

@@ -5,7 +5,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/providers.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
-import '../../data/mock/seed.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
@@ -18,7 +17,7 @@ class LivingWillScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    final url = ref.watch(initialConfigProvider).livingWillUrl;
+    final url = ref.watch(configProvider).livingWillUrl;
     final done = ref.watch(planProvider).value?.isDone('living_will') ?? false;
 
     Future<void> open() async {
@@ -31,7 +30,7 @@ class LivingWillScreen extends ConsumerWidget {
       }
     }
 
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.livingWillTitle,
       children: [
         SectionCard(
@@ -110,8 +109,7 @@ class LivingWillScreen extends ConsumerWidget {
                   child: Text('•  $s', style: t.bodyMedium),
                 ),
               const SizedBox(height: 8),
-              KeyValueRow(tr.teamPhoneLabel, teamPhone, mono: true),
-              KeyValueRow(tr.teamLineLabel, teamLine, mono: true),
+              const TeamContact(),
             ],
           ),
         ),

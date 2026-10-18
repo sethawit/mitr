@@ -70,7 +70,7 @@ class _TherapyBookScreenState extends ConsumerState<TherapyBookScreen> {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
     final need = ref.watch(therapyNeedProvider);
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.therapyBookTitle,
       children: [
         AsyncBody(
@@ -201,7 +201,7 @@ class TherapyPayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
-    return DemoScaffold(
+    return PageScaffold(
       title: tr.payTitle,
       children: [
         AsyncBody(
@@ -249,12 +249,6 @@ class TherapyPayScreen extends ConsumerWidget {
                   (await r.therapy.refreshTherapyPayment(ref)).isPaid,
             );
           },
-        ),
-        Text(
-          tr.therapyNote,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.inkMuted),
         ),
       ],
     );
