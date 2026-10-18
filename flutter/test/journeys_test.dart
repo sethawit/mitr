@@ -97,7 +97,7 @@ void main() {
       expect(path(tester, c), '/signup');
       expect(find.byKey(const Key('plan-preview')), findsOneWidget);
       await enter(tester, 'su-name', 'คุณมะลิ');
-      await enter(tester, 'su-email', 'mali@demo.mitr');
+      await enter(tester, 'su-email', 'newpatient@demo.mitr');
       await enter(tester, 'su-password', 'password1');
       await enter(tester, 'su-confirm', 'password1');
       await enter(tester, 'su-answer', 'ลูก');

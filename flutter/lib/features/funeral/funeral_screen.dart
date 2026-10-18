@@ -100,14 +100,15 @@ class _PickerState extends ConsumerState<_Picker> {
       _picks.length != widget.order.picks.length ||
       _picks.entries.any((e) => widget.order.picks[e.key] != e.value);
 
-  Future<bool> _save() async {
+  /// [quiet] when saving on the way to payment: no message to cover it.
+  Future<bool> _save({bool quiet = false}) async {
     if (!_dirty) return true;
     setState(() => _busy = true);
     final saved = await runMutation(
       context,
       ref,
       (r) => r.funeral.saveOrder(_areaId, _picks),
-      success: context.l10n.funeralSaved,
+      success: quiet ? null : context.l10n.funeralSaved,
     );
     if (mounted) setState(() => _busy = false);
     return saved != null;
@@ -115,7 +116,7 @@ class _PickerState extends ConsumerState<_Picker> {
 
   Future<void> _pay() async {
     final router = GoRouter.of(context);
-    if (await _save()) router.go('/plan/funeral/pay');
+    if (await _save(quiet: true)) router.go('/plan/funeral/pay');
   }
 
   @override
@@ -192,7 +193,7 @@ class _PickerState extends ConsumerState<_Picker> {
                   },
                   busy: _busy,
                   dirty: _dirty,
-                  onSave: _save,
+                  onSave: () => _save(),
                   onPay: _pay,
                 ),
               ],

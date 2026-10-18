@@ -10,3 +10,5 @@
 # Generated Android artifacts
 *.apk
 *.aab
+# Screen recordings (large)
+demo/

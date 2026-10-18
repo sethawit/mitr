@@ -338,53 +338,73 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       });
     }
 
+    // A reply that answered a worry carries its follow-up silently; say
+    // what the chips are for.
+    final chat = ref.read(draftProvider).chat;
+    final quiet = chat.messages.isNotEmpty && chat.messages.last.quietQuestion;
     return Padding(
       padding: const EdgeInsets.only(top: 10),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: SizedBox(
-              height: 44,
-              child: ListView.separated(
-                key: const Key('chat-chips'),
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: q.options.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (_, i) {
-                  final o = q.options[i];
-                  return FilterChip(
-                    key: Key('chip-${o.id}'),
-                    label: Text(o.label),
-                    selected: _picks.contains(o.id),
-                    showCheckmark: multi,
-                    onSelected: (_) => toggle(o),
-                  );
-                },
-              ),
-            ),
-          ),
-          if (multi)
+          if (quiet)
             Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: FilledButton(
-                key: const Key('chip-send'),
-                onPressed: _picks.isEmpty
-                    ? null
-                    : () => _send(
-                        ChatInput.answer(
-                          PrepAnswer(
-                            questionId: q.id,
-                            optionIds: q.options
-                                .map((o) => o.id)
-                                .where(_picks.contains)
-                                .toList(),
-                          ),
-                        ),
-                      ),
-                child: Text(context.l10n.chatSend),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+              child: Text(
+                q.text,
+                key: const Key('chips-question'),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: AppColors.inkMuted),
               ),
             ),
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 44,
+                  child: ListView.separated(
+                    key: const Key('chat-chips'),
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: q.options.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (_, i) {
+                      final o = q.options[i];
+                      return FilterChip(
+                        key: Key('chip-${o.id}'),
+                        label: Text(o.label),
+                        selected: _picks.contains(o.id),
+                        showCheckmark: multi,
+                        onSelected: (_) => toggle(o),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              if (multi)
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: FilledButton(
+                    key: const Key('chip-send'),
+                    onPressed: _picks.isEmpty
+                        ? null
+                        : () => _send(
+                            ChatInput.answer(
+                              PrepAnswer(
+                                questionId: q.id,
+                                optionIds: q.options
+                                    .map((o) => o.id)
+                                    .where(_picks.contains)
+                                    .toList(),
+                              ),
+                            ),
+                          ),
+                    child: Text(context.l10n.chatSend),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );

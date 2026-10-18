@@ -429,7 +429,11 @@ class AsyncBody<T> extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // While data refreshes after a save, keep showing what was there:
+    // swapping in a skeleton would throw away state below (e.g. an open
+    // payment).
     return value.when(
+      skipLoadingOnReload: true,
       data: builder,
       loading: () => const SkeletonList(),
       error: (e, _) {

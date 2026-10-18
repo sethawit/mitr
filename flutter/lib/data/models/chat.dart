@@ -71,9 +71,14 @@ class ChatMessage {
     required this.at,
     this.question,
     this.cards = const [],
+    this.quietQuestion = false,
   });
 
   final ChatSender from;
+
+  /// [question] rides along without being asked in [text] (Mitr answered a
+  /// worry; the follow-up is optional). The app labels the chips.
+  final bool quietQuestion;
   final String text;
   final DateTime at;
 
@@ -93,10 +98,12 @@ class ChatMessage {
       for (final c in (j['cards'] as List? ?? const []))
         ChatCard.fromJson(c as Map<String, dynamic>),
     ],
+    quietQuestion: j['quietQuestion'] as bool? ?? false,
   );
 
   Map<String, dynamic> toJson() => {
     'from': from.name,
+    'quietQuestion': quietQuestion,
     'text': text,
     'at': dateToJson(at),
     if (question != null) 'question': question!.toJson(),

@@ -64,6 +64,18 @@ Checks: `flutter analyze` (no issues) and `flutter test` (58 tests: the chat eng
 
 **Family app: Home, Settings.** Home shows only the funeral venue and the company caring for the body (with its phone number), whether it is paid, and one button: *Tell our team the patient has passed away*.
 
+## Recording Mali's demo
+
+`integration_test/demo_mali_test.dart` plays Mali's story (a single mother: the Living Will, a child grief therapist for her daughter, a funeral within budget) on a simulator at a watchable pace, about 80 seconds:
+
+```bash
+xcrun simctl boot "iPhone 17 Pro" && open -a Simulator
+xcrun simctl io booted recordVideo --codec=h264 ../demo/mali_demo_en.mp4 &   # Ctrl-C / kill -INT to stop
+flutter test integration_test/demo_mali_test.dart -d "iPhone 17 Pro"          # add --dart-define=DEMO_LANG=th for Thai
+```
+
+The first launch builds the app first; trim the start of the video to where the app appears.
+
 ## Demo walkthrough (mock mode)
 
 The sign-in screen has buttons that fill in the demo accounts (password `demo1234`):
@@ -71,6 +83,7 @@ The sign-in screen has buttons that fill in the demo accounts (password `demo123
 | Account | Email | Security answer |
 |---|---|---|
 | Patient คุณสมศรี ใจดี | `somsri@demo.mitr` | น้ำใส |
+| Patient คุณมะลิ ใจงาม (single mother, daughter 9; no plan yet, low funeral budget) | `mali@demo.mitr` | ฟ้า |
 | Family คุณวิทยา ใจดี (son) | `witaya@demo.mitr` | แม่ |
 
 A pending invitation `MITR-4QX9` (for คุณมาลี, the patient's sister) is ready for trying the family sign-up.

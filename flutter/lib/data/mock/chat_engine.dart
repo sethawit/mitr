@@ -193,6 +193,7 @@ ChatState chatReply(
     String text, {
     PrepQuestion? question,
     List<ChatCard> cards = const [],
+    bool quiet = false,
   }) => out.add(
     ChatMessage(
       from: ChatSender.mitr,
@@ -200,6 +201,7 @@ ChatState chatReply(
       at: at,
       question: question,
       cards: cards,
+      quietQuestion: quiet,
     ),
   );
 
@@ -309,12 +311,12 @@ ChatState chatReply(
       if (topic == 'living_will') slots[_lwLink] = _mark(_lwLink);
       final qid = followUpFor(topic);
       final pending = slots[qid] == null || !prepAnswerValid(slots[qid]!);
+      final ask = topic == ordered.last && pending;
       say(
         line,
         cards: cards,
-        question: topic == ordered.last && pending
-            ? prepQuestion(qid, lang)
-            : null,
+        question: ask ? prepQuestion(qid, lang) : null,
+        quiet: ask,
       );
     }
     return result();
