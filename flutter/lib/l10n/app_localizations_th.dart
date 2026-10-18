@@ -928,7 +928,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String modeAfterBody(String name) {
-    return 'ชำระไว้ก่อน เมื่อครอบครัวแจ้งทีม นักบำบัดจะติดต่อ$nameเพื่อนัดครั้งแรก';
+    return 'จองไว้ก่อน เมื่อครอบครัวแจ้งทีม นักบำบัดจะติดต่อ$nameเพื่อนัดครั้งแรก';
   }
 
   @override
@@ -944,7 +944,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get therapistLabel => 'นักบำบัด';
 
   @override
-  String get therapyStatusDraft => 'ยังไม่ชำระ';
+  String get therapyStatusDraft => 'ยังไม่ยืนยัน';
 
   @override
   String get therapyStatusScheduled => 'นัดแล้ว';
@@ -1125,4 +1125,31 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get therapyWhoFirst => 'บอกก่อนว่าจองให้ใคร';
+
+  @override
+  String get reviewConfirm => 'ตรวจสอบและยืนยัน';
+
+  @override
+  String get confirmTitle => 'ยืนยัน';
+
+  @override
+  String get confirmBody =>
+      'ทีมของเราจะโทรหาคุณภายใน 1 วันทำการเพื่อนัดเรื่องการชำระเงิน แอปไม่ตัดเงินใด ๆ';
+
+  @override
+  String get confirmButton => 'ยืนยัน';
+
+  @override
+  String get confirmDone => 'ยืนยันแล้ว ทีมของเราจะโทรหาคุณ';
+
+  @override
+  String get confirmedTitle => 'ยืนยันแล้ว';
+
+  @override
+  String confirmedBody(String date) {
+    return 'ยืนยันเมื่อ $date ทีมของเราจะโทรหาคุณเรื่องการชำระเงิน';
+  }
+
+  @override
+  String get familyConfirmed => 'ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว';
 }

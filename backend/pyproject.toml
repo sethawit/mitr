@@ -1,0 +1,38 @@
+[project]
+name = "mitr-api"
+version = "0.1.0"
+description = "Mitr backend: accounts, the planning conversation, funeral and therapy bookings, 2C2P payments and the admin API."
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.16",
+    "anthropic>=0.60",
+    "argon2-cffi>=25.1",
+    "fastapi>=0.120",
+    "httpx>=0.28",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.10",
+    "pydantic[email]>=2.14.1",
+    "pyjwt>=2.10",
+    "python-multipart>=0.0.20",
+    "sqlalchemy>=2.0.40",
+    "uvicorn[standard]>=0.35",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.4", "ruff>=0.12"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+# The formatter owns line length; it leaves long strings alone.
+ignore = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query"]

@@ -84,6 +84,9 @@ abstract class FuneralRepository {
     FuneralPreferences? preferences,
   });
 
+  /// With payments off: locks the order; the team calls about payment.
+  Future<FuneralOrder> confirmOrder();
+
   /// Opens a 2C2P payment for the current order total.
   Future<PaymentSession> startPayment(PaymentMethod method);
 
@@ -109,6 +112,9 @@ abstract class TherapyRepository {
     required TherapyMode mode,
     List<DateTime> dates = const [],
   });
+
+  /// With payments off: books the sessions; the team calls about payment.
+  Future<TherapyPlan> confirmTherapyPlan(String planId);
   Future<PaymentSession> startTherapyPayment(
     String planId,
     PaymentMethod method,
@@ -141,6 +147,12 @@ abstract class ServiceRepository {
   Future<ServiceRequest> request(ServiceKind kind, {String? note});
 }
 
+/// What the server offers this app.
+abstract class ConfigRepository {
+  /// Off: orders and bookings are confirmed and paid by arrangement.
+  Future<bool> paymentsEnabled();
+}
+
 /// Bundle handed to the UI.
 class AppRepositories {
   const AppRepositories({
@@ -153,6 +165,7 @@ class AppRepositories {
     required this.vault,
     required this.family,
     required this.services,
+    required this.config,
   });
 
   final AuthRepository auth;
@@ -164,4 +177,5 @@ class AppRepositories {
   final VaultRepository vault;
   final FamilyRepository family;
   final ServiceRepository services;
+  final ConfigRepository config;
 }

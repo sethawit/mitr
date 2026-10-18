@@ -56,7 +56,11 @@ class FamilyHomeScreen extends ConsumerWidget {
               if (v.temple != null) ...[
                 const SizedBox(height: 10),
                 Text(
-                  v.paid ? tr.familyPaid : tr.familyNotPaid,
+                  v.paid
+                      ? tr.familyPaid
+                      : v.confirmed
+                      ? tr.familyConfirmed
+                      : tr.familyNotPaid,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],

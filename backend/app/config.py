@@ -1,0 +1,47 @@
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Read from the environment or `.env`. See `.env.example`."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    environment: str = "development"  # development | production
+    database_url: str = "postgresql+psycopg://mitr:mitr@localhost:5432/mitr"
+    jwt_secret: str = "change-me"
+    jwt_days: int = 30
+    admin_jwt_hours: int = 12
+    cors_origins: list[str] = ["http://localhost:5173"]
+    file_dir: Path = Path("data/files")
+    max_upload_mb: int = 20
+
+    anthropic_api_key: str | None = None
+    anthropic_model: str = "claude-haiku-5-5"
+    anthropic_timeout: float = 8.0
+
+    # Off: patients confirm orders and bookings, and the team arranges payment
+    # by phone. On: they pay through 2C2P first.
+    payments_enabled: bool = False
+    twoc2p_merchant_id: str | None = None
+    twoc2p_secret_key: str | None = None
+    twoc2p_base_url: str = "https://sandbox-pgw.2c2p.com/payment/4.3"
+    twoc2p_currency: str = "THB"
+    twoc2p_frontend_return_url: str | None = None
+    public_base_url: str = "http://localhost:8000"
+
+    def check(self) -> None:
+        """Refuses to run in production with development defaults."""
+        if self.environment != "production":
+            return
+        if self.jwt_secret == "change-me" or len(self.jwt_secret) < 32:
+            raise RuntimeError("JWT_SECRET must be a random string of 32+ characters")
+        if self.public_base_url.startswith("http://"):
+            raise RuntimeError("PUBLIC_BASE_URL must be https in production")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

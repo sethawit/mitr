@@ -202,6 +202,7 @@ class FuneralOrder {
     this.areaId,
     this.picks = const {},
     this.vendors = const {},
+    this.confirmedAt,
     this.paidAt,
     this.paymentMethod,
     this.paymentRef,
@@ -217,11 +218,15 @@ class FuneralOrder {
 
   /// The picked vendors, filled in by the repository for display.
   final Map<VendorKind, Vendor> vendors;
+
+  /// Set when the patient confirmed (or paid); locked from then.
+  final DateTime? confirmedAt;
   final DateTime? paidAt;
   final PaymentMethod? paymentMethod;
   final String? paymentRef;
 
   bool get isPaid => paidAt != null;
+  bool get isConfirmed => confirmedAt != null || isPaid;
   bool get isComplete => VendorKind.values.every(picks.containsKey);
   double get total => vendors.values.fold(0, (s, v) => s + v.price);
 
@@ -229,6 +234,7 @@ class FuneralOrder {
     String? areaId,
     Map<VendorKind, String>? picks,
     Map<VendorKind, Vendor>? vendors,
+    DateTime? confirmedAt,
     DateTime? paidAt,
     PaymentMethod? paymentMethod,
     String? paymentRef,
@@ -239,6 +245,7 @@ class FuneralOrder {
     areaId: areaId ?? this.areaId,
     picks: picks ?? this.picks,
     vendors: vendors ?? this.vendors,
+    confirmedAt: confirmedAt ?? this.confirmedAt,
     paidAt: paidAt ?? this.paidAt,
     paymentMethod: paymentMethod ?? this.paymentMethod,
     paymentRef: paymentRef ?? this.paymentRef,
@@ -257,6 +264,7 @@ class FuneralOrder {
           e.value as Map<String, dynamic>,
         ),
     },
+    confirmedAt: parseDate(j['confirmedAt']),
     paidAt: parseDate(j['paidAt']),
     paymentMethod: PaymentMethod.fromCode(j['paymentMethod'] as String?),
     paymentRef: j['paymentRef'] as String?,
@@ -271,6 +279,7 @@ class FuneralOrder {
     'areaId': areaId,
     'picks': picks.map((k, v) => MapEntry(k.name, v)),
     'vendors': vendors.map((k, v) => MapEntry(k.name, v.toJson())),
+    'confirmedAt': dateToJson(confirmedAt),
     'paidAt': dateToJson(paidAt),
     'paymentMethod': paymentMethod?.code,
     'paymentRef': paymentRef,
@@ -313,6 +322,7 @@ class FamilyView {
     this.temple,
     this.bodyCare,
     this.paid = false,
+    this.confirmed = false,
     this.passingReportedAt,
     this.therapy = const [],
   });
@@ -324,6 +334,9 @@ class FamilyView {
   final Vendor? temple;
   final Vendor? bodyCare;
   final bool paid;
+
+  /// Arranged with the team (paid or to be paid by arrangement).
+  final bool confirmed;
   final DateTime? passingReportedAt;
 
   factory FamilyView.fromJson(Map<String, dynamic> j) => FamilyView(
@@ -335,6 +348,7 @@ class FamilyView {
         ? null
         : Vendor.fromJson(j['bodyCare'] as Map<String, dynamic>),
     paid: j['paid'] as bool? ?? false,
+    confirmed: j['confirmed'] as bool? ?? false,
     passingReportedAt: parseDate(j['passingReportedAt']),
     therapy: [
       for (final t in (j['therapy'] as List? ?? const []))

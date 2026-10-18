@@ -2,7 +2,7 @@
 
 Mitr helps a person prepare for the end of life and for what comes after: a Living Will, the funeral, belongings, a will, and messages to the people they love. Family members join with an invitation code and see only what they need on the day.
 
-**Flutter frontend only.** The FastAPI service, the RAG question engine, the database and the 2C2P merchant integration are not in this repo. The app has no local data of its own: every screen reads from and writes to the backend.
+The backend is in `../backend` (FastAPI, PostgreSQL, 2C2P, Claude). The app has no local data of its own: every screen reads from and writes to it.
 
 ## Run
 
@@ -52,7 +52,7 @@ Checks: `flutter analyze` and `flutter test` (translations and date formatting).
 - *Talk to Mitr* (Home): continue the conversation any time; saving replaces the plan.
 - *Support for loved ones* (`/plan/therapy`): describe who the sessions are for (relation, age), the hospital, distance (3–20 km), language and grief focus; see matching licensed therapists (photo, rating and reviews, years of experience), grief specialists then nearest first; open a full profile (current work, education, approaches, availability, clinic with call and map, reviews from families); book 1, 4 or 8 sessions either on dates now (weekly from a first date) or **to start after the patient passes away**. Paid through the same 2C2P flow. When family taps *Tell the team*, waiting sessions start, and the family sees them on their Home.
 - *Funeral*: first the wishes (faith, feel of the day, a song, food: Thai/halal/vegetarian, flowers, coffin, hospital to collect from, budget). Places of worship of another faith are left out and the best fits come first. A **low-cost budget** shows a ready package of the cheapest fitting shops, accepted in one tap. Then pick an area, one place of worship, one coffin and body-care company, one flower shop and one food package, nearest first with distance and price. Shops more than 15 km from the area are marked; the screen states they will be replaced by a nearby partner at a similar price. A summary totals the cost, then payment.
-- *Payment*: PromptPay QR or credit/debit card, both through 2C2P. Card details are entered on 2C2P's hosted page, so the app never sees them. After payment the choices are locked.
+- *Payment*: while the server has payments off (the default for now), the patient reviews and confirms; nothing is charged and the team calls about payment. With payments on, PromptPay QR or credit/debit card, both through 2C2P. Card details are entered on 2C2P's hosted page, so the app never sees them. After payment the choices are locked.
 - *Documents*: upload files and write messages for one or more people.
 - *Settings*: account, language, Family (invite members and see their codes), sign out.
 - *Review every 5 years*: from three months before the review date, Home and Plan show a banner that runs the questions again. Finished items stay finished if they are still in the new plan.
@@ -106,7 +106,7 @@ Peach is too light for text, so status labels use a darkened peach (`#9A5434`). 
 - On the device, `shared_preferences` holds only the session (`mitr_session`), the onboarding draft (`mitr_onboarding_draft`), the language and the read-aloud switch. None of this is encrypted yet; the session token should move to the platform keychain before launch.
 - Passwords, security answers, files and payments are handled by the backend. Card details are entered only on 2C2P's hosted page.
 
-## FastAPI contract — PROPOSED, nothing confirmed yet
+## API contract
 
 Paths live in `lib/core/network/api_paths.dart`, prefixed `/api/v1`. JSON bodies, ISO-8601 timestamps. `/me/...` acts on the account behind `Authorization: Bearer <token>`.
 
@@ -132,4 +132,4 @@ Question objects: `{id, type: single|multi|text, text, help?, options[{id, label
 
 ## Not built yet
 
-FastAPI or any backend, the 2C2P merchant integration, sending messages to recipients, push notifications, government notification, legal execution.
+Sending messages to recipients, push notifications, government notification, legal execution.

@@ -3,15 +3,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
 import '../../core/providers.dart';
+import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/funeral.dart';
 import '../../data/repositories/repositories.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
+/// "Go to payment", or "Review and confirm" while payments are off.
+String payStepLabel(WidgetRef ref, AppLocalizations tr) =>
+    ref.watch(paymentsEnabledProvider).value ?? false
+    ? tr.funeralGoPay
+    : tr.reviewConfirm;
+
+String payStepTitle(WidgetRef ref, AppLocalizations tr) =>
+    ref.watch(paymentsEnabledProvider).value ?? false
+    ? tr.payTitle
+    : tr.confirmTitle;
+
 /// Pays through 2C2P: card on 2C2P's hosted page (the app never handles card
-/// numbers) or a PromptPay QR. Used for the funeral and for therapy
-/// sessions; the screen around it shows the receipt once paid.
+/// numbers) or a PromptPay QR. While the server has payments off, it only
+/// confirms and the team arranges payment by phone. Used for the funeral and
+/// for therapy sessions; the screen around it shows the result.
 class PaymentPanel extends ConsumerStatefulWidget {
   const PaymentPanel({
     super.key,
@@ -20,6 +33,7 @@ class PaymentPanel extends ConsumerStatefulWidget {
     required this.amount,
     required this.start,
     required this.isPaid,
+    required this.confirm,
   });
 
   final String summaryTitle;
@@ -28,6 +42,7 @@ class PaymentPanel extends ConsumerStatefulWidget {
   final Future<PaymentSession> Function(AppRepositories r, PaymentMethod m)
   start;
   final Future<bool> Function(AppRepositories r, String ref) isPaid;
+  final Future<void> Function(AppRepositories r) confirm;
 
   @override
   ConsumerState<PaymentPanel> createState() => _PaymentPanelState();
@@ -65,13 +80,76 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
     }
   }
 
+  Future<void> _confirm() async {
+    setState(() => _busy = true);
+    await runMutation(
+      context,
+      ref,
+      widget.confirm,
+      success: context.l10n.confirmDone,
+    );
+    if (mounted) setState(() => _busy = false);
+  }
+
   @override
-  Widget build(BuildContext context) =>
-      _session == null ? _choose() : _pending(_session!);
+  Widget build(BuildContext context) => AsyncBody(
+    value: ref.watch(paymentsEnabledProvider),
+    builder: (enabled) => !enabled
+        ? _confirmOnly()
+        : _session == null
+        ? _choose()
+        : _pending(_session!),
+  );
+
+  Widget _summaryCard() {
+    final tr = context.l10n;
+    final t = Theme.of(context).textTheme;
+    return SectionCard(
+      title: widget.summaryTitle,
+      icon: Icons.receipt_long_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          widget.summary,
+          const Divider(height: 24),
+          Row(
+            children: [
+              Expanded(child: Text(tr.total, style: t.titleMedium)),
+              Text(
+                fmtBaht(widget.amount),
+                style: monoStyle(size: 18, weight: 500),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _confirmOnly() {
+    final tr = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _summaryCard(),
+        const SizedBox(height: 14),
+        InfoBanner(tr.confirmBody, icon: Icons.support_agent),
+        const SizedBox(height: 14),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            key: const Key('confirm-order'),
+            onPressed: _busy ? null : _confirm,
+            icon: const Icon(Icons.check),
+            label: Text(tr.confirmButton),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _choose() {
     final tr = context.l10n;
-    final t = Theme.of(context).textTheme;
     Widget option(PaymentMethod m, IconData icon, String body) =>
         RadioListTile<PaymentMethod>(
           key: Key('pay-${m.code}'),
@@ -85,26 +163,7 @@ class _PaymentPanelState extends ConsumerState<PaymentPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionCard(
-          title: widget.summaryTitle,
-          icon: Icons.receipt_long_outlined,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              widget.summary,
-              const Divider(height: 24),
-              Row(
-                children: [
-                  Expanded(child: Text(tr.total, style: t.titleMedium)),
-                  Text(
-                    fmtBaht(widget.amount),
-                    style: monoStyle(size: 18, weight: 500),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+        _summaryCard(),
         const SizedBox(height: 14),
         SectionCard(
           title: tr.payMethod,

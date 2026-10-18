@@ -944,7 +944,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String modeAfterBody(String name) {
-    return 'Paid ahead. When your family tells our team, the therapist contacts $name for the first session.';
+    return 'Arranged ahead. When your family tells our team, the therapist contacts $name for the first session.';
   }
 
   @override
@@ -960,7 +960,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get therapistLabel => 'Therapist';
 
   @override
-  String get therapyStatusDraft => 'Not paid';
+  String get therapyStatusDraft => 'Not confirmed';
 
   @override
   String get therapyStatusScheduled => 'Booked';
@@ -1141,4 +1141,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get therapyWhoFirst => 'Tell us who it is for first';
+
+  @override
+  String get reviewConfirm => 'Review and confirm';
+
+  @override
+  String get confirmTitle => 'Confirm';
+
+  @override
+  String get confirmBody =>
+      'Our team will call you within 1 business day to arrange payment. Nothing is charged in the app.';
+
+  @override
+  String get confirmButton => 'Confirm';
+
+  @override
+  String get confirmDone => 'Confirmed. Our team will call you.';
+
+  @override
+  String get confirmedTitle => 'Confirmed';
+
+  @override
+  String confirmedBody(String date) {
+    return 'Confirmed $date. Our team will call you about payment.';
+  }
+
+  @override
+  String get familyConfirmed => 'The patient has arranged this with our team.';
 }

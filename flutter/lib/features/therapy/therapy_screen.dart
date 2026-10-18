@@ -13,6 +13,7 @@ import '../../core/widgets/motion.dart';
 import '../../data/models/therapy.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
+import '../payment/payment_panel.dart';
 
 /// The last search, so the booking screen knows who the sessions are for.
 class TherapyNeedNotifier extends Notifier<TherapyNeed?> {
@@ -54,7 +55,7 @@ class TherapyScreen extends ConsumerWidget {
                     for (final p in plans) ...[
                       TherapyPlanCard(
                         plan: p,
-                        onTap: p.isPaid
+                        onTap: p.isConfirmed
                             ? null
                             : () => context.go('/plan/therapy/pay/${p.id}'),
                       ),
@@ -673,7 +674,7 @@ class TherapyPlanCard extends StatelessWidget {
       color: waiting ? AppColors.peachSoft : AppColors.accentSoft,
       trailing: StatusChip(
         p.status.label(tr),
-        color: p.isPaid ? AppColors.accent : AppColors.peachDeep,
+        color: p.isConfirmed ? AppColors.accent : AppColors.peachDeep,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -698,7 +699,12 @@ class TherapyPlanCard extends StatelessWidget {
             ),
           if (onTap != null) ...[
             const SizedBox(height: 8),
-            FilledButton(onPressed: onTap, child: Text(tr.funeralGoPay)),
+            Consumer(
+              builder: (context, ref, _) => FilledButton(
+                onPressed: onTap,
+                child: Text(payStepLabel(ref, tr)),
+              ),
+            ),
           ],
         ],
       ),

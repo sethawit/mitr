@@ -472,7 +472,7 @@
   "modeNow": "จองวันตอนนี้",
   "modeNowBody": "ครั้งแรกวันที่เลือก แล้วต่อเนื่องทุกสัปดาห์",
   "modeAfter": "เริ่มหลังฉันจากไป",
-  "modeAfterBody": "ชำระไว้ก่อน เมื่อครอบครัวแจ้งทีม นักบำบัดจะติดต่อ{name}เพื่อนัดครั้งแรก",
+  "modeAfterBody": "จองไว้ก่อน เมื่อครอบครัวแจ้งทีม นักบำบัดจะติดต่อ{name}เพื่อนัดครั้งแรก",
   "@modeAfterBody": {
     "placeholders": {
       "name": {
@@ -484,7 +484,7 @@
   "pickDate": "เลือกวันครั้งแรก",
   "therapySummary": "สรุปการบำบัด",
   "therapistLabel": "นักบำบัด",
-  "therapyStatusDraft": "ยังไม่ชำระ",
+  "therapyStatusDraft": "ยังไม่ยืนยัน",
   "therapyStatusScheduled": "นัดแล้ว",
   "therapyStatusWaiting": "รอเริ่มหลังจากไป",
   "therapyStatusActive": "เริ่มแล้ว",
@@ -606,5 +606,20 @@
   "callClinic": "โทรหาคลินิก",
   "openMap": "เปิดแผนที่",
   "reviewsTitle": "รีวิวจากครอบครัว",
-  "therapyWhoFirst": "บอกก่อนว่าจองให้ใคร"
+  "therapyWhoFirst": "บอกก่อนว่าจองให้ใคร",
+  "reviewConfirm": "ตรวจสอบและยืนยัน",
+  "confirmTitle": "ยืนยัน",
+  "confirmBody": "ทีมของเราจะโทรหาคุณภายใน 1 วันทำการเพื่อนัดเรื่องการชำระเงิน แอปไม่ตัดเงินใด ๆ",
+  "confirmButton": "ยืนยัน",
+  "confirmDone": "ยืนยันแล้ว ทีมของเราจะโทรหาคุณ",
+  "confirmedTitle": "ยืนยันแล้ว",
+  "confirmedBody": "ยืนยันเมื่อ {date} ทีมของเราจะโทรหาคุณเรื่องการชำระเงิน",
+  "@confirmedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "familyConfirmed": "ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว"
 }

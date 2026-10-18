@@ -74,6 +74,11 @@ final hospitalsProvider = FutureProvider<List<Hospital>>(
   (ref) => _repos(ref).therapy.listHospitals(),
 );
 
+/// Whether orders are paid through 2C2P or confirmed and paid by arrangement.
+final paymentsEnabledProvider = FutureProvider<bool>(
+  (ref) => ref.watch(reposProvider).config.paymentsEnabled(),
+);
+
 final therapyPlansProvider = FutureProvider<List<TherapyPlan>>(
   (ref) => _repos(ref).therapy.listTherapyPlans(),
 );

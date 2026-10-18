@@ -9,6 +9,7 @@ import '../../core/widgets/motion.dart';
 import '../../data/models/funeral.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
+import '../payment/payment_panel.dart';
 
 /// First how the patient wants the farewell (faith, theme, music, food,
 /// flowers, coffin, budget), then one place of worship, coffin and body
@@ -32,7 +33,7 @@ class _FuneralScreenState extends ConsumerState<FuneralScreen> {
         AsyncBody(
           value: ref.watch(orderProvider),
           builder: (order) {
-            if (order.isPaid) return PaidOrderCard(order: order);
+            if (order.isConfirmed) return PaidOrderCard(order: order);
             return AsyncBody(
               value: ref.watch(areasProvider),
               builder: (areas) {
@@ -352,7 +353,9 @@ class _Summary extends StatelessWidget {
                 key: const Key('funeral-pay'),
                 onPressed: busy || !complete ? null : onPay,
                 icon: const Icon(Icons.payment),
-                label: Text(tr.funeralGoPay),
+                label: Consumer(
+                  builder: (context, ref, _) => Text(payStepLabel(ref, tr)),
+                ),
               ),
               OutlinedButton(
                 key: const Key('funeral-save'),
@@ -417,20 +420,23 @@ class PaidOrderCard extends StatelessWidget {
     final tr = context.l10n;
     return SectionCard(
       key: const Key('funeral-paid'),
-      title: tr.funeralPaidTitle,
+      title: order.isPaid ? tr.funeralPaidTitle : tr.confirmedTitle,
       icon: Icons.verified_outlined,
       color: AppColors.accentSoft,
-      subtitle: tr.funeralPaidBody(
-        fmtDateTime(order.paidAt),
-        order.paymentMethod?.label(tr) ?? '—',
-      ),
+      subtitle: order.isPaid
+          ? tr.funeralPaidBody(
+              fmtDateTime(order.paidAt),
+              order.paymentMethod?.label(tr) ?? '—',
+            )
+          : tr.confirmedBody(fmtDateTime(order.confirmedAt)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           OrderLines(picks: order.vendors),
           const Divider(height: 24),
           KeyValueRow(tr.total, fmtBaht(order.total), mono: true),
-          KeyValueRow(tr.paymentRef, order.paymentRef, mono: true),
+          if (order.isPaid)
+            KeyValueRow(tr.paymentRef, order.paymentRef, mono: true),
           const SizedBox(height: 8),
           InfoBanner(tr.funeralPaidChange),
         ],

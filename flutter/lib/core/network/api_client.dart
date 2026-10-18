@@ -18,7 +18,7 @@ class ApiException implements Exception {
       : 'ApiException($statusCode): $message';
 }
 
-/// Thin JSON REST client for the teammate's FastAPI service.
+/// Thin JSON REST client for the Mitr API.
 ///
 /// Centralizes base URL, timeout, auth header and error conversion so
 /// repositories only deal with decoded JSON.

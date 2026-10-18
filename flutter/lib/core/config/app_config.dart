@@ -17,7 +17,7 @@ class AppConfig {
 
   final String apiBaseUrl;
 
-  /// Optional token for local integration testing with the FastAPI teammate.
+  /// Optional token sent while signed out, for local testing only.
   /// Sent as `Authorization: Bearer <token>`. Never ship a real secret here.
   final String? devAuthToken;
   final Duration timeout;

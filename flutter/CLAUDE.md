@@ -2,7 +2,7 @@
 
 ## Post-hackathon (2026-10-18) — overrides everything below
 
-The hackathon is over and Mitr is being prepared to run for real. The mock layer is gone: no `MockRepository`, seed data, `API_MODE` switch, DEMO controls (demo logins, simulated payment, reset/age plan) or demo recording tests. The app talks only to the backend through `RemoteRepository`. Do not add fake data, fake repositories or DEMO labels back into `lib/`; the rules below about mock mode, fictional data and DEMO marking are obsolete.
+The hackathon is over and Mitr is being prepared to run for real. The mock layer is gone: no `MockRepository`, seed data, `API_MODE` switch, DEMO controls (demo logins, simulated payment, reset/age plan) or demo recording tests. The app talks only to the backend through `RemoteRepository`. The backend now lives in `../backend` (FastAPI + PostgreSQL), built by us, so section 0's "do not build a backend" no longer applies. Do not add fake data, fake repositories or DEMO labels back into `lib/`; the rules below about mock mode, fictional data and DEMO marking are obsolete.
 
 ## Scope revision (2026-10-17) — overrides everything below
 

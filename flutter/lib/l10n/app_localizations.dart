@@ -1793,7 +1793,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeAfterBody.
   ///
   /// In th, this message translates to:
-  /// **'ชำระไว้ก่อน เมื่อครอบครัวแจ้งทีม นักบำบัดจะติดต่อ{name}เพื่อนัดครั้งแรก'**
+  /// **'จองไว้ก่อน เมื่อครอบครัวแจ้งทีม นักบำบัดจะติดต่อ{name}เพื่อนัดครั้งแรก'**
   String modeAfterBody(String name);
 
   /// No description provided for @firstSession.
@@ -1823,7 +1823,7 @@ abstract class AppLocalizations {
   /// No description provided for @therapyStatusDraft.
   ///
   /// In th, this message translates to:
-  /// **'ยังไม่ชำระ'**
+  /// **'ยังไม่ยืนยัน'**
   String get therapyStatusDraft;
 
   /// No description provided for @therapyStatusScheduled.
@@ -2149,6 +2149,54 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'บอกก่อนว่าจองให้ใคร'**
   String get therapyWhoFirst;
+
+  /// No description provided for @reviewConfirm.
+  ///
+  /// In th, this message translates to:
+  /// **'ตรวจสอบและยืนยัน'**
+  String get reviewConfirm;
+
+  /// No description provided for @confirmTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยัน'**
+  String get confirmTitle;
+
+  /// No description provided for @confirmBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมของเราจะโทรหาคุณภายใน 1 วันทำการเพื่อนัดเรื่องการชำระเงิน แอปไม่ตัดเงินใด ๆ'**
+  String get confirmBody;
+
+  /// No description provided for @confirmButton.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยัน'**
+  String get confirmButton;
+
+  /// No description provided for @confirmDone.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยันแล้ว ทีมของเราจะโทรหาคุณ'**
+  String get confirmDone;
+
+  /// No description provided for @confirmedTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยันแล้ว'**
+  String get confirmedTitle;
+
+  /// No description provided for @confirmedBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยันเมื่อ {date} ทีมของเราจะโทรหาคุณเรื่องการชำระเงิน'**
+  String confirmedBody(String date);
+
+  /// No description provided for @familyConfirmed.
+  ///
+  /// In th, this message translates to:
+  /// **'ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว'**
+  String get familyConfirmed;
 }
 
 class _AppLocalizationsDelegate

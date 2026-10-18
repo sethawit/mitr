@@ -8,10 +8,8 @@ import '../models/therapy.dart';
 import '../models/vault.dart';
 import '../repositories/repositories.dart';
 
-/// FastAPI-backed implementation. Paths come from [ApiPaths]; field names
-/// follow the PROPOSED contract in the README. Add a mapping layer here if
-/// the teammate's responses differ. The server decides access from the
-/// bearer token.
+/// FastAPI-backed implementation (`../backend`). Paths come from [ApiPaths].
+/// The server decides access from the bearer token.
 class RemoteRepository
     implements
         AuthRepository,
@@ -22,7 +20,8 @@ class RemoteRepository
         TherapyRepository,
         VaultRepository,
         FamilyRepository,
-        ServiceRepository {
+        ServiceRepository,
+        ConfigRepository {
   RemoteRepository(this.api);
 
   final ApiClient api;
@@ -37,6 +36,7 @@ class RemoteRepository
     vault: this,
     family: this,
     services: this,
+    config: this,
   );
 
   /// 403 becomes [PermissionDeniedException]; a 4xx whose `detail` is a known
@@ -245,6 +245,11 @@ class RemoteRepository
   );
 
   @override
+  Future<FuneralOrder> confirmOrder() async => FuneralOrder.fromJson(
+    _obj(await _guard(() => api.post(ApiPaths.funeralConfirm))),
+  );
+
+  @override
   Future<PaymentSession> startPayment(PaymentMethod method) async =>
       PaymentSession.fromJson(
         _obj(
@@ -314,6 +319,12 @@ class RemoteRepository
       ),
     ),
   );
+
+  @override
+  Future<TherapyPlan> confirmTherapyPlan(String planId) async =>
+      TherapyPlan.fromJson(
+        _obj(await _guard(() => api.post(ApiPaths.therapyConfirm(planId)))),
+      );
 
   @override
   Future<PaymentSession> startTherapyPayment(
@@ -401,6 +412,14 @@ class RemoteRepository
   Future<FamilyView> familyView() async => FamilyView.fromJson(
     _obj(await _guard(() => api.get(ApiPaths.familyView))),
   );
+
+  // ------------------------------------------------------------------ config
+
+  @override
+  Future<bool> paymentsEnabled() async =>
+      _obj(await _guard(() => api.get(ApiPaths.config)))['paymentsEnabled']
+          as bool? ??
+      false;
 
   // ---------------------------------------------------------------- services
 

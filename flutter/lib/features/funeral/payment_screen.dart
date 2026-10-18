@@ -16,12 +16,12 @@ class PaymentScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
     return PageScaffold(
-      title: tr.payTitle,
+      title: payStepTitle(ref, tr),
       children: [
         AsyncBody(
           value: ref.watch(orderProvider),
           builder: (order) {
-            if (order.isPaid) {
+            if (order.isConfirmed) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -48,6 +48,7 @@ class PaymentScreen extends ConsumerWidget {
               start: (r, m) => r.funeral.startPayment(m),
               isPaid: (r, ref) async =>
                   (await r.funeral.refreshPayment(ref)).isPaid,
+              confirm: (r) => r.funeral.confirmOrder(),
             );
           },
         ),

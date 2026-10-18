@@ -180,7 +180,7 @@ class _TherapyBookScreenState extends ConsumerState<TherapyBookScreen> {
                     key: const Key('therapy-continue'),
                     onPressed: _busy || !ready ? null : () => _continue(need),
                     icon: const Icon(Icons.payment),
-                    label: Text(tr.funeralGoPay),
+                    label: Text(payStepLabel(ref, tr)),
                   ),
                 ),
               ],
@@ -202,14 +202,14 @@ class TherapyPayScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
     return PageScaffold(
-      title: tr.payTitle,
+      title: payStepTitle(ref, tr),
       children: [
         AsyncBody(
           value: ref.watch(therapyPlansProvider),
           builder: (plans) {
             final p = plans.where((x) => x.id == planId).firstOrNull;
             if (p == null) return EmptyState(tr.therapyNone);
-            if (p.isPaid) {
+            if (p.isConfirmed) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -246,7 +246,8 @@ class TherapyPayScreen extends ConsumerWidget {
               amount: p.total,
               start: (r, m) => r.therapy.startTherapyPayment(p.id, m),
               isPaid: (r, ref) async =>
-                  (await r.therapy.refreshTherapyPayment(ref)).isPaid,
+                  (await r.therapy.refreshTherapyPayment(ref)).isConfirmed,
+              confirm: (r) => r.therapy.confirmTherapyPlan(p.id),
             );
           },
         ),

@@ -41,7 +41,7 @@ src/i18n/strings.ts           Thai and English text
 
 Palette and fonts follow the app's "Warm companionship" theme (`src/index.css`).
 
-## FastAPI admin contract — PROPOSED, nothing confirmed
+## Admin API (served by `../backend`)
 
 All under `/api/v1/admin`, JSON, `Authorization: Bearer <admin token>`.
 
@@ -62,4 +62,4 @@ All under `/api/v1/admin`, JSON, `Authorization: Bearer <admin token>`.
 
 ## Not built yet
 
-The FastAPI admin API itself, admin login, real shop messaging (LINE / SMS / shop app), notifications, audit log.
+A sign-in screen (the API has `POST /api/v1/admin/auth/signin`; for now put a token in `VITE_API_TOKEN`), real shop messaging (LINE / SMS / shop app), notifications, audit log.

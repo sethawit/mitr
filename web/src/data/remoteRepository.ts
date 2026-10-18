@@ -9,11 +9,7 @@ import type {
   ShopQuery,
 } from './types'
 
-/**
- * FastAPI implementation of the PROPOSED admin contract (see README). None
- * of these endpoints exist yet; adjust paths here once the teammate's
- * OpenAPI spec lands.
- */
+/** The Mitr API's admin routes (`../backend`, `/api/v1/admin`). */
 export class RemoteRepository implements AdminRepository {
   private listeners = new Set<() => void>()
   private socket?: WebSocket

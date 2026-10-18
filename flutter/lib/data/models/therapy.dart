@@ -319,7 +319,8 @@ class TherapyPlan {
   final Therapist? therapist;
   final String? paymentRef;
 
-  bool get isPaid => status != TherapyStatus.draft;
+  /// Booked (confirmed or paid), not a draft any more.
+  bool get isConfirmed => status != TherapyStatus.draft;
   double get total => (therapist?.pricePerSession ?? 0) * sessions;
 
   TherapyPlan copyWith({
