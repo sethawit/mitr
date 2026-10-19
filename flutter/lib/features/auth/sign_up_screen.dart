@@ -31,6 +31,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   final _answer = TextEditingController();
+  final _org = TextEditingController();
   SecurityQuestion _question = SecurityQuestion.careMost;
   InviteInfo? _invite;
   String? _codeError;
@@ -76,6 +77,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           question: _question,
           answer: _answer.text,
           inviteCode: _invite?.code,
+          orgCode: _org.text.trim().isEmpty
+              ? null
+              : _org.text.trim().toUpperCase(),
           planAnswers: widget.family
               ? const []
               : draft.answers.map((a) => a.toJson()).toList(),
@@ -237,6 +241,21 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             controller: _answer,
             validator: requiredValidator(tr),
           ),
+          if (!widget.family) ...[
+            const SizedBox(height: 14),
+            LabeledField(
+              key: const Key('su-org'),
+              label: tr.fieldOrgCode,
+              controller: _org,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                tr.fieldOrgCodeHelp,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           FilledButton(
             key: const Key('su-submit'),

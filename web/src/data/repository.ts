@@ -1,7 +1,20 @@
 import type {
   AdminRequest,
+  CaseStepKey,
+  Lang,
+  Organization,
+  OrgKind,
+  PartnerLogin,
   ChatMessage,
   ChatThread,
+  DirTherapist,
+  DirVendor,
+  Place,
+  PlaceInput,
+  PlaceKind,
+  ReviewInput,
+  TherapistInput,
+  VendorInput,
   RequestQuery,
   RequestStatus,
   RequestView,
@@ -31,6 +44,33 @@ export interface AdminRepository {
     requestId?: string,
   ): Promise<ChatMessage>
   markRead(shopId: string): Promise<void>
+
+  /** The directory: every entry, hidden ones included. Saving an existing
+   * entry also shows it again. */
+  listPlaces(kind: PlaceKind): Promise<Place[]>
+  savePlace(kind: PlaceKind, id: string | undefined, input: PlaceInput): Promise<Place>
+  hidePlace(kind: PlaceKind, id: string): Promise<void>
+  listVendors(): Promise<DirVendor[]>
+  saveVendor(id: string | undefined, input: VendorInput): Promise<DirVendor>
+  hideVendor(id: string): Promise<void>
+  listTherapists(): Promise<DirTherapist[]>
+  saveTherapist(id: string | undefined, input: TherapistInput): Promise<DirTherapist>
+  hideTherapist(id: string): Promise<void>
+  addReview(therapistId: string, input: ReviewInput): Promise<DirTherapist>
+  removeReview(therapistId: string, reviewId: string): Promise<void>
+
+  /** A reported passing: confirm it (starts the case) or clear it. */
+  verifyPassing(patientId: string, verified: boolean, note?: string): Promise<void>
+  setCaseStep(patientId: string, step: CaseStepKey, done: boolean): Promise<void>
+  /** An AI (or rule) draft for staff to read; it changes nothing. */
+  summarize(requestId: string, lang: Lang): Promise<{ summary: string; source: 'ai' | 'rules' }>
+
+  listPartners(): Promise<PartnerLogin[]>
+  createPartner(input: { email: string; name: string; shopId: string; password: string }): Promise<PartnerLogin>
+
+  listOrganizations(): Promise<Organization[]>
+  createOrganization(input: { name: string; kind: OrgKind }): Promise<Organization>
+  rotateOrgKey(id: string): Promise<string>
 
   /** Called when anything changes (a new shop reply, a status update). */
   subscribe(listener: () => void): () => void

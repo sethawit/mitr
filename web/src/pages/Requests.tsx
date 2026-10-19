@@ -1,4 +1,4 @@
-import { Phone, Tray, CheckCircle, ArrowCounterClockwise, Play, ArrowRight } from '@phosphor-icons/react'
+import { Phone, Tray, CheckCircle, ArrowCounterClockwise, Play, ArrowRight, Warning, ShieldCheck, Sparkle, XCircle } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -25,6 +25,8 @@ import {
   funeralKinds,
   type RequestKind,
   type RequestStatus,
+  type CaseStepKey,
+  type PartnerAnswer,
   type RequestView,
   type Shop,
 } from '../data/types'
@@ -108,6 +110,7 @@ export function RequestsPage() {
                             </span>
                           </div>
                           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                            {r.urgent && <UrgentBadge />}
                             <KindBadge kind={r.kind} />
                             <StatusDot status={r.status} />
                           </div>
@@ -162,13 +165,14 @@ function DetailBody({ r }: { r: RequestView }) {
     <div className="space-y-4">
       <Card>
         <div className="flex flex-wrap items-center gap-3">
+          {r.urgent && <UrgentBadge />}
           <KindBadge kind={r.kind} />
           <StatusDot status={r.status} />
           <span className="ml-auto font-mono text-xs text-muted">{fmtDateTime(r.createdAt, lang)}</span>
         </div>
         <h2 className="mt-4 text-2xl font-semibold tracking-tight">{pick(r.patient.name, lang)}</h2>
         <p className="text-sm text-muted">
-          {t.age(r.patient.age)} · {r.patient.id}
+          {r.patient.age ? t.age(r.patient.age) : t.noAge} · {r.patient.id}
           {r.from && (
             <>
               {' '}
@@ -194,6 +198,9 @@ function DetailBody({ r }: { r: RequestView }) {
           )}
         </div>
       </Card>
+
+      {r.case && r.case.passingStatus !== 'none' && <CaseCard r={r} />}
+      <SummaryCard id={r.id} />
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         {r.therapy ? (
@@ -252,6 +259,7 @@ function OrderCard({ r }: { r: RequestView }) {
                         <div className="min-w-0">
                           <p className="text-xs text-muted">{t.shopKind[kind]}</p>
                           <p className="truncate font-medium group-hover:text-teal">{pick(shop.name, lang)}</p>
+                          {o.confirmedAt && <AnswerPill status={o.confirmations?.[kind]?.status ?? 'pending'} note={o.confirmations?.[kind]?.note} />}
                         </div>
                         <span className="flex shrink-0 items-center gap-2 font-mono text-sm">
                           {fmtBaht(shop.price, t)}
@@ -280,7 +288,11 @@ function OrderCard({ r }: { r: RequestView }) {
                   o.paidAt ? 'bg-sage text-teal-dark' : 'bg-peach-soft text-peach-ink'
                 }`}
               >
-                {o.paidAt ? t.paid(fmtDateTime(o.paidAt, lang), t.method[o.method!]) : t.unpaid}
+                {o.paidAt
+                  ? t.paid(fmtDateTime(o.paidAt, lang), t.method[o.method!])
+                  : o.confirmedAt
+                    ? t.confirmedOrder(fmtDateTime(o.confirmedAt, lang))
+                    : t.unpaid}
                 {o.paymentRef && (
                   <span className="ml-2 font-mono text-xs">
                     {t.paymentRef} {o.paymentRef}
@@ -403,6 +415,131 @@ function TherapyCard({ r }: { r: RequestView }) {
       <p className={`mt-4 rounded-xl px-3 py-2 text-sm ${tone}`} data-testid="therapy-status">
         {t.therapyStatus[b.status]}
       </p>
+      {b.partnerStatus && (
+        <p className="mt-2 text-sm text-muted">{t.therapistAnswer[b.partnerStatus]}</p>
+      )}
+    </Card>
+  )
+}
+
+function UrgentBadge() {
+  const { t } = useApp()
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-danger px-2.5 py-0.5 text-xs font-semibold text-white">
+      <Warning size={12} weight="fill" /> {t.urgent}
+    </span>
+  )
+}
+
+function AnswerPill({ status, note }: { status: PartnerAnswer; note?: string | null }) {
+  const { t } = useApp()
+  const tone = { pending: 'text-peach-ink', accepted: 'text-teal', declined: 'text-danger' }
+  return (
+    <p className={`text-xs font-medium ${tone[status]}`}>
+      {t.partnerAnswer[status]}
+      {note && <span className="font-normal text-muted"> · {note}</span>}
+    </p>
+  )
+}
+
+/** A reported passing: verify it with the family, then work through the case. */
+function CaseCard({ r }: { r: RequestView }) {
+  const { t, lang, repo } = useApp()
+  const c = r.case!
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const act = async (f: () => Promise<void>) => {
+    setBusy(true)
+    setError(undefined)
+    try {
+      await f()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const reported = c.passingStatus === 'reported'
+  return (
+    <Card className={reported ? 'border-peach ring-2 ring-peach/40' : ''}>
+      <SectionTitle>{t.caseTitle}</SectionTitle>
+      <p className="flex items-center gap-2 font-semibold">
+        <ShieldCheck size={18} weight={reported ? 'regular' : 'fill'} className={reported ? 'text-peach-ink' : 'text-teal'} />
+        {t.passingStatus[c.passingStatus]}
+        {c.reportedAt && <span className="font-mono text-xs font-normal text-muted">{fmtDateTime(c.reportedAt, lang)}</span>}
+      </p>
+      {reported ? (
+        <>
+          <p className="mt-2 max-w-[65ch] text-sm text-muted">{t.verifyHint}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" disabled={busy} className={btnPrimary} onClick={() => act(() => repo.verifyPassing(r.patientId, true))}>
+              <ShieldCheck size={18} weight="bold" /> {t.verifyPassing}
+            </button>
+            <button type="button" disabled={busy} className={btnSecondary} onClick={() => act(() => repo.verifyPassing(r.patientId, false))}>
+              <XCircle size={18} weight="bold" /> {t.clearReport}
+            </button>
+          </div>
+        </>
+      ) : (
+        <ul className="mt-3 space-y-1.5">
+          {c.steps.map((step) => (
+            <li key={step.key}>
+              <label className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-sunken">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-teal"
+                  checked={!!step.doneAt}
+                  disabled={busy || step.key === 'verified'}
+                  onChange={(e) =>
+                    act(() => repo.setCaseStep(r.patientId, step.key as CaseStepKey, e.target.checked))
+                  }
+                />
+                <span className={step.doneAt ? 'text-ink' : 'text-muted'}>{t.caseStep[step.key]}</span>
+                {step.doneAt && <span className="ml-auto font-mono text-xs text-muted">{fmtDateTime(step.doneAt, lang)}</span>}
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+    </Card>
+  )
+}
+
+function SummaryCard({ id }: { id: string }) {
+  const { t, lang, repo } = useApp()
+  const [result, setResult] = useState<{ summary: string; source: 'ai' | 'rules' }>()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const draft = async () => {
+    setBusy(true)
+    setError(undefined)
+    try {
+      setResult(await repo.summarize(id, lang))
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <SectionTitle>{t.aiSummary}</SectionTitle>
+          <p className="-mt-2 text-sm text-muted">{t.aiSummaryHint}</p>
+        </div>
+        <button type="button" disabled={busy} onClick={draft} className={btnSecondary}>
+          <Sparkle size={18} weight="bold" /> {busy ? t.drafting : t.draftSummary}
+        </button>
+      </div>
+      {result && (
+        <div className="mt-4 rounded-2xl bg-sunken p-4">
+          <p className="whitespace-pre-line text-[15px] leading-relaxed">{result.summary}</p>
+          <p className="mt-2 text-xs text-muted">{result.source === 'ai' ? t.fromAi : t.fromRules}</p>
+        </div>
+      )}
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
     </Card>
   )
 }

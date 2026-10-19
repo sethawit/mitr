@@ -1178,12 +1178,6 @@ abstract class AppLocalizations {
   /// **'เอกสารและข้อความ'**
   String get documentsTitle;
 
-  /// No description provided for @documentsIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'เก็บไฟล์ที่ครอบครัวต้องใช้ และเขียนข้อความถึงคนที่คุณรัก'**
-  String get documentsIntro;
-
   /// No description provided for @filesTitle.
   ///
   /// In th, this message translates to:
@@ -1364,12 +1358,6 @@ abstract class AppLocalizations {
   /// **'รอสมัคร'**
   String get familyPending;
 
-  /// No description provided for @familyJoinedBody.
-  ///
-  /// In th, this message translates to:
-  /// **'เห็นสถานที่จัดงานและบริษัทที่ดูแลร่าง'**
-  String get familyJoinedBody;
-
   /// No description provided for @familyHomeTitle.
   ///
   /// In th, this message translates to:
@@ -1433,14 +1421,8 @@ abstract class AppLocalizations {
   /// No description provided for @passingBody.
   ///
   /// In th, this message translates to:
-  /// **'เราจะโทรกลับเพื่อเริ่มจัดงานตามที่ผู้ป่วยเลือกไว้'**
+  /// **'ทีมจะโทรยืนยันกับคุณก่อน แล้วจึงเริ่มสิ่งที่ผู้ป่วยเตรียมไว้'**
   String get passingBody;
-
-  /// No description provided for @passingReported.
-  ///
-  /// In th, this message translates to:
-  /// **'แจ้งแล้วเมื่อ {date} ทีมจะติดต่อกลับ'**
-  String passingReported(String date);
 
   /// No description provided for @passingNotify.
   ///
@@ -1489,12 +1471,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ลืมรหัสผ่าน'**
   String get titleForgot;
-
-  /// No description provided for @titleDocuments.
-  ///
-  /// In th, this message translates to:
-  /// **'เอกสาร'**
-  String get titleDocuments;
 
   /// No description provided for @chatTitle.
   ///
@@ -2197,6 +2173,1026 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว'**
   String get familyConfirmed;
+
+  /// No description provided for @navFamily.
+  ///
+  /// In th, this message translates to:
+  /// **'ครอบครัว'**
+  String get navFamily;
+
+  /// No description provided for @careTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ศูนย์ดูแลครอบครัว'**
+  String get careTitle;
+
+  /// No description provided for @careIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'งานที่ครอบครัวทำร่วมกัน ใครดูแลอะไร และสิ่งที่คุณฝากไว้ให้เขา'**
+  String get careIntro;
+
+  /// No description provided for @careFamily.
+  ///
+  /// In th, this message translates to:
+  /// **'ครอบครัว'**
+  String get careFamily;
+
+  /// No description provided for @careNoCoordinator.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีผู้ประสานงาน เลือกหนึ่งคนให้ดูแลงานแทนครอบครัว'**
+  String get careNoCoordinator;
+
+  /// No description provided for @careCoordinator.
+  ///
+  /// In th, this message translates to:
+  /// **'ผู้ประสานงาน: {name}'**
+  String careCoordinator(String name);
+
+  /// No description provided for @careMembers.
+  ///
+  /// In th, this message translates to:
+  /// **'เข้าร่วมแล้ว {joined} จาก {total} คน'**
+  String careMembers(String joined, String total);
+
+  /// No description provided for @careTasksOpen.
+  ///
+  /// In th, this message translates to:
+  /// **'งานค้าง {count} รายการ'**
+  String careTasksOpen(String count);
+
+  /// No description provided for @tasksTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'งานของครอบครัว'**
+  String get tasksTitle;
+
+  /// No description provided for @tasksIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'แบ่งงานกัน ใครทำอะไร ภายในเมื่อไร ทุกคนที่มีสิทธิ์เห็นงานเดียวกัน'**
+  String get tasksIntro;
+
+  /// No description provided for @tasksOpen.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่เสร็จ'**
+  String get tasksOpen;
+
+  /// No description provided for @tasksMine.
+  ///
+  /// In th, this message translates to:
+  /// **'ของฉัน'**
+  String get tasksMine;
+
+  /// No description provided for @tasksDone.
+  ///
+  /// In th, this message translates to:
+  /// **'เสร็จแล้ว'**
+  String get tasksDone;
+
+  /// No description provided for @tasksEmpty.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่มีงานในรายการนี้'**
+  String get tasksEmpty;
+
+  /// No description provided for @taskAdd.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มงาน'**
+  String get taskAdd;
+
+  /// No description provided for @taskEdit.
+  ///
+  /// In th, this message translates to:
+  /// **'แก้ไขงาน'**
+  String get taskEdit;
+
+  /// No description provided for @taskTitleLabel.
+  ///
+  /// In th, this message translates to:
+  /// **'ต้องทำอะไร'**
+  String get taskTitleLabel;
+
+  /// No description provided for @taskDetailLabel.
+  ///
+  /// In th, this message translates to:
+  /// **'รายละเอียด (ไม่บังคับ)'**
+  String get taskDetailLabel;
+
+  /// No description provided for @taskAssignee.
+  ///
+  /// In th, this message translates to:
+  /// **'ผู้รับผิดชอบ'**
+  String get taskAssignee;
+
+  /// No description provided for @taskUnassigned.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีผู้รับผิดชอบ'**
+  String get taskUnassigned;
+
+  /// No description provided for @taskPatient.
+  ///
+  /// In th, this message translates to:
+  /// **'ฉันเอง'**
+  String get taskPatient;
+
+  /// No description provided for @taskPickDue.
+  ///
+  /// In th, this message translates to:
+  /// **'กำหนดวัน'**
+  String get taskPickDue;
+
+  /// No description provided for @taskDue.
+  ///
+  /// In th, this message translates to:
+  /// **'ภายใน {date}'**
+  String taskDue(String date);
+
+  /// No description provided for @taskDoneBy.
+  ///
+  /// In th, this message translates to:
+  /// **'ทำโดย {name}'**
+  String taskDoneBy(String name);
+
+  /// No description provided for @taskTake.
+  ///
+  /// In th, this message translates to:
+  /// **'รับงานนี้'**
+  String get taskTake;
+
+  /// No description provided for @taskTaken.
+  ///
+  /// In th, this message translates to:
+  /// **'รับงานแล้ว'**
+  String get taskTaken;
+
+  /// No description provided for @checklistTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'รายการสิ่งที่ต้องทำหลังการจากไป'**
+  String get checklistTitle;
+
+  /// No description provided for @checklistBody.
+  ///
+  /// In th, this message translates to:
+  /// **'แจ้งตาย ประกัน ธนาคาร มรดก และบัญชีออนไลน์ ครบในที่เดียว ระบบจะเพิ่มให้เองเมื่อทีมยืนยันการจากไป หรือเพิ่มตอนนี้ก็ได้'**
+  String get checklistBody;
+
+  /// No description provided for @checklistAdd.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มรายการ'**
+  String get checklistAdd;
+
+  /// No description provided for @checklistAdded.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มรายการแล้ว'**
+  String get checklistAdded;
+
+  /// No description provided for @activityTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ความเคลื่อนไหว'**
+  String get activityTitle;
+
+  /// No description provided for @activitySubtitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ใครทำอะไร เมื่อไร'**
+  String get activitySubtitle;
+
+  /// No description provided for @activityEmpty.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีความเคลื่อนไหว'**
+  String get activityEmpty;
+
+  /// No description provided for @actTaskAdded.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มงาน: {title}'**
+  String actTaskAdded(String title);
+
+  /// No description provided for @actTaskDone.
+  ///
+  /// In th, this message translates to:
+  /// **'ทำเสร็จ: {title}'**
+  String actTaskDone(String title);
+
+  /// No description provided for @actTaskReopened.
+  ///
+  /// In th, this message translates to:
+  /// **'เปิดงานอีกครั้ง: {title}'**
+  String actTaskReopened(String title);
+
+  /// No description provided for @actChecklist.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มรายการหลังการจากไป'**
+  String get actChecklist;
+
+  /// No description provided for @actInvited.
+  ///
+  /// In th, this message translates to:
+  /// **'เชิญ {name}'**
+  String actInvited(String name);
+
+  /// No description provided for @actCoordinator.
+  ///
+  /// In th, this message translates to:
+  /// **'ให้ {name} เป็นผู้ประสานงาน'**
+  String actCoordinator(String name);
+
+  /// No description provided for @actPassingReported.
+  ///
+  /// In th, this message translates to:
+  /// **'แจ้งทีมมิตรว่าผู้ป่วยจากไป'**
+  String get actPassingReported;
+
+  /// No description provided for @actPassingVerified.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตรยืนยันการจากไปแล้ว'**
+  String get actPassingVerified;
+
+  /// No description provided for @actPassingCleared.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตรล้างการแจ้งแล้ว'**
+  String get actPassingCleared;
+
+  /// No description provided for @actFileAdded.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มเอกสาร: {name}'**
+  String actFileAdded(String name);
+
+  /// No description provided for @actVaultAdded.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มใน LifeVault: {title}'**
+  String actVaultAdded(String title);
+
+  /// No description provided for @actWishes.
+  ///
+  /// In th, this message translates to:
+  /// **'ผู้ป่วยยืนยันความปรารถนา'**
+  String get actWishes;
+
+  /// No description provided for @actMemorial.
+  ///
+  /// In th, this message translates to:
+  /// **'เผยแพร่หน้ารำลึกแล้ว'**
+  String get actMemorial;
+
+  /// No description provided for @actPartnerAccepted.
+  ///
+  /// In th, this message translates to:
+  /// **'ร้านค้ารับงานแล้ว'**
+  String get actPartnerAccepted;
+
+  /// No description provided for @actPartnerDeclined.
+  ///
+  /// In th, this message translates to:
+  /// **'ร้านค้าปฏิเสธงาน ทีมกำลังหาร้านใหม่'**
+  String get actPartnerDeclined;
+
+  /// No description provided for @actCaseStep.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตรอัปเดตความคืบหน้า'**
+  String get actCaseStep;
+
+  /// No description provided for @actRequest.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งคำขอถึงทีมมิตร'**
+  String get actRequest;
+
+  /// No description provided for @briefTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'สิ่งที่ควรทำต่อ'**
+  String get briefTitle;
+
+  /// No description provided for @briefNote.
+  ///
+  /// In th, this message translates to:
+  /// **'สรุปจากข้อมูลที่คุณเห็นได้ เพื่อช่วยจัดลำดับ ไม่ใช่คำแนะนำทางการแพทย์หรือกฎหมาย'**
+  String get briefNote;
+
+  /// No description provided for @vaultTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'LifeVault'**
+  String get vaultTitle;
+
+  /// No description provided for @vaultSubtitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เอกสาร กรมธรรม์ บัญชี และข้อความ'**
+  String get vaultSubtitle;
+
+  /// No description provided for @vaultFamilySubtitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เอกสารและข้อมูลที่ผู้ป่วยฝากไว้'**
+  String get vaultFamilySubtitle;
+
+  /// No description provided for @vaultIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'เก็บทุกอย่างที่ครอบครัวจะต้องใช้ไว้ในที่เดียว เข้ารหัสไว้ และเปิดให้คนที่คุณอนุญาตเมื่อถึงเวลาที่คุณเลือก'**
+  String get vaultIntro;
+
+  /// No description provided for @vaultFamilyIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'สิ่งที่ผู้ป่วยแบ่งปันกับคุณ บางอย่างจะเปิดได้หลังทีมมิตรยืนยันการจากไป'**
+  String get vaultFamilyIntro;
+
+  /// No description provided for @filesNotYet.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีอะไรเปิดให้คุณตอนนี้'**
+  String get filesNotYet;
+
+  /// No description provided for @fileCategory.
+  ///
+  /// In th, this message translates to:
+  /// **'ประเภทเอกสาร'**
+  String get fileCategory;
+
+  /// No description provided for @download.
+  ///
+  /// In th, this message translates to:
+  /// **'ดาวน์โหลด'**
+  String get download;
+
+  /// No description provided for @catIdentity.
+  ///
+  /// In th, this message translates to:
+  /// **'บัตรและทะเบียน'**
+  String get catIdentity;
+
+  /// No description provided for @catInsurance.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกัน'**
+  String get catInsurance;
+
+  /// No description provided for @catProperty.
+  ///
+  /// In th, this message translates to:
+  /// **'ทรัพย์สิน'**
+  String get catProperty;
+
+  /// No description provided for @catBank.
+  ///
+  /// In th, this message translates to:
+  /// **'ธนาคาร'**
+  String get catBank;
+
+  /// No description provided for @catMedical.
+  ///
+  /// In th, this message translates to:
+  /// **'การแพทย์'**
+  String get catMedical;
+
+  /// No description provided for @catOther.
+  ///
+  /// In th, this message translates to:
+  /// **'อื่น ๆ'**
+  String get catOther;
+
+  /// No description provided for @kindVehicle.
+  ///
+  /// In th, this message translates to:
+  /// **'รถ'**
+  String get kindVehicle;
+
+  /// No description provided for @kindInvestment.
+  ///
+  /// In th, this message translates to:
+  /// **'การลงทุน'**
+  String get kindInvestment;
+
+  /// No description provided for @kindDigital.
+  ///
+  /// In th, this message translates to:
+  /// **'บัญชีออนไลน์'**
+  String get kindDigital;
+
+  /// No description provided for @releaseLabel.
+  ///
+  /// In th, this message translates to:
+  /// **'ครอบครัวเปิดดูได้เมื่อ'**
+  String get releaseLabel;
+
+  /// No description provided for @releaseNow.
+  ///
+  /// In th, this message translates to:
+  /// **'ตั้งแต่ตอนนี้'**
+  String get releaseNow;
+
+  /// No description provided for @releaseAfter.
+  ///
+  /// In th, this message translates to:
+  /// **'หลังทีมยืนยันการจากไป'**
+  String get releaseAfter;
+
+  /// No description provided for @itemsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'กรมธรรม์ บัญชี และทรัพย์สิน'**
+  String get itemsTitle;
+
+  /// No description provided for @itemsHelp.
+  ///
+  /// In th, this message translates to:
+  /// **'ครอบครัวจะรู้ว่ามีอะไร อยู่ที่ไหน และต้องทำอย่างไร'**
+  String get itemsHelp;
+
+  /// No description provided for @itemsEmpty.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีรายการ'**
+  String get itemsEmpty;
+
+  /// No description provided for @itemNew.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มรายการ'**
+  String get itemNew;
+
+  /// No description provided for @itemEdit.
+  ///
+  /// In th, this message translates to:
+  /// **'แก้ไขรายการ'**
+  String get itemEdit;
+
+  /// No description provided for @itemKind.
+  ///
+  /// In th, this message translates to:
+  /// **'ประเภท'**
+  String get itemKind;
+
+  /// No description provided for @itemTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ชื่อรายการ'**
+  String get itemTitle;
+
+  /// No description provided for @itemTitleHint.
+  ///
+  /// In th, this message translates to:
+  /// **'เช่น ประกันชีวิต, บัญชีออมทรัพย์'**
+  String get itemTitleHint;
+
+  /// No description provided for @itemProvider.
+  ///
+  /// In th, this message translates to:
+  /// **'บริษัทหรือธนาคาร'**
+  String get itemProvider;
+
+  /// No description provided for @itemReference.
+  ///
+  /// In th, this message translates to:
+  /// **'เลขกรมธรรม์หรือเลขบัญชี'**
+  String get itemReference;
+
+  /// No description provided for @itemReferenceHelp.
+  ///
+  /// In th, this message translates to:
+  /// **'เก็บแบบเข้ารหัส ไม่ต้องใส่รหัสผ่านหรือ PIN'**
+  String get itemReferenceHelp;
+
+  /// No description provided for @itemInstructions.
+  ///
+  /// In th, this message translates to:
+  /// **'ครอบครัวควรทำอย่างไร'**
+  String get itemInstructions;
+
+  /// No description provided for @add.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่ม'**
+  String get add;
+
+  /// No description provided for @edit.
+  ///
+  /// In th, this message translates to:
+  /// **'แก้ไข'**
+  String get edit;
+
+  /// No description provided for @saved.
+  ///
+  /// In th, this message translates to:
+  /// **'บันทึกแล้ว'**
+  String get saved;
+
+  /// No description provided for @messageDeliverTo.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งถึงใครในครอบครัว'**
+  String get messageDeliverTo;
+
+  /// No description provided for @messageNoFamily.
+  ///
+  /// In th, this message translates to:
+  /// **'เชิญครอบครัวก่อน แล้วจึงเลือกผู้รับได้'**
+  String get messageNoFamily;
+
+  /// No description provided for @messageAfterPassing.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งหลังทีมยืนยันการจากไป'**
+  String get messageAfterPassing;
+
+  /// No description provided for @messageOnADate.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งในวันที่เลือก'**
+  String get messageOnADate;
+
+  /// No description provided for @messageOnDate.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งวันที่ {date}'**
+  String messageOnDate(String date);
+
+  /// No description provided for @messageDateNote.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่ก่อนทีมยืนยันการจากไป'**
+  String get messageDateNote;
+
+  /// No description provided for @messageNotDelivered.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่ได้เลือกผู้รับในครอบครัว'**
+  String get messageNotDelivered;
+
+  /// No description provided for @wishesTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ความปรารถนาของฉัน'**
+  String get wishesTitle;
+
+  /// No description provided for @wishesSubtitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เขียนด้วยคำของคุณเอง ครอบครัวจะรู้ว่าคุณต้องการอะไร'**
+  String get wishesSubtitle;
+
+  /// No description provided for @wishesFamilySubtitle.
+  ///
+  /// In th, this message translates to:
+  /// **'สิ่งที่ผู้ป่วยต้องการ'**
+  String get wishesFamilySubtitle;
+
+  /// No description provided for @wishesIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'ผู้ช่วยดูแลจะร่างจากบทสนทนาของคุณ แก้ไขได้ทุกบรรทัด บรรทัดละหนึ่งข้อ แล้วกดยืนยัน'**
+  String get wishesIntro;
+
+  /// No description provided for @wishesDraft.
+  ///
+  /// In th, this message translates to:
+  /// **'ร่างจากบทสนทนา'**
+  String get wishesDraft;
+
+  /// No description provided for @wishesDrafting.
+  ///
+  /// In th, this message translates to:
+  /// **'กำลังร่าง…'**
+  String get wishesDrafting;
+
+  /// No description provided for @wishesFromAi.
+  ///
+  /// In th, this message translates to:
+  /// **'ร่างโดย AI จากคำพูดของคุณ ตรวจทานก่อนยืนยัน'**
+  String get wishesFromAi;
+
+  /// No description provided for @wishesFromPlan.
+  ///
+  /// In th, this message translates to:
+  /// **'ร่างจากคำตอบในแผนของคุณ'**
+  String get wishesFromPlan;
+
+  /// No description provided for @wishesLineHint.
+  ///
+  /// In th, this message translates to:
+  /// **'บรรทัดละหนึ่งข้อ'**
+  String get wishesLineHint;
+
+  /// No description provided for @wishesApprove.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยันความปรารถนา'**
+  String get wishesApprove;
+
+  /// No description provided for @wishesApproved.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยันแล้ว ครอบครัวที่มีสิทธิ์จะเห็น'**
+  String get wishesApproved;
+
+  /// No description provided for @wishesApprovedOn.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยันเมื่อ {date}'**
+  String wishesApprovedOn(String date);
+
+  /// No description provided for @wishesNone.
+  ///
+  /// In th, this message translates to:
+  /// **'ผู้ป่วยยังไม่ได้ยืนยันความปรารถนา'**
+  String get wishesNone;
+
+  /// No description provided for @wishCare.
+  ///
+  /// In th, this message translates to:
+  /// **'การดูแลรักษา'**
+  String get wishCare;
+
+  /// No description provided for @wishFuneral.
+  ///
+  /// In th, this message translates to:
+  /// **'งานศพ'**
+  String get wishFuneral;
+
+  /// No description provided for @wishPeople.
+  ///
+  /// In th, this message translates to:
+  /// **'คนที่ฉันห่วง'**
+  String get wishPeople;
+
+  /// No description provided for @wishPractical.
+  ///
+  /// In th, this message translates to:
+  /// **'เรื่องที่ต้องจัดการ'**
+  String get wishPractical;
+
+  /// No description provided for @wishMessages.
+  ///
+  /// In th, this message translates to:
+  /// **'สิ่งที่อยากบอก'**
+  String get wishMessages;
+
+  /// No description provided for @memorialTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'หน้ารำลึก'**
+  String get memorialTitle;
+
+  /// No description provided for @memorialSubtitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เรื่องราวและความทรงจำ'**
+  String get memorialSubtitle;
+
+  /// No description provided for @memorialIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'หน้าส่วนตัวสำหรับครอบครัว เผยแพร่ได้หลังทีมยืนยันการจากไป และเฉพาะเมื่อครอบครัวเลือก'**
+  String get memorialIntro;
+
+  /// No description provided for @memorialPage.
+  ///
+  /// In th, this message translates to:
+  /// **'หน้ารำลึก'**
+  String get memorialPage;
+
+  /// No description provided for @memorialName.
+  ///
+  /// In th, this message translates to:
+  /// **'ชื่อที่แสดง'**
+  String get memorialName;
+
+  /// No description provided for @memorialStory.
+  ///
+  /// In th, this message translates to:
+  /// **'เรื่องราวของเขา'**
+  String get memorialStory;
+
+  /// No description provided for @memorialPublish.
+  ///
+  /// In th, this message translates to:
+  /// **'เผยแพร่ด้วยลิงก์'**
+  String get memorialPublish;
+
+  /// No description provided for @memorialUnpublish.
+  ///
+  /// In th, this message translates to:
+  /// **'หยุดเผยแพร่'**
+  String get memorialUnpublish;
+
+  /// No description provided for @memorialPublished.
+  ///
+  /// In th, this message translates to:
+  /// **'เผยแพร่แล้ว'**
+  String get memorialPublished;
+
+  /// No description provided for @memorialPublic.
+  ///
+  /// In th, this message translates to:
+  /// **'เผยแพร่อยู่'**
+  String get memorialPublic;
+
+  /// No description provided for @memorialPrivate.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่วนตัว'**
+  String get memorialPrivate;
+
+  /// No description provided for @memorialPublishLater.
+  ///
+  /// In th, this message translates to:
+  /// **'เผยแพร่ได้หลังทีมยืนยันการจากไป'**
+  String get memorialPublishLater;
+
+  /// No description provided for @memoriesTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ความทรงจำ'**
+  String get memoriesTitle;
+
+  /// No description provided for @memoriesEmpty.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีใครเขียน'**
+  String get memoriesEmpty;
+
+  /// No description provided for @memoryHint.
+  ///
+  /// In th, this message translates to:
+  /// **'เล่าความทรงจำสักเรื่อง'**
+  String get memoryHint;
+
+  /// No description provided for @memoryAdd.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มความทรงจำ'**
+  String get memoryAdd;
+
+  /// No description provided for @forYouTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ข้อความถึงคุณ'**
+  String get forYouTitle;
+
+  /// No description provided for @forYouSubtitle.
+  ///
+  /// In th, this message translates to:
+  /// **'สิ่งที่ผู้ป่วยฝากไว้ให้คุณ'**
+  String get forYouSubtitle;
+
+  /// No description provided for @forYouEmpty.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีข้อความ'**
+  String get forYouEmpty;
+
+  /// No description provided for @forYouFrom.
+  ///
+  /// In th, this message translates to:
+  /// **'ข้อความที่ฝากไว้'**
+  String get forYouFrom;
+
+  /// No description provided for @familyCoordinatorIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'คุณเป็นผู้ประสานงาน คุณเห็นทุกอย่าง และช่วยแบ่งงานให้ครอบครัวได้'**
+  String get familyCoordinatorIntro;
+
+  /// No description provided for @familyNoTasks.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่มีงานที่ค้างอยู่กับคุณ'**
+  String get familyNoTasks;
+
+  /// No description provided for @familyMyTasks.
+  ///
+  /// In th, this message translates to:
+  /// **'มีงานรอคุณ {count} รายการ'**
+  String familyMyTasks(String count);
+
+  /// No description provided for @caseReportedTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตรกำลังตรวจสอบ'**
+  String get caseReportedTitle;
+
+  /// No description provided for @caseReportedBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เราได้รับแจ้งแล้ว ทีมจะโทรหาผู้ประสานงานเพื่อยืนยันก่อนเริ่มทุกอย่าง'**
+  String get caseReportedBody;
+
+  /// No description provided for @caseTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'การดูแลหลังการจากไป'**
+  String get caseTitle;
+
+  /// No description provided for @caseProgress.
+  ///
+  /// In th, this message translates to:
+  /// **'เสร็จแล้ว {done} จาก {total} ขั้นตอน'**
+  String caseProgress(String done, String total);
+
+  /// No description provided for @stepVerified.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมยืนยันการจากไป'**
+  String get stepVerified;
+
+  /// No description provided for @stepTransport.
+  ///
+  /// In th, this message translates to:
+  /// **'รับร่างผู้เสียชีวิตแล้ว'**
+  String get stepTransport;
+
+  /// No description provided for @stepVenue.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยันสถานที่และวันพิธี'**
+  String get stepVenue;
+
+  /// No description provided for @stepServices.
+  ///
+  /// In th, this message translates to:
+  /// **'ร้านค้ายืนยันครบ'**
+  String get stepServices;
+
+  /// No description provided for @stepPaperwork.
+  ///
+  /// In th, this message translates to:
+  /// **'แนะนำเรื่องเอกสารแล้ว'**
+  String get stepPaperwork;
+
+  /// No description provided for @stepClosed.
+  ///
+  /// In th, this message translates to:
+  /// **'เสร็จสิ้น'**
+  String get stepClosed;
+
+  /// No description provided for @passingNote.
+  ///
+  /// In th, this message translates to:
+  /// **'ข้อความถึงทีม (ไม่บังคับ)'**
+  String get passingNote;
+
+  /// No description provided for @passingUrgent.
+  ///
+  /// In th, this message translates to:
+  /// **'ต้องการความช่วยเหลือด่วน'**
+  String get passingUrgent;
+
+  /// No description provided for @passingUrgentBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เช่น ต้องรับร่างภายในวันนี้'**
+  String get passingUrgentBody;
+
+  /// No description provided for @griefTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'อยากมีคนคุยด้วยไหม'**
+  String get griefTitle;
+
+  /// No description provided for @griefBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตรช่วยหานักบำบัดหรือกลุ่มสนับสนุนให้ได้ เมื่อคุณพร้อม'**
+  String get griefBody;
+
+  /// No description provided for @griefAsk.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอให้ทีมติดต่อกลับ'**
+  String get griefAsk;
+
+  /// No description provided for @griefSent.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งแล้ว ทีมจะติดต่อกลับ'**
+  String get griefSent;
+
+  /// No description provided for @conciergeTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ผู้ดูแลส่วนตัว'**
+  String get conciergeTitle;
+
+  /// No description provided for @coordinatorRole.
+  ///
+  /// In th, this message translates to:
+  /// **'ผู้ประสานงาน'**
+  String get coordinatorRole;
+
+  /// No description provided for @coordinatorRoleBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เห็นทุกอย่าง แบ่งงาน และเป็นคนที่ทีมมิตรติดต่อ มีได้คนเดียว'**
+  String get coordinatorRoleBody;
+
+  /// No description provided for @accessEdit.
+  ///
+  /// In th, this message translates to:
+  /// **'สิทธิ์การเข้าถึง'**
+  String get accessEdit;
+
+  /// No description provided for @accessTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'สิ่งที่ {name} เห็นได้'**
+  String accessTitle(String name);
+
+  /// No description provided for @accessPick.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกสิ่งที่แบ่งปัน'**
+  String get accessPick;
+
+  /// No description provided for @accessEverything.
+  ///
+  /// In th, this message translates to:
+  /// **'เห็นทุกอย่าง (ผู้ประสานงาน)'**
+  String get accessEverything;
+
+  /// No description provided for @accessNothing.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่ได้แบ่งปันอะไร'**
+  String get accessNothing;
+
+  /// No description provided for @accessSome.
+  ///
+  /// In th, this message translates to:
+  /// **'เห็น: {list}'**
+  String accessSome(String list);
+
+  /// No description provided for @sharePlan.
+  ///
+  /// In th, this message translates to:
+  /// **'แผนและความปรารถนา'**
+  String get sharePlan;
+
+  /// No description provided for @shareDocuments.
+  ///
+  /// In th, this message translates to:
+  /// **'เอกสาร'**
+  String get shareDocuments;
+
+  /// No description provided for @shareVault.
+  ///
+  /// In th, this message translates to:
+  /// **'กรมธรรม์และบัญชี'**
+  String get shareVault;
+
+  /// No description provided for @shareFuneral.
+  ///
+  /// In th, this message translates to:
+  /// **'งานศพ'**
+  String get shareFuneral;
+
+  /// No description provided for @shareTherapy.
+  ///
+  /// In th, this message translates to:
+  /// **'การบำบัด'**
+  String get shareTherapy;
+
+  /// No description provided for @shareTasks.
+  ///
+  /// In th, this message translates to:
+  /// **'งานของครอบครัว'**
+  String get shareTasks;
+
+  /// No description provided for @shareLegacy.
+  ///
+  /// In th, this message translates to:
+  /// **'ข้อความและหน้ารำลึก'**
+  String get shareLegacy;
+
+  /// No description provided for @fieldOrgCode.
+  ///
+  /// In th, this message translates to:
+  /// **'รหัสองค์กร (ไม่บังคับ)'**
+  String get fieldOrgCode;
+
+  /// No description provided for @fieldOrgCodeHelp.
+  ///
+  /// In th, this message translates to:
+  /// **'ถ้าบริษัทประกัน โรงพยาบาล หรือนายจ้างให้รหัสมา'**
+  String get fieldOrgCodeHelp;
 }
 
 class _AppLocalizationsDelegate

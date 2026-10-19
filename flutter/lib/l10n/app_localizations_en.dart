@@ -602,10 +602,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentsTitle => 'Documents and messages';
 
   @override
-  String get documentsIntro =>
-      'Keep the files your family will need, and write messages to the people you love.';
-
-  @override
   String get filesTitle => 'Files';
 
   @override
@@ -707,9 +703,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get familyPending => 'Waiting';
 
   @override
-  String get familyJoinedBody => 'Sees the funeral venue and body-care company';
-
-  @override
   String familyHomeTitle(String name) {
     return 'Plan of $name';
   }
@@ -743,12 +736,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passingBody =>
-      'We will call back and start the funeral the patient chose.';
-
-  @override
-  String passingReported(String date) {
-    return 'Reported $date. Our team will call you.';
-  }
+      'The team will call to confirm first, then start what the patient arranged.';
 
   @override
   String get passingNotify => 'Tell the team';
@@ -774,9 +762,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get titleForgot => 'Password';
-
-  @override
-  String get titleDocuments => 'Documents';
 
   @override
   String get chatTitle => 'Mitr';
@@ -1168,4 +1153,571 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyConfirmed => 'The patient has arranged this with our team.';
+
+  @override
+  String get navFamily => 'Family';
+
+  @override
+  String get careTitle => 'Family Command Center';
+
+  @override
+  String get careIntro =>
+      'What your family works on together, who looks after what, and what you leave for them.';
+
+  @override
+  String get careFamily => 'Family';
+
+  @override
+  String get careNoCoordinator =>
+      'No coordinator yet. Choose one person to lead the family\'s work.';
+
+  @override
+  String careCoordinator(String name) {
+    return 'Coordinator: $name';
+  }
+
+  @override
+  String careMembers(String joined, String total) {
+    return '$joined of $total joined';
+  }
+
+  @override
+  String careTasksOpen(String count) {
+    return '$count open';
+  }
+
+  @override
+  String get tasksTitle => 'Family tasks';
+
+  @override
+  String get tasksIntro =>
+      'Share the work: who does what, by when. Everyone with access sees the same list.';
+
+  @override
+  String get tasksOpen => 'Open';
+
+  @override
+  String get tasksMine => 'Mine';
+
+  @override
+  String get tasksDone => 'Done';
+
+  @override
+  String get tasksEmpty => 'Nothing here';
+
+  @override
+  String get taskAdd => 'Add task';
+
+  @override
+  String get taskEdit => 'Edit task';
+
+  @override
+  String get taskTitleLabel => 'What needs doing';
+
+  @override
+  String get taskDetailLabel => 'Details (optional)';
+
+  @override
+  String get taskAssignee => 'Who does it';
+
+  @override
+  String get taskUnassigned => 'Nobody yet';
+
+  @override
+  String get taskPatient => 'Me';
+
+  @override
+  String get taskPickDue => 'Set a due date';
+
+  @override
+  String taskDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String taskDoneBy(String name) {
+    return 'Done by $name';
+  }
+
+  @override
+  String get taskTake => 'Take it';
+
+  @override
+  String get taskTaken => 'It\'s yours';
+
+  @override
+  String get checklistTitle => 'After-loss checklist';
+
+  @override
+  String get checklistBody =>
+      'Death registration, insurance, banks, the estate and online accounts in one list. It is added when the team verifies the passing, or add it now.';
+
+  @override
+  String get checklistAdd => 'Add the checklist';
+
+  @override
+  String get checklistAdded => 'Checklist added';
+
+  @override
+  String get activityTitle => 'Activity';
+
+  @override
+  String get activitySubtitle => 'Who did what, and when';
+
+  @override
+  String get activityEmpty => 'Nothing yet';
+
+  @override
+  String actTaskAdded(String title) {
+    return 'Added a task: $title';
+  }
+
+  @override
+  String actTaskDone(String title) {
+    return 'Finished: $title';
+  }
+
+  @override
+  String actTaskReopened(String title) {
+    return 'Reopened: $title';
+  }
+
+  @override
+  String get actChecklist => 'Added the after-loss checklist';
+
+  @override
+  String actInvited(String name) {
+    return 'Invited $name';
+  }
+
+  @override
+  String actCoordinator(String name) {
+    return 'Made $name the coordinator';
+  }
+
+  @override
+  String get actPassingReported => 'Told the Mitr team about the passing';
+
+  @override
+  String get actPassingVerified => 'The Mitr team verified the passing';
+
+  @override
+  String get actPassingCleared => 'The Mitr team cleared the report';
+
+  @override
+  String actFileAdded(String name) {
+    return 'Added a document: $name';
+  }
+
+  @override
+  String actVaultAdded(String title) {
+    return 'Added to LifeVault: $title';
+  }
+
+  @override
+  String get actWishes => 'The patient approved their wishes';
+
+  @override
+  String get actMemorial => 'Published the memorial page';
+
+  @override
+  String get actPartnerAccepted => 'A provider accepted';
+
+  @override
+  String get actPartnerDeclined =>
+      'A provider declined; the team is finding another';
+
+  @override
+  String get actCaseStep => 'The Mitr team updated the progress';
+
+  @override
+  String get actRequest => 'Sent a request to the Mitr team';
+
+  @override
+  String get briefTitle => 'What to do next';
+
+  @override
+  String get briefNote =>
+      'Summarised from what you may see, to help you prioritise. Not medical or legal advice.';
+
+  @override
+  String get vaultTitle => 'LifeVault';
+
+  @override
+  String get vaultSubtitle => 'Documents, policies, accounts and messages';
+
+  @override
+  String get vaultFamilySubtitle => 'Documents and details the patient left';
+
+  @override
+  String get vaultIntro =>
+      'Keep everything your family will need in one place, encrypted, opened to the people you allow when you choose.';
+
+  @override
+  String get vaultFamilyIntro =>
+      'What the patient shared with you. Some items open only after the Mitr team verifies the passing.';
+
+  @override
+  String get filesNotYet => 'Nothing is open to you yet';
+
+  @override
+  String get fileCategory => 'Kind of document';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get catIdentity => 'ID and registration';
+
+  @override
+  String get catInsurance => 'Insurance';
+
+  @override
+  String get catProperty => 'Property';
+
+  @override
+  String get catBank => 'Bank';
+
+  @override
+  String get catMedical => 'Medical';
+
+  @override
+  String get catOther => 'Other';
+
+  @override
+  String get kindVehicle => 'Vehicle';
+
+  @override
+  String get kindInvestment => 'Investment';
+
+  @override
+  String get kindDigital => 'Online account';
+
+  @override
+  String get releaseLabel => 'Family can open it';
+
+  @override
+  String get releaseNow => 'From now';
+
+  @override
+  String get releaseAfter => 'After the passing is verified';
+
+  @override
+  String get itemsTitle => 'Policies, accounts and assets';
+
+  @override
+  String get itemsHelp =>
+      'So your family knows what exists, where, and what to do';
+
+  @override
+  String get itemsEmpty => 'Nothing listed yet';
+
+  @override
+  String get itemNew => 'Add an entry';
+
+  @override
+  String get itemEdit => 'Edit entry';
+
+  @override
+  String get itemKind => 'Kind';
+
+  @override
+  String get itemTitle => 'Name';
+
+  @override
+  String get itemTitleHint => 'e.g. Life insurance, savings account';
+
+  @override
+  String get itemProvider => 'Company or bank';
+
+  @override
+  String get itemReference => 'Policy or account number';
+
+  @override
+  String get itemReferenceHelp =>
+      'Stored encrypted. Never enter passwords or PINs.';
+
+  @override
+  String get itemInstructions => 'What your family should do';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get messageDeliverTo => 'Deliver to';
+
+  @override
+  String get messageNoFamily =>
+      'Invite family first, then choose who receives it.';
+
+  @override
+  String get messageAfterPassing => 'Deliver after the passing is verified';
+
+  @override
+  String get messageOnADate => 'Deliver on a date';
+
+  @override
+  String messageOnDate(String date) {
+    return 'Deliver on $date';
+  }
+
+  @override
+  String get messageDateNote => 'Never before the passing is verified';
+
+  @override
+  String get messageNotDelivered => 'No family recipient chosen yet';
+
+  @override
+  String get wishesTitle => 'My wishes';
+
+  @override
+  String get wishesSubtitle => 'In your own words, so your family knows';
+
+  @override
+  String get wishesFamilySubtitle => 'What the patient wants';
+
+  @override
+  String get wishesIntro =>
+      'The care coordinator drafts this from your conversation. Change any line, one wish per line, then approve.';
+
+  @override
+  String get wishesDraft => 'Draft from my conversation';
+
+  @override
+  String get wishesDrafting => 'Drafting…';
+
+  @override
+  String get wishesFromAi =>
+      'Drafted by AI from your words. Check it before approving.';
+
+  @override
+  String get wishesFromPlan => 'Drafted from your plan answers';
+
+  @override
+  String get wishesLineHint => 'One wish per line';
+
+  @override
+  String get wishesApprove => 'Approve my wishes';
+
+  @override
+  String get wishesApproved => 'Approved; family with access will see it';
+
+  @override
+  String wishesApprovedOn(String date) {
+    return 'Approved $date';
+  }
+
+  @override
+  String get wishesNone => 'The patient has not approved their wishes yet';
+
+  @override
+  String get wishCare => 'Care and treatment';
+
+  @override
+  String get wishFuneral => 'The funeral';
+
+  @override
+  String get wishPeople => 'People I care about';
+
+  @override
+  String get wishPractical => 'Practical matters';
+
+  @override
+  String get wishMessages => 'Things I want to say';
+
+  @override
+  String get memorialTitle => 'Remembrance';
+
+  @override
+  String get memorialSubtitle => 'Their story and shared memories';
+
+  @override
+  String get memorialIntro =>
+      'A private page for the family. It can be shared only after the passing is verified, and only if the family chooses.';
+
+  @override
+  String get memorialPage => 'Memorial page';
+
+  @override
+  String get memorialName => 'Name shown';
+
+  @override
+  String get memorialStory => 'Their story';
+
+  @override
+  String get memorialPublish => 'Share with a link';
+
+  @override
+  String get memorialUnpublish => 'Stop sharing';
+
+  @override
+  String get memorialPublished => 'Shared';
+
+  @override
+  String get memorialPublic => 'Shared';
+
+  @override
+  String get memorialPrivate => 'Private';
+
+  @override
+  String get memorialPublishLater =>
+      'Can be shared after the passing is verified';
+
+  @override
+  String get memoriesTitle => 'Memories';
+
+  @override
+  String get memoriesEmpty => 'Nobody has written yet';
+
+  @override
+  String get memoryHint => 'Share a memory';
+
+  @override
+  String get memoryAdd => 'Add memory';
+
+  @override
+  String get forYouTitle => 'Messages for you';
+
+  @override
+  String get forYouSubtitle => 'What the patient left for you';
+
+  @override
+  String get forYouEmpty => 'No messages yet';
+
+  @override
+  String get forYouFrom => 'A message left for you';
+
+  @override
+  String get familyCoordinatorIntro =>
+      'You are the coordinator: you see everything and can share out the work.';
+
+  @override
+  String get familyNoTasks => 'Nothing waiting for you';
+
+  @override
+  String familyMyTasks(String count) {
+    return '$count waiting for you';
+  }
+
+  @override
+  String get caseReportedTitle => 'The Mitr team is checking';
+
+  @override
+  String get caseReportedBody =>
+      'We have your message. The team will call the coordinator to confirm before anything starts.';
+
+  @override
+  String get caseTitle => 'After the passing';
+
+  @override
+  String caseProgress(String done, String total) {
+    return '$done of $total steps done';
+  }
+
+  @override
+  String get stepVerified => 'The team verified the passing';
+
+  @override
+  String get stepTransport => 'The body has been collected';
+
+  @override
+  String get stepVenue => 'Venue and dates confirmed';
+
+  @override
+  String get stepServices => 'All providers confirmed';
+
+  @override
+  String get stepPaperwork => 'Paperwork guided';
+
+  @override
+  String get stepClosed => 'Completed';
+
+  @override
+  String get passingNote => 'Note to the team (optional)';
+
+  @override
+  String get passingUrgent => 'Needs urgent help';
+
+  @override
+  String get passingUrgentBody =>
+      'For example, the body must be collected today';
+
+  @override
+  String get griefTitle => 'Would you like someone to talk to?';
+
+  @override
+  String get griefBody =>
+      'The Mitr team can find a therapist or support group when you are ready.';
+
+  @override
+  String get griefAsk => 'Ask the team to call';
+
+  @override
+  String get griefSent => 'Sent; the team will call';
+
+  @override
+  String get conciergeTitle => 'Care concierge';
+
+  @override
+  String get coordinatorRole => 'Coordinator';
+
+  @override
+  String get coordinatorRoleBody =>
+      'Sees everything, shares out the work and is the person the Mitr team calls. One per family.';
+
+  @override
+  String get accessEdit => 'Access';
+
+  @override
+  String accessTitle(String name) {
+    return 'What $name can see';
+  }
+
+  @override
+  String get accessPick => 'Choose what to share';
+
+  @override
+  String get accessEverything => 'Sees everything (coordinator)';
+
+  @override
+  String get accessNothing => 'Nothing shared yet';
+
+  @override
+  String accessSome(String list) {
+    return 'Sees: $list';
+  }
+
+  @override
+  String get sharePlan => 'Plan and wishes';
+
+  @override
+  String get shareDocuments => 'Documents';
+
+  @override
+  String get shareVault => 'Policies and accounts';
+
+  @override
+  String get shareFuneral => 'Funeral';
+
+  @override
+  String get shareTherapy => 'Therapy';
+
+  @override
+  String get shareTasks => 'Family tasks';
+
+  @override
+  String get shareLegacy => 'Messages and remembrance';
+
+  @override
+  String get fieldOrgCode => 'Organisation code (optional)';
+
+  @override
+  String get fieldOrgCodeHelp =>
+      'If your insurer, hospital or employer gave you one';
 }

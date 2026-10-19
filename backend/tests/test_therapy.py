@@ -37,7 +37,9 @@ def book(client, patient, mode="after_passing", dates=()):
     return r
 
 
-def test_sessions_after_passing_start_when_the_family_reports_it(client, directory, patient, pgw):
+def test_sessions_after_passing_start_once_staff_verify_the_report(
+    client, directory, patient, pgw, admin
+):
     plan = book(client, patient).json()
     assert plan["status"] == "draft" and plan["therapist"]["licenseNo"] == "LIC-th_child"
 
@@ -52,7 +54,9 @@ def test_sessions_after_passing_start_when_the_family_reports_it(client, directo
     assert paid["status"] == "waiting_activation"
 
     code = client.post(
-        f"{API}/me/family", json={"name": "วิทยา", "relation": "ลูกชาย"}, headers=auth(patient)
+        f"{API}/me/family",
+        json={"name": "วิทยา", "relation": "ลูกชาย", "permissions": ["therapy", "funeral"]},
+        headers=auth(patient),
     ).json()["code"]
     fam = sign_up(client, email="w@example.com", invite=code, answers=[])
     view = client.get(f"{API}/me/family-view", headers=auth(fam)).json()
@@ -68,8 +72,19 @@ def test_sessions_after_passing_start_when_the_family_reports_it(client, directo
         == 403
     )
     view = client.get(f"{API}/me/family-view", headers=auth(fam)).json()
-    assert view["passingReportedAt"] is not None
+    assert view["passingStatus"] == "reported"
+    assert [p["status"] for p in view["therapy"]] == ["waiting_activation"], (
+        "a report alone starts nothing"
+    )
+
+    pid = patient["account"]["patientId"]
+    r = client.post(
+        f"{API}/admin/patients/{pid}/verify-passing", json={"verified": True}, headers=admin
+    )
+    assert r.json() == {"passingStatus": "verified"}
+    view = client.get(f"{API}/me/family-view", headers=auth(fam)).json()
     assert [p["status"] for p in view["therapy"]] == ["active"]
+    assert view["caseSteps"][0]["doneAt"] is not None
 
 
 def test_with_payments_off_sessions_are_booked_on_confirm(client, directory, patient, db):

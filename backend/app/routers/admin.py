@@ -9,20 +9,29 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from ..db import SessionLocal, get_db
+from ..engine import coordinator
+from ..journal import audit, log
 from ..models import (
     AdminUser,
+    Enrollment,
     FamilyMember,
     FuneralOrder,
+    Organization,
+    PartnerUser,
     Patient,
     ServiceRequest,
     ShopMessage,
+    Task,
     Therapist,
     Vendor,
     new_id,
+    now,
 )
+from ..ratelimit import limit
 from ..schemas import CamelModel
 from ..security import admin_token, current_admin, token_subject, verify_secret
 from ..serialize import iso
+from ..services import CASE_STEPS, verify_passing
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 guarded = APIRouter(dependencies=[Depends(current_admin)])
@@ -45,12 +54,17 @@ class SendMessage(CamelModel):
     request_id: str | None = None
 
 
-@router.post("/auth/signin")
+@router.post("/auth/signin", dependencies=[Depends(limit("admin_signin"))])
 def sign_in(body: SignIn, db: Session = Depends(get_db)):
     a = db.scalar(select(AdminUser).where(AdminUser.email == body.email.strip().lower()))
     if a is None or not verify_secret(a.password_hash, body.password):
         raise HTTPException(401, "wrong_credentials")
     return {"token": admin_token(a), "admin": {"id": a.id, "email": a.email, "name": a.name}}
+
+
+@router.get("/auth/me")
+def who_am_i(admin: AdminUser = Depends(current_admin)):
+    return {"id": admin.id, "email": admin.email, "name": admin.name}
 
 
 # ------------------------------------------------------------------ live push
@@ -92,7 +106,7 @@ async def chat_socket(ws: WebSocket, token: str | None = None):
         hub.sockets.discard(ws)
 
 
-def _notify(event: dict[str, Any]) -> None:
+def notify(event: dict[str, Any]) -> None:
     try:
         asyncio.get_running_loop().create_task(hub.push(event))
     except RuntimeError:
@@ -138,6 +152,7 @@ def _order(o: FuneralOrder | None) -> dict[str, Any] | None:
         "preferences": o.preferences,
         "confirmedAt": iso(o.confirmed_at),
         "paidAt": iso(o.paid_at),
+        "confirmations": o.confirmations or {},
         "method": o.payment_method,
         "paymentRef": o.payment_ref,
     }
@@ -155,8 +170,18 @@ def request_view(db: Session, r: ServiceRequest) -> dict[str, Any]:
         "createdAt": iso(r.created_at),
         "from": r.from_name,
         "note": r.note,
+        "urgent": r.urgent,
         "patient": _patient(db, r.patient),
         "order": _order(db.get(FuneralOrder, r.patient_id)),
+        "case": {
+            "passingStatus": r.patient.passing_status,
+            "reportedAt": iso(r.patient.passing_reported_at),
+            "verifiedAt": iso(r.patient.passing_verified_at),
+            "steps": [
+                {"key": k, "doneAt": (r.patient.case_steps or {}).get(k)} for k in CASE_STEPS
+            ],
+            "careManagerId": r.patient.care_manager_id,
+        },
     }
     if (tp := r.therapy_plan) is not None:
         view["therapy"] = {
@@ -168,6 +193,7 @@ def request_view(db: Session, r: ServiceRequest) -> dict[str, Any]:
             "mode": tp.mode,
             "status": _THERAPY_STATUS.get(tp.status, "scheduled"),
             "dates": tp.dates,
+            "partnerStatus": tp.partner_status,
         }
     return view
 
@@ -209,7 +235,7 @@ def _shop(db: Session, shop_id: str) -> dict[str, Any] | None:
     return None
 
 
-def _message(m: ShopMessage) -> dict[str, Any]:
+def message_json(m: ShopMessage) -> dict[str, Any]:
     return {
         "id": m.id,
         "shopId": m.shop_id,
@@ -270,7 +296,7 @@ async def update_request(request_id: str, body: RequestPatch, db: Session = Depe
     if body.note is not None:
         r.note = body.note
     db.commit()
-    _notify({"requestId": r.id})
+    notify({"requestId": r.id})
     return {k: v for k, v in request_view(db, r).items() if k not in ("patient", "order")}
 
 
@@ -345,14 +371,14 @@ def list_threads(db: Session = Depends(get_db)):
             )
         )
         unread = sum(1 for m in msgs if m.sender == "shop" and not m.read)
-        threads.append({"shop": shop, "last": _message(msgs[-1]), "unread": unread})
+        threads.append({"shop": shop, "last": message_json(msgs[-1]), "unread": unread})
     return sorted(threads, key=lambda t: t["last"]["at"], reverse=True)
 
 
 @guarded.get("/shops/{shop_id}/messages")
 def list_messages(shop_id: str, db: Session = Depends(get_db)):
     return [
-        _message(m)
+        message_json(m)
         for m in db.scalars(
             select(ShopMessage).where(ShopMessage.shop_id == shop_id).order_by(ShopMessage.at)
         )
@@ -375,8 +401,8 @@ async def send_message(shop_id: str, body: SendMessage, db: Session = Depends(ge
     )
     db.add(m)
     db.commit()
-    event = {"shopId": shop_id, "message": _message(m)}
-    _notify(event)
+    event = {"shopId": shop_id, "message": message_json(m)}
+    notify(event)
     return event["message"]
 
 
@@ -390,6 +416,272 @@ def mark_read(shop_id: str, db: Session = Depends(get_db)):
     ):
         m.read = True
     db.commit()
+
+
+# ----------------------------------------------------------------- the case
+
+
+class Verify(CamelModel):
+    verified: bool
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class StepPatch(CamelModel):
+    step: str
+    done: bool
+
+
+@guarded.post("/patients/{patient_id}/verify-passing")
+async def verify(
+    patient_id: str,
+    body: Verify,
+    admin: AdminUser = Depends(current_admin),
+    db: Session = Depends(get_db),
+):
+    """Confirms (or clears) a reported passing after staff checked it with the family."""
+    p = db.get(Patient, patient_id)
+    if p is None:
+        raise HTTPException(404, "unknown_patient")
+    if p.passing_status == "none":
+        raise HTTPException(409, "nothing_reported")
+    if body.verified:
+        verify_passing(db, p, admin.name)
+        p.care_manager_id = p.care_manager_id or admin.id
+    elif p.passing_status == "reported":
+        p.passing_status = "none"
+        p.passing_reported_at = None
+        log(db, p.id, admin.name, "passing_report_cleared", body.note or "")
+    else:
+        raise HTTPException(409, "already_verified")
+    audit(db, admin.id, "verify_passing" if body.verified else "clear_passing", p.id)
+    db.commit()
+    notify({"patientId": p.id})
+    return {"passingStatus": p.passing_status}
+
+
+@guarded.patch("/patients/{patient_id}/case")
+async def update_case(
+    patient_id: str,
+    body: StepPatch,
+    admin: AdminUser = Depends(current_admin),
+    db: Session = Depends(get_db),
+):
+    p = db.get(Patient, patient_id)
+    if p is None:
+        raise HTTPException(404, "unknown_patient")
+    if body.step not in CASE_STEPS or body.step == "verified":
+        raise HTTPException(422, "unknown_step")
+    if p.passing_status != "verified":
+        raise HTTPException(409, "verify_first")
+    steps = dict(p.case_steps or {})
+    if body.done:
+        steps[body.step] = steps.get(body.step) or now().isoformat()
+    else:
+        steps.pop(body.step, None)
+    p.case_steps = steps
+    log(db, p.id, admin.name, f"case_{body.step}", "done" if body.done else "reopened")
+    db.commit()
+    notify({"patientId": p.id})
+    return {"steps": [{"key": k, "doneAt": steps.get(k)} for k in CASE_STEPS]}
+
+
+@guarded.get("/requests/{request_id}/summary")
+def summary(
+    request_id: str,
+    lang: str = "th",
+    admin: AdminUser = Depends(current_admin),
+    db: Session = Depends(get_db),
+):
+    """A draft for staff to read before acting; it changes nothing."""
+    r = _request(db, request_id)
+    o = db.get(FuneralOrder, r.patient_id)
+    vendors = []
+    if o:
+        vendors = [
+            (v.name.get("th", ""), (o.confirmations or {}).get(k, {}).get("status", "pending"))
+            for k, vid in o.picks.items()
+            if (v := db.get(Vendor, vid))
+        ]
+    open_tasks = db.scalars(
+        select(Task.title).where(Task.patient_id == r.patient_id, Task.status == "todo")
+    )
+    ctx = {
+        "kind": r.kind,
+        "status": r.status,
+        "urgent": r.urgent,
+        "patient": r.patient.name,
+        "passing_status": r.patient.passing_status,
+        "case_steps_done": sorted((r.patient.case_steps or {}).keys()),
+        "order": ", ".join(f"{n} ({s})" for n, s in vendors) if vendors else None,
+        "order_confirmed": bool(o and o.confirmed_at),
+        "open_tasks": list(open_tasks)[:8],
+        "note": r.note,
+    }
+    audit(db, admin.id, "case_summary", r.patient_id, r.id)
+    db.commit()
+    text, source = coordinator.case_summary(ctx, "en" if lang == "en" else "th")
+    return {"summary": text, "source": source}
+
+
+# ------------------------------------------------------------------ partners
+
+
+class PartnerBody(CamelModel):
+    email: str = Field(min_length=3, max_length=320)
+    name: str = Field(min_length=1, max_length=200)
+    shop_id: str
+    password: str = Field(min_length=10, max_length=200)
+
+
+@guarded.get("/partners")
+def list_partners(db: Session = Depends(get_db)):
+    return [
+        {
+            "id": p.id,
+            "email": p.email,
+            "name": p.name,
+            "shopId": p.shop_id,
+            "createdAt": iso(p.created_at),
+        }
+        for p in db.scalars(select(PartnerUser).order_by(PartnerUser.created_at))
+    ]
+
+
+@guarded.post("/partners", status_code=201)
+def create_partner(body: PartnerBody, db: Session = Depends(get_db)):
+    from ..security import hash_secret
+
+    if _shop(db, body.shop_id) is None:
+        raise HTTPException(404, "unknown_shop")
+    email = body.email.strip().lower()
+    if db.scalar(select(PartnerUser).where(PartnerUser.email == email)):
+        raise HTTPException(409, "email_taken")
+    p = PartnerUser(
+        id=new_id("partner"),
+        email=email,
+        name=body.name.strip(),
+        shop_id=body.shop_id,
+        password_hash=hash_secret(body.password),
+    )
+    db.add(p)
+    shop = db.get(Vendor, body.shop_id) or db.get(Therapist, body.shop_id)
+    shop.verified = True
+    db.commit()
+    return {
+        "id": p.id,
+        "email": p.email,
+        "name": p.name,
+        "shopId": p.shop_id,
+        "createdAt": iso(p.created_at),
+    }
+
+
+# ------------------------------------------------------------- organisations
+
+
+class OrgBody(CamelModel):
+    name: str = Field(min_length=1, max_length=300)
+    kind: str
+
+
+def org_stats(db: Session, org_id: str) -> dict[str, int]:
+    """Aggregate counts only; never who."""
+    from ..models import Account, Plan, TherapyPlan
+
+    patient_ids = list(
+        db.scalars(select(Account.patient_id).where(Account.org_id == org_id).distinct())
+    )
+    plans = (
+        list(db.scalars(select(Plan).where(Plan.patient_id.in_(patient_ids))))
+        if patient_ids
+        else []
+    )
+    return {
+        "members": len(patient_ids),
+        "issuedInvitations": len(
+            list(db.scalars(select(Enrollment.id).where(Enrollment.org_id == org_id)))
+        ),
+        "plans": len(plans),
+        "livingWillsDone": sum(1 for p in plans if "living_will" in (p.done or [])),
+        "funeralsArranged": sum(
+            1
+            for pid in patient_ids
+            if (o := db.get(FuneralOrder, pid)) is not None and o.confirmed_at is not None
+        ),
+        "therapyBookings": len(
+            list(
+                db.scalars(
+                    select(TherapyPlan.id).where(
+                        TherapyPlan.patient_id.in_(patient_ids), TherapyPlan.status != "draft"
+                    )
+                )
+            )
+        )
+        if patient_ids
+        else 0,
+        "casesSupported": sum(
+            1
+            for pid in patient_ids
+            if (pt := db.get(Patient, pid)) and pt.passing_status == "verified"
+        ),
+    }
+
+
+def _org_json(db: Session, o: Organization) -> dict[str, Any]:
+    return {
+        "id": o.id,
+        "name": o.name,
+        "kind": o.kind,
+        "joinCode": o.join_code,
+        "createdAt": iso(o.created_at),
+        "stats": org_stats(db, o.id),
+    }
+
+
+@guarded.get("/organizations")
+def list_orgs(db: Session = Depends(get_db)):
+    return [
+        _org_json(db, o) for o in db.scalars(select(Organization).order_by(Organization.created_at))
+    ]
+
+
+@guarded.post("/organizations", status_code=201)
+def create_org(
+    body: OrgBody, admin: AdminUser = Depends(current_admin), db: Session = Depends(get_db)
+):
+    from ..security import api_key, hash_api_key, invite_code
+
+    if body.kind not in ("insurer", "hospital", "employer", "care"):
+        raise HTTPException(422, "unknown_kind")
+    key = api_key()
+    o = Organization(
+        id=new_id("org"),
+        name=body.name.strip(),
+        kind=body.kind,
+        api_key_hash=hash_api_key(key),
+        join_code=invite_code().replace("MITR-", "ORG-"),
+    )
+    db.add(o)
+    audit(db, admin.id, "org_created", target=o.id)
+    db.commit()
+    # The key is shown once; only its hash is kept.
+    return {**_org_json(db, o), "apiKey": key}
+
+
+@guarded.post("/organizations/{org_id}/rotate-key")
+def rotate_key(
+    org_id: str, admin: AdminUser = Depends(current_admin), db: Session = Depends(get_db)
+):
+    from ..security import api_key, hash_api_key
+
+    o = db.get(Organization, org_id)
+    if o is None:
+        raise HTTPException(404, "unknown_org")
+    key = api_key()
+    o.api_key_hash = hash_api_key(key)
+    audit(db, admin.id, "org_key_rotated", target=o.id)
+    db.commit()
+    return {"apiKey": key}
 
 
 router.include_router(guarded)

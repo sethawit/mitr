@@ -1,4 +1,4 @@
-import { ChatsCircle, Storefront, Tray } from '@phosphor-icons/react'
+import { AddressBook, Buildings, ChatsCircle, SignOut, Storefront, Tray } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useApp, useData } from '../app/context'
@@ -53,7 +53,7 @@ function Badge({ n, tone }: { n: number; tone: 'teal' | 'peach' }) {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { t } = useApp()
+  const { t, signOut } = useApp()
   const counts = useData(async (repo) => {
     const [fresh, threads] = await Promise.all([
       repo.listRequests({ status: 'new' }),
@@ -70,6 +70,8 @@ export function Shell({ children }: { children: ReactNode }) {
     { to: '/requests', label: t.navRequests, icon: Tray, badge: <Badge n={c.newRequests} tone="peach" /> },
     { to: '/shops', label: t.navShops, icon: Storefront, badge: null },
     { to: '/chat', label: t.navChat, icon: ChatsCircle, badge: <Badge n={c.unread} tone="teal" /> },
+    { to: '/directory', label: t.navDirectory, icon: AddressBook, badge: null },
+    { to: '/organizations', label: t.navOrgs, icon: Buildings, badge: null },
   ]
 
   return (
@@ -99,8 +101,11 @@ export function Shell({ children }: { children: ReactNode }) {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto">
+        <div className="mt-auto flex flex-col items-center gap-3">
           <LangSwitch />
+          <button type="button" onClick={signOut} className="rounded-lg p-2 text-muted hover:bg-sunken" aria-label={t.signOut} title={t.signOut}>
+            <SignOut size={20} />
+          </button>
         </div>
       </aside>
 
@@ -112,14 +117,17 @@ export function Shell({ children }: { children: ReactNode }) {
           <p className="text-lg font-semibold text-teal">
             {t.brand} <span className="font-normal text-muted">· {t.admin}</span>
           </p>
-          <span className="ml-auto md:hidden">
+          <span className="ml-auto flex items-center gap-2 md:hidden">
             <LangSwitch />
+            <button type="button" onClick={signOut} className="rounded-lg p-1.5 text-muted" aria-label={t.signOut}>
+              <SignOut size={18} />
+            </button>
           </span>
         </header>
         <main className="min-w-0 flex-1">{children}</main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-line bg-white/95 backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-white/95 backdrop-blur md:hidden">
         {items.map(({ to, label, icon: Icon, badge }) => (
           <NavLink
             key={to}

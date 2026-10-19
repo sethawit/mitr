@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/forgot_password_screen.dart';
+import '../../features/care/care_hub_screen.dart';
+import '../../features/care/legacy_screens.dart';
+import '../../features/care/tasks_screen.dart';
+import '../../features/care/wishes_screen.dart';
 import '../../features/chat/chat_screen.dart';
 import '../../features/auth/sign_in_screen.dart';
 import '../../features/auth/sign_up_screen.dart';
@@ -25,11 +29,13 @@ import '../widgets/common.dart';
 final _patientNav = [
   ShellDestination((l) => l.navHome, Icons.home_outlined, '/home'),
   ShellDestination((l) => l.navPlan, Icons.checklist, '/plan'),
+  ShellDestination((l) => l.navFamily, Icons.family_restroom, '/care'),
   ShellDestination((l) => l.navSettings, Icons.settings_outlined, '/settings'),
 ];
 
 final _familyNav = [
   ShellDestination((l) => l.navHome, Icons.home_outlined, '/family'),
+  ShellDestination((l) => l.tasksTitle, Icons.task_alt, '/care/tasks'),
   ShellDestination((l) => l.navSettings, Icons.settings_outlined, '/settings'),
 ];
 
@@ -47,6 +53,7 @@ const _publicPaths = {
 bool _patientOnly(String path) =>
     path.startsWith('/home') ||
     path.startsWith('/plan') ||
+    path == '/care' ||
     path.startsWith('/settings/family');
 
 GoRoute _r(
@@ -122,6 +129,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             ]),
           ]),
           _r('/family', (_) => const FamilyHomeScreen()),
+          _r('/care', (_) => const CareHubScreen(), [
+            _r('tasks', (_) => const TasksScreen()),
+            _r('activity', (_) => const ActivityScreen()),
+            _r('vault', (_) => const DocumentsScreen()),
+            _r('wishes', (_) => const WishesScreen()),
+            _r('memorial', (_) => const MemorialScreen()),
+            _r('for-you', (_) => const ForYouScreen()),
+          ]),
           _r('/settings', (_) => const SettingsScreen(), [
             _r('family', (_) => const FamilyScreen()),
           ]),

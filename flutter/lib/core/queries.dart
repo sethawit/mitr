@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/account.dart';
+import '../data/models/care.dart';
 import '../data/models/funeral.dart';
 import '../data/models/preparation.dart';
 import '../data/models/therapy.dart';
@@ -95,3 +96,29 @@ final therapistSearchProvider = FutureProvider.autoDispose
         TherapyNeed.fromJson(jsonDecode(needJson) as Map<String, dynamic>),
       ),
     );
+
+final tasksProvider = FutureProvider<List<CareTask>>(
+  (ref) => _repos(ref).care.listTasks(),
+);
+
+final activityProvider = FutureProvider<List<ActivityItem>>(
+  (ref) => _repos(ref).care.activity(),
+);
+
+final vaultItemsProvider = FutureProvider<List<VaultItem>>(
+  (ref) => _repos(ref).vault.listItems(),
+);
+
+final wishesProvider = FutureProvider<Wishes>(
+  (ref) => _repos(ref).care.wishes(),
+);
+
+final briefProvider = FutureProvider<String>((ref) => _repos(ref).care.brief());
+
+final memorialProvider = FutureProvider<Memorial>(
+  (ref) => _repos(ref).care.memorial(),
+);
+
+final messagesForMeProvider = FutureProvider<List<ReleasedMessage>>(
+  (ref) => _repos(ref).care.messagesForMe(),
+);

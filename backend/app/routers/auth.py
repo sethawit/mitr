@@ -5,7 +5,8 @@ from sqlalchemy.orm import Session
 
 from .. import serialize
 from ..db import get_db
-from ..models import Account, FamilyMember, Patient, new_id
+from ..models import Account, Enrollment, FamilyMember, Organization, Patient, new_id
+from ..ratelimit import limit
 from ..schemas import CamelModel
 from ..security import account_token, hash_secret, normalize_answer, verify_secret
 from ..services import store_plan
@@ -22,6 +23,8 @@ class SignUp(CamelModel):
     security_question: str
     security_answer: str = Field(min_length=1, max_length=200)
     invite_code: str | None = None
+    # An organisation's join code or a personal enrollment code.
+    org_code: str | None = None
     answers: list[dict] = []
 
 
@@ -56,7 +59,18 @@ def _session(a: Account) -> dict:
     return {"token": account_token(a), "account": serialize.account(a)}
 
 
-@router.post("/auth/signup")
+def _org_for(db: Session, code: str) -> tuple[str, Enrollment | None]:
+    c = code.strip().upper()
+    org = db.scalar(select(Organization).where(Organization.join_code == c))
+    if org:
+        return org.id, None
+    e = db.scalar(select(Enrollment).where(Enrollment.code == c))
+    if e is None or e.account_id is not None:
+        raise HTTPException(400, "invalid_org_code")
+    return e.org_id, e
+
+
+@router.post("/auth/signup", dependencies=[Depends(limit("signup", 20))])
 def sign_up(body: SignUp, db: Session = Depends(get_db)):
     email = body.email.strip().lower()
     if body.security_question not in QUESTIONS:
@@ -68,11 +82,12 @@ def sign_up(body: SignUp, db: Session = Depends(get_db)):
         invite = _invite(db, body.invite_code)
         if invite is None or invite.joined:
             raise HTTPException(400, "invalid_invite")
+    org_id, enrollment = _org_for(db, body.org_code) if body.org_code else (None, None)
     if invite:
         patient_id = invite.patient_id
     else:
         patient_id = new_id("pt")
-        db.add(Patient(id=patient_id, name=body.name.strip()))
+        db.add(Patient(id=patient_id, name=body.name.strip(), org_id=org_id))
     account = Account(
         id=new_id("acc"),
         email=email,
@@ -82,9 +97,12 @@ def sign_up(body: SignUp, db: Session = Depends(get_db)):
         password_hash=hash_secret(body.password),
         security_question=body.security_question,
         answer_hash=hash_secret(normalize_answer(body.security_answer)),
+        org_id=org_id,
     )
     db.add(account)
     db.flush()
+    if enrollment:
+        enrollment.account_id = account.id
     if invite:
         invite.account_id = account.id
     elif body.answers:
@@ -94,7 +112,7 @@ def sign_up(body: SignUp, db: Session = Depends(get_db)):
     return _session(account)
 
 
-@router.post("/auth/signin")
+@router.post("/auth/signin", dependencies=[Depends(limit("signin"))])
 def sign_in(body: SignIn, db: Session = Depends(get_db)):
     a = _by_email(db, body.email)
     if a is None or not verify_secret(a.password_hash, body.password):
@@ -102,7 +120,7 @@ def sign_in(body: SignIn, db: Session = Depends(get_db)):
     return _session(a)
 
 
-@router.post("/auth/forgot/question")
+@router.post("/auth/forgot/question", dependencies=[Depends(limit("forgot"))])
 def forgot_question(body: ForgotQuestion, db: Session = Depends(get_db)):
     a = _by_email(db, body.email)
     if a is None:
@@ -110,7 +128,7 @@ def forgot_question(body: ForgotQuestion, db: Session = Depends(get_db)):
     return {"securityQuestion": a.security_question}
 
 
-@router.post("/auth/forgot/reset", status_code=204)
+@router.post("/auth/forgot/reset", status_code=204, dependencies=[Depends(limit("reset", 5))])
 def forgot_reset(body: ForgotReset, db: Session = Depends(get_db)):
     a = _by_email(db, body.email)
     if a is None:
@@ -121,7 +139,7 @@ def forgot_reset(body: ForgotReset, db: Session = Depends(get_db)):
     db.commit()
 
 
-@router.get("/invites/{code}")
+@router.get("/invites/{code}", dependencies=[Depends(limit("invite"))])
 def check_invite(code: str, db: Session = Depends(get_db)):
     m = _invite(db, code)
     if m is None or m.joined:

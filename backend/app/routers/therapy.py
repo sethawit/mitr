@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import serialize
+from ..access import Viewer, can_see
 from ..db import get_db
 from ..i18n import lang_of
 from ..models import Account, Hospital, Payment, Therapist, TherapyPlan, new_id
@@ -95,10 +96,12 @@ def _own_plan(db: Session, plan_id: str, patient_id: str) -> TherapyPlan:
 
 
 @router.get("/me/therapy-plans")
-def list_plans(me: Account = Depends(current_patient), db=Depends(get_db), lang=Depends(lang_of)):
+def list_plans(
+    viewer: Viewer = Depends(can_see("therapy")), db=Depends(get_db), lang=Depends(lang_of)
+):
     plans = db.scalars(
         select(TherapyPlan)
-        .where(TherapyPlan.patient_id == me.patient_id)
+        .where(TherapyPlan.patient_id == viewer.patient_id)
         .order_by(TherapyPlan.created_at.desc())
     )
     return [serialize.therapy_plan(p, lang) for p in plans]

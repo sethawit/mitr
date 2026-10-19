@@ -1,3 +1,4 @@
+from app import ai
 from app.engine import rewrite
 from tests.conftest import COMPLETE_ANSWERS
 
@@ -80,11 +81,11 @@ class _Client:
 
 
 def test_rewrite_falls_back_to_rule_text(monkeypatch):
-    monkeypatch.setattr(rewrite, "_anthropic", lambda: _Client("not json"))
+    monkeypatch.setattr(ai, "client", lambda: _Client("not json"))
     assert rewrite.personalize("hi", ["a", "b"], "en") == ["a", "b"]
-    monkeypatch.setattr(rewrite, "_anthropic", lambda: _Client('["only one"]'))
+    monkeypatch.setattr(ai, "client", lambda: _Client('["only one"]'))
     assert rewrite.personalize("hi", ["a", "b"], "en") == ["a", "b"]
-    monkeypatch.setattr(rewrite, "_anthropic", lambda: _Client('Sure: ["A!", "B!"]'))
+    monkeypatch.setattr(ai, "client", lambda: _Client('Sure: ["A!", "B!"]'))
     assert rewrite.personalize("hi", ["a", "b"], "en") == ["A!", "B!"]
 
 

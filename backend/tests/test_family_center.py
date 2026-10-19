@@ -1,0 +1,124 @@
+from app.models import Activity, VaultItem
+from tests.conftest import auth, sign_up
+
+API = "/api/v1"
+
+
+def join(client, patient, email, role="member", permissions=None, name="วิทยา"):
+    body = {"name": name, "relation": "ลูกชาย", "role": role}
+    if permissions is not None:
+        body["permissions"] = permissions
+    m = client.post(f"{API}/me/family", json=body, headers=auth(patient)).json()
+    return m, sign_up(client, email=email, invite=m["code"], answers=[], name=name)
+
+
+def test_family_sees_only_what_the_patient_granted(client, patient):
+    _, fam = join(client, patient, "w@example.com", permissions=["tasks"])
+    assert client.get(f"{API}/me/plan", headers=auth(fam)).status_code == 403
+    assert client.get(f"{API}/me/tasks", headers=auth(fam)).status_code == 200
+    m = client.get(f"{API}/me/family", headers=auth(patient)).json()[0]
+    client.patch(
+        f"{API}/me/family/{m['id']}", json={"permissions": ["tasks", "plan"]}, headers=auth(patient)
+    )
+    assert client.get(f"{API}/me/plan", headers=auth(fam)).status_code == 200
+    assert client.put(f"{API}/me/plan", json={"answers": []}, headers=auth(fam)).status_code == 403
+    assert client.get(f"{API}/me/family", headers=auth(fam)).json()[0]["code"] == "", (
+        "codes stay with the patient"
+    )
+
+
+def test_one_coordinator_who_sees_everything(client, patient):
+    a, coord = join(client, patient, "a@example.com", role="coordinator", permissions=[])
+    b, _ = join(client, patient, "b@example.com", role="coordinator", name="มาลี")
+    roles = {
+        m["id"]: m["role"] for m in client.get(f"{API}/me/family", headers=auth(patient)).json()
+    }
+    assert roles == {a["id"]: "member", b["id"]: "coordinator"}
+    client.patch(f"{API}/me/family/{a['id']}", json={"role": "coordinator"}, headers=auth(patient))
+    assert client.get(f"{API}/me/plan", headers=auth(coord)).status_code == 200
+    assert client.get(f"{API}/me/family-view", headers=auth(coord)).json()["role"] == "coordinator"
+    assert (
+        client.patch(
+            f"{API}/me/family/{a['id']}", json={"permissions": ["cars"]}, headers=auth(patient)
+        ).status_code
+        == 422
+    )
+
+
+def test_shared_tasks(client, patient, db):
+    member, fam = join(client, patient, "w@example.com")
+    t = client.post(
+        f"{API}/me/tasks",
+        json={
+            "title": "นัดวัด",
+            "category": "funeral",
+            "assignee": member["id"],
+            "dueOn": "2026-11-01T03:00:00Z",
+        },
+        headers=auth(patient),
+    ).json()
+    assert t["assignee"] == member["id"]
+    assert client.get(f"{API}/me/family-view", headers=auth(fam)).json()["myOpenTasks"] == 1
+
+    done = client.patch(
+        f"{API}/me/tasks/{t['id']}", json={"status": "done"}, headers=auth(fam)
+    ).json()
+    assert (done["status"], done["doneBy"]) == ("done", "วิทยา")
+    assert (
+        client.patch(
+            f"{API}/me/tasks/{t['id']}", json={"title": "x"}, headers=auth(fam)
+        ).status_code
+        == 403
+    )
+    assert client.delete(f"{API}/me/tasks/{t['id']}", headers=auth(fam)).status_code == 403
+    assert (
+        client.post(
+            f"{API}/me/tasks", json={"title": "x", "assignee": "fm_nobody"}, headers=auth(patient)
+        ).status_code
+        == 422
+    )
+
+    feed = client.get(f"{API}/me/activity", headers=auth(fam)).json()
+    assert [a["kind"] for a in feed][:2] == ["task_done", "task_added"]
+    assert db.query(Activity).count() >= 3
+
+
+def test_after_loss_checklist_is_added_once_and_follows_the_language(client, patient):
+    r = client.post(f"{API}/me/tasks/after-loss", headers=auth(patient)).json()
+    assert r["added"] == 12
+    again = client.post(f"{API}/me/tasks/after-loss", headers=auth(patient)).json()
+    assert again["added"] == 0
+    en = client.get(f"{API}/me/tasks", headers={**auth(patient), "Accept-Language": "en"}).json()
+    titles = [t["title"] for t in en]
+    assert "Register the death and get the death certificate" in titles
+    assert all(t["fromChecklist"] for t in en)
+
+
+def test_vault_references_are_encrypted_and_released_after_passing(client, patient, admin, db):
+    _, fam = join(client, patient, "w@example.com", permissions=["vault"])
+    item = {
+        "kind": "insurance",
+        "title": "ประกันชีวิต",
+        "provider": "บริษัท ก",
+        "reference": "POL-77881",
+        "instructions": "โทรหาตัวแทน",
+    }
+    v = client.post(f"{API}/me/vault", json=item, headers=auth(patient)).json()
+    assert v["reference"] == "POL-77881"
+    assert "POL-77881" not in db.get(VaultItem, v["id"]).reference_enc
+    client.post(
+        f"{API}/me/vault",
+        json={**item, "title": "บัญชีออม", "kind": "bank", "release": "now"},
+        headers=auth(patient),
+    )
+    assert [x["title"] for x in client.get(f"{API}/me/vault", headers=auth(fam)).json()] == [
+        "บัญชีออม"
+    ]
+
+    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, headers=auth(fam))
+    client.post(
+        f"{API}/admin/patients/{patient['account']['patientId']}/verify-passing",
+        json={"verified": True},
+        headers=admin,
+    )
+    assert len(client.get(f"{API}/me/vault", headers=auth(fam)).json()) == 2

@@ -1,16 +1,30 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import App from './App'
-import { AppProvider, createRepository } from './app/context'
+import { LangProvider, StaffProvider } from './app/context'
 import './index.css'
+import { PartnerApp } from './partner/PartnerApp'
+import { MemorialPage } from './pages/Memorial'
+import { SignInPage } from './pages/SignIn'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <AppProvider repo={createRepository()}>
-        <App />
-      </AppProvider>
+      <LangProvider>
+        <Routes>
+          <Route path="/partner/*" element={<PartnerApp />} />
+          <Route path="/memorial/:slug" element={<MemorialPage />} />
+          <Route
+            path="*"
+            element={
+              <StaffProvider signInScreen={(onToken) => <SignInPage who="staff" onToken={onToken} />}>
+                <App />
+              </StaffProvider>
+            }
+          />
+        </Routes>
+      </LangProvider>
     </BrowserRouter>
   </StrictMode>,
 )

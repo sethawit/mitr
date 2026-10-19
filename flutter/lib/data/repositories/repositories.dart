@@ -1,4 +1,5 @@
 import '../models/account.dart';
+import '../models/care.dart';
 import '../models/chat.dart';
 import '../models/funeral.dart';
 import '../models/preparation.dart';
@@ -122,20 +123,89 @@ abstract class TherapyRepository {
   Future<TherapyPlan> refreshTherapyPayment(String ref);
 }
 
+/// LifeVault: documents, the inventory of policies and accounts, and last
+/// messages. Family members see what the patient shared, once released.
 abstract class VaultRepository {
   Future<List<VaultFile>> listFiles();
-  Future<VaultFile> uploadFile(String name, List<int> bytes);
+  Future<VaultFile> uploadFile(
+    String name,
+    List<int> bytes, {
+    String category = 'other',
+    String release = 'after_passing',
+  });
+  Future<List<int>> downloadFile(String fileId);
   Future<void> deleteFile(String fileId);
+  Future<List<VaultItem>> listItems();
+
+  /// Creates when [id] is null.
+  Future<VaultItem> saveItem(String? id, VaultItem item);
+  Future<void> deleteItem(String id);
   Future<List<LastMessage>> listMessages();
 
   /// Creates when [id] is null.
-  Future<LastMessage> saveMessage(String? id, String recipients, String body);
+  Future<LastMessage> saveMessage(
+    String? id,
+    String recipients,
+    String body, {
+    List<String> recipientMemberIds = const [],
+    String deliver = 'after_passing',
+    DateTime? deliverOn,
+  });
   Future<void> deleteMessage(String id);
+}
+
+/// The Family Command Center, the AI care coordinator, and remembrance.
+abstract class CareRepository {
+  Future<List<CareTask>> listTasks();
+  Future<CareTask> addTask({
+    required String title,
+    String detail = '',
+    String category = 'other',
+    String? assignee,
+    DateTime? dueOn,
+  });
+  Future<CareTask> updateTask(
+    String id, {
+    String? status,
+    String? assignee,
+    bool clearAssignee = false,
+    DateTime? dueOn,
+  });
+  Future<void> deleteTask(String id);
+
+  /// Adds the after-loss checklist; returns how many tasks were new.
+  Future<int> addAfterLossChecklist();
+  Future<List<ActivityItem>> activity();
+
+  /// A draft from the conversation, for the patient to edit and approve.
+  Future<Wishes> draftWishes(List<Map<String, dynamic>> transcript);
+  Future<Wishes> approveWishes(Wishes wishes);
+  Future<Wishes> wishes();
+
+  /// What to do next, written for whoever asks.
+  Future<String> brief();
+  Future<Memorial> memorial();
+  Future<Memorial> saveMemorial(String title, String story, bool published);
+  Future<void> addMemory(String text);
+  Future<void> removeMemory(String id);
+  Future<List<ReleasedMessage>> messagesForMe();
 }
 
 abstract class FamilyRepository {
   Future<List<FamilyMember>> listMembers();
-  Future<FamilyMember> invite(String name, String relation);
+  Future<FamilyMember> invite(
+    String name,
+    String relation, {
+    String role = 'member',
+    Set<String>? permissions,
+  });
+
+  /// The patient names the coordinator and decides who sees what.
+  Future<FamilyMember> updateMember(
+    String id, {
+    String? role,
+    Set<String>? permissions,
+  });
 
   /// The family member's own view of the plan.
   Future<FamilyView> familyView();
@@ -144,7 +214,11 @@ abstract class FamilyRepository {
 abstract class ServiceRepository {
   /// Asks the team to call about [kind]. A family member may only send
   /// [ServiceKind.passing].
-  Future<ServiceRequest> request(ServiceKind kind, {String? note});
+  Future<ServiceRequest> request(
+    ServiceKind kind, {
+    String? note,
+    bool urgent = false,
+  });
 }
 
 /// What the server offers this app.
@@ -166,6 +240,7 @@ class AppRepositories {
     required this.family,
     required this.services,
     required this.config,
+    required this.care,
   });
 
   final AuthRepository auth;
@@ -178,4 +253,5 @@ class AppRepositories {
   final FamilyRepository family;
   final ServiceRepository services;
   final ConfigRepository config;
+  final CareRepository care;
 }

@@ -22,3 +22,7 @@ def save(key: str, data: bytes) -> None:
 
 def delete(key: str) -> None:
     _path(key).unlink(missing_ok=True)
+
+
+def load(key: str) -> bytes:
+    return _path(key).read_bytes()

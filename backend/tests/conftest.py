@@ -29,6 +29,9 @@ COMPLETE_ANSWERS = [
 
 @pytest.fixture(autouse=True)
 def fresh_db():
+    from app import ratelimit
+
+    ratelimit.reset()
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     yield

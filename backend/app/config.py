@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     admin_jwt_hours: int = 12
     cors_origins: list[str] = ["http://localhost:5173"]
     file_dir: Path = Path("data/files")
+    # Fernet key for files and vault references; required in production.
+    file_key: str | None = None
     max_upload_mb: int = 20
 
     anthropic_api_key: str | None = None
@@ -38,6 +40,10 @@ class Settings(BaseSettings):
             return
         if self.jwt_secret == "change-me" or len(self.jwt_secret) < 32:
             raise RuntimeError("JWT_SECRET must be a random string of 32+ characters")
+        if not self.file_key:
+            raise RuntimeError(
+                "FILE_KEY must be set: python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'"
+            )
         if self.public_base_url.startswith("http://"):
             raise RuntimeError("PUBLIC_BASE_URL must be https in production")
 

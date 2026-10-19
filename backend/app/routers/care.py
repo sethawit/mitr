@@ -1,0 +1,261 @@
+"""Family Command Center: shared tasks, the activity feed, the after-loss
+checklist, and the AI care coordinator's drafts."""
+
+from datetime import datetime
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from .. import journal, serialize
+from ..access import Viewer, can_see, current_viewer, manager
+from ..db import get_db
+from ..engine import coordinator
+from ..i18n import lang_of
+from ..models import (
+    Activity,
+    FamilyMember,
+    FuneralOrder,
+    Patient,
+    Plan,
+    Task,
+    new_id,
+    now,
+)
+from ..schemas import CamelModel
+from ..security import current_patient
+from ..services import create_after_loss_tasks, plan_json, vendors_by_id
+
+router = APIRouter(prefix="/me", tags=["family command center"])
+
+TASK_CATEGORIES = {"care", "funeral", "admin", "legacy", "other"}
+
+
+class TaskBody(CamelModel):
+    title: str = Field(min_length=1, max_length=300)
+    detail: str = Field(default="", max_length=5000)
+    category: str = "other"
+    assignee: str | None = None
+    due_on: datetime | None = None
+
+
+class TaskPatch(CamelModel):
+    title: str | None = Field(default=None, min_length=1, max_length=300)
+    detail: str | None = Field(default=None, max_length=5000)
+    category: str | None = None
+    assignee: str | None = None
+    clear_assignee: bool = False
+    due_on: datetime | None = None
+    status: str | None = None
+
+
+class Transcript(CamelModel):
+    messages: list[dict[str, Any]] = []
+
+
+class Wishes(CamelModel):
+    care: list[str] = []
+    funeral: list[str] = []
+    people: list[str] = []
+    practical: list[str] = []
+    messages: list[str] = []
+
+
+def _assignee_ok(db: Session, patient_id: str, assignee: str | None) -> None:
+    if assignee in (None, "patient"):
+        return
+    m = db.get(FamilyMember, assignee)
+    if m is None or m.patient_id != patient_id:
+        raise HTTPException(422, "unknown_assignee")
+
+
+def _task(db: Session, task_id: str, patient_id: str) -> Task:
+    t = db.get(Task, task_id)
+    if t is None or t.patient_id != patient_id:
+        raise HTTPException(404, "unknown_task")
+    return t
+
+
+@router.get("/tasks")
+def list_tasks(
+    viewer: Viewer = Depends(can_see("tasks")),
+    db: Session = Depends(get_db),
+    lang=Depends(lang_of),
+):
+    rows = db.scalars(
+        select(Task)
+        .where(Task.patient_id == viewer.patient_id)
+        .order_by(Task.status.desc(), Task.due_on.is_(None), Task.due_on, Task.created_at)
+    )
+    return [serialize.task(t, lang) for t in rows]
+
+
+@router.post("/tasks")
+def create_task(
+    body: TaskBody,
+    viewer: Viewer = Depends(can_see("tasks")),
+    db: Session = Depends(get_db),
+    lang=Depends(lang_of),
+):
+    if body.category not in TASK_CATEGORIES:
+        raise HTTPException(422, "unknown_category")
+    _assignee_ok(db, viewer.patient_id, body.assignee)
+    t = Task(
+        id=new_id("task"),
+        patient_id=viewer.patient_id,
+        title=body.title.strip(),
+        detail=body.detail.strip(),
+        category=body.category,
+        assignee=body.assignee,
+        due_on=body.due_on,
+        created_by=viewer.name,
+    )
+    db.add(t)
+    journal.log(db, viewer.patient_id, viewer.name, "task_added", t.title)
+    db.commit()
+    return serialize.task(t, lang)
+
+
+@router.patch("/tasks/{task_id}")
+def update_task(
+    task_id: str,
+    body: TaskPatch,
+    viewer: Viewer = Depends(can_see("tasks")),
+    db: Session = Depends(get_db),
+    lang=Depends(lang_of),
+):
+    t = _task(db, task_id, viewer.patient_id)
+    # Members may tick off and take on work; the patient and the coordinator
+    # may also reword, reassign and reschedule.
+    edits = body.title or body.detail is not None or body.category or body.due_on
+    if edits and not viewer.manages:
+        raise HTTPException(403, "patient_or_coordinator_only")
+    if body.title:
+        t.title = body.title.strip()
+    if body.detail is not None:
+        t.detail = body.detail.strip()
+    if body.category:
+        if body.category not in TASK_CATEGORIES:
+            raise HTTPException(422, "unknown_category")
+        t.category = body.category
+    if body.due_on:
+        t.due_on = body.due_on
+    if body.clear_assignee:
+        t.assignee = None
+    elif body.assignee is not None:
+        is_self = viewer.member is not None and body.assignee == viewer.member.id
+        if not viewer.manages and not is_self:
+            raise HTTPException(403, "may_only_take_on_yourself")
+        _assignee_ok(db, viewer.patient_id, body.assignee)
+        t.assignee = body.assignee
+    if body.status:
+        if body.status not in ("todo", "done"):
+            raise HTTPException(422, "unknown_status")
+        if body.status != t.status:
+            t.status = body.status
+            t.done_at = now() if body.status == "done" else None
+            t.done_by = viewer.name if body.status == "done" else None
+            title = serialize.task(t, lang)["title"]
+            journal.log(db, viewer.patient_id, viewer.name, f"task_{body.status}", title)
+    db.commit()
+    return serialize.task(t, lang)
+
+
+@router.delete("/tasks/{task_id}", status_code=204)
+def delete_task(task_id: str, viewer: Viewer = Depends(manager), db: Session = Depends(get_db)):
+    db.delete(_task(db, task_id, viewer.patient_id))
+    db.commit()
+
+
+@router.post("/tasks/after-loss")
+def add_after_loss(
+    viewer: Viewer = Depends(manager), db: Session = Depends(get_db), lang=Depends(lang_of)
+):
+    """Adds the after-loss checklist (only the steps not there yet)."""
+    added = create_after_loss_tasks(db, viewer.patient_id, viewer.name)
+    if added:
+        journal.log(db, viewer.patient_id, viewer.name, "checklist_added", str(added))
+    db.commit()
+    return {"added": added, "tasks": list_tasks(viewer, db, lang)}
+
+
+@router.get("/activity")
+def activity_feed(viewer: Viewer = Depends(current_viewer), db: Session = Depends(get_db)):
+    rows = db.scalars(
+        select(Activity)
+        .where(Activity.patient_id == viewer.patient_id)
+        .order_by(Activity.at.desc())
+        .limit(100)
+    )
+    return [serialize.activity(a) for a in rows]
+
+
+# ------------------------------------------------------------ AI coordinator
+
+
+@router.post("/wishes/draft")
+def draft_wishes(
+    body: Transcript,
+    me=Depends(current_patient),
+    db: Session = Depends(get_db),
+    lang=Depends(lang_of),
+):
+    """A draft for the patient to edit and approve; nothing is saved."""
+    plan = db.get(Plan, me.patient_id)
+    wishes, source = coordinator.draft_wishes(body.messages, plan.answers if plan else [], lang)
+    return {"wishes": wishes, "source": source}
+
+
+@router.put("/wishes")
+def approve_wishes(
+    body: Wishes, me=Depends(current_patient), db: Session = Depends(get_db), lang=Depends(lang_of)
+):
+    plan = db.get(Plan, me.patient_id)
+    if plan is None:
+        raise HTTPException(404, "no_plan")
+    plan.wishes = {
+        k: [x.strip() for x in v if x.strip()][:20] for k, v in body.model_dump().items()
+    }
+    plan.wishes_approved_at = now()
+    journal.log(db, me.patient_id, me.name, "wishes_approved", "")
+    db.commit()
+    return _wishes_json(plan)
+
+
+def _wishes_json(plan: Plan | None) -> dict[str, Any]:
+    return {
+        "wishes": (plan.wishes if plan else None) or {k: [] for k in coordinator.WISH_KEYS},
+        "approvedAt": serialize.iso(plan.wishes_approved_at) if plan else None,
+    }
+
+
+@router.get("/wishes")
+def get_wishes(viewer: Viewer = Depends(can_see("plan")), db: Session = Depends(get_db)):
+    return _wishes_json(db.get(Plan, viewer.patient_id))
+
+
+@router.get("/brief")
+def family_brief(
+    viewer: Viewer = Depends(current_viewer), db: Session = Depends(get_db), lang=Depends(lang_of)
+):
+    """What to do next, written for whoever asks, from what they may see."""
+    pid = viewer.patient_id
+    patient = db.get(Patient, pid)
+    ctx: dict[str, Any] = {"passing_status": patient.passing_status}
+    if viewer.can("tasks"):
+        open_tasks = db.scalars(
+            select(Task).where(Task.patient_id == pid, Task.status == "todo").order_by(Task.due_on)
+        )
+        ctx["open_tasks"] = [serialize.task(t, lang)["title"] for t in open_tasks][:8]
+    if viewer.can("plan") and (plan := db.get(Plan, pid)):
+        ctx["wishes"] = [w for ws in (plan.wishes or {}).values() for w in ws][:8]
+        ctx["plan_open"] = [
+            i["title"] for i in plan_json(plan, lang)["items"] if i["id"] not in plan.done
+        ]
+    if viewer.can("funeral") and (order := db.get(FuneralOrder, pid)):
+        vendors = vendors_by_id(db, list(order.picks.values()))
+        ctx["funeral"] = ", ".join(serialize.vendor(v, lang)["name"] for v in vendors.values())
+    text, source = coordinator.family_brief(ctx, lang)
+    return {"brief": text, "source": source}

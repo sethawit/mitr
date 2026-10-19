@@ -92,6 +92,7 @@ class SignUpRequest {
     required this.question,
     required this.answer,
     this.inviteCode,
+    this.orgCode,
     this.planAnswers = const [],
   });
 
@@ -104,6 +105,9 @@ class SignUpRequest {
   /// Set when a family member joins a patient's plan.
   final String? inviteCode;
 
+  /// An insurer's, hospital's or employer's code, when they offer Mitr.
+  final String? orgCode;
+
   /// The onboarding answers, so the plan seen before sign-up is kept.
   final List<Map<String, dynamic>> planAnswers;
 
@@ -114,6 +118,7 @@ class SignUpRequest {
     'securityQuestion': question.code,
     'securityAnswer': answer,
     'inviteCode': ?inviteCode,
+    'orgCode': ?orgCode,
     'answers': planAnswers,
   };
 }
@@ -129,25 +134,27 @@ class FamilyMember {
     required this.code,
     required this.joined,
     required this.createdAt,
+    this.role = 'member',
+    this.permissions = const {},
   });
 
   final String id;
   final String patientId;
   final String name;
   final String relation;
+
+  /// Empty for family members; only the patient sees invitation codes.
   final String code;
   final bool joined;
   final DateTime createdAt;
 
-  FamilyMember copyWith({bool? joined}) => FamilyMember(
-    id: id,
-    patientId: patientId,
-    name: name,
-    relation: relation,
-    code: code,
-    joined: joined ?? this.joined,
-    createdAt: createdAt,
-  );
+  /// `coordinator` (leads the family's work, sees everything) or `member`.
+  final String role;
+
+  /// What a member may see: see `shareCategories`.
+  final Set<String> permissions;
+
+  bool get isCoordinator => role == 'coordinator';
 
   factory FamilyMember.fromJson(Map<String, dynamic> j) => FamilyMember(
     id: j['id'] as String,
@@ -157,17 +164,9 @@ class FamilyMember {
     code: j['code'] as String,
     joined: j['joined'] as bool? ?? false,
     createdAt: parseDate(j['createdAt']) ?? DateTime.now(),
+    role: j['role'] as String? ?? 'member',
+    permissions: stringList(j['permissions']).toSet(),
   );
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'patientId': patientId,
-    'name': name,
-    'relation': relation,
-    'code': code,
-    'joined': joined,
-    'createdAt': dateToJson(createdAt),
-  };
 }
 
 /// What an invitation code resolves to, shown before a family member signs

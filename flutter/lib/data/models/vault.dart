@@ -8,6 +8,8 @@ class VaultFile {
     required this.sizeBytes,
     required this.uploadedAt,
     this.note,
+    this.category = 'other',
+    this.release = 'after_passing',
   });
 
   final String id;
@@ -16,21 +18,21 @@ class VaultFile {
   final DateTime uploadedAt;
   final String? note;
 
+  /// `identity`, `insurance`, `property`, `bank`, `medical`, `other`.
+  final String category;
+
+  /// `now` or `after_passing`: when family with access may open it.
+  final String release;
+
   factory VaultFile.fromJson(Map<String, dynamic> j) => VaultFile(
     id: j['id'] as String,
     name: j['name'] as String? ?? '',
     sizeBytes: j['sizeBytes'] as int? ?? 0,
     uploadedAt: parseDate(j['uploadedAt']) ?? DateTime.now(),
     note: j['note'] as String?,
+    category: j['category'] as String? ?? 'other',
+    release: j['release'] as String? ?? 'after_passing',
   );
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'sizeBytes': sizeBytes,
-    'uploadedAt': dateToJson(uploadedAt),
-    'note': note,
-  };
 }
 
 /// A message the patient leaves for one or more people.
@@ -40,6 +42,10 @@ class LastMessage {
     required this.recipients,
     required this.body,
     required this.updatedAt,
+    this.recipientMemberIds = const [],
+    this.deliver = 'after_passing',
+    this.deliverOn,
+    this.releasedAt,
   });
 
   final String id;
@@ -47,19 +53,24 @@ class LastMessage {
   final String body;
   final DateTime updatedAt;
 
+  /// Family members who receive it once the passing is verified.
+  final List<String> recipientMemberIds;
+
+  /// `after_passing` or `date` ([deliverOn], never before the passing).
+  final String deliver;
+  final DateTime? deliverOn;
+  final DateTime? releasedAt;
+
   factory LastMessage.fromJson(Map<String, dynamic> j) => LastMessage(
     id: j['id'] as String,
     recipients: j['recipients'] as String? ?? '',
     body: j['body'] as String? ?? '',
     updatedAt: parseDate(j['updatedAt']) ?? DateTime.now(),
+    recipientMemberIds: stringList(j['recipientMemberIds']),
+    deliver: j['deliver'] as String? ?? 'after_passing',
+    deliverOn: parseDate(j['deliverOn']),
+    releasedAt: parseDate(j['releasedAt']),
   );
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'recipients': recipients,
-    'body': body,
-    'updatedAt': dateToJson(updatedAt),
-  };
 }
 
 /// Help the team arranges by phone: a lawyer for the will, house cleaning,
@@ -68,7 +79,9 @@ enum ServiceKind {
   lawyer,
   cleaning,
   organize,
-  passing;
+  passing,
+  grief,
+  concierge;
 
   static ServiceKind fromName(String? n) =>
       values.firstWhere((v) => v.name == n, orElse: () => organize);

@@ -85,19 +85,43 @@ class ApiClient {
     ),
   );
 
+  /// Raw bytes (a document download).
+  Future<List<int>> getBytes(String path) async {
+    final http.Response response;
+    try {
+      response = await _http
+          .get(_uri(path), headers: _auth)
+          .timeout(config.timeout);
+    } on TimeoutException {
+      throw ApiException(l10nFor(languageCode).apiTimeout);
+    }
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return response.bodyBytes;
+    }
+    throw ApiException(
+      'HTTP ${response.statusCode}',
+      statusCode: response.statusCode,
+    );
+  }
+
   Future<dynamic> delete(String path) =>
       _send(() => _http.delete(_uri(path), headers: _headers));
 
-  /// `multipart/form-data` with one `file` field.
-  Future<dynamic> upload(String path, String filename, List<int> bytes) =>
-      _send(() async {
-        final request = http.MultipartRequest('POST', _uri(path))
-          ..headers.addAll(_auth)
-          ..files.add(
-            http.MultipartFile.fromBytes('file', bytes, filename: filename),
-          );
-        return http.Response.fromStream(await _http.send(request));
-      });
+  /// `multipart/form-data` with one `file` field and plain [fields].
+  Future<dynamic> upload(
+    String path,
+    String filename,
+    List<int> bytes, {
+    Map<String, String> fields = const {},
+  }) => _send(() async {
+    final request = http.MultipartRequest('POST', _uri(path))
+      ..headers.addAll(_auth)
+      ..fields.addAll(fields)
+      ..files.add(
+        http.MultipartFile.fromBytes('file', bytes, filename: filename),
+      );
+    return http.Response.fromStream(await _http.send(request));
+  });
 
   Future<dynamic> _send(Future<http.Response> Function() request) async {
     final http.Response response;

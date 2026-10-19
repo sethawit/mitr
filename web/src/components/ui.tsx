@@ -90,6 +90,8 @@ const kindTone: Record<RequestKind, string> = {
   cleaning: 'bg-sunken text-ink ring-line',
   organize: 'bg-sunken text-ink ring-line',
   therapy: 'bg-sage text-teal-dark ring-sage',
+  grief: 'bg-sage text-teal-dark ring-sage',
+  concierge: 'bg-peach-soft text-peach-ink ring-peach',
 }
 
 export function KindBadge({ kind }: { kind: RequestKind }) {

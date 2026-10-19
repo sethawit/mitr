@@ -50,4 +50,21 @@ class ApiPaths {
   static const familyView = '$prefix/me/family-view';
 
   static const serviceRequests = '$prefix/me/service-requests';
+
+  static String member(String id) => '$prefix/me/family/$id';
+  static String fileContent(String id) => '$prefix/me/files/$id/content';
+  static const tasks = '$prefix/me/tasks';
+  static String task(String id) => '$prefix/me/tasks/$id';
+  static const afterLoss = '$prefix/me/tasks/after-loss';
+  static const activity = '$prefix/me/activity';
+  static const wishes = '$prefix/me/wishes';
+  static const wishesDraft = '$prefix/me/wishes/draft';
+  static const brief = '$prefix/me/brief';
+  static const vault = '$prefix/me/vault';
+  static String vaultItem(String id) => '$prefix/me/vault/$id';
+  static const memorial = '$prefix/me/memorial';
+  static const memories = '$prefix/me/memories';
+  static String memory(String id) => '$prefix/me/memories/$id';
+  static const legacyMessages = '$prefix/me/legacy/messages';
+  static String publicMemorial(String slug) => '$prefix/memorials/$slug';
 }

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from ..access import Viewer, can_see
 from ..db import get_db
 from ..i18n import lang_of
 from ..models import Account, Plan
@@ -21,9 +22,9 @@ class ItemDone(CamelModel):
 
 @router.get("")
 def get_plan(
-    me: Account = Depends(current_patient), db: Session = Depends(get_db), lang=Depends(lang_of)
+    viewer: Viewer = Depends(can_see("plan")), db: Session = Depends(get_db), lang=Depends(lang_of)
 ):
-    p = db.get(Plan, me.patient_id)
+    p = db.get(Plan, viewer.patient_id)
     if p is None:
         raise HTTPException(404, "no_plan")
     return plan_json(p, lang)

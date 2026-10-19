@@ -15,7 +15,7 @@ export type FamilyContact = {
 export type Patient = {
   id: string
   name: Bilingual
-  age: number
+  age: number | null
   family: FamilyContact[]
 }
 
@@ -55,10 +55,16 @@ export type FuneralOrder = {
   patientId: string
   picks: Partial<Record<FuneralKind, string>>
   preferences?: FuneralPreferences
+  /** Set when the patient confirmed (or paid); locked from then. */
+  confirmedAt?: string | null
   paidAt?: string
+  /** Each shop's answer, by kind. */
+  confirmations?: Partial<Record<FuneralKind, { status: PartnerAnswer; note?: string | null; at?: string }>>
   method?: PaymentMethod
   paymentRef?: string
 }
+
+export type PartnerAnswer = 'pending' | 'accepted' | 'declined'
 
 export type RequestKind =
   | 'passing'
@@ -67,13 +73,17 @@ export type RequestKind =
   | 'cleaning'
   | 'organize'
   | 'therapy'
+  | 'grief'
+  | 'concierge'
 export const requestKinds: RequestKind[] = [
   'passing',
   'funeral_order',
+  'concierge',
   'lawyer',
   'cleaning',
   'organize',
   'therapy',
+  'grief',
 ]
 
 export type RequestStatus = 'new' | 'in_progress' | 'done'
@@ -89,7 +99,18 @@ export type AdminRequest = {
   /** Who sent it: the patient, or a family member's name. */
   from?: string
   note?: string
+  urgent?: boolean
   therapy?: TherapyBooking
+}
+
+/** After a reported passing: staff verify it, then work through the steps. */
+export type CaseStepKey = 'verified' | 'transport' | 'venue' | 'services' | 'paperwork' | 'closed'
+export type CaseInfo = {
+  passingStatus: 'none' | 'reported' | 'verified'
+  reportedAt?: string | null
+  verifiedAt?: string | null
+  steps: { key: CaseStepKey; doneAt?: string | null }[]
+  careManagerId?: string | null
 }
 
 /** Sessions a patient booked for someone they love. */
@@ -102,12 +123,38 @@ export type TherapyBooking = {
   mode: 'now' | 'after_passing'
   status: 'scheduled' | 'waiting' | 'active'
   dates?: string[]
+  partnerStatus?: PartnerAnswer
 }
 
 /** A request with what the list and detail need already joined in. */
 export type RequestView = AdminRequest & {
   patient: Patient
   order?: FuneralOrder
+  case?: CaseInfo
+}
+
+export type PartnerLogin = { id: string; email: string; name: string; shopId: string; createdAt: string }
+
+export type OrgKind = 'insurer' | 'hospital' | 'employer' | 'care'
+export const orgKinds: OrgKind[] = ['insurer', 'hospital', 'employer', 'care']
+export type OrgStats = {
+  members: number
+  issuedInvitations: number
+  plans: number
+  livingWillsDone: number
+  funeralsArranged: number
+  therapyBookings: number
+  casesSupported: number
+}
+export type Organization = {
+  id: string
+  name: string
+  kind: OrgKind
+  joinCode: string
+  createdAt: string
+  stats: OrgStats
+  /** Present only in the reply that created it or rotated it. */
+  apiKey?: string
 }
 
 export type ChatMessage = {
@@ -132,3 +179,71 @@ export type RequestQuery = {
 }
 
 export type ShopQuery = { q?: string; kind?: ShopKind }
+
+/** The directory staff maintain: where things are, and who patients can pick. */
+export type PlaceKind = 'areas' | 'hospitals'
+
+export type Place = {
+  id: string
+  name: Bilingual
+  lat: number
+  lng: number
+  /** False once hidden; hidden entries stay on past orders. */
+  active: boolean
+}
+
+export type DirVendor = {
+  id: string
+  kind: FuneralKind
+  name: Bilingual
+  area: Bilingual
+  detail: Partial<Bilingual>
+  price: number
+  phone: string
+  lat: number
+  lng: number
+  tags: string[]
+  active: boolean
+}
+
+export type DirReview = { id: string; author: string; rating: number; text: string }
+
+export type TherapySpecialty = 'child' | 'teen' | 'adult' | 'elderly' | 'grief' | 'family'
+export const therapySpecialties: TherapySpecialty[] = [
+  'child',
+  'teen',
+  'adult',
+  'elderly',
+  'grief',
+  'family',
+]
+
+export type DirTherapist = {
+  id: string
+  name: Bilingual
+  title: Partial<Bilingual>
+  licenseNo: string
+  photoUrl?: string | null
+  yearsExperience: number
+  currentWork: Partial<Bilingual>
+  bio: Partial<Bilingual>
+  education: Bilingual[]
+  approaches: Bilingual[]
+  availability: Partial<Bilingual>
+  specialties: TherapySpecialty[]
+  languages: string[]
+  clinic: Partial<Bilingual>
+  area: Partial<Bilingual>
+  phone: string
+  pricePerSession: number
+  lat: number
+  lng: number
+  active: boolean
+  reviews: DirReview[]
+}
+
+/** What a save sends: everything but the server's own fields. */
+export type PlaceInput = Omit<Place, 'id' | 'active'>
+export type VendorInput = Omit<DirVendor, 'id' | 'active'>
+export type TherapistInput = Omit<DirTherapist, 'id' | 'active' | 'reviews'>
+export type ReviewInput = Omit<DirReview, 'id'>

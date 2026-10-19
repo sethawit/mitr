@@ -37,6 +37,8 @@ extension ServiceKindLabel on ServiceKind {
     ServiceKind.cleaning => l.serviceCleaning,
     ServiceKind.organize => l.serviceOrganize,
     ServiceKind.passing => l.passingTitle,
+    ServiceKind.grief => l.griefTitle,
+    ServiceKind.concierge => l.conciergeTitle,
   };
 }
 

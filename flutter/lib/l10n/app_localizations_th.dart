@@ -589,10 +589,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentsTitle => 'เอกสารและข้อความ';
 
   @override
-  String get documentsIntro =>
-      'เก็บไฟล์ที่ครอบครัวต้องใช้ และเขียนข้อความถึงคนที่คุณรัก';
-
-  @override
   String get filesTitle => 'ไฟล์';
 
   @override
@@ -694,9 +690,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get familyPending => 'รอสมัคร';
 
   @override
-  String get familyJoinedBody => 'เห็นสถานที่จัดงานและบริษัทที่ดูแลร่าง';
-
-  @override
   String familyHomeTitle(String name) {
     return 'แผนของ $name';
   }
@@ -729,12 +722,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get passingTitle => 'แจ้งทีมเมื่อผู้ป่วยเสียชีวิต';
 
   @override
-  String get passingBody => 'เราจะโทรกลับเพื่อเริ่มจัดงานตามที่ผู้ป่วยเลือกไว้';
-
-  @override
-  String passingReported(String date) {
-    return 'แจ้งแล้วเมื่อ $date ทีมจะติดต่อกลับ';
-  }
+  String get passingBody =>
+      'ทีมจะโทรยืนยันกับคุณก่อน แล้วจึงเริ่มสิ่งที่ผู้ป่วยเตรียมไว้';
 
   @override
   String get passingNotify => 'แจ้งทีม';
@@ -760,9 +749,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get titleForgot => 'ลืมรหัสผ่าน';
-
-  @override
-  String get titleDocuments => 'เอกสาร';
 
   @override
   String get chatTitle => 'มิตร';
@@ -1152,4 +1138,565 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get familyConfirmed => 'ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว';
+
+  @override
+  String get navFamily => 'ครอบครัว';
+
+  @override
+  String get careTitle => 'ศูนย์ดูแลครอบครัว';
+
+  @override
+  String get careIntro =>
+      'งานที่ครอบครัวทำร่วมกัน ใครดูแลอะไร และสิ่งที่คุณฝากไว้ให้เขา';
+
+  @override
+  String get careFamily => 'ครอบครัว';
+
+  @override
+  String get careNoCoordinator =>
+      'ยังไม่มีผู้ประสานงาน เลือกหนึ่งคนให้ดูแลงานแทนครอบครัว';
+
+  @override
+  String careCoordinator(String name) {
+    return 'ผู้ประสานงาน: $name';
+  }
+
+  @override
+  String careMembers(String joined, String total) {
+    return 'เข้าร่วมแล้ว $joined จาก $total คน';
+  }
+
+  @override
+  String careTasksOpen(String count) {
+    return 'งานค้าง $count รายการ';
+  }
+
+  @override
+  String get tasksTitle => 'งานของครอบครัว';
+
+  @override
+  String get tasksIntro =>
+      'แบ่งงานกัน ใครทำอะไร ภายในเมื่อไร ทุกคนที่มีสิทธิ์เห็นงานเดียวกัน';
+
+  @override
+  String get tasksOpen => 'ยังไม่เสร็จ';
+
+  @override
+  String get tasksMine => 'ของฉัน';
+
+  @override
+  String get tasksDone => 'เสร็จแล้ว';
+
+  @override
+  String get tasksEmpty => 'ไม่มีงานในรายการนี้';
+
+  @override
+  String get taskAdd => 'เพิ่มงาน';
+
+  @override
+  String get taskEdit => 'แก้ไขงาน';
+
+  @override
+  String get taskTitleLabel => 'ต้องทำอะไร';
+
+  @override
+  String get taskDetailLabel => 'รายละเอียด (ไม่บังคับ)';
+
+  @override
+  String get taskAssignee => 'ผู้รับผิดชอบ';
+
+  @override
+  String get taskUnassigned => 'ยังไม่มีผู้รับผิดชอบ';
+
+  @override
+  String get taskPatient => 'ฉันเอง';
+
+  @override
+  String get taskPickDue => 'กำหนดวัน';
+
+  @override
+  String taskDue(String date) {
+    return 'ภายใน $date';
+  }
+
+  @override
+  String taskDoneBy(String name) {
+    return 'ทำโดย $name';
+  }
+
+  @override
+  String get taskTake => 'รับงานนี้';
+
+  @override
+  String get taskTaken => 'รับงานแล้ว';
+
+  @override
+  String get checklistTitle => 'รายการสิ่งที่ต้องทำหลังการจากไป';
+
+  @override
+  String get checklistBody =>
+      'แจ้งตาย ประกัน ธนาคาร มรดก และบัญชีออนไลน์ ครบในที่เดียว ระบบจะเพิ่มให้เองเมื่อทีมยืนยันการจากไป หรือเพิ่มตอนนี้ก็ได้';
+
+  @override
+  String get checklistAdd => 'เพิ่มรายการ';
+
+  @override
+  String get checklistAdded => 'เพิ่มรายการแล้ว';
+
+  @override
+  String get activityTitle => 'ความเคลื่อนไหว';
+
+  @override
+  String get activitySubtitle => 'ใครทำอะไร เมื่อไร';
+
+  @override
+  String get activityEmpty => 'ยังไม่มีความเคลื่อนไหว';
+
+  @override
+  String actTaskAdded(String title) {
+    return 'เพิ่มงาน: $title';
+  }
+
+  @override
+  String actTaskDone(String title) {
+    return 'ทำเสร็จ: $title';
+  }
+
+  @override
+  String actTaskReopened(String title) {
+    return 'เปิดงานอีกครั้ง: $title';
+  }
+
+  @override
+  String get actChecklist => 'เพิ่มรายการหลังการจากไป';
+
+  @override
+  String actInvited(String name) {
+    return 'เชิญ $name';
+  }
+
+  @override
+  String actCoordinator(String name) {
+    return 'ให้ $name เป็นผู้ประสานงาน';
+  }
+
+  @override
+  String get actPassingReported => 'แจ้งทีมมิตรว่าผู้ป่วยจากไป';
+
+  @override
+  String get actPassingVerified => 'ทีมมิตรยืนยันการจากไปแล้ว';
+
+  @override
+  String get actPassingCleared => 'ทีมมิตรล้างการแจ้งแล้ว';
+
+  @override
+  String actFileAdded(String name) {
+    return 'เพิ่มเอกสาร: $name';
+  }
+
+  @override
+  String actVaultAdded(String title) {
+    return 'เพิ่มใน LifeVault: $title';
+  }
+
+  @override
+  String get actWishes => 'ผู้ป่วยยืนยันความปรารถนา';
+
+  @override
+  String get actMemorial => 'เผยแพร่หน้ารำลึกแล้ว';
+
+  @override
+  String get actPartnerAccepted => 'ร้านค้ารับงานแล้ว';
+
+  @override
+  String get actPartnerDeclined => 'ร้านค้าปฏิเสธงาน ทีมกำลังหาร้านใหม่';
+
+  @override
+  String get actCaseStep => 'ทีมมิตรอัปเดตความคืบหน้า';
+
+  @override
+  String get actRequest => 'ส่งคำขอถึงทีมมิตร';
+
+  @override
+  String get briefTitle => 'สิ่งที่ควรทำต่อ';
+
+  @override
+  String get briefNote =>
+      'สรุปจากข้อมูลที่คุณเห็นได้ เพื่อช่วยจัดลำดับ ไม่ใช่คำแนะนำทางการแพทย์หรือกฎหมาย';
+
+  @override
+  String get vaultTitle => 'LifeVault';
+
+  @override
+  String get vaultSubtitle => 'เอกสาร กรมธรรม์ บัญชี และข้อความ';
+
+  @override
+  String get vaultFamilySubtitle => 'เอกสารและข้อมูลที่ผู้ป่วยฝากไว้';
+
+  @override
+  String get vaultIntro =>
+      'เก็บทุกอย่างที่ครอบครัวจะต้องใช้ไว้ในที่เดียว เข้ารหัสไว้ และเปิดให้คนที่คุณอนุญาตเมื่อถึงเวลาที่คุณเลือก';
+
+  @override
+  String get vaultFamilyIntro =>
+      'สิ่งที่ผู้ป่วยแบ่งปันกับคุณ บางอย่างจะเปิดได้หลังทีมมิตรยืนยันการจากไป';
+
+  @override
+  String get filesNotYet => 'ยังไม่มีอะไรเปิดให้คุณตอนนี้';
+
+  @override
+  String get fileCategory => 'ประเภทเอกสาร';
+
+  @override
+  String get download => 'ดาวน์โหลด';
+
+  @override
+  String get catIdentity => 'บัตรและทะเบียน';
+
+  @override
+  String get catInsurance => 'ประกัน';
+
+  @override
+  String get catProperty => 'ทรัพย์สิน';
+
+  @override
+  String get catBank => 'ธนาคาร';
+
+  @override
+  String get catMedical => 'การแพทย์';
+
+  @override
+  String get catOther => 'อื่น ๆ';
+
+  @override
+  String get kindVehicle => 'รถ';
+
+  @override
+  String get kindInvestment => 'การลงทุน';
+
+  @override
+  String get kindDigital => 'บัญชีออนไลน์';
+
+  @override
+  String get releaseLabel => 'ครอบครัวเปิดดูได้เมื่อ';
+
+  @override
+  String get releaseNow => 'ตั้งแต่ตอนนี้';
+
+  @override
+  String get releaseAfter => 'หลังทีมยืนยันการจากไป';
+
+  @override
+  String get itemsTitle => 'กรมธรรม์ บัญชี และทรัพย์สิน';
+
+  @override
+  String get itemsHelp => 'ครอบครัวจะรู้ว่ามีอะไร อยู่ที่ไหน และต้องทำอย่างไร';
+
+  @override
+  String get itemsEmpty => 'ยังไม่มีรายการ';
+
+  @override
+  String get itemNew => 'เพิ่มรายการ';
+
+  @override
+  String get itemEdit => 'แก้ไขรายการ';
+
+  @override
+  String get itemKind => 'ประเภท';
+
+  @override
+  String get itemTitle => 'ชื่อรายการ';
+
+  @override
+  String get itemTitleHint => 'เช่น ประกันชีวิต, บัญชีออมทรัพย์';
+
+  @override
+  String get itemProvider => 'บริษัทหรือธนาคาร';
+
+  @override
+  String get itemReference => 'เลขกรมธรรม์หรือเลขบัญชี';
+
+  @override
+  String get itemReferenceHelp => 'เก็บแบบเข้ารหัส ไม่ต้องใส่รหัสผ่านหรือ PIN';
+
+  @override
+  String get itemInstructions => 'ครอบครัวควรทำอย่างไร';
+
+  @override
+  String get add => 'เพิ่ม';
+
+  @override
+  String get edit => 'แก้ไข';
+
+  @override
+  String get saved => 'บันทึกแล้ว';
+
+  @override
+  String get messageDeliverTo => 'ส่งถึงใครในครอบครัว';
+
+  @override
+  String get messageNoFamily => 'เชิญครอบครัวก่อน แล้วจึงเลือกผู้รับได้';
+
+  @override
+  String get messageAfterPassing => 'ส่งหลังทีมยืนยันการจากไป';
+
+  @override
+  String get messageOnADate => 'ส่งในวันที่เลือก';
+
+  @override
+  String messageOnDate(String date) {
+    return 'ส่งวันที่ $date';
+  }
+
+  @override
+  String get messageDateNote => 'ไม่ก่อนทีมยืนยันการจากไป';
+
+  @override
+  String get messageNotDelivered => 'ยังไม่ได้เลือกผู้รับในครอบครัว';
+
+  @override
+  String get wishesTitle => 'ความปรารถนาของฉัน';
+
+  @override
+  String get wishesSubtitle =>
+      'เขียนด้วยคำของคุณเอง ครอบครัวจะรู้ว่าคุณต้องการอะไร';
+
+  @override
+  String get wishesFamilySubtitle => 'สิ่งที่ผู้ป่วยต้องการ';
+
+  @override
+  String get wishesIntro =>
+      'ผู้ช่วยดูแลจะร่างจากบทสนทนาของคุณ แก้ไขได้ทุกบรรทัด บรรทัดละหนึ่งข้อ แล้วกดยืนยัน';
+
+  @override
+  String get wishesDraft => 'ร่างจากบทสนทนา';
+
+  @override
+  String get wishesDrafting => 'กำลังร่าง…';
+
+  @override
+  String get wishesFromAi => 'ร่างโดย AI จากคำพูดของคุณ ตรวจทานก่อนยืนยัน';
+
+  @override
+  String get wishesFromPlan => 'ร่างจากคำตอบในแผนของคุณ';
+
+  @override
+  String get wishesLineHint => 'บรรทัดละหนึ่งข้อ';
+
+  @override
+  String get wishesApprove => 'ยืนยันความปรารถนา';
+
+  @override
+  String get wishesApproved => 'ยืนยันแล้ว ครอบครัวที่มีสิทธิ์จะเห็น';
+
+  @override
+  String wishesApprovedOn(String date) {
+    return 'ยืนยันเมื่อ $date';
+  }
+
+  @override
+  String get wishesNone => 'ผู้ป่วยยังไม่ได้ยืนยันความปรารถนา';
+
+  @override
+  String get wishCare => 'การดูแลรักษา';
+
+  @override
+  String get wishFuneral => 'งานศพ';
+
+  @override
+  String get wishPeople => 'คนที่ฉันห่วง';
+
+  @override
+  String get wishPractical => 'เรื่องที่ต้องจัดการ';
+
+  @override
+  String get wishMessages => 'สิ่งที่อยากบอก';
+
+  @override
+  String get memorialTitle => 'หน้ารำลึก';
+
+  @override
+  String get memorialSubtitle => 'เรื่องราวและความทรงจำ';
+
+  @override
+  String get memorialIntro =>
+      'หน้าส่วนตัวสำหรับครอบครัว เผยแพร่ได้หลังทีมยืนยันการจากไป และเฉพาะเมื่อครอบครัวเลือก';
+
+  @override
+  String get memorialPage => 'หน้ารำลึก';
+
+  @override
+  String get memorialName => 'ชื่อที่แสดง';
+
+  @override
+  String get memorialStory => 'เรื่องราวของเขา';
+
+  @override
+  String get memorialPublish => 'เผยแพร่ด้วยลิงก์';
+
+  @override
+  String get memorialUnpublish => 'หยุดเผยแพร่';
+
+  @override
+  String get memorialPublished => 'เผยแพร่แล้ว';
+
+  @override
+  String get memorialPublic => 'เผยแพร่อยู่';
+
+  @override
+  String get memorialPrivate => 'ส่วนตัว';
+
+  @override
+  String get memorialPublishLater => 'เผยแพร่ได้หลังทีมยืนยันการจากไป';
+
+  @override
+  String get memoriesTitle => 'ความทรงจำ';
+
+  @override
+  String get memoriesEmpty => 'ยังไม่มีใครเขียน';
+
+  @override
+  String get memoryHint => 'เล่าความทรงจำสักเรื่อง';
+
+  @override
+  String get memoryAdd => 'เพิ่มความทรงจำ';
+
+  @override
+  String get forYouTitle => 'ข้อความถึงคุณ';
+
+  @override
+  String get forYouSubtitle => 'สิ่งที่ผู้ป่วยฝากไว้ให้คุณ';
+
+  @override
+  String get forYouEmpty => 'ยังไม่มีข้อความ';
+
+  @override
+  String get forYouFrom => 'ข้อความที่ฝากไว้';
+
+  @override
+  String get familyCoordinatorIntro =>
+      'คุณเป็นผู้ประสานงาน คุณเห็นทุกอย่าง และช่วยแบ่งงานให้ครอบครัวได้';
+
+  @override
+  String get familyNoTasks => 'ไม่มีงานที่ค้างอยู่กับคุณ';
+
+  @override
+  String familyMyTasks(String count) {
+    return 'มีงานรอคุณ $count รายการ';
+  }
+
+  @override
+  String get caseReportedTitle => 'ทีมมิตรกำลังตรวจสอบ';
+
+  @override
+  String get caseReportedBody =>
+      'เราได้รับแจ้งแล้ว ทีมจะโทรหาผู้ประสานงานเพื่อยืนยันก่อนเริ่มทุกอย่าง';
+
+  @override
+  String get caseTitle => 'การดูแลหลังการจากไป';
+
+  @override
+  String caseProgress(String done, String total) {
+    return 'เสร็จแล้ว $done จาก $total ขั้นตอน';
+  }
+
+  @override
+  String get stepVerified => 'ทีมยืนยันการจากไป';
+
+  @override
+  String get stepTransport => 'รับร่างผู้เสียชีวิตแล้ว';
+
+  @override
+  String get stepVenue => 'ยืนยันสถานที่และวันพิธี';
+
+  @override
+  String get stepServices => 'ร้านค้ายืนยันครบ';
+
+  @override
+  String get stepPaperwork => 'แนะนำเรื่องเอกสารแล้ว';
+
+  @override
+  String get stepClosed => 'เสร็จสิ้น';
+
+  @override
+  String get passingNote => 'ข้อความถึงทีม (ไม่บังคับ)';
+
+  @override
+  String get passingUrgent => 'ต้องการความช่วยเหลือด่วน';
+
+  @override
+  String get passingUrgentBody => 'เช่น ต้องรับร่างภายในวันนี้';
+
+  @override
+  String get griefTitle => 'อยากมีคนคุยด้วยไหม';
+
+  @override
+  String get griefBody =>
+      'ทีมมิตรช่วยหานักบำบัดหรือกลุ่มสนับสนุนให้ได้ เมื่อคุณพร้อม';
+
+  @override
+  String get griefAsk => 'ขอให้ทีมติดต่อกลับ';
+
+  @override
+  String get griefSent => 'ส่งแล้ว ทีมจะติดต่อกลับ';
+
+  @override
+  String get conciergeTitle => 'ผู้ดูแลส่วนตัว';
+
+  @override
+  String get coordinatorRole => 'ผู้ประสานงาน';
+
+  @override
+  String get coordinatorRoleBody =>
+      'เห็นทุกอย่าง แบ่งงาน และเป็นคนที่ทีมมิตรติดต่อ มีได้คนเดียว';
+
+  @override
+  String get accessEdit => 'สิทธิ์การเข้าถึง';
+
+  @override
+  String accessTitle(String name) {
+    return 'สิ่งที่ $name เห็นได้';
+  }
+
+  @override
+  String get accessPick => 'เลือกสิ่งที่แบ่งปัน';
+
+  @override
+  String get accessEverything => 'เห็นทุกอย่าง (ผู้ประสานงาน)';
+
+  @override
+  String get accessNothing => 'ยังไม่ได้แบ่งปันอะไร';
+
+  @override
+  String accessSome(String list) {
+    return 'เห็น: $list';
+  }
+
+  @override
+  String get sharePlan => 'แผนและความปรารถนา';
+
+  @override
+  String get shareDocuments => 'เอกสาร';
+
+  @override
+  String get shareVault => 'กรมธรรม์และบัญชี';
+
+  @override
+  String get shareFuneral => 'งานศพ';
+
+  @override
+  String get shareTherapy => 'การบำบัด';
+
+  @override
+  String get shareTasks => 'งานของครอบครัว';
+
+  @override
+  String get shareLegacy => 'ข้อความและหน้ารำลึก';
+
+  @override
+  String get fieldOrgCode => 'รหัสองค์กร (ไม่บังคับ)';
+
+  @override
+  String get fieldOrgCodeHelp =>
+      'ถ้าบริษัทประกัน โรงพยาบาล หรือนายจ้างให้รหัสมา';
 }

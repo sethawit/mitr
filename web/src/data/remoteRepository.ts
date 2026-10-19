@@ -1,8 +1,21 @@
 import type { AdminRepository } from './repository'
 import type {
   AdminRequest,
+  CaseStepKey,
+  Lang,
+  Organization,
+  OrgKind,
+  PartnerLogin,
   ChatMessage,
   ChatThread,
+  DirTherapist,
+  DirVendor,
+  Place,
+  PlaceInput,
+  PlaceKind,
+  ReviewInput,
+  TherapistInput,
+  VendorInput,
   RequestQuery,
   RequestView,
   Shop,
@@ -16,9 +29,12 @@ export class RemoteRepository implements AdminRepository {
   private baseUrl: string
   private token?: string
 
-  constructor(baseUrl: string, token?: string) {
+  private onUnauthorized?: () => void
+
+  constructor(baseUrl: string, token?: string, onUnauthorized?: () => void) {
     this.baseUrl = baseUrl
     this.token = token
+    this.onUnauthorized = onUnauthorized
   }
 
   private async call<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -31,6 +47,7 @@ export class RemoteRepository implements AdminRepository {
         ...init.headers,
       },
     })
+    if (res.status === 401) this.onUnauthorized?.()
     if (!res.ok) {
       const body = await res.json().catch(() => ({}))
       throw new Error(body.detail ?? `HTTP ${res.status}`)
@@ -80,6 +97,84 @@ export class RemoteRepository implements AdminRepository {
   }
   async markRead(shopId: string) {
     await this.call<void>(`/shops/${shopId}/messages/read`, { method: 'POST' })
+  }
+
+  private save<T>(path: string, id: string | undefined, input: unknown) {
+    return this.call<T>(id ? `${path}/${id}` : path, {
+      method: id ? 'PUT' : 'POST',
+      body: JSON.stringify(input),
+    })
+  }
+  private async remove(path: string) {
+    await this.call<void>(path, { method: 'DELETE' })
+  }
+
+  listPlaces(kind: PlaceKind) {
+    return this.call<Place[]>(`/${kind}`)
+  }
+  savePlace(kind: PlaceKind, id: string | undefined, input: PlaceInput) {
+    return this.save<Place>(`/${kind}`, id, input)
+  }
+  hidePlace(kind: PlaceKind, id: string) {
+    return this.remove(`/${kind}/${id}`)
+  }
+  listVendors() {
+    return this.call<DirVendor[]>('/vendors')
+  }
+  saveVendor(id: string | undefined, input: VendorInput) {
+    return this.save<DirVendor>('/vendors', id, input)
+  }
+  hideVendor(id: string) {
+    return this.remove(`/vendors/${id}`)
+  }
+  listTherapists() {
+    return this.call<DirTherapist[]>('/therapists')
+  }
+  saveTherapist(id: string | undefined, input: TherapistInput) {
+    return this.save<DirTherapist>('/therapists', id, input)
+  }
+  hideTherapist(id: string) {
+    return this.remove(`/therapists/${id}`)
+  }
+  addReview(therapistId: string, input: ReviewInput) {
+    return this.call<DirTherapist>(`/therapists/${therapistId}/reviews`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    })
+  }
+  removeReview(therapistId: string, reviewId: string) {
+    return this.remove(`/therapists/${therapistId}/reviews/${reviewId}`)
+  }
+
+  async verifyPassing(patientId: string, verified: boolean, note?: string) {
+    await this.call(`/patients/${patientId}/verify-passing`, {
+      method: 'POST',
+      body: JSON.stringify({ verified, note }),
+    })
+  }
+  async setCaseStep(patientId: string, step: CaseStepKey, done: boolean) {
+    await this.call(`/patients/${patientId}/case`, {
+      method: 'PATCH',
+      body: JSON.stringify({ step, done }),
+    })
+  }
+  summarize(requestId: string, lang: Lang) {
+    return this.call<{ summary: string; source: 'ai' | 'rules' }>(`/requests/${requestId}/summary?lang=${lang}`)
+  }
+  listPartners() {
+    return this.call<PartnerLogin[]>('/partners')
+  }
+  createPartner(input: { email: string; name: string; shopId: string; password: string }) {
+    return this.call<PartnerLogin>('/partners', { method: 'POST', body: JSON.stringify(input) })
+  }
+  listOrganizations() {
+    return this.call<Organization[]>('/organizations')
+  }
+  createOrganization(input: { name: string; kind: OrgKind }) {
+    return this.call<Organization>('/organizations', { method: 'POST', body: JSON.stringify(input) })
+  }
+  async rotateOrgKey(id: string) {
+    return (await this.call<{ apiKey: string }>(`/organizations/${id}/rotate-key`, { method: 'POST' })).apiKey
   }
 
   /** One WebSocket for the whole console; the server pushes

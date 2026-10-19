@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import serialize
+from ..access import Viewer, can_see
 from ..db import get_db
 from ..engine import funeral as match
 from ..i18n import lang_of
@@ -89,8 +90,10 @@ def suggest_package(body: PackageBody, db: Session = Depends(get_db), lang=Depen
 
 
 @router.get("/me/funeral-order")
-def get_order(me: Account = Depends(current_patient), db=Depends(get_db), lang=Depends(lang_of)):
-    return order_json(db, me.patient_id, lang)
+def get_order(
+    viewer: Viewer = Depends(can_see("funeral")), db=Depends(get_db), lang=Depends(lang_of)
+):
+    return order_json(db, viewer.patient_id, lang)
 
 
 @router.put("/me/funeral-order")

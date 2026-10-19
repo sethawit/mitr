@@ -9,6 +9,7 @@ class AppConfig {
     this.livingWillUrl = defaultLivingWillUrl,
     this.teamPhone = '',
     this.teamLine = '',
+    this.memorialBaseUrl = 'http://localhost:5173/memorial/',
   });
 
   /// Official Thai e-Living Will service (National Health Commission Office).
@@ -27,6 +28,9 @@ class AppConfig {
   final String teamPhone;
   final String teamLine;
 
+  /// Where published memorial pages live; the slug is appended.
+  final String memorialBaseUrl;
+
   factory AppConfig.fromEnvironment() {
     const baseUrl = String.fromEnvironment(
       'API_BASE_URL',
@@ -43,6 +47,10 @@ class AppConfig {
       livingWillUrl: livingWill,
       teamPhone: const String.fromEnvironment('TEAM_PHONE'),
       teamLine: const String.fromEnvironment('TEAM_LINE'),
+      memorialBaseUrl: const String.fromEnvironment(
+        'MEMORIAL_BASE_URL',
+        defaultValue: 'http://localhost:5173/memorial/',
+      ),
     );
   }
 }

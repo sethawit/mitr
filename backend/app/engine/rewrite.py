@@ -2,15 +2,9 @@
 own words. The rules already decided what to say; Claude may only change how
 it is said. Any failure keeps the rule text."""
 
-import json
-import logging
 from typing import Any
 
-from anthropic import Anthropic
-
-from ..config import get_settings
-
-log = logging.getLogger(__name__)
+from .. import ai
 
 SYSTEM = """You are Mitr, a gentle companion helping a person with a serious illness plan ahead
 (Living Will, funeral, support for loved ones, belongings, messages).
@@ -25,39 +19,18 @@ it responds warmly and naturally to their words. Rules:
 - If a reply asks a question, it must still ask it.
 Return only a JSON array of strings, one per reply, in the same order."""
 
-_client: Anthropic | None = None
-
-
-def _anthropic() -> Anthropic | None:
-    global _client
-    s = get_settings()
-    if not s.anthropic_api_key:
-        return None
-    if _client is None:
-        _client = Anthropic(api_key=s.anthropic_api_key, timeout=s.anthropic_timeout)
-    return _client
-
 
 def personalize(patient_text: str, replies: list[str], lang: str) -> list[str]:
-    client = _anthropic()
-    if client is None or not patient_text.strip() or not replies:
+    if not patient_text.strip() or not replies:
         return replies
-    prompt = json.dumps(
-        {"language": lang, "person_said": patient_text, "replies": replies}, ensure_ascii=False
+    out = ai.ask_json(
+        SYSTEM, {"language": lang, "person_said": patient_text, "replies": replies}, "[", 800
     )
-    try:
-        resp = client.messages.create(
-            model=get_settings().anthropic_model,
-            max_tokens=800,
-            system=SYSTEM,
-            messages=[{"role": "user", "content": prompt}],
-        )
-        text = "".join(b.text for b in resp.content if b.type == "text").strip()
-        out = json.loads(text[text.index("[") : text.rindex("]") + 1])
-    except Exception:  # noqa: BLE001 - any failure falls back to the rule text
-        log.warning("rewrite failed; keeping rule text", exc_info=True)
-        return replies
-    if len(out) != len(replies) or not all(isinstance(x, str) and x.strip() for x in out):
+    if (
+        not isinstance(out, list)
+        or len(out) != len(replies)
+        or not all(isinstance(x, str) and x.strip() for x in out)
+    ):
         return replies
     return [x.strip() for x in out]
 

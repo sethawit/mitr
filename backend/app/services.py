@@ -1,20 +1,27 @@
 """Rules shared by several routers."""
 
 import secrets
+from datetime import UTC, timedelta
 from typing import Any
 
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import journal
 from .config import get_settings
+from .engine import after_loss
 from .engine import preparation as prep
 from .i18n import Text
 from .models import (
+    FamilyMember,
     FuneralOrder,
+    LastMessage,
+    Patient,
     Payment,
     Plan,
     ServiceRequest,
+    Task,
     TherapyPlan,
     Vendor,
     new_id,
@@ -137,3 +144,85 @@ def own_payment(db: Session, ref: str, patient_id: str, purpose: str) -> Payment
     if p is None or p.patient_id != patient_id or p.purpose != purpose:
         raise HTTPException(404, "unknown_payment")
     return p
+
+
+# ------------------------------------------------------------ after a passing
+
+CASE_STEPS = ("verified", "transport", "venue", "services", "paperwork", "closed")
+
+
+def released(patient: Patient, release: str) -> bool:
+    """Whether something kept for `release` may be opened by family now."""
+    return release == "now" or patient.passing_status == "verified"
+
+
+def create_after_loss_tasks(db: Session, patient_id: str, actor: str) -> int:
+    """Adds the after-loss checklist once; returns how many tasks were new."""
+    have = set(
+        db.scalars(
+            select(Task.template_key).where(
+                Task.patient_id == patient_id, Task.template_key.is_not(None)
+            )
+        )
+    )
+    coordinator = db.scalar(
+        select(FamilyMember).where(
+            FamilyMember.patient_id == patient_id, FamilyMember.role == "coordinator"
+        )
+    )
+    start = now()
+    added = 0
+    for step in after_loss.STEPS:
+        if step.key in have:
+            continue
+        db.add(
+            Task(
+                id=new_id("task"),
+                patient_id=patient_id,
+                title=step.title["th"],
+                detail=step.detail["th"],
+                category=step.category,
+                template_key=step.key,
+                assignee=coordinator.id if coordinator else None,
+                due_on=start + timedelta(days=step.due_days),
+                created_by=actor,
+            )
+        )
+        added += 1
+    return added
+
+
+def release_messages(db: Session, patient_id: str) -> int:
+    """Releases last messages that are due; only ever after a verified passing."""
+    patient = db.get(Patient, patient_id)
+    if patient is None or patient.passing_status != "verified":
+        return 0
+    count = 0
+    for m in db.scalars(
+        select(LastMessage).where(
+            LastMessage.patient_id == patient_id, LastMessage.released_at.is_(None)
+        )
+    ):
+        due = m.deliver != "date" or (m.deliver_on is not None and _aware(m.deliver_on) <= now())
+        if due and m.recipient_member_ids:
+            m.released_at = now()
+            count += 1
+    return count
+
+
+def _aware(d):
+    return d if d.tzinfo else d.replace(tzinfo=UTC)
+
+
+def verify_passing(db: Session, patient: Patient, staff_name: str) -> None:
+    """Staff confirmed the report: start everything that waited for it."""
+    if patient.passing_status == "verified":
+        return
+    patient.passing_status = "verified"
+    patient.passing_verified_at = now()
+    patient.case_steps = {**(patient.case_steps or {}), "verified": now().isoformat()}
+    activate_therapy(db, patient.id)
+    create_after_loss_tasks(db, patient.id, staff_name)
+    db.flush()
+    release_messages(db, patient.id)
+    journal.log(db, patient.id, staff_name, "passing_verified", "verified")

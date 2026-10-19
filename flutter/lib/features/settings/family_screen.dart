@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/account.dart';
+import '../../data/models/care.dart';
+import '../documents/documents_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
-/// Invite family members. Each gets a code to sign up with; once joined they
-/// see only the funeral location and the company caring for the body.
+/// Invite family members, name one coordinator, and decide what each person
+/// sees. Each gets a code to sign up with.
 class FamilyScreen extends ConsumerWidget {
   const FamilyScreen({super.key});
 
@@ -57,56 +59,71 @@ class FamilyScreen extends ConsumerWidget {
     final name = TextEditingController();
     final relation = TextEditingController();
     final form = GlobalKey<FormState>();
+    var coordinator = false;
     String? req(String? v) =>
         (v?.trim().isEmpty ?? true) ? tr.errRequired : null;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(tr.familyAdd),
-        content: Form(
-          key: form,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                key: const Key('family-name'),
-                controller: name,
-                decoration: InputDecoration(labelText: tr.fieldName),
-                validator: req,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const Key('family-relation'),
-                controller: relation,
-                decoration: InputDecoration(
-                  labelText: tr.fieldRelation,
-                  hintText: tr.fieldRelationHint,
+      builder: (context) => StatefulBuilder(
+        builder: (context, set) => AlertDialog(
+          title: Text(tr.familyAdd),
+          content: Form(
+            key: form,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  key: const Key('family-name'),
+                  controller: name,
+                  decoration: InputDecoration(labelText: tr.fieldName),
+                  validator: req,
                 ),
-                validator: req,
-              ),
-            ],
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const Key('family-relation'),
+                  controller: relation,
+                  decoration: InputDecoration(
+                    labelText: tr.fieldRelation,
+                    hintText: tr.fieldRelationHint,
+                  ),
+                  validator: req,
+                ),
+                SwitchListTile(
+                  key: const Key('family-coordinator'),
+                  contentPadding: EdgeInsets.zero,
+                  value: coordinator,
+                  onChanged: (v) => set(() => coordinator = v),
+                  title: Text(tr.coordinatorRole),
+                  subtitle: Text(tr.coordinatorRoleBody),
+                ),
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(tr.cancel),
+            ),
+            FilledButton(
+              key: const Key('family-invite'),
+              onPressed: () {
+                if (form.currentState!.validate()) Navigator.pop(context, true);
+              },
+              child: Text(tr.familyInvite),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(tr.cancel),
-          ),
-          FilledButton(
-            key: const Key('family-invite'),
-            onPressed: () {
-              if (form.currentState!.validate()) Navigator.pop(context, true);
-            },
-            child: Text(tr.familyInvite),
-          ),
-        ],
       ),
     );
     if (ok != true || !context.mounted) return;
     final m = await runMutation(
       context,
       ref,
-      (r) => r.family.invite(name.text, relation.text),
+      (r) => r.family.invite(
+        name.text,
+        relation.text,
+        role: coordinator ? 'coordinator' : 'member',
+      ),
     );
     if (m == null || !context.mounted) return;
     await showDialog<void>(
@@ -137,36 +154,48 @@ class FamilyScreen extends ConsumerWidget {
   }
 }
 
-class _MemberCard extends StatelessWidget {
+class _MemberCard extends ConsumerWidget {
   const _MemberCard({required this.member});
 
   final FamilyMember member;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
+    final t = Theme.of(context).textTheme;
     return SectionCard(
       key: Key('member-${member.id}'),
       title: member.name,
-      subtitle: member.relation,
-      icon: Icons.person_outline,
+      subtitle: member.isCoordinator
+          ? '${member.relation} · ${tr.coordinatorRole}'
+          : member.relation,
+      icon: member.isCoordinator ? Icons.star_outline : Icons.person_outline,
       trailing: StatusChip(
         member.joined ? tr.familyJoined : tr.familyPending,
         color: member.joined ? AppColors.accent : AppColors.peachDeep,
       ),
-      child: member.joined
-          ? Text(
-              tr.familyJoinedBody,
-              style: Theme.of(context).textTheme.bodySmall,
-            )
-          : Wrap(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            member.isCoordinator
+                ? tr.accessEverything
+                : member.permissions.isEmpty
+                ? tr.accessNothing
+                : tr.accessSome(
+                    shareCategories
+                        .where(member.permissions.contains)
+                        .map((c) => shareCategoryLabel(tr, c))
+                        .join(', '),
+                  ),
+            style: t.bodySmall,
+          ),
+          if (!member.joined)
+            Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 8,
               children: [
-                Text(
-                  tr.inviteCodeLabel,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                Text(tr.inviteCodeLabel, style: t.bodySmall),
                 SelectableText(
                   member.code,
                   style: monoStyle(size: 15, weight: 500),
@@ -181,6 +210,91 @@ class _MemberCard extends StatelessWidget {
                 ),
               ],
             ),
+          const SizedBox(height: 6),
+          OutlinedButton.icon(
+            key: Key('member-access-${member.id}'),
+            onPressed: () => _editAccess(context, ref),
+            icon: const Icon(Icons.tune, size: 18),
+            label: Text(tr.accessEdit),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editAccess(BuildContext context, WidgetRef ref) async {
+    final tr = context.l10n;
+    var coordinator = member.isCoordinator;
+    final picked = {...member.permissions};
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, set) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                tr.accessTitle(member.name),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              SwitchListTile(
+                key: const Key('access-coordinator'),
+                contentPadding: EdgeInsets.zero,
+                value: coordinator,
+                onChanged: (v) => set(() => coordinator = v),
+                title: Text(tr.coordinatorRole),
+                subtitle: Text(tr.coordinatorRoleBody),
+              ),
+              if (!coordinator) ...[
+                const SizedBox(height: 8),
+                Text(
+                  tr.accessPick,
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final c in shareCategories)
+                      FilterChip(
+                        key: Key('access-$c'),
+                        label: Text(shareCategoryLabel(tr, c)),
+                        selected: picked.contains(c),
+                        onSelected: (v) =>
+                            set(() => v ? picked.add(c) : picked.remove(c)),
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 16),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton(
+                  key: const Key('access-save'),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(tr.save),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    await runMutation(
+      context,
+      ref,
+      (r) => r.family.updateMember(
+        member.id,
+        role: coordinator ? 'coordinator' : 'member',
+        permissions: picked,
+      ),
+      success: tr.saved,
     );
   }
 }

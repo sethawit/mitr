@@ -1,3 +1,4 @@
+import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
 
@@ -95,3 +96,27 @@ _CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
 def invite_code() -> str:
     return "MITR-" + "".join(secrets.choice(_CODE_ALPHABET) for _ in range(6))
+
+
+def partner_token(partner) -> str:
+    return issue_token(partner.id, "partner", timedelta(hours=get_settings().admin_jwt_hours))
+
+
+def current_partner(
+    authorization: str | None = Header(default=None), db: Session = Depends(get_db)
+):
+    from .models import PartnerUser
+
+    p = db.get(PartnerUser, token_subject(_bearer(authorization), "partner"))
+    if p is None:
+        raise HTTPException(401, "invalid_token")
+    return p
+
+
+def api_key() -> str:
+    return "mitr_" + secrets.token_urlsafe(32)
+
+
+def hash_api_key(key: str) -> str:
+    """Keys are long and random, so a plain SHA-256 is enough to look them up."""
+    return hashlib.sha256(key.encode()).hexdigest()

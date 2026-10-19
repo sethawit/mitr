@@ -1,6 +1,7 @@
 import '../../core/network/api_client.dart';
 import '../../core/network/api_paths.dart';
 import '../models/account.dart';
+import '../models/care.dart';
 import '../models/chat.dart';
 import '../models/funeral.dart';
 import '../models/preparation.dart';
@@ -21,7 +22,8 @@ class RemoteRepository
         VaultRepository,
         FamilyRepository,
         ServiceRepository,
-        ConfigRepository {
+        ConfigRepository,
+        CareRepository {
   RemoteRepository(this.api);
 
   final ApiClient api;
@@ -37,6 +39,7 @@ class RemoteRepository
     family: this,
     services: this,
     config: this,
+    care: this,
   );
 
   /// 403 becomes [PermissionDeniedException]; a 4xx whose `detail` is a known
@@ -352,14 +355,57 @@ class RemoteRepository
       _list(await _guard(() => api.get(ApiPaths.files)), VaultFile.fromJson);
 
   @override
-  Future<VaultFile> uploadFile(String name, List<int> bytes) async =>
-      VaultFile.fromJson(
-        _obj(await _guard(() => api.upload(ApiPaths.files, name, bytes))),
-      );
+  Future<VaultFile> uploadFile(
+    String name,
+    List<int> bytes, {
+    String category = 'other',
+    String release = 'after_passing',
+  }) async => VaultFile.fromJson(
+    _obj(
+      await _guard(
+        () => api.upload(
+          ApiPaths.files,
+          name,
+          bytes,
+          fields: {'category': category, 'release': release},
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Future<List<int>> downloadFile(String fileId) async {
+    try {
+      return await api.getBytes(ApiPaths.fileContent(fileId));
+    } on ApiException catch (e) {
+      if (e.statusCode == 403) throw const PermissionDeniedException();
+      rethrow;
+    }
+  }
 
   @override
   Future<void> deleteFile(String fileId) =>
       _guard(() => api.delete(ApiPaths.file(fileId)));
+
+  @override
+  Future<List<VaultItem>> listItems() async =>
+      _list(await _guard(() => api.get(ApiPaths.vault)), VaultItem.fromJson);
+
+  @override
+  Future<VaultItem> saveItem(String? id, VaultItem item) async =>
+      VaultItem.fromJson(
+        _obj(
+          await _guard(
+            () => id == null
+                ? api.post(ApiPaths.vault, item.toJson())
+                : api.put(ApiPaths.vaultItem(id), item.toJson()),
+          ),
+        ),
+      );
+
+  @override
+  Future<void> deleteItem(String id) =>
+      _guard(() => api.delete(ApiPaths.vaultItem(id)));
 
   @override
   Future<List<LastMessage>> listMessages() async => _list(
@@ -371,9 +417,18 @@ class RemoteRepository
   Future<LastMessage> saveMessage(
     String? id,
     String recipients,
-    String body,
-  ) async {
-    final payload = {'recipients': recipients, 'body': body};
+    String body, {
+    List<String> recipientMemberIds = const [],
+    String deliver = 'after_passing',
+    DateTime? deliverOn,
+  }) async {
+    final payload = {
+      'recipients': recipients,
+      'body': body,
+      'recipientMemberIds': recipientMemberIds,
+      'deliver': deliver,
+      'deliverOn': ?deliverOn?.toUtc().toIso8601String(),
+    };
     return LastMessage.fromJson(
       _obj(
         await _guard(
@@ -398,15 +453,39 @@ class RemoteRepository
   );
 
   @override
-  Future<FamilyMember> invite(String name, String relation) async =>
-      FamilyMember.fromJson(
-        _obj(
-          await _guard(
-            () =>
-                api.post(ApiPaths.family, {'name': name, 'relation': relation}),
-          ),
-        ),
-      );
+  Future<FamilyMember> invite(
+    String name,
+    String relation, {
+    String role = 'member',
+    Set<String>? permissions,
+  }) async => FamilyMember.fromJson(
+    _obj(
+      await _guard(
+        () => api.post(ApiPaths.family, {
+          'name': name,
+          'relation': relation,
+          'role': role,
+          'permissions': ?permissions?.toList(),
+        }),
+      ),
+    ),
+  );
+
+  @override
+  Future<FamilyMember> updateMember(
+    String id, {
+    String? role,
+    Set<String>? permissions,
+  }) async => FamilyMember.fromJson(
+    _obj(
+      await _guard(
+        () => api.patch(ApiPaths.member(id), {
+          'role': ?role,
+          'permissions': ?permissions?.toList(),
+        }),
+      ),
+    ),
+  );
 
   @override
   Future<FamilyView> familyView() async => FamilyView.fromJson(
@@ -424,15 +503,138 @@ class RemoteRepository
   // ---------------------------------------------------------------- services
 
   @override
-  Future<ServiceRequest> request(ServiceKind kind, {String? note}) async =>
-      ServiceRequest.fromJson(
+  Future<ServiceRequest> request(
+    ServiceKind kind, {
+    String? note,
+    bool urgent = false,
+  }) async => ServiceRequest.fromJson(
+    _obj(
+      await _guard(
+        () => api.post(ApiPaths.serviceRequests, {
+          'kind': kind.name,
+          'note': ?note,
+          'urgent': urgent,
+        }),
+      ),
+    ),
+  );
+
+  // -------------------------------------------------------------------- care
+
+  @override
+  Future<List<CareTask>> listTasks() async =>
+      _list(await _guard(() => api.get(ApiPaths.tasks)), CareTask.fromJson);
+
+  @override
+  Future<CareTask> addTask({
+    required String title,
+    String detail = '',
+    String category = 'other',
+    String? assignee,
+    DateTime? dueOn,
+  }) async => CareTask.fromJson(
+    _obj(
+      await _guard(
+        () => api.post(ApiPaths.tasks, {
+          'title': title,
+          'detail': detail,
+          'category': category,
+          'assignee': ?assignee,
+          'dueOn': ?dueOn?.toUtc().toIso8601String(),
+        }),
+      ),
+    ),
+  );
+
+  @override
+  Future<CareTask> updateTask(
+    String id, {
+    String? status,
+    String? assignee,
+    bool clearAssignee = false,
+    DateTime? dueOn,
+  }) async => CareTask.fromJson(
+    _obj(
+      await _guard(
+        () => api.patch(ApiPaths.task(id), {
+          'status': ?status,
+          'assignee': ?assignee,
+          'clearAssignee': clearAssignee,
+          'dueOn': ?dueOn?.toUtc().toIso8601String(),
+        }),
+      ),
+    ),
+  );
+
+  @override
+  Future<void> deleteTask(String id) =>
+      _guard(() => api.delete(ApiPaths.task(id)));
+
+  @override
+  Future<int> addAfterLossChecklist() async =>
+      _obj(await _guard(() => api.post(ApiPaths.afterLoss)))['added'] as int;
+
+  @override
+  Future<List<ActivityItem>> activity() async => _list(
+    await _guard(() => api.get(ApiPaths.activity)),
+    ActivityItem.fromJson,
+  );
+
+  @override
+  Future<Wishes> draftWishes(List<Map<String, dynamic>> transcript) async =>
+      Wishes.fromJson(
         _obj(
           await _guard(
-            () => api.post(ApiPaths.serviceRequests, {
-              'kind': kind.name,
-              'note': ?note,
-            }),
+            () => api.post(ApiPaths.wishesDraft, {'messages': transcript}),
           ),
         ),
       );
+
+  @override
+  Future<Wishes> approveWishes(Wishes wishes) async => Wishes.fromJson(
+    _obj(await _guard(() => api.put(ApiPaths.wishes, wishes.toJson()))),
+  );
+
+  @override
+  Future<Wishes> wishes() async =>
+      Wishes.fromJson(_obj(await _guard(() => api.get(ApiPaths.wishes))));
+
+  @override
+  Future<String> brief() async =>
+      _obj(await _guard(() => api.get(ApiPaths.brief)))['brief'] as String;
+
+  @override
+  Future<Memorial> memorial() async =>
+      Memorial.fromJson(_obj(await _guard(() => api.get(ApiPaths.memorial))));
+
+  @override
+  Future<Memorial> saveMemorial(
+    String title,
+    String story,
+    bool published,
+  ) async => Memorial.fromJson(
+    _obj(
+      await _guard(
+        () => api.put(ApiPaths.memorial, {
+          'title': title,
+          'story': story,
+          'published': published,
+        }),
+      ),
+    ),
+  );
+
+  @override
+  Future<void> addMemory(String text) =>
+      _guard(() => api.post(ApiPaths.memories, {'text': text}));
+
+  @override
+  Future<void> removeMemory(String id) =>
+      _guard(() => api.delete(ApiPaths.memory(id)));
+
+  @override
+  Future<List<ReleasedMessage>> messagesForMe() async => _list(
+    await _guard(() => api.get(ApiPaths.legacyMessages)),
+    ReleasedMessage.fromJson,
+  );
 }

@@ -5,10 +5,14 @@ from .config import get_settings
 from .routers import (
     admin,
     auth,
+    business,
+    care,
     directory,
     family,
     funeral,
+    legacy,
     onboarding,
+    partner,
     payments,
     plan,
     therapy,
@@ -27,7 +31,22 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    for r in (auth, onboarding, plan, funeral, therapy, vault, family, payments, admin, directory):
+    for r in (
+        auth,
+        onboarding,
+        plan,
+        funeral,
+        therapy,
+        vault,
+        family,
+        care,
+        legacy,
+        payments,
+        admin,
+        directory,
+        partner,
+        business,
+    ):
         app.include_router(r.router, prefix=PREFIX)
 
     @app.get(f"{PREFIX}/config")

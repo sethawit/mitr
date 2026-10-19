@@ -1,3 +1,4 @@
+import 'care.dart';
 import 'json.dart';
 import 'therapy.dart';
 
@@ -325,6 +326,12 @@ class FamilyView {
     this.confirmed = false,
     this.passingReportedAt,
     this.therapy = const [],
+    this.passingStatus = 'none',
+    this.caseSteps = const [],
+    this.role = 'member',
+    this.permissions = const {},
+    this.myOpenTasks = 0,
+    this.memberId,
   });
 
   final String patientName;
@@ -338,6 +345,21 @@ class FamilyView {
   /// Arranged with the team (paid or to be paid by arrangement).
   final bool confirmed;
   final DateTime? passingReportedAt;
+
+  /// `none`, `reported` (staff are checking) or `verified`.
+  final String passingStatus;
+  final List<CaseStep> caseSteps;
+
+  /// This family member's own role and what they may see.
+  final String role;
+  final Set<String> permissions;
+  final int myOpenTasks;
+
+  /// This family member's own id, for "my tasks".
+  final String? memberId;
+
+  bool can(String category) => permissions.contains(category);
+  bool get isCoordinator => role == 'coordinator';
 
   factory FamilyView.fromJson(Map<String, dynamic> j) => FamilyView(
     patientName: j['patientName'] as String? ?? '',
@@ -354,5 +376,14 @@ class FamilyView {
       for (final t in (j['therapy'] as List? ?? const []))
         TherapyPlan.fromJson(t as Map<String, dynamic>),
     ],
+    passingStatus: j['passingStatus'] as String? ?? 'none',
+    caseSteps: [
+      for (final s in (j['caseSteps'] as List? ?? const []))
+        CaseStep.fromJson(s as Map<String, dynamic>),
+    ],
+    role: j['role'] as String? ?? 'member',
+    permissions: stringList(j['permissions']).toSet(),
+    myOpenTasks: j['myOpenTasks'] as int? ?? 0,
+    memberId: j['memberId'] as String?,
   );
 }

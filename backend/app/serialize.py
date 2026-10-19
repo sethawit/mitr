@@ -3,19 +3,26 @@
 from datetime import datetime
 from typing import Any
 
+from .crypto import decrypt_text
+from .engine.after_loss import STEPS
 from .geo import distance_km
 from .i18n import pick
 from .models import (
     Account,
+    Activity,
     FamilyMember,
     FuneralOrder,
     LastMessage,
     ServiceRequest,
+    Task,
     Therapist,
     TherapyPlan,
     VaultFile,
+    VaultItem,
     Vendor,
 )
+
+_STEPS = {s.key: s for s in STEPS}
 
 
 def iso(d: datetime | None) -> str | None:
@@ -124,14 +131,17 @@ def funeral_order(
     }
 
 
-def member(m: FamilyMember) -> dict[str, Any]:
+def member(m: FamilyMember, with_code: bool = True) -> dict[str, Any]:
     return {
         "id": m.id,
         "patientId": m.patient_id,
         "name": m.name,
         "relation": m.relation,
-        "code": m.code,
+        # Only the patient sees invitation codes.
+        "code": m.code if with_code else "",
         "joined": m.joined,
+        "role": m.role,
+        "permissions": list(m.permissions or []),
         "createdAt": iso(m.created_at),
     }
 
@@ -143,7 +153,45 @@ def vault_file(f: VaultFile) -> dict[str, Any]:
         "sizeBytes": f.size_bytes,
         "uploadedAt": iso(f.uploaded_at),
         "note": f.note,
+        "category": f.category,
+        "release": f.release,
     }
+
+
+def vault_item(v: VaultItem, show_reference: bool) -> dict[str, Any]:
+    return {
+        "id": v.id,
+        "kind": v.kind,
+        "title": v.title,
+        "provider": v.provider,
+        "reference": decrypt_text(v.reference_enc) if show_reference else "",
+        "instructions": v.instructions,
+        "release": v.release,
+        "updatedAt": iso(v.updated_at),
+    }
+
+
+def task(t: Task, lang: str) -> dict[str, Any]:
+    step = _STEPS.get(t.template_key or "")
+    return {
+        "id": t.id,
+        "patientId": t.patient_id,
+        "title": step.title.get(lang, step.title["th"]) if step else t.title,
+        "detail": step.detail.get(lang, step.detail["th"]) if step else t.detail,
+        "category": t.category,
+        "assignee": t.assignee,
+        "dueOn": iso(t.due_on),
+        "status": t.status,
+        "fromChecklist": step is not None,
+        "createdBy": t.created_by,
+        "doneBy": t.done_by,
+        "doneAt": iso(t.done_at),
+        "createdAt": iso(t.created_at),
+    }
+
+
+def activity(a: Activity) -> dict[str, Any]:
+    return {"id": a.id, "actor": a.actor, "kind": a.kind, "text": a.text, "at": iso(a.at)}
 
 
 def last_message(m: LastMessage) -> dict[str, Any]:
@@ -152,6 +200,10 @@ def last_message(m: LastMessage) -> dict[str, Any]:
         "recipients": m.recipients,
         "body": m.body,
         "updatedAt": iso(m.updated_at),
+        "recipientMemberIds": list(m.recipient_member_ids or []),
+        "deliver": m.deliver,
+        "deliverOn": iso(m.deliver_on),
+        "releasedAt": iso(m.released_at),
     }
 
 

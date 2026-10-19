@@ -293,7 +293,6 @@
   "payNotYet": "ยังไม่ได้รับการชำระเงิน",
   "backToPlan": "กลับไปที่แผน",
   "documentsTitle": "เอกสารและข้อความ",
-  "documentsIntro": "เก็บไฟล์ที่ครอบครัวต้องใช้ และเขียนข้อความถึงคนที่คุณรัก",
   "filesTitle": "ไฟล์",
   "filesHelp": "สำเนาบัตร ทะเบียนบ้าน โฉนด กรมธรรม์",
   "filesEmpty": "ยังไม่มีไฟล์\nกดอัปโหลดเพื่อเพิ่ม",
@@ -352,7 +351,6 @@
   "familyCodeBody": "ส่งรหัสนี้ให้เขา แล้วให้เลือก \"สมาชิกครอบครัว\" ตอนเปิดแอป",
   "familyJoined": "เข้าร่วมแล้ว",
   "familyPending": "รอสมัคร",
-  "familyJoinedBody": "เห็นสถานที่จัดงานและบริษัทที่ดูแลร่าง",
   "familyHomeTitle": "แผนของ {name}",
   "@familyHomeTitle": {
     "placeholders": {
@@ -370,15 +368,7 @@
   "familyPaid": "ผู้ป่วยชำระค่าใช้จ่ายไว้แล้ว",
   "familyNotPaid": "ยังไม่ได้ชำระค่าใช้จ่าย",
   "passingTitle": "แจ้งทีมเมื่อผู้ป่วยเสียชีวิต",
-  "passingBody": "เราจะโทรกลับเพื่อเริ่มจัดงานตามที่ผู้ป่วยเลือกไว้",
-  "passingReported": "แจ้งแล้วเมื่อ {date} ทีมจะติดต่อกลับ",
-  "@passingReported": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "passingBody": "ทีมจะโทรยืนยันกับคุณก่อน แล้วจึงเริ่มสิ่งที่ผู้ป่วยเตรียมไว้",
   "passingNotify": "แจ้งทีม",
   "passingConfirmTitle": "ยืนยันการแจ้ง",
   "passingConfirmBody": "ทีมของเราจะโทรหาคุณเพื่อยืนยันและเริ่มดำเนินการ",
@@ -387,7 +377,6 @@
   "brandTagline": "เพื่อนร่วมทางที่อบอุ่น",
   "titleJoin": "เข้าร่วม",
   "titleForgot": "ลืมรหัสผ่าน",
-  "titleDocuments": "เอกสาร",
   "chatTitle": "มิตร",
   "chatTypeHint": "พิมพ์ข้อความ…",
   "chatSend": "ส่ง",
@@ -621,5 +610,307 @@
       }
     }
   },
-  "familyConfirmed": "ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว"
+  "familyConfirmed": "ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว",
+  "navFamily": "ครอบครัว",
+  "careTitle": "ศูนย์ดูแลครอบครัว",
+  "careIntro": "งานที่ครอบครัวทำร่วมกัน ใครดูแลอะไร และสิ่งที่คุณฝากไว้ให้เขา",
+  "careFamily": "ครอบครัว",
+  "careNoCoordinator": "ยังไม่มีผู้ประสานงาน เลือกหนึ่งคนให้ดูแลงานแทนครอบครัว",
+  "careCoordinator": "ผู้ประสานงาน: {name}",
+  "@careCoordinator": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "careMembers": "เข้าร่วมแล้ว {joined} จาก {total} คน",
+  "@careMembers": {
+    "placeholders": {
+      "joined": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "careTasksOpen": "งานค้าง {count} รายการ",
+  "@careTasksOpen": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksTitle": "งานของครอบครัว",
+  "tasksIntro": "แบ่งงานกัน ใครทำอะไร ภายในเมื่อไร ทุกคนที่มีสิทธิ์เห็นงานเดียวกัน",
+  "tasksOpen": "ยังไม่เสร็จ",
+  "tasksMine": "ของฉัน",
+  "tasksDone": "เสร็จแล้ว",
+  "tasksEmpty": "ไม่มีงานในรายการนี้",
+  "taskAdd": "เพิ่มงาน",
+  "taskEdit": "แก้ไขงาน",
+  "taskTitleLabel": "ต้องทำอะไร",
+  "taskDetailLabel": "รายละเอียด (ไม่บังคับ)",
+  "taskAssignee": "ผู้รับผิดชอบ",
+  "taskUnassigned": "ยังไม่มีผู้รับผิดชอบ",
+  "taskPatient": "ฉันเอง",
+  "taskPickDue": "กำหนดวัน",
+  "taskDue": "ภายใน {date}",
+  "@taskDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "taskDoneBy": "ทำโดย {name}",
+  "@taskDoneBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "taskTake": "รับงานนี้",
+  "taskTaken": "รับงานแล้ว",
+  "checklistTitle": "รายการสิ่งที่ต้องทำหลังการจากไป",
+  "checklistBody": "แจ้งตาย ประกัน ธนาคาร มรดก และบัญชีออนไลน์ ครบในที่เดียว ระบบจะเพิ่มให้เองเมื่อทีมยืนยันการจากไป หรือเพิ่มตอนนี้ก็ได้",
+  "checklistAdd": "เพิ่มรายการ",
+  "checklistAdded": "เพิ่มรายการแล้ว",
+  "activityTitle": "ความเคลื่อนไหว",
+  "activitySubtitle": "ใครทำอะไร เมื่อไร",
+  "activityEmpty": "ยังไม่มีความเคลื่อนไหว",
+  "actTaskAdded": "เพิ่มงาน: {title}",
+  "@actTaskAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actTaskDone": "ทำเสร็จ: {title}",
+  "@actTaskDone": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actTaskReopened": "เปิดงานอีกครั้ง: {title}",
+  "@actTaskReopened": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actChecklist": "เพิ่มรายการหลังการจากไป",
+  "actInvited": "เชิญ {name}",
+  "@actInvited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actCoordinator": "ให้ {name} เป็นผู้ประสานงาน",
+  "@actCoordinator": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actPassingReported": "แจ้งทีมมิตรว่าผู้ป่วยจากไป",
+  "actPassingVerified": "ทีมมิตรยืนยันการจากไปแล้ว",
+  "actPassingCleared": "ทีมมิตรล้างการแจ้งแล้ว",
+  "actFileAdded": "เพิ่มเอกสาร: {name}",
+  "@actFileAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actVaultAdded": "เพิ่มใน LifeVault: {title}",
+  "@actVaultAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actWishes": "ผู้ป่วยยืนยันความปรารถนา",
+  "actMemorial": "เผยแพร่หน้ารำลึกแล้ว",
+  "actPartnerAccepted": "ร้านค้ารับงานแล้ว",
+  "actPartnerDeclined": "ร้านค้าปฏิเสธงาน ทีมกำลังหาร้านใหม่",
+  "actCaseStep": "ทีมมิตรอัปเดตความคืบหน้า",
+  "actRequest": "ส่งคำขอถึงทีมมิตร",
+  "briefTitle": "สิ่งที่ควรทำต่อ",
+  "briefNote": "สรุปจากข้อมูลที่คุณเห็นได้ เพื่อช่วยจัดลำดับ ไม่ใช่คำแนะนำทางการแพทย์หรือกฎหมาย",
+  "vaultTitle": "LifeVault",
+  "vaultSubtitle": "เอกสาร กรมธรรม์ บัญชี และข้อความ",
+  "vaultFamilySubtitle": "เอกสารและข้อมูลที่ผู้ป่วยฝากไว้",
+  "vaultIntro": "เก็บทุกอย่างที่ครอบครัวจะต้องใช้ไว้ในที่เดียว เข้ารหัสไว้ และเปิดให้คนที่คุณอนุญาตเมื่อถึงเวลาที่คุณเลือก",
+  "vaultFamilyIntro": "สิ่งที่ผู้ป่วยแบ่งปันกับคุณ บางอย่างจะเปิดได้หลังทีมมิตรยืนยันการจากไป",
+  "filesNotYet": "ยังไม่มีอะไรเปิดให้คุณตอนนี้",
+  "fileCategory": "ประเภทเอกสาร",
+  "download": "ดาวน์โหลด",
+  "catIdentity": "บัตรและทะเบียน",
+  "catInsurance": "ประกัน",
+  "catProperty": "ทรัพย์สิน",
+  "catBank": "ธนาคาร",
+  "catMedical": "การแพทย์",
+  "catOther": "อื่น ๆ",
+  "kindVehicle": "รถ",
+  "kindInvestment": "การลงทุน",
+  "kindDigital": "บัญชีออนไลน์",
+  "releaseLabel": "ครอบครัวเปิดดูได้เมื่อ",
+  "releaseNow": "ตั้งแต่ตอนนี้",
+  "releaseAfter": "หลังทีมยืนยันการจากไป",
+  "itemsTitle": "กรมธรรม์ บัญชี และทรัพย์สิน",
+  "itemsHelp": "ครอบครัวจะรู้ว่ามีอะไร อยู่ที่ไหน และต้องทำอย่างไร",
+  "itemsEmpty": "ยังไม่มีรายการ",
+  "itemNew": "เพิ่มรายการ",
+  "itemEdit": "แก้ไขรายการ",
+  "itemKind": "ประเภท",
+  "itemTitle": "ชื่อรายการ",
+  "itemTitleHint": "เช่น ประกันชีวิต, บัญชีออมทรัพย์",
+  "itemProvider": "บริษัทหรือธนาคาร",
+  "itemReference": "เลขกรมธรรม์หรือเลขบัญชี",
+  "itemReferenceHelp": "เก็บแบบเข้ารหัส ไม่ต้องใส่รหัสผ่านหรือ PIN",
+  "itemInstructions": "ครอบครัวควรทำอย่างไร",
+  "add": "เพิ่ม",
+  "edit": "แก้ไข",
+  "saved": "บันทึกแล้ว",
+  "messageDeliverTo": "ส่งถึงใครในครอบครัว",
+  "messageNoFamily": "เชิญครอบครัวก่อน แล้วจึงเลือกผู้รับได้",
+  "messageAfterPassing": "ส่งหลังทีมยืนยันการจากไป",
+  "messageOnADate": "ส่งในวันที่เลือก",
+  "messageOnDate": "ส่งวันที่ {date}",
+  "@messageOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "messageDateNote": "ไม่ก่อนทีมยืนยันการจากไป",
+  "messageNotDelivered": "ยังไม่ได้เลือกผู้รับในครอบครัว",
+  "wishesTitle": "ความปรารถนาของฉัน",
+  "wishesSubtitle": "เขียนด้วยคำของคุณเอง ครอบครัวจะรู้ว่าคุณต้องการอะไร",
+  "wishesFamilySubtitle": "สิ่งที่ผู้ป่วยต้องการ",
+  "wishesIntro": "ผู้ช่วยดูแลจะร่างจากบทสนทนาของคุณ แก้ไขได้ทุกบรรทัด บรรทัดละหนึ่งข้อ แล้วกดยืนยัน",
+  "wishesDraft": "ร่างจากบทสนทนา",
+  "wishesDrafting": "กำลังร่าง…",
+  "wishesFromAi": "ร่างโดย AI จากคำพูดของคุณ ตรวจทานก่อนยืนยัน",
+  "wishesFromPlan": "ร่างจากคำตอบในแผนของคุณ",
+  "wishesLineHint": "บรรทัดละหนึ่งข้อ",
+  "wishesApprove": "ยืนยันความปรารถนา",
+  "wishesApproved": "ยืนยันแล้ว ครอบครัวที่มีสิทธิ์จะเห็น",
+  "wishesApprovedOn": "ยืนยันเมื่อ {date}",
+  "@wishesApprovedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "wishesNone": "ผู้ป่วยยังไม่ได้ยืนยันความปรารถนา",
+  "wishCare": "การดูแลรักษา",
+  "wishFuneral": "งานศพ",
+  "wishPeople": "คนที่ฉันห่วง",
+  "wishPractical": "เรื่องที่ต้องจัดการ",
+  "wishMessages": "สิ่งที่อยากบอก",
+  "memorialTitle": "หน้ารำลึก",
+  "memorialSubtitle": "เรื่องราวและความทรงจำ",
+  "memorialIntro": "หน้าส่วนตัวสำหรับครอบครัว เผยแพร่ได้หลังทีมยืนยันการจากไป และเฉพาะเมื่อครอบครัวเลือก",
+  "memorialPage": "หน้ารำลึก",
+  "memorialName": "ชื่อที่แสดง",
+  "memorialStory": "เรื่องราวของเขา",
+  "memorialPublish": "เผยแพร่ด้วยลิงก์",
+  "memorialUnpublish": "หยุดเผยแพร่",
+  "memorialPublished": "เผยแพร่แล้ว",
+  "memorialPublic": "เผยแพร่อยู่",
+  "memorialPrivate": "ส่วนตัว",
+  "memorialPublishLater": "เผยแพร่ได้หลังทีมยืนยันการจากไป",
+  "memoriesTitle": "ความทรงจำ",
+  "memoriesEmpty": "ยังไม่มีใครเขียน",
+  "memoryHint": "เล่าความทรงจำสักเรื่อง",
+  "memoryAdd": "เพิ่มความทรงจำ",
+  "forYouTitle": "ข้อความถึงคุณ",
+  "forYouSubtitle": "สิ่งที่ผู้ป่วยฝากไว้ให้คุณ",
+  "forYouEmpty": "ยังไม่มีข้อความ",
+  "forYouFrom": "ข้อความที่ฝากไว้",
+  "familyCoordinatorIntro": "คุณเป็นผู้ประสานงาน คุณเห็นทุกอย่าง และช่วยแบ่งงานให้ครอบครัวได้",
+  "familyNoTasks": "ไม่มีงานที่ค้างอยู่กับคุณ",
+  "familyMyTasks": "มีงานรอคุณ {count} รายการ",
+  "@familyMyTasks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "caseReportedTitle": "ทีมมิตรกำลังตรวจสอบ",
+  "caseReportedBody": "เราได้รับแจ้งแล้ว ทีมจะโทรหาผู้ประสานงานเพื่อยืนยันก่อนเริ่มทุกอย่าง",
+  "caseTitle": "การดูแลหลังการจากไป",
+  "caseProgress": "เสร็จแล้ว {done} จาก {total} ขั้นตอน",
+  "@caseProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "stepVerified": "ทีมยืนยันการจากไป",
+  "stepTransport": "รับร่างผู้เสียชีวิตแล้ว",
+  "stepVenue": "ยืนยันสถานที่และวันพิธี",
+  "stepServices": "ร้านค้ายืนยันครบ",
+  "stepPaperwork": "แนะนำเรื่องเอกสารแล้ว",
+  "stepClosed": "เสร็จสิ้น",
+  "passingNote": "ข้อความถึงทีม (ไม่บังคับ)",
+  "passingUrgent": "ต้องการความช่วยเหลือด่วน",
+  "passingUrgentBody": "เช่น ต้องรับร่างภายในวันนี้",
+  "griefTitle": "อยากมีคนคุยด้วยไหม",
+  "griefBody": "ทีมมิตรช่วยหานักบำบัดหรือกลุ่มสนับสนุนให้ได้ เมื่อคุณพร้อม",
+  "griefAsk": "ขอให้ทีมติดต่อกลับ",
+  "griefSent": "ส่งแล้ว ทีมจะติดต่อกลับ",
+  "conciergeTitle": "ผู้ดูแลส่วนตัว",
+  "coordinatorRole": "ผู้ประสานงาน",
+  "coordinatorRoleBody": "เห็นทุกอย่าง แบ่งงาน และเป็นคนที่ทีมมิตรติดต่อ มีได้คนเดียว",
+  "accessEdit": "สิทธิ์การเข้าถึง",
+  "accessTitle": "สิ่งที่ {name} เห็นได้",
+  "@accessTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accessPick": "เลือกสิ่งที่แบ่งปัน",
+  "accessEverything": "เห็นทุกอย่าง (ผู้ประสานงาน)",
+  "accessNothing": "ยังไม่ได้แบ่งปันอะไร",
+  "accessSome": "เห็น: {list}",
+  "@accessSome": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePlan": "แผนและความปรารถนา",
+  "shareDocuments": "เอกสาร",
+  "shareVault": "กรมธรรม์และบัญชี",
+  "shareFuneral": "งานศพ",
+  "shareTherapy": "การบำบัด",
+  "shareTasks": "งานของครอบครัว",
+  "shareLegacy": "ข้อความและหน้ารำลึก",
+  "fieldOrgCode": "รหัสองค์กร (ไม่บังคับ)",
+  "fieldOrgCodeHelp": "ถ้าบริษัทประกัน โรงพยาบาล หรือนายจ้างให้รหัสมา"
 }
