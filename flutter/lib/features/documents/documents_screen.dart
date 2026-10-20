@@ -725,5 +725,6 @@ String shareCategoryLabel(AppLocalizations tr, String c) => switch (c) {
   'funeral' => tr.shareFuneral,
   'therapy' => tr.shareTherapy,
   'tasks' => tr.shareTasks,
+  'policies' => tr.sharePolicies,
   _ => tr.shareLegacy,
 };

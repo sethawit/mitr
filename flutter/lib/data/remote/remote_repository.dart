@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import '../../core/network/api_client.dart';
 import '../../core/network/api_paths.dart';
 import '../models/account.dart';
 import '../models/care.dart';
+import '../models/insurance.dart';
 import '../models/chat.dart';
 import '../models/funeral.dart';
 import '../models/preparation.dart';
@@ -20,6 +23,7 @@ class RemoteRepository
         FuneralRepository,
         TherapyRepository,
         VaultRepository,
+        InsuranceRepository,
         FamilyRepository,
         ServiceRepository,
         ConfigRepository,
@@ -40,6 +44,7 @@ class RemoteRepository
     services: this,
     config: this,
     care: this,
+    insurance: this,
   );
 
   /// 403 becomes [PermissionDeniedException]; a 4xx whose `detail` is a known
@@ -54,6 +59,9 @@ class RemoteRepository
         'wrong_credentials',
         'unknown_email',
         'wrong_answer',
+        'wrong_code',
+        'code_expired',
+        'consent_required',
         'invalid_invite',
       };
       if (authCodes.contains(e.message)) throw AuthException(e.message);
@@ -92,22 +100,54 @@ class RemoteRepository
       );
 
   @override
-  Future<SecurityQuestion> securityQuestion(String email) async {
-    final j = _obj(
-      await _guard(() => api.post(ApiPaths.forgotQuestion, {'email': email})),
-    );
-    return SecurityQuestion.fromCode(j['securityQuestion'] as String?);
-  }
+  Future<Account> me() async =>
+      Account.fromJson(_obj(await _guard(() => api.get(ApiPaths.me))));
 
   @override
-  Future<void> resetPassword(String email, String answer, String newPassword) =>
+  Future<void> requestResetCode(String email) =>
+      _guard(() => api.post(ApiPaths.forgotCode, {'email': email}));
+
+  @override
+  Future<void> resetWithCode(String email, String code, String newPassword) =>
       _guard(
         () => api.post(ApiPaths.forgotReset, {
           'email': email,
-          'securityAnswer': answer,
+          'code': code,
           'newPassword': newPassword,
         }),
       );
+
+  @override
+  Future<void> verifyEmail(String code) =>
+      _guard(() => api.post(ApiPaths.verifyEmail, {'code': code}));
+
+  @override
+  Future<void> resendVerification() =>
+      _guard(() => api.post(ApiPaths.resendVerification));
+
+  @override
+  Future<List<Consent>> consents() async =>
+      _list(await _guard(() => api.get(ApiPaths.consents)), Consent.fromJson);
+
+  @override
+  Future<List<Consent>> setConsent(String kind, bool granted) async => _list(
+    await _guard(
+      () => api.post(ApiPaths.consents, {'kind': kind, 'granted': granted}),
+    ),
+    Consent.fromJson,
+  );
+
+  @override
+  Future<String> exportData() async =>
+      jsonEncode(await _guard(() => api.get(ApiPaths.exportData)));
+
+  @override
+  Future<void> deleteAccount(String password) =>
+      _guard(() => api.deleteWith(ApiPaths.me, {'password': password}));
+
+  @override
+  Future<void> signOutEverywhere() =>
+      _guard(() => api.post(ApiPaths.signOutEverywhere));
 
   @override
   Future<InviteInfo> checkInvite(String code) async => InviteInfo.fromJson(
@@ -392,6 +432,169 @@ class RemoteRepository
       _list(await _guard(() => api.get(ApiPaths.vault)), VaultItem.fromJson);
 
   @override
+  Future<List<FamilyProtection>> familyProtection() async => _list(
+    await _guard(() => api.own.get(ApiPaths.familyProtection)),
+    FamilyProtection.fromJson,
+  );
+
+  @override
+  Future<ProtectionAnalysis> analysis() async => ProtectionAnalysis.fromJson(
+    _obj(await _guard(() => api.own.get(ApiPaths.analysis))),
+  );
+
+  @override
+  Future<ProtectionAnalysis> saveGoals(List<ProtectionGoal> goals) async =>
+      ProtectionAnalysis.fromJson(
+        _obj(
+          await _guard(
+            () => api.own.put(ApiPaths.analysisGoals, {
+              'goals': [for (final g in goals) g.toJson()],
+            }),
+          ),
+        ),
+      );
+
+  @override
+  Future<void> askReferral() =>
+      _guard(() => api.own.post(ApiPaths.analysisReferral));
+
+  @override
+  Future<AssistantTurn> askAssistant(String question) async =>
+      AssistantTurn.fromJson(
+        question,
+        _obj(
+          await _guard(
+            () => api.own.post(ApiPaths.assistantAsk, {'question': question}),
+          ),
+        ),
+      );
+
+  @override
+  Future<Article> article(String id) async {
+    final j = _obj(await _guard(() => api.get(ApiPaths.article(id))));
+    return (
+      title: j['title'] as String? ?? '',
+      body: j['body'] as String? ?? '',
+      source: j['source'] as String? ?? '',
+      reviewed: j['reviewed'] as String? ?? '',
+    );
+  }
+
+  @override
+  Future<void> escalate(String question) => _guard(
+    () => api.own.post(ApiPaths.assistantEscalate, {'question': question}),
+  );
+
+  @override
+  Future<List<Product>> products() async =>
+      _list(await _guard(() => api.get(ApiPaths.products)), Product.fromJson);
+
+  // Inquiries are always the signed-in person's, whatever the view shows.
+  @override
+  Future<List<Inquiry>> inquiries() async => _list(
+    await _guard(() => api.own.get(ApiPaths.inquiries)),
+    Inquiry.fromJson,
+  );
+
+  @override
+  Future<Inquiry> ask(
+    String productId, {
+    String kind = 'consultation',
+    String? forPersonId,
+    bool consent = false,
+  }) async => Inquiry.fromJson(
+    _obj(
+      await _guard(
+        () => api.own.post(ApiPaths.inquiries, {
+          'productId': productId,
+          'kind': kind,
+          'forPersonId': ?forPersonId,
+          'consent': consent,
+        }),
+      ),
+    ),
+  );
+
+  @override
+  Future<Inquiry> answerConsent(String inquiryId, bool agree) async =>
+      Inquiry.fromJson(
+        _obj(
+          await _guard(
+            () => api.own.post(ApiPaths.inquiryConsent(inquiryId), {
+              'agree': agree,
+            }),
+          ),
+        ),
+      );
+
+  @override
+  Future<Inquiry> withdrawInquiry(String inquiryId) async => Inquiry.fromJson(
+    _obj(await _guard(() => api.own.post(ApiPaths.inquiryWithdraw(inquiryId)))),
+  );
+
+  @override
+  Future<List<ClaimCase>> listClaims() async =>
+      _list(await _guard(() => api.get(ApiPaths.claims)), ClaimCase.fromJson);
+
+  @override
+  Future<ClaimCase> startClaim(String policyId, String kind) async =>
+      ClaimCase.fromJson(
+        _obj(
+          await _guard(
+            () =>
+                api.post(ApiPaths.claims, {'policyId': policyId, 'kind': kind}),
+          ),
+        ),
+      );
+
+  @override
+  Future<ClaimCase> updateClaim(
+    String id, {
+    String? status,
+    String? notes,
+  }) async => ClaimCase.fromJson(
+    _obj(
+      await _guard(
+        () =>
+            api.patch(ApiPaths.claim(id), {'status': ?status, 'notes': ?notes}),
+      ),
+    ),
+  );
+
+  @override
+  Future<ClaimCase> askClaimHelp(String id) async => ClaimCase.fromJson(
+    _obj(await _guard(() => api.post(ApiPaths.claimHelp(id)))),
+  );
+
+  @override
+  Future<ProtectionSummary> summary() async => ProtectionSummary.fromJson(
+    _obj(await _guard(() => api.own.get(ApiPaths.summary))),
+  );
+
+  @override
+  Future<List<Insurer>> insurers() async =>
+      _list(await _guard(() => api.get(ApiPaths.insurers)), Insurer.fromJson);
+
+  @override
+  Future<List<Policy>> listPolicies() async =>
+      _list(await _guard(() => api.get(ApiPaths.policies)), Policy.fromJson);
+
+  @override
+  Future<Policy> savePolicy(String? id, Policy policy) async => Policy.fromJson(
+    _obj(
+      await _guard(
+        () => id == null
+            ? api.post(ApiPaths.policies, policy.toJson())
+            : api.put(ApiPaths.policy(id), policy.toJson()),
+      ),
+    ),
+  );
+
+  @override
+  Future<void> deletePolicy(String id) =>
+      _guard(() => api.delete(ApiPaths.policy(id)));
+
+  @override
   Future<VaultItem> saveItem(String? id, VaultItem item) async =>
       VaultItem.fromJson(
         _obj(
@@ -447,8 +650,8 @@ class RemoteRepository
   // ------------------------------------------------------------------ family
 
   @override
-  Future<List<FamilyMember>> listMembers() async => _list(
-    await _guard(() => api.get(ApiPaths.family)),
+  Future<List<FamilyMember>> listMembers({bool own = false}) async => _list(
+    await _guard(() => (own ? api.own : api).get(ApiPaths.family)),
     FamilyMember.fromJson,
   );
 
@@ -461,7 +664,7 @@ class RemoteRepository
   }) async => FamilyMember.fromJson(
     _obj(
       await _guard(
-        () => api.post(ApiPaths.family, {
+        () => api.own.post(ApiPaths.family, {
           'name': name,
           'relation': relation,
           'role': role,
@@ -479,7 +682,7 @@ class RemoteRepository
   }) async => FamilyMember.fromJson(
     _obj(
       await _guard(
-        () => api.patch(ApiPaths.member(id), {
+        () => api.own.patch(ApiPaths.member(id), {
           'role': ?role,
           'permissions': ?permissions?.toList(),
         }),
@@ -631,6 +834,21 @@ class RemoteRepository
   @override
   Future<void> removeMemory(String id) =>
       _guard(() => api.delete(ApiPaths.memory(id)));
+
+  @override
+  Future<({int unread, List<AppNotification> items})> notifications() async {
+    final j = _obj(await _guard(() => api.get(ApiPaths.notifications)));
+    return (
+      unread: j['unread'] as int? ?? 0,
+      items: _list(j['items'], AppNotification.fromJson),
+    );
+  }
+
+  @override
+  Future<void> markNotificationsRead([List<String> ids = const []]) => _guard(
+    () =>
+        api.post(ApiPaths.notificationsRead, {'ids': ids, 'all': ids.isEmpty}),
+  );
 
   @override
   Future<List<ReleasedMessage>> messagesForMe() async => _list(

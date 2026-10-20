@@ -10,7 +10,6 @@ import '../../data/repositories/repositories.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import 'auth_fields.dart';
-import 'plan_below.dart';
 
 /// Email + password + a security question. A patient keeps the plan from
 /// onboarding; a family member ([family]) first enters their invitation code.
@@ -30,16 +29,17 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
-  final _answer = TextEditingController();
   final _org = TextEditingController();
-  SecurityQuestion _question = SecurityQuestion.careMost;
+  bool _terms = false;
+  bool _marketing = false;
+  String? _consentError;
   InviteInfo? _invite;
   String? _codeError;
   bool _busy = false;
 
   @override
   void dispose() {
-    for (final c in [_code, _name, _email, _password, _confirm, _answer]) {
+    for (final c in [_code, _name, _email, _password, _confirm, _org]) {
       c.dispose();
     }
     super.dispose();
@@ -63,8 +63,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
-    final draft = ref.read(draftProvider);
+    final formOk = _form.currentState!.validate();
+    setState(
+      () => _consentError = _terms ? null : context.l10n.consentRequired,
+    );
+    if (!formOk || !_terms) return;
     setState(() => _busy = true);
     final session = await runMutation(
       context,
@@ -74,32 +77,25 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           email: _email.text,
           password: _password.text,
           name: _name.text,
-          question: _question,
-          answer: _answer.text,
+          consents: ['terms', 'privacy', if (_marketing) 'marketing'],
           inviteCode: _invite?.code,
           orgCode: _org.text.trim().isEmpty
               ? null
               : _org.text.trim().toUpperCase(),
-          planAnswers: widget.family
-              ? const []
-              : draft.answers.map((a) => a.toJson()).toList(),
         ),
       ),
     );
     if (!mounted) return;
     setState(() => _busy = false);
     if (session == null) return;
-    ref.read(draftProvider.notifier).clear();
     ref.read(sessionProvider.notifier).signIn(session);
+    if (mounted) context.go(widget.family ? '/family' : '/goal');
   }
 
   @override
   Widget build(BuildContext context) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    final planReady = ref.watch(draftProvider.select((d) => d.planReady));
-
-    final needsPlan = !widget.family && !planReady;
     final needsCode = widget.family && _invite == null;
 
     return PageScaffold(
@@ -114,23 +110,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           widget.family ? tr.joinIntro : tr.signUpIntro,
           style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
         ),
-        if (needsPlan)
-          SectionCard(
-            title: tr.signUpNeedsPlanTitle,
-            icon: Icons.checklist,
-            subtitle: tr.signUpNeedsPlanBody,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FilledButton(
-                onPressed: () => context.go('/intro'),
-                child: Text(tr.startQuestions),
-              ),
-            ),
-          )
-        else if (needsCode)
-          _codeCard(tr)
-        else
-          _formCard(tr),
+        if (needsCode) _codeCard(tr) else _formCard(tr),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
@@ -142,7 +122,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             ),
           ],
         ),
-        if (!widget.family) const PlanBelow(),
       ],
     );
   }
@@ -220,27 +199,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             controller: _confirm,
             validator: confirmValidator(tr, _password),
           ),
-          const SizedBox(height: 20),
-          Text(tr.securityTitle, style: Theme.of(context).textTheme.titleSmall),
-          Text(tr.securityHelp, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<SecurityQuestion>(
-            key: const Key('su-question'),
-            initialValue: _question,
-            isExpanded: true,
-            items: [
-              for (final q in SecurityQuestion.values)
-                DropdownMenuItem(value: q, child: Text(q.label(tr))),
-            ],
-            onChanged: (q) => setState(() => _question = q ?? _question),
-          ),
           const SizedBox(height: 14),
-          LabeledField(
-            key: const Key('su-answer'),
-            label: tr.fieldAnswer,
-            controller: _answer,
-            validator: requiredValidator(tr),
-          ),
           if (!widget.family) ...[
             const SizedBox(height: 14),
             LabeledField(
@@ -256,6 +215,31 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               ),
             ),
           ],
+          const SizedBox(height: 14),
+          CheckboxListTile(
+            key: const Key('su-terms'),
+            value: _terms,
+            onChanged: (v) => setState(() => _terms = v ?? false),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(tr.consentTerms),
+            subtitle: _consentError == null
+                ? Text(tr.consentTermsBody)
+                : Text(
+                    _consentError!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+          ),
+          CheckboxListTile(
+            key: const Key('su-marketing'),
+            value: _marketing,
+            onChanged: (v) => setState(() => _marketing = v ?? false),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(tr.consentMarketing),
+          ),
           const SizedBox(height: 20),
           FilledButton(
             key: const Key('su-submit'),

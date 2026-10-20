@@ -1,4 +1,4 @@
-import { AddressBook, Buildings, ChatsCircle, SignOut, Storefront, Tray } from '@phosphor-icons/react'
+import { AddressBook, Buildings, ChatsCircle, SignOut, SquaresFour, Storefront, Tray, UsersThree } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useApp, useData } from '../app/context'
@@ -66,13 +66,24 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [])
   const c = counts.state === 'ready' ? counts.data : { newRequests: 0, unread: 0 }
 
+  const me = useData((repo) => repo.whoAmI(), [])
+  const isAdmin = me.state === 'ready' && me.data.role === 'admin'
+
   const items = [
+    { to: '/dashboard', label: t.navDashboard, icon: SquaresFour, badge: null },
     { to: '/requests', label: t.navRequests, icon: Tray, badge: <Badge n={c.newRequests} tone="peach" /> },
     { to: '/shops', label: t.navShops, icon: Storefront, badge: null },
     { to: '/chat', label: t.navChat, icon: ChatsCircle, badge: <Badge n={c.unread} tone="teal" /> },
     { to: '/directory', label: t.navDirectory, icon: AddressBook, badge: null },
-    { to: '/organizations', label: t.navOrgs, icon: Buildings, badge: null },
+    ...(isAdmin
+      ? [
+          { to: '/organizations', label: t.navOrgs, icon: Buildings, badge: null },
+          { to: '/team', label: t.navTeam, icon: UsersThree, badge: null },
+        ]
+      : []),
   ]
+  // Phones show the first five; the rest stay reachable on wider screens.
+  const phoneItems = items.slice(0, 5)
 
   return (
     <div className="min-h-[100dvh] md:grid md:grid-cols-[96px_1fr]">
@@ -128,7 +139,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-white/95 backdrop-blur md:hidden">
-        {items.map(({ to, label, icon: Icon, badge }) => (
+        {phoneItems.map(({ to, label, icon: Icon, badge }) => (
           <NavLink
             key={to}
             to={to}

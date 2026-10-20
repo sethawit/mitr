@@ -23,6 +23,12 @@ PASSWORD = "mitr-demo-2026"
 
 # email, role in the story
 DEMO_ACCOUNTS = [
+    (
+        "alex@example.com",
+        "2.0: protects their family; policies, beneficiaries, a claim, a request for their father",
+    ),
+    ("ploy@example.com", "Alex's spouse, the family organiser; shares her own policy back"),
+    ("prasert@example.com", "Alex's father; asked to consent to an insurance request"),
     ("mali@example.com", "patient: planning ahead, family invited, funeral and therapy arranged"),
     ("fah@example.com", "Mali's daughter, the coordinator"),
     ("ton@example.com", "Mali's brother, sees the funeral and tasks only"),
@@ -30,6 +36,8 @@ DEMO_ACCOUNTS = [
     ("namsai@example.com", "Somsri's daughter, coordinator during the after-loss case"),
     ("wat-pho-ngam@example.com", "partner portal: a temple"),
     ("dr-fon@example.com", "partner portal: a therapist"),
+    ("insurer@demolife.example", "partner portal: Demo Life Assurance (insurer leads)"),
+    ("demo-agent@example.com", "team console as an agent (own or unassigned work only)"),
 ]
 
 ANSWERS = [
@@ -239,25 +247,29 @@ class Demo:
                 )
                 db.add(admin)
                 db.commit()
-            self.adm = {"Authorization": f"Bearer {admin_token(admin)}"}
+            self.adm = {"headers": {"Authorization": f"Bearer {admin_token(admin)}"}}
 
-    def call(self, method: str, path: str, headers=None, **kw) -> Any:
-        r = self.c.request(method, f"{API}{path}", headers=headers, **kw)
+    def call(self, method: str, path: str, who=None, **kw) -> Any:
+        """[who] is a session from sign_up: its headers, plus the `for` param
+        when a family member acts on the person who invited them."""
+        r = self.c.request(method, f"{API}{path}", **(who or {}), **kw)
         if r.status_code >= 400:
             raise SystemExit(f"{method} {path} -> {r.status_code} {r.text}")
         return r.json() if r.content else None
 
-    def sign_up(self, email: str, name: str, **extra) -> dict[str, str]:
+    def sign_up(self, email: str, name: str, **extra) -> dict[str, Any]:
         body = {
             "email": email,
             "password": PASSWORD,
             "name": name,
-            "securityQuestion": "care_most",
-            "securityAnswer": "ฟ้า",
+            "consents": ["terms", "privacy"],
             **extra,
         }
         s = self.call("POST", "/auth/signup", json=body)
-        return {"Authorization": f"Bearer {s['token']}"}
+        who: dict[str, Any] = {"headers": {"Authorization": f"Bearer {s['token']}"}}
+        if s["account"]["caringFor"]:
+            who["params"] = {"for": s["account"]["caringFor"][0]["personId"]}
+        return who
 
     def run(self) -> None:
         a = self.adm
@@ -557,6 +569,31 @@ class Demo:
             },
         )
 
+        # Somsri's life policy: Namsai, the beneficiary, has started the claim.
+        pol = self.call(
+            "POST",
+            "/me/policies",
+            somsri,
+            json={
+                "insurerId": "ins_ruamjai",
+                "product": "ประกันชีวิตสะสมทรัพย์",
+                "kind": "life",
+                "number": "DEMO-POL-55021",
+                "coverage": 500_000,
+                "premium": 12_000,
+                "beneficiaries": [{"name": "น้ำใส ใจดี", "relationship": "ลูกสาว", "share": 100}],
+                "claimInstructions": "โทรหาตัวแทน คุณวีระ 081-000-0000",
+            },
+        )
+        claim = self.call(
+            "POST", "/me/claims", namsai, json={"policyId": pol["id"], "kind": "death"}
+        )
+        for t in claim["tasks"][:2]:
+            self.call("PATCH", f"/me/tasks/{t['id']}", namsai, json={"status": "done"})
+        self.call("POST", f"/me/claims/{claim['id']}/help", namsai)
+
+        self.alex_family()
+
         # Requests for the console.
         self.call(
             "POST",
@@ -565,6 +602,168 @@ class Demo:
             json={"kind": "lawyer", "note": "อยากทำพินัยกรรมให้ถูกต้อง"},
         )
         self.call("POST", "/me/service-requests", ton, json={"kind": "grief"})
+
+    def alex_family(self) -> None:
+        """Mitr 2.0's family: Alex protects their spouse, parents and child."""
+        from datetime import UTC, datetime, timedelta
+
+        def days(n: int) -> str:
+            return (datetime.now(UTC) + timedelta(days=n)).isoformat()
+
+        alex = self.sign_up("alex@example.com", "อเล็กซ์ ศรีสุข")
+        ploy_inv = self.call(
+            "POST",
+            "/me/family",
+            alex,
+            json={"name": "พลอย ศรีสุข", "relation": "คู่สมรส", "role": "coordinator"},
+        )
+        dad_inv = self.call(
+            "POST",
+            "/me/family",
+            alex,
+            json={"name": "ประเสริฐ ศรีสุข", "relation": "พ่อ", "permissions": ["policies", "plan"]},
+        )
+        self.call("POST", "/me/family", alex, json={"name": "แม่บุญมา ศรีสุข", "relation": "แม่"})
+        self.call(
+            "POST", "/me/family", alex, json={"name": "น้องข้าว ศรีสุข", "relation": "ลูก (8 ขวบ)"}
+        )
+        ploy = self.sign_up("ploy@example.com", "พลอย ศรีสุข", inviteCode=ploy_inv["code"])
+        dad = self.sign_up("prasert@example.com", "ประเสริฐ ศรีสุข", inviteCode=dad_inv["code"])
+        own = {"headers": ploy["headers"]}
+
+        self.call(
+            "POST",
+            "/me/policies",
+            alex,
+            json={
+                "insurerId": "ins_demo_life",
+                "product": "Family Term 20 (demo)",
+                "kind": "life",
+                "number": "DL-2026-118804",
+                "coverage": 3_000_000,
+                "premium": 14_500,
+                "frequency": "yearly",
+                "renewsOn": days(200),
+                "beneficiaries": [
+                    {"name": "พลอย ศรีสุข", "relationship": "คู่สมรส", "share": 60},
+                    {"name": "น้องข้าว ศรีสุข", "relationship": "ลูก", "share": 40},
+                ],
+                "claimInstructions": "Call Demo Life 02-000-1111 and quote the policy number.",
+            },
+        )
+        health = self.call(
+            "POST",
+            "/me/policies",
+            alex,
+            json={
+                "insurerId": "ins_sabai",
+                "product": "Sabai Health 1M (demo)",
+                "kind": "health",
+                "number": "SB-77120",
+                "coverage": 1_000_000,
+                "premium": 2_350,
+                "frequency": "monthly",
+                "renewsOn": days(20),
+            },
+        )
+        # A life policy from work with no beneficiary yet: a suggested step.
+        self.call(
+            "POST",
+            "/me/policies",
+            alex,
+            json={
+                "insurerName": "Group life via employer",
+                "product": "Group Life",
+                "kind": "life",
+                "coverage": 500_000,
+            },
+        )
+        self.call(
+            "PUT",
+            "/me/analysis/goals",
+            alex,
+            json={
+                "goals": [
+                    {"kind": "debts", "amount": 2_400_000, "note": "home loan"},
+                    {"kind": "education", "amount": 1_500_000},
+                    {"kind": "funeral", "amount": 200_000},
+                    {"kind": "medical", "amount": 500_000},
+                ]
+            },
+        )
+        claim = self.call(
+            "POST", "/me/claims", alex, json={"policyId": health["id"], "kind": "hospital"}
+        )
+        self.call("PATCH", f"/me/claims/{claim['id']}", alex, json={"status": "submitted"})
+        # Ploy keeps her own policy and shares it back with Alex.
+        self.call(
+            "POST",
+            "/me/policies",
+            own,
+            json={
+                "insurerId": "ins_demo_life",
+                "product": "Critical Care (demo)",
+                "kind": "critical_illness",
+                "coverage": 1_000_000,
+                "renewsOn": days(90),
+            },
+        )
+        # Ploy adds Alex to her own circle; Alex joins with the code.
+        back = self.call(
+            "POST",
+            "/me/family",
+            own,
+            json={"name": "อเล็กซ์ ศรีสุข", "relation": "คู่สมรส", "permissions": ["policies"]},
+        )
+        self.call("POST", "/me/join", alex, json={"code": back["code"]})
+        # Alex asks Demo Life about cover for their father; he has not answered yet.
+        dad_id = self.call("GET", "/me", {"headers": dad["headers"]})["personId"]
+        self.call(
+            "POST",
+            "/me/inquiries",
+            alex,
+            json={"productId": "prd_health_plus", "kind": "consultation", "forPersonId": dad_id},
+        )
+        # And one for themselves, which Demo Life has picked up.
+        inq = self.call(
+            "POST",
+            "/me/inquiries",
+            alex,
+            json={"productId": "prd_ci_care", "kind": "quote", "consent": True},
+        )
+        self.call(
+            "POST",
+            "/admin/partners",
+            self.adm,
+            json={
+                "email": "insurer@demolife.example",
+                "name": "Demo Life team",
+                "shopId": "ins_demo_life",
+                "password": PASSWORD,
+            },
+        )
+        tok = self.call(
+            "POST",
+            "/partner/auth/signin",
+            json={"email": "insurer@demolife.example", "password": PASSWORD},
+        )["token"]
+        self.call(
+            "PATCH",
+            f"/partner/insurer/leads/{inq['id']}",
+            {"headers": {"Authorization": f"Bearer {tok}"}},
+            json={"status": "contacted", "note": "We will call on Tuesday afternoon."},
+        )
+        self.call(
+            "POST",
+            "/admin/staff",
+            self.adm,
+            json={
+                "email": "demo-agent@example.com",
+                "name": "Demo agent",
+                "password": PASSWORD,
+                "role": "agent",
+            },
+        )
 
 
 def main() -> None:

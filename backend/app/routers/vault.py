@@ -10,14 +10,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import journal, serialize, storage
-from ..access import Viewer, can_see, manager
+from ..access import Viewer, can_see, current_owner, manager
 from ..config import get_settings
 from ..crypto import decrypt, encrypt, encrypt_text
 from ..db import get_db
 from ..journal import audit
-from ..models import Account, FamilyMember, LastMessage, Patient, VaultFile, VaultItem, new_id, now
+from ..models import Account, FamilyMember, LastMessage, Person, VaultFile, VaultItem, new_id, now
 from ..schemas import CamelModel
-from ..security import current_patient
 from ..services import released
 
 router = APIRouter(prefix="/me", tags=["lifevault"])
@@ -50,8 +49,8 @@ class MessageBody(CamelModel):
     deliver_on: datetime | None = None
 
 
-def _visible(viewer: Viewer, patient: Patient, release: str) -> bool:
-    return viewer.is_patient or released(patient, release)
+def _visible(viewer: Viewer, patient: Person, release: str) -> bool:
+    return viewer.is_self or released(patient, release)
 
 
 # ---------------------------------------------------------------- documents
@@ -59,10 +58,10 @@ def _visible(viewer: Viewer, patient: Patient, release: str) -> bool:
 
 @router.get("/files")
 def list_files(viewer: Viewer = Depends(can_see("documents")), db: Session = Depends(get_db)):
-    patient = db.get(Patient, viewer.patient_id)
+    patient = db.get(Person, viewer.subject_id)
     files = db.scalars(
         select(VaultFile)
-        .where(VaultFile.patient_id == viewer.patient_id)
+        .where(VaultFile.patient_id == viewer.subject_id)
         .order_by(VaultFile.uploaded_at)
     )
     return [serialize.vault_file(f) for f in files if _visible(viewer, patient, f.release)]
@@ -84,7 +83,7 @@ async def upload_file(
         raise HTTPException(413, "file_too_large")
     f = VaultFile(
         id=new_id("file"),
-        patient_id=viewer.patient_id,
+        patient_id=viewer.subject_id,
         name=(file.filename or "file")[:300],
         size_bytes=len(data),
         storage_key="",
@@ -92,10 +91,10 @@ async def upload_file(
         release=release,
         content_type=(file.content_type or "application/octet-stream")[:120],
     )
-    f.storage_key = f"{viewer.patient_id}/{f.id}"
+    f.storage_key = f"{viewer.subject_id}/{f.id}"
     storage.save(f.storage_key, encrypt(data))
     db.add(f)
-    journal.log(db, viewer.patient_id, viewer.name, "file_added", f.name)
+    journal.log(db, viewer.subject_id, viewer.name, "file_added", f.name)
     db.commit()
     return serialize.vault_file(f)
 
@@ -111,10 +110,10 @@ def _file(db: Session, file_id: str, patient_id: str) -> VaultFile:
 def download_file(
     file_id: str, viewer: Viewer = Depends(can_see("documents")), db: Session = Depends(get_db)
 ):
-    f = _file(db, file_id, viewer.patient_id)
-    if not _visible(viewer, db.get(Patient, viewer.patient_id), f.release):
+    f = _file(db, file_id, viewer.subject_id)
+    if not _visible(viewer, db.get(Person, viewer.subject_id), f.release):
         raise HTTPException(403, "not_released_yet")
-    audit(db, viewer.account.id, "file_download", viewer.patient_id, f.id)
+    audit(db, viewer.account.id, "file_download", viewer.subject_id, f.id)
     db.commit()
     return Response(
         decrypt(storage.load(f.storage_key)),
@@ -127,13 +126,13 @@ def download_file(
 def update_file(
     file_id: str, body: FilePatch, viewer: Viewer = Depends(manager), db: Session = Depends(get_db)
 ):
-    f = _file(db, file_id, viewer.patient_id)
+    f = _file(db, file_id, viewer.subject_id)
     if body.category is not None:
         if body.category not in FILE_CATEGORIES:
             raise HTTPException(422, "unknown_category")
         f.category = body.category
     if body.release is not None:
-        if body.release not in RELEASES or not viewer.is_patient:
+        if body.release not in RELEASES or not viewer.is_self:
             raise HTTPException(422 if body.release not in RELEASES else 403, "release")
         f.release = body.release
     if body.note is not None:
@@ -144,7 +143,7 @@ def update_file(
 
 @router.delete("/files/{file_id}", status_code=204)
 def delete_file(file_id: str, viewer: Viewer = Depends(manager), db: Session = Depends(get_db)):
-    f = _file(db, file_id, viewer.patient_id)
+    f = _file(db, file_id, viewer.subject_id)
     storage.delete(f.storage_key)
     db.delete(f)
     db.commit()
@@ -155,18 +154,18 @@ def delete_file(file_id: str, viewer: Viewer = Depends(manager), db: Session = D
 
 @router.get("/vault")
 def list_items(viewer: Viewer = Depends(can_see("vault")), db: Session = Depends(get_db)):
-    patient = db.get(Patient, viewer.patient_id)
+    patient = db.get(Person, viewer.subject_id)
     rows = [
         v
         for v in db.scalars(
             select(VaultItem)
-            .where(VaultItem.patient_id == viewer.patient_id)
+            .where(VaultItem.patient_id == viewer.subject_id)
             .order_by(VaultItem.kind, VaultItem.title)
         )
         if _visible(viewer, patient, v.release)
     ]
-    if rows and not viewer.is_patient:
-        audit(db, viewer.account.id, "vault_read", viewer.patient_id)
+    if rows and not viewer.is_self:
+        audit(db, viewer.account.id, "vault_read", viewer.subject_id)
         db.commit()
     return [serialize.vault_item(v, show_reference=True) for v in rows]
 
@@ -185,7 +184,7 @@ def _apply(v: VaultItem, body: ItemBody) -> None:
 
 @router.post("/vault")
 def create_item(
-    body: ItemBody, me: Account = Depends(current_patient), db: Session = Depends(get_db)
+    body: ItemBody, me: Account = Depends(current_owner), db: Session = Depends(get_db)
 ):
     v = VaultItem(id=new_id("vi"), patient_id=me.patient_id)
     _apply(v, body)
@@ -206,7 +205,7 @@ def _item(db: Session, item_id: str, patient_id: str) -> VaultItem:
 def update_item(
     item_id: str,
     body: ItemBody,
-    me: Account = Depends(current_patient),
+    me: Account = Depends(current_owner),
     db: Session = Depends(get_db),
 ):
     v = _item(db, item_id, me.patient_id)
@@ -216,9 +215,7 @@ def update_item(
 
 
 @router.delete("/vault/{item_id}", status_code=204)
-def delete_item(
-    item_id: str, me: Account = Depends(current_patient), db: Session = Depends(get_db)
-):
+def delete_item(item_id: str, me: Account = Depends(current_owner), db: Session = Depends(get_db)):
     db.delete(_item(db, item_id, me.patient_id))
     db.commit()
 
@@ -227,7 +224,7 @@ def delete_item(
 
 
 @router.get("/messages")
-def list_messages(me: Account = Depends(current_patient), db: Session = Depends(get_db)):
+def list_messages(me: Account = Depends(current_owner), db: Session = Depends(get_db)):
     rows = db.scalars(
         select(LastMessage)
         .where(LastMessage.patient_id == me.patient_id)
@@ -260,7 +257,7 @@ def _apply_message(db: Session, m: LastMessage, body: MessageBody, patient_id: s
 
 @router.post("/messages")
 def create_message(
-    body: MessageBody, me: Account = Depends(current_patient), db: Session = Depends(get_db)
+    body: MessageBody, me: Account = Depends(current_owner), db: Session = Depends(get_db)
 ):
     m = LastMessage(id=new_id("msg"), patient_id=me.patient_id, recipients="", body="")
     _apply_message(db, m, body, me.patient_id)
@@ -280,7 +277,7 @@ def _own_message(db: Session, message_id: str, patient_id: str) -> LastMessage:
 def update_message(
     message_id: str,
     body: MessageBody,
-    me: Account = Depends(current_patient),
+    me: Account = Depends(current_owner),
     db: Session = Depends(get_db),
 ):
     m = _own_message(db, message_id, me.patient_id)
@@ -291,7 +288,7 @@ def update_message(
 
 @router.delete("/messages/{message_id}", status_code=204)
 def delete_message(
-    message_id: str, me: Account = Depends(current_patient), db: Session = Depends(get_db)
+    message_id: str, me: Account = Depends(current_owner), db: Session = Depends(get_db)
 ):
     db.delete(_own_message(db, message_id, me.patient_id))
     db.commit()

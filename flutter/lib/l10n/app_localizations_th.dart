@@ -49,12 +49,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get permissionDenied => 'บัญชีนี้ไม่มีสิทธิ์ดูหรือแก้ไขส่วนนี้';
 
   @override
-  String get back => 'ย้อนกลับ';
-
-  @override
-  String get next => 'ถัดไป';
-
-  @override
   String get save => 'บันทึก';
 
   @override
@@ -84,9 +78,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get navHome => 'หน้าหลัก';
 
   @override
-  String get navPlan => 'แผน';
-
-  @override
   String get navSettings => 'ตั้งค่า';
 
   @override
@@ -103,55 +94,14 @@ class AppLocalizationsTh extends AppLocalizations {
   String get welcomeWho => 'คุณคือใคร';
 
   @override
-  String get welcomePatient => 'ผู้ป่วย / ผู้ที่อยากวางแผนให้ตัวเอง';
-
-  @override
-  String get welcomePatientBody => 'ตอบคำถามสั้น ๆ แล้วรับแผนเฉพาะคุณ';
-
-  @override
-  String get welcomeFamily => 'สมาชิกครอบครัว';
-
-  @override
-  String get welcomeFamilyBody => 'ใช้รหัสเชิญจากผู้ป่วยเพื่อสมัครใช้งาน';
-
-  @override
   String get haveAccount => 'มีบัญชีแล้ว?';
-
-  @override
-  String get haveAccountSignIn => 'มีบัญชีแล้ว เข้าสู่ระบบ';
 
   @override
   String get noAccount => 'ยังไม่มีบัญชี?';
 
   @override
-  String get respectTitle => 'เราเคารพทุกการตัดสินใจของคุณ';
-
-  @override
-  String get respectBody =>
-      'การเตรียมตัวล่วงหน้าไม่ได้แปลว่าเวลาใกล้หมด หลายคนวางแผนตั้งแต่ยังแข็งแรง เพื่อให้คนที่รักไม่ต้องเดาว่าคุณต้องการอะไร';
-
-  @override
-  String get respectPoint1 =>
-      'ตอบเท่าที่สบายใจ ข้ามได้ และกลับมาแก้ได้ทุกเมื่อ';
-
-  @override
-  String get respectPoint2 => 'คุณเป็นผู้ตัดสินใจว่าใครเห็นอะไร';
-
-  @override
-  String get respectPoint3 => 'แผนนี้เป็นของคุณ ไม่ใช่สัญญาผูกมัด';
-
-  @override
-  String get respectContinue => 'เริ่มตอบคำถาม';
-
-  @override
   String get questionsSourceNote =>
       'คำถามและแผนมาจากระบบของทีม เป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำทางกฎหมายหรือการแพทย์';
-
-  @override
-  String get keepPlan => 'เก็บแผนนี้ไว้ สมัครใช้งาน';
-
-  @override
-  String get startQuestions => 'เริ่มตอบคำถาม';
 
   @override
   String get optBuddhist => 'พุทธ';
@@ -184,9 +134,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get planIntro => 'เรียงตามลำดับความสำคัญ';
 
   @override
-  String get yourPlanBelow => 'แผนที่คุณเพิ่งได้รับ';
-
-  @override
   String get signIn => 'เข้าสู่ระบบ';
 
   @override
@@ -200,13 +147,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get signUpIntro => 'ใช้อีเมลและรหัสผ่าน พร้อมคำถามกันลืมรหัสผ่าน';
-
-  @override
-  String get signUpNeedsPlanTitle => 'ตอบคำถามก่อนสมัคร';
-
-  @override
-  String get signUpNeedsPlanBody =>
-      'แผนของคุณสร้างจากคำตอบ ใช้เวลาประมาณ 3 นาที';
 
   @override
   String get signUpSubmit => 'สมัครและเก็บแผน';
@@ -253,9 +193,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get fieldNewPassword => 'รหัสผ่านใหม่';
 
   @override
-  String get fieldAnswer => 'คำตอบ';
-
-  @override
   String get fieldRelation => 'ความสัมพันธ์';
 
   @override
@@ -266,21 +203,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get hidePassword => 'ซ่อนรหัสผ่าน';
-
-  @override
-  String get securityTitle => 'คำถามกันลืมรหัสผ่าน';
-
-  @override
-  String get securityHelp => 'ใช้ร่วมกับอีเมลเมื่อลืมรหัสผ่าน';
-
-  @override
-  String get secCareMost => 'คุณห่วงใยใครมากที่สุด';
-
-  @override
-  String get secBirthPlace => 'คุณเกิดที่จังหวัดอะไร';
-
-  @override
-  String get secFirstSchool => 'โรงเรียนแรกของคุณชื่ออะไร';
 
   @override
   String get errEmail => 'กรุณาใส่อีเมลให้ถูกต้อง';
@@ -304,9 +226,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get authUnknownEmail => 'ไม่พบบัญชีของอีเมลนี้';
 
   @override
-  String get authWrongAnswer => 'คำตอบไม่ถูกต้อง';
-
-  @override
   String get authInvalidInvite => 'รหัสเชิญไม่ถูกต้องหรือถูกใช้ไปแล้ว';
 
   @override
@@ -319,9 +238,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get forgotIntro => 'ใส่อีเมลที่ใช้สมัคร';
 
   @override
-  String get forgotAnswerIntro => 'ตอบคำถามที่ตั้งไว้ แล้วตั้งรหัสผ่านใหม่';
-
-  @override
   String get resetSubmit => 'ตั้งรหัสผ่านใหม่';
 
   @override
@@ -329,9 +245,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get backToSignIn => 'กลับไปหน้าเข้าสู่ระบบ';
-
-  @override
-  String get planUpdatedOnSignIn => 'บันทึกแผนใหม่ที่เพิ่งทำแทนแผนเดิมแล้ว';
 
   @override
   String homeGreeting(String name) {
@@ -742,9 +655,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get brandName => 'มิตร — Mitr';
 
   @override
-  String get brandTagline => 'เพื่อนร่วมทางที่อบอุ่น';
-
-  @override
   String get titleJoin => 'เข้าร่วม';
 
   @override
@@ -1138,9 +1048,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get familyConfirmed => 'ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว';
-
-  @override
-  String get navFamily => 'ครอบครัว';
 
   @override
   String get careTitle => 'ศูนย์ดูแลครอบครัว';
@@ -1699,4 +1606,800 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get fieldOrgCodeHelp =>
       'ถ้าบริษัทประกัน โรงพยาบาล หรือนายจ้างให้รหัสมา';
+
+  @override
+  String get authWrongCode => 'รหัสไม่ถูกต้อง';
+
+  @override
+  String get authCodeExpired => 'รหัสหมดอายุหรือใช้ไปแล้ว ขอรหัสใหม่';
+
+  @override
+  String get consentRequired => 'กรุณายอมรับข้อตกลงและนโยบายความเป็นส่วนตัว';
+
+  @override
+  String get consentTerms =>
+      'ฉันยอมรับข้อตกลงการใช้งานและนโยบายความเป็นส่วนตัว';
+
+  @override
+  String get consentTermsBody =>
+      'มิตรเก็บข้อมูลเท่าที่จำเป็น เข้ารหัสไว้ และไม่ขายข้อมูลของคุณ';
+
+  @override
+  String get consentMarketing => 'รับข่าวสารจากมิตร (ไม่บังคับ)';
+
+  @override
+  String get errCode => 'ใส่รหัส 6 หลัก';
+
+  @override
+  String get fieldCode => 'รหัสจากอีเมล';
+
+  @override
+  String get forgotCodeIntro =>
+      'ถ้ามีบัญชีกับอีเมลนี้ เราส่งรหัส 6 หลักไปแล้ว ใช้ได้ 10 นาที';
+
+  @override
+  String get sendCode => 'ส่งรหัส';
+
+  @override
+  String get privacyTitle => 'ความเป็นส่วนตัวและบัญชี';
+
+  @override
+  String get privacySubtitle =>
+      'ความยินยอม ข้อมูลของคุณ และอุปกรณ์ที่เข้าสู่ระบบ';
+
+  @override
+  String get verifyPending => 'ยังไม่ได้ยืนยันอีเมล';
+
+  @override
+  String get consentsTitle => 'ความยินยอม';
+
+  @override
+  String get consentsBody =>
+      'สิ่งที่คุณตกลงไว้ ถอนความยินยอมที่ไม่บังคับได้ทุกเมื่อ';
+
+  @override
+  String get consentRequiredNote => 'จำเป็นต่อการใช้มิตร ถอนได้โดยลบบัญชี';
+
+  @override
+  String get consentOptionalNote => 'ไม่บังคับ';
+
+  @override
+  String get consentKindTerms => 'ข้อตกลงการใช้งาน';
+
+  @override
+  String get consentKindPrivacy => 'นโยบายความเป็นส่วนตัว';
+
+  @override
+  String get consentKindMarketing => 'ข่าวสารจากมิตร';
+
+  @override
+  String get consentKindPartners =>
+      'แบ่งปันข้อมูลติดต่อกับพาร์ทเนอร์เมื่อฉันขอ';
+
+  @override
+  String get yourDataTitle => 'ข้อมูลของคุณ';
+
+  @override
+  String get yourDataBody => 'ดาวน์โหลดทุกอย่างที่มิตรเก็บเกี่ยวกับคุณเป็นไฟล์';
+
+  @override
+  String get exportData => 'ดาวน์โหลดข้อมูลของฉัน';
+
+  @override
+  String get sessionsTitle => 'อุปกรณ์ที่เข้าสู่ระบบ';
+
+  @override
+  String get sessionsBody => 'ออกจากระบบทุกเครื่อง รวมเครื่องนี้';
+
+  @override
+  String get signOutEverywhere => 'ออกจากระบบทุกเครื่อง';
+
+  @override
+  String get signOutEverywhereBody => 'คุณจะต้องเข้าสู่ระบบใหม่ในทุกเครื่อง';
+
+  @override
+  String get deleteAccountTitle => 'ลบบัญชี';
+
+  @override
+  String get deleteAccountBody =>
+      'ลบแผน เอกสาร กรมธรรม์ ข้อความ และการแบ่งปันทั้งหมดอย่างถาวร';
+
+  @override
+  String get deleteAccount => 'ลบบัญชีของฉัน';
+
+  @override
+  String get deleteAccountConfirm => 'ย้อนกลับไม่ได้ ใส่รหัสผ่านเพื่อยืนยัน';
+
+  @override
+  String get verifyTitle => 'ยืนยันอีเมล';
+
+  @override
+  String verifyBody(String email) {
+    return 'เราส่งรหัส 6 หลักไปที่ $email';
+  }
+
+  @override
+  String get verifySubmit => 'ยืนยัน';
+
+  @override
+  String get verifyDone => 'ยืนยันอีเมลแล้ว';
+
+  @override
+  String get resendCode => 'ส่งรหัสใหม่';
+
+  @override
+  String get codeSent => 'ส่งรหัสแล้ว';
+
+  @override
+  String get consentGateBody =>
+      'ก่อนใช้งานต่อ กรุณาอ่านและยอมรับข้อตกลงการใช้งานและนโยบายความเป็นส่วนตัวของมิตร';
+
+  @override
+  String get continueLabel => 'ดำเนินการต่อ';
+
+  @override
+  String get notificationsTitle => 'การแจ้งเตือน';
+
+  @override
+  String get markAllRead => 'อ่านทั้งหมด';
+
+  @override
+  String get notificationsEmpty => 'ยังไม่มีการแจ้งเตือน';
+
+  @override
+  String get navProfile => 'โปรไฟล์';
+
+  @override
+  String get switchToIndividual => 'มุมมองของฉัน';
+
+  @override
+  String get switchToFamily => 'มุมมองครอบครัว';
+
+  @override
+  String get navProtection => 'การคุ้มครอง';
+
+  @override
+  String get navMarket => 'ประกัน';
+
+  @override
+  String get navLifePlanning => 'วางแผนชีวิต';
+
+  @override
+  String get navSupport => 'ช่วยเหลือ';
+
+  @override
+  String get navDashboard => 'ครอบครัว';
+
+  @override
+  String get navMembers => 'สมาชิก';
+
+  @override
+  String get navFamilyInsurance => 'ประกันครอบครัว';
+
+  @override
+  String get navPlanning => 'งานครอบครัว';
+
+  @override
+  String get supportIntro =>
+      'ความช่วยเหลือเมื่อคุณหรือครอบครัวต้องการ ทั้งเรื่องใจ เรื่องเอกสาร และการเคลม';
+
+  @override
+  String get supportEmotional => 'ดูแลใจ';
+
+  @override
+  String get supportEmotionalBody =>
+      'นักบำบัดที่มีใบอนุญาต สำหรับคุณหรือคนที่คุณรัก';
+
+  @override
+  String get supportAfterLoss => 'ช่วยเหลือหลังการสูญเสีย';
+
+  @override
+  String get supportAfterLossBody => 'รายการสิ่งที่ต้องทำ แบ่งงานให้ครอบครัว';
+
+  @override
+  String get supportClaims => 'เคลมประกัน';
+
+  @override
+  String get supportClaimsBody => 'เอกสารที่ต้องใช้และขั้นตอน ทีละข้อ';
+
+  @override
+  String get supportPerson => 'คุยกับทีมมิตร';
+
+  @override
+  String get supportPersonBody => 'มีคนจริงช่วยประสานงานให้';
+
+  @override
+  String get supportAsk => 'ขอให้ทีมติดต่อกลับ';
+
+  @override
+  String get supportAsked => 'ส่งแล้ว ทีมจะติดต่อกลับ';
+
+  @override
+  String get crisisTitle => 'ต้องการความช่วยเหลือเร่งด่วน';
+
+  @override
+  String get crisisMental => 'สายด่วนสุขภาพจิต';
+
+  @override
+  String get crisisEmergency => 'เจ็บป่วยฉุกเฉิน';
+
+  @override
+  String get familyMine => 'ครอบครัวของฉัน';
+
+  @override
+  String get goalTitle => 'เริ่มต้น';
+
+  @override
+  String get goalQuestion => 'อยากเริ่มจากอะไร';
+
+  @override
+  String get goalHint => 'เปลี่ยนใจได้ทุกเมื่อ ทุกอย่างอยู่ในแอปเดียว';
+
+  @override
+  String get goalMyself => 'คุ้มครองตัวเอง';
+
+  @override
+  String get goalMyselfBody => 'บันทึกประกันที่มี ผู้รับประโยชน์ และวันต่ออายุ';
+
+  @override
+  String get goalLoved => 'คุ้มครองคนที่รัก';
+
+  @override
+  String get goalLovedBody => 'ชวนครอบครัว แบ่งปันข้อมูลที่จำเป็น';
+
+  @override
+  String get goalOrganise => 'จัดระเบียบประกันที่มี';
+
+  @override
+  String get goalOrganiseBody => 'รวมกรมธรรม์ไว้ที่เดียว พร้อมวันต่ออายุ';
+
+  @override
+  String get goalFuture => 'เตรียมอนาคต';
+
+  @override
+  String get goalFutureBody => 'Living Will ความปรารถนา เอกสารสำคัญ';
+
+  @override
+  String get goalSupport => 'ขอความช่วยเหลือให้ครอบครัว';
+
+  @override
+  String get goalSupportBody => 'ดูแลใจ ช่วยหลังการสูญเสีย และเคลมประกัน';
+
+  @override
+  String get insLife => 'ประกันชีวิต';
+
+  @override
+  String get insHealth => 'ประกันสุขภาพ';
+
+  @override
+  String get insCritical => 'ประกันโรคร้ายแรง';
+
+  @override
+  String get insAccident => 'ประกันอุบัติเหตุ';
+
+  @override
+  String get marketIntro => 'ทำความเข้าใจประกันแต่ละแบบก่อนตัดสินใจ';
+
+  @override
+  String get marketDisclaimer =>
+      'มิตรให้ข้อมูลและช่วยประสานงาน บริษัทประกันที่มีใบอนุญาตเป็นผู้พิจารณาอนุมัติและออกกรมธรรม์';
+
+  @override
+  String get policiesEmpty => 'ยังไม่มีกรมธรรม์';
+
+  @override
+  String get welcomeIndividual => 'สำหรับตัวฉันเอง';
+
+  @override
+  String get welcomeIndividualBody =>
+      'จัดการประกัน ผู้รับประโยชน์ และแผนอนาคตของคุณ';
+
+  @override
+  String get welcomeFamilyStart => 'สำหรับครอบครัว';
+
+  @override
+  String get welcomeFamilyStartBody => 'ดูแลการคุ้มครองของคนที่คุณรักร่วมกัน';
+
+  @override
+  String get welcomeHaveCode => 'มีรหัสเชิญจากครอบครัว';
+
+  @override
+  String get lifePlanningIntro => 'เตรียมไว้เมื่อพร้อม ไม่มีอะไรบังคับ';
+
+  @override
+  String get prepareFuture => 'เตรียมอนาคตกับมิตร';
+
+  @override
+  String get prepareFutureBody =>
+      'คุยกับมิตรว่าคุณห่วงเรื่องอะไร แล้วได้แผนของคุณ';
+
+  @override
+  String get lpLivingWillBody => 'ระบบ e-Living Will ทางการ';
+
+  @override
+  String get lpFuneralBody => 'ความต้องการ ร้านค้า และงบประมาณ';
+
+  @override
+  String get lpDocumentsBody => 'เอกสารสำคัญและข้อความถึงคนที่รัก';
+
+  @override
+  String get lpTherapy => 'ดูแลใจคนที่รัก';
+
+  @override
+  String get lpTherapyBody => 'นักบำบัดสำหรับคนที่คุณห่วง';
+
+  @override
+  String get yourPlan => 'แผนของฉัน';
+
+  @override
+  String get exploreTitle => 'ดูก่อนสมัคร';
+
+  @override
+  String get exploreBody => 'ประกันแต่ละแบบช่วยครอบครัวอย่างไร สมัครเมื่อพร้อม';
+
+  @override
+  String get insOther => 'ประกันอื่น ๆ';
+
+  @override
+  String get freqMonthly => 'รายเดือน';
+
+  @override
+  String get freqQuarterly => 'ราย 3 เดือน';
+
+  @override
+  String get freqYearly => 'รายปี';
+
+  @override
+  String get freqSingle => 'จ่ายครั้งเดียว';
+
+  @override
+  String get policiesEmptyOwn =>
+      'ยังไม่มีกรมธรรม์ เพิ่มกรมธรรม์แรกเพื่อเห็นความคุ้มครองทั้งหมดในที่เดียว';
+
+  @override
+  String get protectionSummary => 'ภาพรวมความคุ้มครอง';
+
+  @override
+  String get totalCoverage => 'ทุนประกันรวม';
+
+  @override
+  String get yearlyPremium => 'เบี้ยต่อปี';
+
+  @override
+  String get nextRenewal => 'ต่ออายุครั้งถัดไป';
+
+  @override
+  String renewsOn(String date) {
+    return 'ต่ออายุ $date';
+  }
+
+  @override
+  String get policyAdd => 'เพิ่มกรมธรรม์';
+
+  @override
+  String get policyTitle => 'กรมธรรม์';
+
+  @override
+  String get policySaved => 'บันทึกกรมธรรม์แล้ว';
+
+  @override
+  String get policyDelete => 'ลบกรมธรรม์';
+
+  @override
+  String get policyDeleteBody =>
+      'ลบข้อมูลกรมธรรม์นี้ออกจากมิตร กรมธรรม์จริงไม่ถูกยกเลิก';
+
+  @override
+  String get policyMissing => 'ไม่พบกรมธรรม์นี้';
+
+  @override
+  String get policyKind => 'ประเภท';
+
+  @override
+  String get policyInsurer => 'บริษัทประกัน';
+
+  @override
+  String get policyInsurerOther => 'บริษัทอื่น';
+
+  @override
+  String get policyInsurerName => 'ชื่อบริษัทประกัน';
+
+  @override
+  String claimContact(String phone, String email) {
+    return 'ติดต่อเคลม: $phone · $email';
+  }
+
+  @override
+  String get policyProduct => 'ชื่อแผนประกัน';
+
+  @override
+  String get policyNumber => 'เลขกรมธรรม์';
+
+  @override
+  String get policyInsured => 'ผู้เอาประกัน';
+
+  @override
+  String get policyInsuredHelp => 'เว้นว่างถ้าเป็นตัวคุณเอง';
+
+  @override
+  String get policyCoverage => 'ทุนประกัน (บาท)';
+
+  @override
+  String get policyPremium => 'เบี้ยประกัน (บาท)';
+
+  @override
+  String get policyFrequency => 'จ่ายทุก';
+
+  @override
+  String get policyRenewsPick => 'เลือกวันต่ออายุ';
+
+  @override
+  String get beneficiariesTitle => 'ผู้รับประโยชน์';
+
+  @override
+  String get beneficiariesHelp =>
+      'การระบุชื่อไม่ได้ให้สิทธิ์ดูข้อมูลของคุณ แบ่งปันแยกต่างหากในหน้าสมาชิก';
+
+  @override
+  String get beneficiaryAdd => 'เพิ่มผู้รับประโยชน์';
+
+  @override
+  String get sharesOver100 => 'สัดส่วนรวมเกิน 100%';
+
+  @override
+  String get policyClaimInstructions => 'วิธีเคลมสำหรับครอบครัว';
+
+  @override
+  String get policyNotes => 'บันทึก';
+
+  @override
+  String get errNumber => 'ใส่ตัวเลข';
+
+  @override
+  String get relationLabel => 'ความสัมพันธ์';
+
+  @override
+  String get lwMade => 'ทำแล้ว';
+
+  @override
+  String get lwToDo => 'ยังไม่ได้ทำ';
+
+  @override
+  String get lwNotStarted => 'ยังไม่เริ่ม';
+
+  @override
+  String get policiesRecorded => 'กรมธรรม์ที่บันทึก';
+
+  @override
+  String get lifeCover => 'ทุนประกันชีวิต';
+
+  @override
+  String get beneficiariesRecorded => 'มีผู้รับประโยชน์';
+
+  @override
+  String get nextStepsTitle => 'สิ่งที่ควรทำต่อ';
+
+  @override
+  String get sharePolicies => 'กรมธรรม์ประกัน';
+
+  @override
+  String get sharesBackNothing => 'ยังไม่ได้แบ่งปันอะไรกับคุณ';
+
+  @override
+  String sharesBackSome(String items) {
+    return 'แบ่งปันกับคุณ: $items';
+  }
+
+  @override
+  String get familyInsuranceIntro =>
+      'ประกันของคนที่แบ่งปันกับคุณ เห็นเฉพาะสิ่งที่เขาเลือกแบ่งปัน';
+
+  @override
+  String get familyInsuranceEmpty => 'ยังไม่มีใครแบ่งปันกับคุณ';
+
+  @override
+  String policiesCount(int count) {
+    return '$count กรมธรรม์';
+  }
+
+  @override
+  String get noPolicyRecorded => 'ยังไม่มีกรมธรรม์ที่บันทึก';
+
+  @override
+  String get policiesNotShared => 'ไม่ได้แบ่งปัน';
+
+  @override
+  String get reviewPolicies => 'ดูกรมธรรม์';
+
+  @override
+  String get qaProtect => 'คุ้มครองคนที่รัก';
+
+  @override
+  String get qaInvite => 'ชวนสมาชิก';
+
+  @override
+  String get qaPolicies => 'ดูกรมธรรม์ที่แบ่งปัน';
+
+  @override
+  String get qaHelp => 'ขอความช่วยเหลือ';
+
+  @override
+  String get claimDeath => 'เคลมมรณกรรม';
+
+  @override
+  String get claimIllness => 'เคลมโรคร้ายแรง';
+
+  @override
+  String get claimAccident => 'เคลมอุบัติเหตุ';
+
+  @override
+  String get claimHospital => 'เคลมค่ารักษาพยาบาล';
+
+  @override
+  String get claimPreparing => 'กำลังเตรียม';
+
+  @override
+  String get claimSubmitted => 'ส่งแล้ว';
+
+  @override
+  String get claimMoreDocs => 'ขอเอกสารเพิ่ม';
+
+  @override
+  String get claimPaid => 'ได้รับเงินแล้ว';
+
+  @override
+  String get claimDeclined => 'ถูกปฏิเสธ';
+
+  @override
+  String get claimClosed => 'ปิดแล้ว';
+
+  @override
+  String get claimsIntro =>
+      'มิตรช่วยรวบรวมเอกสารและแบ่งงานในครอบครัว คุณเป็นผู้ยื่นเคลมกับบริษัทประกันเอง';
+
+  @override
+  String get claimsEmpty => 'ยังไม่มีการเคลม';
+
+  @override
+  String get claimStart => 'เริ่มเคลม';
+
+  @override
+  String get claimNeedsPolicy => 'บันทึกกรมธรรม์ก่อนเริ่มเคลม';
+
+  @override
+  String get claimKind => 'ประเภทการเคลม';
+
+  @override
+  String get claimStarted => 'เริ่มเคลมแล้ว รายการเอกสารอยู่ในงานครอบครัว';
+
+  @override
+  String claimBy(String name, int done, int total) {
+    return 'เริ่มโดย $name · เอกสาร $done/$total';
+  }
+
+  @override
+  String get claimInsurerContact => 'ติดต่อบริษัทประกัน';
+
+  @override
+  String get claimStatus => 'สถานะ (บันทึกเอง)';
+
+  @override
+  String get claimAskHelp => 'ขอให้ทีมมิตรช่วย';
+
+  @override
+  String get claimHelpAsked => 'ทีมมิตรได้รับคำขอแล้ว';
+
+  @override
+  String get myInsuranceRequests => 'คำขอประกันของฉัน';
+
+  @override
+  String get myInsuranceRequestsBody => 'ติดตามสถานะคำขอที่ส่งถึงบริษัทประกัน';
+
+  @override
+  String consentsWaiting(int count) {
+    return 'มี $count คำขอรอความยินยอมจากคุณ';
+  }
+
+  @override
+  String get premiumRange => 'เบี้ยโดยประมาณ';
+
+  @override
+  String premiumRangeValue(String min, String max) {
+    return '$min–$max ต่อปี';
+  }
+
+  @override
+  String get illustrativeNote =>
+      'ตัวเลขเพื่อประกอบความเข้าใจเท่านั้น ไม่ใช่ใบเสนอราคา บริษัทประกันเป็นผู้พิจารณา';
+
+  @override
+  String get benefitsTitle => 'ความคุ้มครอง';
+
+  @override
+  String get conditionsTitle => 'เงื่อนไข';
+
+  @override
+  String get exclusionsTitle => 'ข้อยกเว้น';
+
+  @override
+  String get signUpToAsk => 'สมัครสมาชิกเพื่อขอให้บริษัทประกันติดต่อ';
+
+  @override
+  String get askInsurerTitle => 'ขอให้บริษัทประกันติดต่อ';
+
+  @override
+  String get askFor => 'สำหรับ';
+
+  @override
+  String get askForMe => 'ตัวฉันเอง';
+
+  @override
+  String get askConsultation => 'ขอคำปรึกษา';
+
+  @override
+  String get askQuote => 'ขอใบเสนอราคา';
+
+  @override
+  String get askConsentMe =>
+      'ฉันยินยอมให้ส่งชื่อและอีเมลของฉันให้บริษัทประกันนี้';
+
+  @override
+  String askConsentThem(String name) {
+    return 'มิตรจะถาม$nameก่อน ข้อมูลจะถึงบริษัทประกันเมื่อเขายินยอมเท่านั้น';
+  }
+
+  @override
+  String get askSend => 'ส่งคำขอ';
+
+  @override
+  String get askSent => 'ส่งถึงบริษัทประกันแล้ว';
+
+  @override
+  String get askSentForConsent => 'ส่งคำขอความยินยอมแล้ว';
+
+  @override
+  String get inquiriesEmpty => 'ยังไม่มีคำขอ';
+
+  @override
+  String inqForSomeone(String requester, String subject) {
+    return '$requester ขอให้ $subject';
+  }
+
+  @override
+  String get inqAwaitingConsent => 'รอความยินยอม';
+
+  @override
+  String get inqSent => 'ส่งแล้ว';
+
+  @override
+  String get inqContacted => 'บริษัทติดต่อแล้ว';
+
+  @override
+  String get inqApplying => 'กำลังสมัคร';
+
+  @override
+  String get inqIssued => 'ออกกรมธรรม์แล้ว';
+
+  @override
+  String get inqDeclined => 'ไม่รับประกัน';
+
+  @override
+  String get inqWithdrawn => 'ยกเลิกแล้ว';
+
+  @override
+  String get insurerNote => 'ข้อความจากบริษัทประกัน';
+
+  @override
+  String consentAsk(String requester, String insurer) {
+    return '$requester อยากให้ $insurer ติดต่อคุณเรื่องประกันนี้ ยินยอมให้ส่งชื่อและอีเมลของคุณหรือไม่';
+  }
+
+  @override
+  String get consentAgree => 'ยินยอม';
+
+  @override
+  String get consentDecline => 'ไม่ยินยอม';
+
+  @override
+  String get continueWithInsurer => 'ไปต่อกับบริษัทประกัน';
+
+  @override
+  String get reviewIssuedPolicy => 'ตรวจกรมธรรม์ที่ออกให้';
+
+  @override
+  String get withdraw => 'ยกเลิกคำขอ';
+
+  @override
+  String get needsReview => 'รอตรวจ';
+
+  @override
+  String get analysisReferral => 'ขอคุยกับผู้เชี่ยวชาญที่มีใบอนุญาต';
+
+  @override
+  String get goalDebts => 'หนี้ที่ไม่อยากทิ้งไว้ให้ครอบครัว';
+
+  @override
+  String get goalIncome => 'รายได้ที่ครอบครัวต้องใช้';
+
+  @override
+  String get goalEducation => 'ค่าการศึกษาของลูก';
+
+  @override
+  String get goalFuneral => 'ค่าใช้จ่ายงานศพ';
+
+  @override
+  String get goalMedical => 'ค่ารักษาพยาบาล';
+
+  @override
+  String get goalOther => 'อื่น ๆ';
+
+  @override
+  String get goalsSaved => 'บันทึกเป้าหมายแล้ว';
+
+  @override
+  String get analysisTitle => 'วิเคราะห์ความคุ้มครอง';
+
+  @override
+  String get analysisQuestion =>
+      'ถ้ามีเรื่องไม่คาดคิดเกิดขึ้น คุณอยากคุ้มครองอะไร';
+
+  @override
+  String get analysisIntro =>
+      'ใส่จำนวนเงินเองตามที่คิดไว้ มิตรเทียบกับความคุ้มครองที่บันทึกไว้ ไม่ใช่คำแนะนำทางการเงิน';
+
+  @override
+  String get goalsTitle => 'เป้าหมายของฉัน';
+
+  @override
+  String get bahtSuffix => 'บาท';
+
+  @override
+  String get coverRecorded => 'ความคุ้มครองที่บันทึกไว้';
+
+  @override
+  String get questionsTitle => 'คำถามสำหรับผู้เชี่ยวชาญ';
+
+  @override
+  String get questionsNote =>
+      'มิตรไม่แนะนำผลิตภัณฑ์หรือจำนวนเงิน ลองนำคำถามเหล่านี้ไปถามผู้เชี่ยวชาญที่มีใบอนุญาต';
+
+  @override
+  String get renewalCalendar => 'ปฏิทินต่ออายุ 12 เดือน';
+
+  @override
+  String therapistConfirmed(String when) {
+    return 'นัดแรกยืนยันแล้ว: $when';
+  }
+
+  @override
+  String get therapistAccepted => 'นักบำบัดรับนัดแล้ว รอยืนยันวันเวลา';
+
+  @override
+  String get therapistDeclined =>
+      'นักบำบัดรับนัดไม่ได้ ทีมมิตรจะช่วยหาท่านอื่น';
+
+  @override
+  String get therapistPending => 'รอนักบำบัดตอบรับ';
+
+  @override
+  String get optSelf => 'ตัวฉันเอง';
+
+  @override
+  String get assistantTitle => 'ถามมิตร';
+
+  @override
+  String get assistantNote =>
+      'มิตรตอบจากบทความที่ทีมตรวจแล้วเท่านั้น ไม่อ่านข้อมูลส่วนตัวของคุณ และไม่ให้คำแนะนำทางการเงิน กฎหมาย หรือการแพทย์';
+
+  @override
+  String get assistantHint =>
+      'ถามเรื่องประกัน การเคลม Living Will หรือสิ่งที่ต้องทำหลังการสูญเสีย';
+
+  @override
+  String get talkToPerson => 'คุยกับคน';
+
+  @override
+  String articleSource(String source, String reviewed) {
+    return 'ที่มา: $source · ตรวจเมื่อ $reviewed';
+  }
 }

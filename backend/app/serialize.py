@@ -5,6 +5,7 @@ from typing import Any
 
 from .crypto import decrypt_text
 from .engine.after_loss import STEPS
+from .engine.claims import ALL_STEPS as CLAIM_STEPS
 from .geo import distance_km
 from .i18n import pick
 from .models import (
@@ -22,7 +23,7 @@ from .models import (
     Vendor,
 )
 
-_STEPS = {s.key: s for s in STEPS}
+_STEPS = {s.key: s for s in (*STEPS, *CLAIM_STEPS)}
 
 
 def iso(d: datetime | None) -> str | None:
@@ -35,8 +36,10 @@ def account(a: Account) -> dict[str, Any]:
         "email": a.email,
         "name": a.name,
         "role": a.role,
+        "personId": a.person_id,
+        "emailVerified": a.email_verified_at is not None,
         "patientId": a.patient_id,
-        "patientName": None if a.is_patient else a.patient.name,
+        "patientName": None,
     }
 
 
@@ -103,6 +106,9 @@ def therapy_plan(p: TherapyPlan, lang: str) -> dict[str, Any]:
         "dates": list(p.dates),
         "therapist": therapist(p.therapist, lang),
         "paymentRef": p.payment_ref,
+        "partnerStatus": p.partner_status,
+        "partnerNote": p.partner_note,
+        "confirmedAt": iso(p.confirmed_at),
     }
 
 
@@ -139,6 +145,8 @@ def member(m: FamilyMember, with_code: bool = True) -> dict[str, Any]:
         "relation": m.relation,
         # Only the patient sees invitation codes.
         "code": m.code if with_code else "",
+        # Who joined, for the owner (e.g. to ask an insurer for them).
+        "personId": m.person_id if with_code else None,
         "joined": m.joined,
         "role": m.role,
         "permissions": list(m.permissions or []),

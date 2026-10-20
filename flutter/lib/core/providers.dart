@@ -43,6 +43,69 @@ final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
   LocaleNotifier.new,
 );
 
+enum AppView { individual, family }
+
+/// Individual (your own protection) or Family (the people you look after).
+/// One account, two views; remembered across restarts.
+class ViewNotifier extends Notifier<AppView> {
+  static const _key = 'mitr_view';
+
+  @override
+  AppView build() {
+    final saved = ref.watch(prefsProvider).getString(_key);
+    if (saved != null) return AppView.values.byName(saved);
+    final account = ref.watch(sessionProvider)?.account;
+    // Someone who joined by invitation came to help a relative.
+    return account != null && !account.isPatient
+        ? AppView.family
+        : AppView.individual;
+  }
+
+  void set(AppView view) {
+    ref.read(prefsProvider).setString(_key, view.name);
+    state = view;
+  }
+}
+
+final viewProvider = NotifierProvider<ViewNotifier, AppView>(ViewNotifier.new);
+
+/// In the Family view: whose records you are looking at (null = your own
+/// family). Defaults to the first person who shares with you.
+class SelectedPersonNotifier extends Notifier<String?> {
+  static const _key = 'mitr_selected_person';
+
+  @override
+  String? build() {
+    final account = ref.watch(sessionProvider)?.account;
+    if (account == null) return null;
+    final saved = ref.watch(prefsProvider).getString(_key);
+    final ids = account.caringFor.map((c) => c.personId);
+    if (saved != null && (saved == account.personId || ids.contains(saved))) {
+      return saved == account.personId ? null : saved;
+    }
+    return account.caringFor.isEmpty ? null : account.caringFor.first.personId;
+  }
+
+  void select(String? personId) {
+    final prefs = ref.read(prefsProvider);
+    final me = ref.read(sessionProvider)?.account.personId;
+    prefs.setString(_key, personId ?? me ?? '');
+    state = personId;
+  }
+}
+
+final selectedPersonProvider =
+    NotifierProvider<SelectedPersonNotifier, String?>(
+      SelectedPersonNotifier.new,
+    );
+
+/// Whose records requests act on (`?for=`): someone else's only in the
+/// Family view, when you picked a person who shares with you.
+final subjectProvider = Provider<String?>((ref) {
+  if (ref.watch(viewProvider) == AppView.individual) return null;
+  return ref.watch(selectedPersonProvider);
+});
+
 final reposProvider = Provider<AppRepositories>((ref) {
   final lang = ref.watch(localeProvider).languageCode;
   final session = ref.watch(sessionProvider);
@@ -51,6 +114,7 @@ final reposProvider = Provider<AppRepositories>((ref) {
       ref.watch(configProvider),
       token: session?.token,
       languageCode: lang,
+      subjectId: ref.watch(subjectProvider),
     ),
   ).asBundle();
 });

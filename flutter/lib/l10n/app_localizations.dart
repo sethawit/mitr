@@ -170,18 +170,6 @@ abstract class AppLocalizations {
   /// **'บัญชีนี้ไม่มีสิทธิ์ดูหรือแก้ไขส่วนนี้'**
   String get permissionDenied;
 
-  /// No description provided for @back.
-  ///
-  /// In th, this message translates to:
-  /// **'ย้อนกลับ'**
-  String get back;
-
-  /// No description provided for @next.
-  ///
-  /// In th, this message translates to:
-  /// **'ถัดไป'**
-  String get next;
-
   /// No description provided for @save.
   ///
   /// In th, this message translates to:
@@ -236,12 +224,6 @@ abstract class AppLocalizations {
   /// **'หน้าหลัก'**
   String get navHome;
 
-  /// No description provided for @navPlan.
-  ///
-  /// In th, this message translates to:
-  /// **'แผน'**
-  String get navPlan;
-
   /// No description provided for @navSettings.
   ///
   /// In th, this message translates to:
@@ -272,41 +254,11 @@ abstract class AppLocalizations {
   /// **'คุณคือใคร'**
   String get welcomeWho;
 
-  /// No description provided for @welcomePatient.
-  ///
-  /// In th, this message translates to:
-  /// **'ผู้ป่วย / ผู้ที่อยากวางแผนให้ตัวเอง'**
-  String get welcomePatient;
-
-  /// No description provided for @welcomePatientBody.
-  ///
-  /// In th, this message translates to:
-  /// **'ตอบคำถามสั้น ๆ แล้วรับแผนเฉพาะคุณ'**
-  String get welcomePatientBody;
-
-  /// No description provided for @welcomeFamily.
-  ///
-  /// In th, this message translates to:
-  /// **'สมาชิกครอบครัว'**
-  String get welcomeFamily;
-
-  /// No description provided for @welcomeFamilyBody.
-  ///
-  /// In th, this message translates to:
-  /// **'ใช้รหัสเชิญจากผู้ป่วยเพื่อสมัครใช้งาน'**
-  String get welcomeFamilyBody;
-
   /// No description provided for @haveAccount.
   ///
   /// In th, this message translates to:
   /// **'มีบัญชีแล้ว?'**
   String get haveAccount;
-
-  /// No description provided for @haveAccountSignIn.
-  ///
-  /// In th, this message translates to:
-  /// **'มีบัญชีแล้ว เข้าสู่ระบบ'**
-  String get haveAccountSignIn;
 
   /// No description provided for @noAccount.
   ///
@@ -314,59 +266,11 @@ abstract class AppLocalizations {
   /// **'ยังไม่มีบัญชี?'**
   String get noAccount;
 
-  /// No description provided for @respectTitle.
-  ///
-  /// In th, this message translates to:
-  /// **'เราเคารพทุกการตัดสินใจของคุณ'**
-  String get respectTitle;
-
-  /// No description provided for @respectBody.
-  ///
-  /// In th, this message translates to:
-  /// **'การเตรียมตัวล่วงหน้าไม่ได้แปลว่าเวลาใกล้หมด หลายคนวางแผนตั้งแต่ยังแข็งแรง เพื่อให้คนที่รักไม่ต้องเดาว่าคุณต้องการอะไร'**
-  String get respectBody;
-
-  /// No description provided for @respectPoint1.
-  ///
-  /// In th, this message translates to:
-  /// **'ตอบเท่าที่สบายใจ ข้ามได้ และกลับมาแก้ได้ทุกเมื่อ'**
-  String get respectPoint1;
-
-  /// No description provided for @respectPoint2.
-  ///
-  /// In th, this message translates to:
-  /// **'คุณเป็นผู้ตัดสินใจว่าใครเห็นอะไร'**
-  String get respectPoint2;
-
-  /// No description provided for @respectPoint3.
-  ///
-  /// In th, this message translates to:
-  /// **'แผนนี้เป็นของคุณ ไม่ใช่สัญญาผูกมัด'**
-  String get respectPoint3;
-
-  /// No description provided for @respectContinue.
-  ///
-  /// In th, this message translates to:
-  /// **'เริ่มตอบคำถาม'**
-  String get respectContinue;
-
   /// No description provided for @questionsSourceNote.
   ///
   /// In th, this message translates to:
   /// **'คำถามและแผนมาจากระบบของทีม เป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำทางกฎหมายหรือการแพทย์'**
   String get questionsSourceNote;
-
-  /// No description provided for @keepPlan.
-  ///
-  /// In th, this message translates to:
-  /// **'เก็บแผนนี้ไว้ สมัครใช้งาน'**
-  String get keepPlan;
-
-  /// No description provided for @startQuestions.
-  ///
-  /// In th, this message translates to:
-  /// **'เริ่มตอบคำถาม'**
-  String get startQuestions;
 
   /// No description provided for @optBuddhist.
   ///
@@ -428,12 +332,6 @@ abstract class AppLocalizations {
   /// **'เรียงตามลำดับความสำคัญ'**
   String get planIntro;
 
-  /// No description provided for @yourPlanBelow.
-  ///
-  /// In th, this message translates to:
-  /// **'แผนที่คุณเพิ่งได้รับ'**
-  String get yourPlanBelow;
-
   /// No description provided for @signIn.
   ///
   /// In th, this message translates to:
@@ -463,18 +361,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ใช้อีเมลและรหัสผ่าน พร้อมคำถามกันลืมรหัสผ่าน'**
   String get signUpIntro;
-
-  /// No description provided for @signUpNeedsPlanTitle.
-  ///
-  /// In th, this message translates to:
-  /// **'ตอบคำถามก่อนสมัคร'**
-  String get signUpNeedsPlanTitle;
-
-  /// No description provided for @signUpNeedsPlanBody.
-  ///
-  /// In th, this message translates to:
-  /// **'แผนของคุณสร้างจากคำตอบ ใช้เวลาประมาณ 3 นาที'**
-  String get signUpNeedsPlanBody;
 
   /// No description provided for @signUpSubmit.
   ///
@@ -560,12 +446,6 @@ abstract class AppLocalizations {
   /// **'รหัสผ่านใหม่'**
   String get fieldNewPassword;
 
-  /// No description provided for @fieldAnswer.
-  ///
-  /// In th, this message translates to:
-  /// **'คำตอบ'**
-  String get fieldAnswer;
-
   /// No description provided for @fieldRelation.
   ///
   /// In th, this message translates to:
@@ -589,36 +469,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ซ่อนรหัสผ่าน'**
   String get hidePassword;
-
-  /// No description provided for @securityTitle.
-  ///
-  /// In th, this message translates to:
-  /// **'คำถามกันลืมรหัสผ่าน'**
-  String get securityTitle;
-
-  /// No description provided for @securityHelp.
-  ///
-  /// In th, this message translates to:
-  /// **'ใช้ร่วมกับอีเมลเมื่อลืมรหัสผ่าน'**
-  String get securityHelp;
-
-  /// No description provided for @secCareMost.
-  ///
-  /// In th, this message translates to:
-  /// **'คุณห่วงใยใครมากที่สุด'**
-  String get secCareMost;
-
-  /// No description provided for @secBirthPlace.
-  ///
-  /// In th, this message translates to:
-  /// **'คุณเกิดที่จังหวัดอะไร'**
-  String get secBirthPlace;
-
-  /// No description provided for @secFirstSchool.
-  ///
-  /// In th, this message translates to:
-  /// **'โรงเรียนแรกของคุณชื่ออะไร'**
-  String get secFirstSchool;
 
   /// No description provided for @errEmail.
   ///
@@ -662,12 +512,6 @@ abstract class AppLocalizations {
   /// **'ไม่พบบัญชีของอีเมลนี้'**
   String get authUnknownEmail;
 
-  /// No description provided for @authWrongAnswer.
-  ///
-  /// In th, this message translates to:
-  /// **'คำตอบไม่ถูกต้อง'**
-  String get authWrongAnswer;
-
   /// No description provided for @authInvalidInvite.
   ///
   /// In th, this message translates to:
@@ -692,12 +536,6 @@ abstract class AppLocalizations {
   /// **'ใส่อีเมลที่ใช้สมัคร'**
   String get forgotIntro;
 
-  /// No description provided for @forgotAnswerIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'ตอบคำถามที่ตั้งไว้ แล้วตั้งรหัสผ่านใหม่'**
-  String get forgotAnswerIntro;
-
   /// No description provided for @resetSubmit.
   ///
   /// In th, this message translates to:
@@ -715,12 +553,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'กลับไปหน้าเข้าสู่ระบบ'**
   String get backToSignIn;
-
-  /// No description provided for @planUpdatedOnSignIn.
-  ///
-  /// In th, this message translates to:
-  /// **'บันทึกแผนใหม่ที่เพิ่งทำแทนแผนเดิมแล้ว'**
-  String get planUpdatedOnSignIn;
 
   /// No description provided for @homeGreeting.
   ///
@@ -1454,12 +1286,6 @@ abstract class AppLocalizations {
   /// **'มิตร — Mitr'**
   String get brandName;
 
-  /// No description provided for @brandTagline.
-  ///
-  /// In th, this message translates to:
-  /// **'เพื่อนร่วมทางที่อบอุ่น'**
-  String get brandTagline;
-
   /// No description provided for @titleJoin.
   ///
   /// In th, this message translates to:
@@ -2173,12 +1999,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว'**
   String get familyConfirmed;
-
-  /// No description provided for @navFamily.
-  ///
-  /// In th, this message translates to:
-  /// **'ครอบครัว'**
-  String get navFamily;
 
   /// No description provided for @careTitle.
   ///
@@ -3193,6 +3013,1494 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ถ้าบริษัทประกัน โรงพยาบาล หรือนายจ้างให้รหัสมา'**
   String get fieldOrgCodeHelp;
+
+  /// No description provided for @authWrongCode.
+  ///
+  /// In th, this message translates to:
+  /// **'รหัสไม่ถูกต้อง'**
+  String get authWrongCode;
+
+  /// No description provided for @authCodeExpired.
+  ///
+  /// In th, this message translates to:
+  /// **'รหัสหมดอายุหรือใช้ไปแล้ว ขอรหัสใหม่'**
+  String get authCodeExpired;
+
+  /// No description provided for @consentRequired.
+  ///
+  /// In th, this message translates to:
+  /// **'กรุณายอมรับข้อตกลงและนโยบายความเป็นส่วนตัว'**
+  String get consentRequired;
+
+  /// No description provided for @consentTerms.
+  ///
+  /// In th, this message translates to:
+  /// **'ฉันยอมรับข้อตกลงการใช้งานและนโยบายความเป็นส่วนตัว'**
+  String get consentTerms;
+
+  /// No description provided for @consentTermsBody.
+  ///
+  /// In th, this message translates to:
+  /// **'มิตรเก็บข้อมูลเท่าที่จำเป็น เข้ารหัสไว้ และไม่ขายข้อมูลของคุณ'**
+  String get consentTermsBody;
+
+  /// No description provided for @consentMarketing.
+  ///
+  /// In th, this message translates to:
+  /// **'รับข่าวสารจากมิตร (ไม่บังคับ)'**
+  String get consentMarketing;
+
+  /// No description provided for @errCode.
+  ///
+  /// In th, this message translates to:
+  /// **'ใส่รหัส 6 หลัก'**
+  String get errCode;
+
+  /// No description provided for @fieldCode.
+  ///
+  /// In th, this message translates to:
+  /// **'รหัสจากอีเมล'**
+  String get fieldCode;
+
+  /// No description provided for @forgotCodeIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'ถ้ามีบัญชีกับอีเมลนี้ เราส่งรหัส 6 หลักไปแล้ว ใช้ได้ 10 นาที'**
+  String get forgotCodeIntro;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งรหัส'**
+  String get sendCode;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ความเป็นส่วนตัวและบัญชี'**
+  String get privacyTitle;
+
+  /// No description provided for @privacySubtitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ความยินยอม ข้อมูลของคุณ และอุปกรณ์ที่เข้าสู่ระบบ'**
+  String get privacySubtitle;
+
+  /// No description provided for @verifyPending.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่ได้ยืนยันอีเมล'**
+  String get verifyPending;
+
+  /// No description provided for @consentsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ความยินยอม'**
+  String get consentsTitle;
+
+  /// No description provided for @consentsBody.
+  ///
+  /// In th, this message translates to:
+  /// **'สิ่งที่คุณตกลงไว้ ถอนความยินยอมที่ไม่บังคับได้ทุกเมื่อ'**
+  String get consentsBody;
+
+  /// No description provided for @consentRequiredNote.
+  ///
+  /// In th, this message translates to:
+  /// **'จำเป็นต่อการใช้มิตร ถอนได้โดยลบบัญชี'**
+  String get consentRequiredNote;
+
+  /// No description provided for @consentOptionalNote.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่บังคับ'**
+  String get consentOptionalNote;
+
+  /// No description provided for @consentKindTerms.
+  ///
+  /// In th, this message translates to:
+  /// **'ข้อตกลงการใช้งาน'**
+  String get consentKindTerms;
+
+  /// No description provided for @consentKindPrivacy.
+  ///
+  /// In th, this message translates to:
+  /// **'นโยบายความเป็นส่วนตัว'**
+  String get consentKindPrivacy;
+
+  /// No description provided for @consentKindMarketing.
+  ///
+  /// In th, this message translates to:
+  /// **'ข่าวสารจากมิตร'**
+  String get consentKindMarketing;
+
+  /// No description provided for @consentKindPartners.
+  ///
+  /// In th, this message translates to:
+  /// **'แบ่งปันข้อมูลติดต่อกับพาร์ทเนอร์เมื่อฉันขอ'**
+  String get consentKindPartners;
+
+  /// No description provided for @yourDataTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ข้อมูลของคุณ'**
+  String get yourDataTitle;
+
+  /// No description provided for @yourDataBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ดาวน์โหลดทุกอย่างที่มิตรเก็บเกี่ยวกับคุณเป็นไฟล์'**
+  String get yourDataBody;
+
+  /// No description provided for @exportData.
+  ///
+  /// In th, this message translates to:
+  /// **'ดาวน์โหลดข้อมูลของฉัน'**
+  String get exportData;
+
+  /// No description provided for @sessionsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'อุปกรณ์ที่เข้าสู่ระบบ'**
+  String get sessionsTitle;
+
+  /// No description provided for @sessionsBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ออกจากระบบทุกเครื่อง รวมเครื่องนี้'**
+  String get sessionsBody;
+
+  /// No description provided for @signOutEverywhere.
+  ///
+  /// In th, this message translates to:
+  /// **'ออกจากระบบทุกเครื่อง'**
+  String get signOutEverywhere;
+
+  /// No description provided for @signOutEverywhereBody.
+  ///
+  /// In th, this message translates to:
+  /// **'คุณจะต้องเข้าสู่ระบบใหม่ในทุกเครื่อง'**
+  String get signOutEverywhereBody;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ลบบัญชี'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ลบแผน เอกสาร กรมธรรม์ ข้อความ และการแบ่งปันทั้งหมดอย่างถาวร'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In th, this message translates to:
+  /// **'ลบบัญชีของฉัน'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In th, this message translates to:
+  /// **'ย้อนกลับไม่ได้ ใส่รหัสผ่านเพื่อยืนยัน'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @verifyTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยันอีเมล'**
+  String get verifyTitle;
+
+  /// No description provided for @verifyBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เราส่งรหัส 6 หลักไปที่ {email}'**
+  String verifyBody(String email);
+
+  /// No description provided for @verifySubmit.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยัน'**
+  String get verifySubmit;
+
+  /// No description provided for @verifyDone.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยันอีเมลแล้ว'**
+  String get verifyDone;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งรหัสใหม่'**
+  String get resendCode;
+
+  /// No description provided for @codeSent.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งรหัสแล้ว'**
+  String get codeSent;
+
+  /// No description provided for @consentGateBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ก่อนใช้งานต่อ กรุณาอ่านและยอมรับข้อตกลงการใช้งานและนโยบายความเป็นส่วนตัวของมิตร'**
+  String get consentGateBody;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In th, this message translates to:
+  /// **'ดำเนินการต่อ'**
+  String get continueLabel;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'การแจ้งเตือน'**
+  String get notificationsTitle;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In th, this message translates to:
+  /// **'อ่านทั้งหมด'**
+  String get markAllRead;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีการแจ้งเตือน'**
+  String get notificationsEmpty;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In th, this message translates to:
+  /// **'โปรไฟล์'**
+  String get navProfile;
+
+  /// No description provided for @switchToIndividual.
+  ///
+  /// In th, this message translates to:
+  /// **'มุมมองของฉัน'**
+  String get switchToIndividual;
+
+  /// No description provided for @switchToFamily.
+  ///
+  /// In th, this message translates to:
+  /// **'มุมมองครอบครัว'**
+  String get switchToFamily;
+
+  /// No description provided for @navProtection.
+  ///
+  /// In th, this message translates to:
+  /// **'การคุ้มครอง'**
+  String get navProtection;
+
+  /// No description provided for @navMarket.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกัน'**
+  String get navMarket;
+
+  /// No description provided for @navLifePlanning.
+  ///
+  /// In th, this message translates to:
+  /// **'วางแผนชีวิต'**
+  String get navLifePlanning;
+
+  /// No description provided for @navSupport.
+  ///
+  /// In th, this message translates to:
+  /// **'ช่วยเหลือ'**
+  String get navSupport;
+
+  /// No description provided for @navDashboard.
+  ///
+  /// In th, this message translates to:
+  /// **'ครอบครัว'**
+  String get navDashboard;
+
+  /// No description provided for @navMembers.
+  ///
+  /// In th, this message translates to:
+  /// **'สมาชิก'**
+  String get navMembers;
+
+  /// No description provided for @navFamilyInsurance.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกันครอบครัว'**
+  String get navFamilyInsurance;
+
+  /// No description provided for @navPlanning.
+  ///
+  /// In th, this message translates to:
+  /// **'งานครอบครัว'**
+  String get navPlanning;
+
+  /// No description provided for @supportIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'ความช่วยเหลือเมื่อคุณหรือครอบครัวต้องการ ทั้งเรื่องใจ เรื่องเอกสาร และการเคลม'**
+  String get supportIntro;
+
+  /// No description provided for @supportEmotional.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูแลใจ'**
+  String get supportEmotional;
+
+  /// No description provided for @supportEmotionalBody.
+  ///
+  /// In th, this message translates to:
+  /// **'นักบำบัดที่มีใบอนุญาต สำหรับคุณหรือคนที่คุณรัก'**
+  String get supportEmotionalBody;
+
+  /// No description provided for @supportAfterLoss.
+  ///
+  /// In th, this message translates to:
+  /// **'ช่วยเหลือหลังการสูญเสีย'**
+  String get supportAfterLoss;
+
+  /// No description provided for @supportAfterLossBody.
+  ///
+  /// In th, this message translates to:
+  /// **'รายการสิ่งที่ต้องทำ แบ่งงานให้ครอบครัว'**
+  String get supportAfterLossBody;
+
+  /// No description provided for @supportClaims.
+  ///
+  /// In th, this message translates to:
+  /// **'เคลมประกัน'**
+  String get supportClaims;
+
+  /// No description provided for @supportClaimsBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เอกสารที่ต้องใช้และขั้นตอน ทีละข้อ'**
+  String get supportClaimsBody;
+
+  /// No description provided for @supportPerson.
+  ///
+  /// In th, this message translates to:
+  /// **'คุยกับทีมมิตร'**
+  String get supportPerson;
+
+  /// No description provided for @supportPersonBody.
+  ///
+  /// In th, this message translates to:
+  /// **'มีคนจริงช่วยประสานงานให้'**
+  String get supportPersonBody;
+
+  /// No description provided for @supportAsk.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอให้ทีมติดต่อกลับ'**
+  String get supportAsk;
+
+  /// No description provided for @supportAsked.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งแล้ว ทีมจะติดต่อกลับ'**
+  String get supportAsked;
+
+  /// No description provided for @crisisTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ต้องการความช่วยเหลือเร่งด่วน'**
+  String get crisisTitle;
+
+  /// No description provided for @crisisMental.
+  ///
+  /// In th, this message translates to:
+  /// **'สายด่วนสุขภาพจิต'**
+  String get crisisMental;
+
+  /// No description provided for @crisisEmergency.
+  ///
+  /// In th, this message translates to:
+  /// **'เจ็บป่วยฉุกเฉิน'**
+  String get crisisEmergency;
+
+  /// No description provided for @familyMine.
+  ///
+  /// In th, this message translates to:
+  /// **'ครอบครัวของฉัน'**
+  String get familyMine;
+
+  /// No description provided for @goalTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เริ่มต้น'**
+  String get goalTitle;
+
+  /// No description provided for @goalQuestion.
+  ///
+  /// In th, this message translates to:
+  /// **'อยากเริ่มจากอะไร'**
+  String get goalQuestion;
+
+  /// No description provided for @goalHint.
+  ///
+  /// In th, this message translates to:
+  /// **'เปลี่ยนใจได้ทุกเมื่อ ทุกอย่างอยู่ในแอปเดียว'**
+  String get goalHint;
+
+  /// No description provided for @goalMyself.
+  ///
+  /// In th, this message translates to:
+  /// **'คุ้มครองตัวเอง'**
+  String get goalMyself;
+
+  /// No description provided for @goalMyselfBody.
+  ///
+  /// In th, this message translates to:
+  /// **'บันทึกประกันที่มี ผู้รับประโยชน์ และวันต่ออายุ'**
+  String get goalMyselfBody;
+
+  /// No description provided for @goalLoved.
+  ///
+  /// In th, this message translates to:
+  /// **'คุ้มครองคนที่รัก'**
+  String get goalLoved;
+
+  /// No description provided for @goalLovedBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ชวนครอบครัว แบ่งปันข้อมูลที่จำเป็น'**
+  String get goalLovedBody;
+
+  /// No description provided for @goalOrganise.
+  ///
+  /// In th, this message translates to:
+  /// **'จัดระเบียบประกันที่มี'**
+  String get goalOrganise;
+
+  /// No description provided for @goalOrganiseBody.
+  ///
+  /// In th, this message translates to:
+  /// **'รวมกรมธรรม์ไว้ที่เดียว พร้อมวันต่ออายุ'**
+  String get goalOrganiseBody;
+
+  /// No description provided for @goalFuture.
+  ///
+  /// In th, this message translates to:
+  /// **'เตรียมอนาคต'**
+  String get goalFuture;
+
+  /// No description provided for @goalFutureBody.
+  ///
+  /// In th, this message translates to:
+  /// **'Living Will ความปรารถนา เอกสารสำคัญ'**
+  String get goalFutureBody;
+
+  /// No description provided for @goalSupport.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอความช่วยเหลือให้ครอบครัว'**
+  String get goalSupport;
+
+  /// No description provided for @goalSupportBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูแลใจ ช่วยหลังการสูญเสีย และเคลมประกัน'**
+  String get goalSupportBody;
+
+  /// No description provided for @insLife.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกันชีวิต'**
+  String get insLife;
+
+  /// No description provided for @insHealth.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกันสุขภาพ'**
+  String get insHealth;
+
+  /// No description provided for @insCritical.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกันโรคร้ายแรง'**
+  String get insCritical;
+
+  /// No description provided for @insAccident.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกันอุบัติเหตุ'**
+  String get insAccident;
+
+  /// No description provided for @marketIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'ทำความเข้าใจประกันแต่ละแบบก่อนตัดสินใจ'**
+  String get marketIntro;
+
+  /// No description provided for @marketDisclaimer.
+  ///
+  /// In th, this message translates to:
+  /// **'มิตรให้ข้อมูลและช่วยประสานงาน บริษัทประกันที่มีใบอนุญาตเป็นผู้พิจารณาอนุมัติและออกกรมธรรม์'**
+  String get marketDisclaimer;
+
+  /// No description provided for @policiesEmpty.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีกรมธรรม์'**
+  String get policiesEmpty;
+
+  /// No description provided for @welcomeIndividual.
+  ///
+  /// In th, this message translates to:
+  /// **'สำหรับตัวฉันเอง'**
+  String get welcomeIndividual;
+
+  /// No description provided for @welcomeIndividualBody.
+  ///
+  /// In th, this message translates to:
+  /// **'จัดการประกัน ผู้รับประโยชน์ และแผนอนาคตของคุณ'**
+  String get welcomeIndividualBody;
+
+  /// No description provided for @welcomeFamilyStart.
+  ///
+  /// In th, this message translates to:
+  /// **'สำหรับครอบครัว'**
+  String get welcomeFamilyStart;
+
+  /// No description provided for @welcomeFamilyStartBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูแลการคุ้มครองของคนที่คุณรักร่วมกัน'**
+  String get welcomeFamilyStartBody;
+
+  /// No description provided for @welcomeHaveCode.
+  ///
+  /// In th, this message translates to:
+  /// **'มีรหัสเชิญจากครอบครัว'**
+  String get welcomeHaveCode;
+
+  /// No description provided for @lifePlanningIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'เตรียมไว้เมื่อพร้อม ไม่มีอะไรบังคับ'**
+  String get lifePlanningIntro;
+
+  /// No description provided for @prepareFuture.
+  ///
+  /// In th, this message translates to:
+  /// **'เตรียมอนาคตกับมิตร'**
+  String get prepareFuture;
+
+  /// No description provided for @prepareFutureBody.
+  ///
+  /// In th, this message translates to:
+  /// **'คุยกับมิตรว่าคุณห่วงเรื่องอะไร แล้วได้แผนของคุณ'**
+  String get prepareFutureBody;
+
+  /// No description provided for @lpLivingWillBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ระบบ e-Living Will ทางการ'**
+  String get lpLivingWillBody;
+
+  /// No description provided for @lpFuneralBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ความต้องการ ร้านค้า และงบประมาณ'**
+  String get lpFuneralBody;
+
+  /// No description provided for @lpDocumentsBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เอกสารสำคัญและข้อความถึงคนที่รัก'**
+  String get lpDocumentsBody;
+
+  /// No description provided for @lpTherapy.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูแลใจคนที่รัก'**
+  String get lpTherapy;
+
+  /// No description provided for @lpTherapyBody.
+  ///
+  /// In th, this message translates to:
+  /// **'นักบำบัดสำหรับคนที่คุณห่วง'**
+  String get lpTherapyBody;
+
+  /// No description provided for @yourPlan.
+  ///
+  /// In th, this message translates to:
+  /// **'แผนของฉัน'**
+  String get yourPlan;
+
+  /// No description provided for @exploreTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูก่อนสมัคร'**
+  String get exploreTitle;
+
+  /// No description provided for @exploreBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกันแต่ละแบบช่วยครอบครัวอย่างไร สมัครเมื่อพร้อม'**
+  String get exploreBody;
+
+  /// No description provided for @insOther.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกันอื่น ๆ'**
+  String get insOther;
+
+  /// No description provided for @freqMonthly.
+  ///
+  /// In th, this message translates to:
+  /// **'รายเดือน'**
+  String get freqMonthly;
+
+  /// No description provided for @freqQuarterly.
+  ///
+  /// In th, this message translates to:
+  /// **'ราย 3 เดือน'**
+  String get freqQuarterly;
+
+  /// No description provided for @freqYearly.
+  ///
+  /// In th, this message translates to:
+  /// **'รายปี'**
+  String get freqYearly;
+
+  /// No description provided for @freqSingle.
+  ///
+  /// In th, this message translates to:
+  /// **'จ่ายครั้งเดียว'**
+  String get freqSingle;
+
+  /// No description provided for @policiesEmptyOwn.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีกรมธรรม์ เพิ่มกรมธรรม์แรกเพื่อเห็นความคุ้มครองทั้งหมดในที่เดียว'**
+  String get policiesEmptyOwn;
+
+  /// No description provided for @protectionSummary.
+  ///
+  /// In th, this message translates to:
+  /// **'ภาพรวมความคุ้มครอง'**
+  String get protectionSummary;
+
+  /// No description provided for @totalCoverage.
+  ///
+  /// In th, this message translates to:
+  /// **'ทุนประกันรวม'**
+  String get totalCoverage;
+
+  /// No description provided for @yearlyPremium.
+  ///
+  /// In th, this message translates to:
+  /// **'เบี้ยต่อปี'**
+  String get yearlyPremium;
+
+  /// No description provided for @nextRenewal.
+  ///
+  /// In th, this message translates to:
+  /// **'ต่ออายุครั้งถัดไป'**
+  String get nextRenewal;
+
+  /// No description provided for @renewsOn.
+  ///
+  /// In th, this message translates to:
+  /// **'ต่ออายุ {date}'**
+  String renewsOn(String date);
+
+  /// No description provided for @policyAdd.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มกรมธรรม์'**
+  String get policyAdd;
+
+  /// No description provided for @policyTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'กรมธรรม์'**
+  String get policyTitle;
+
+  /// No description provided for @policySaved.
+  ///
+  /// In th, this message translates to:
+  /// **'บันทึกกรมธรรม์แล้ว'**
+  String get policySaved;
+
+  /// No description provided for @policyDelete.
+  ///
+  /// In th, this message translates to:
+  /// **'ลบกรมธรรม์'**
+  String get policyDelete;
+
+  /// No description provided for @policyDeleteBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ลบข้อมูลกรมธรรม์นี้ออกจากมิตร กรมธรรม์จริงไม่ถูกยกเลิก'**
+  String get policyDeleteBody;
+
+  /// No description provided for @policyMissing.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่พบกรมธรรม์นี้'**
+  String get policyMissing;
+
+  /// No description provided for @policyKind.
+  ///
+  /// In th, this message translates to:
+  /// **'ประเภท'**
+  String get policyKind;
+
+  /// No description provided for @policyInsurer.
+  ///
+  /// In th, this message translates to:
+  /// **'บริษัทประกัน'**
+  String get policyInsurer;
+
+  /// No description provided for @policyInsurerOther.
+  ///
+  /// In th, this message translates to:
+  /// **'บริษัทอื่น'**
+  String get policyInsurerOther;
+
+  /// No description provided for @policyInsurerName.
+  ///
+  /// In th, this message translates to:
+  /// **'ชื่อบริษัทประกัน'**
+  String get policyInsurerName;
+
+  /// No description provided for @claimContact.
+  ///
+  /// In th, this message translates to:
+  /// **'ติดต่อเคลม: {phone} · {email}'**
+  String claimContact(String phone, String email);
+
+  /// No description provided for @policyProduct.
+  ///
+  /// In th, this message translates to:
+  /// **'ชื่อแผนประกัน'**
+  String get policyProduct;
+
+  /// No description provided for @policyNumber.
+  ///
+  /// In th, this message translates to:
+  /// **'เลขกรมธรรม์'**
+  String get policyNumber;
+
+  /// No description provided for @policyInsured.
+  ///
+  /// In th, this message translates to:
+  /// **'ผู้เอาประกัน'**
+  String get policyInsured;
+
+  /// No description provided for @policyInsuredHelp.
+  ///
+  /// In th, this message translates to:
+  /// **'เว้นว่างถ้าเป็นตัวคุณเอง'**
+  String get policyInsuredHelp;
+
+  /// No description provided for @policyCoverage.
+  ///
+  /// In th, this message translates to:
+  /// **'ทุนประกัน (บาท)'**
+  String get policyCoverage;
+
+  /// No description provided for @policyPremium.
+  ///
+  /// In th, this message translates to:
+  /// **'เบี้ยประกัน (บาท)'**
+  String get policyPremium;
+
+  /// No description provided for @policyFrequency.
+  ///
+  /// In th, this message translates to:
+  /// **'จ่ายทุก'**
+  String get policyFrequency;
+
+  /// No description provided for @policyRenewsPick.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกวันต่ออายุ'**
+  String get policyRenewsPick;
+
+  /// No description provided for @beneficiariesTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ผู้รับประโยชน์'**
+  String get beneficiariesTitle;
+
+  /// No description provided for @beneficiariesHelp.
+  ///
+  /// In th, this message translates to:
+  /// **'การระบุชื่อไม่ได้ให้สิทธิ์ดูข้อมูลของคุณ แบ่งปันแยกต่างหากในหน้าสมาชิก'**
+  String get beneficiariesHelp;
+
+  /// No description provided for @beneficiaryAdd.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มผู้รับประโยชน์'**
+  String get beneficiaryAdd;
+
+  /// No description provided for @sharesOver100.
+  ///
+  /// In th, this message translates to:
+  /// **'สัดส่วนรวมเกิน 100%'**
+  String get sharesOver100;
+
+  /// No description provided for @policyClaimInstructions.
+  ///
+  /// In th, this message translates to:
+  /// **'วิธีเคลมสำหรับครอบครัว'**
+  String get policyClaimInstructions;
+
+  /// No description provided for @policyNotes.
+  ///
+  /// In th, this message translates to:
+  /// **'บันทึก'**
+  String get policyNotes;
+
+  /// No description provided for @errNumber.
+  ///
+  /// In th, this message translates to:
+  /// **'ใส่ตัวเลข'**
+  String get errNumber;
+
+  /// No description provided for @relationLabel.
+  ///
+  /// In th, this message translates to:
+  /// **'ความสัมพันธ์'**
+  String get relationLabel;
+
+  /// No description provided for @lwMade.
+  ///
+  /// In th, this message translates to:
+  /// **'ทำแล้ว'**
+  String get lwMade;
+
+  /// No description provided for @lwToDo.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่ได้ทำ'**
+  String get lwToDo;
+
+  /// No description provided for @lwNotStarted.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่เริ่ม'**
+  String get lwNotStarted;
+
+  /// No description provided for @policiesRecorded.
+  ///
+  /// In th, this message translates to:
+  /// **'กรมธรรม์ที่บันทึก'**
+  String get policiesRecorded;
+
+  /// No description provided for @lifeCover.
+  ///
+  /// In th, this message translates to:
+  /// **'ทุนประกันชีวิต'**
+  String get lifeCover;
+
+  /// No description provided for @beneficiariesRecorded.
+  ///
+  /// In th, this message translates to:
+  /// **'มีผู้รับประโยชน์'**
+  String get beneficiariesRecorded;
+
+  /// No description provided for @nextStepsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'สิ่งที่ควรทำต่อ'**
+  String get nextStepsTitle;
+
+  /// No description provided for @sharePolicies.
+  ///
+  /// In th, this message translates to:
+  /// **'กรมธรรม์ประกัน'**
+  String get sharePolicies;
+
+  /// No description provided for @sharesBackNothing.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่ได้แบ่งปันอะไรกับคุณ'**
+  String get sharesBackNothing;
+
+  /// No description provided for @sharesBackSome.
+  ///
+  /// In th, this message translates to:
+  /// **'แบ่งปันกับคุณ: {items}'**
+  String sharesBackSome(String items);
+
+  /// No description provided for @familyInsuranceIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกันของคนที่แบ่งปันกับคุณ เห็นเฉพาะสิ่งที่เขาเลือกแบ่งปัน'**
+  String get familyInsuranceIntro;
+
+  /// No description provided for @familyInsuranceEmpty.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีใครแบ่งปันกับคุณ'**
+  String get familyInsuranceEmpty;
+
+  /// No description provided for @policiesCount.
+  ///
+  /// In th, this message translates to:
+  /// **'{count} กรมธรรม์'**
+  String policiesCount(int count);
+
+  /// No description provided for @noPolicyRecorded.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีกรมธรรม์ที่บันทึก'**
+  String get noPolicyRecorded;
+
+  /// No description provided for @policiesNotShared.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่ได้แบ่งปัน'**
+  String get policiesNotShared;
+
+  /// No description provided for @reviewPolicies.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูกรมธรรม์'**
+  String get reviewPolicies;
+
+  /// No description provided for @qaProtect.
+  ///
+  /// In th, this message translates to:
+  /// **'คุ้มครองคนที่รัก'**
+  String get qaProtect;
+
+  /// No description provided for @qaInvite.
+  ///
+  /// In th, this message translates to:
+  /// **'ชวนสมาชิก'**
+  String get qaInvite;
+
+  /// No description provided for @qaPolicies.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูกรมธรรม์ที่แบ่งปัน'**
+  String get qaPolicies;
+
+  /// No description provided for @qaHelp.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอความช่วยเหลือ'**
+  String get qaHelp;
+
+  /// No description provided for @claimDeath.
+  ///
+  /// In th, this message translates to:
+  /// **'เคลมมรณกรรม'**
+  String get claimDeath;
+
+  /// No description provided for @claimIllness.
+  ///
+  /// In th, this message translates to:
+  /// **'เคลมโรคร้ายแรง'**
+  String get claimIllness;
+
+  /// No description provided for @claimAccident.
+  ///
+  /// In th, this message translates to:
+  /// **'เคลมอุบัติเหตุ'**
+  String get claimAccident;
+
+  /// No description provided for @claimHospital.
+  ///
+  /// In th, this message translates to:
+  /// **'เคลมค่ารักษาพยาบาล'**
+  String get claimHospital;
+
+  /// No description provided for @claimPreparing.
+  ///
+  /// In th, this message translates to:
+  /// **'กำลังเตรียม'**
+  String get claimPreparing;
+
+  /// No description provided for @claimSubmitted.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งแล้ว'**
+  String get claimSubmitted;
+
+  /// No description provided for @claimMoreDocs.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอเอกสารเพิ่ม'**
+  String get claimMoreDocs;
+
+  /// No description provided for @claimPaid.
+  ///
+  /// In th, this message translates to:
+  /// **'ได้รับเงินแล้ว'**
+  String get claimPaid;
+
+  /// No description provided for @claimDeclined.
+  ///
+  /// In th, this message translates to:
+  /// **'ถูกปฏิเสธ'**
+  String get claimDeclined;
+
+  /// No description provided for @claimClosed.
+  ///
+  /// In th, this message translates to:
+  /// **'ปิดแล้ว'**
+  String get claimClosed;
+
+  /// No description provided for @claimsIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'มิตรช่วยรวบรวมเอกสารและแบ่งงานในครอบครัว คุณเป็นผู้ยื่นเคลมกับบริษัทประกันเอง'**
+  String get claimsIntro;
+
+  /// No description provided for @claimsEmpty.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีการเคลม'**
+  String get claimsEmpty;
+
+  /// No description provided for @claimStart.
+  ///
+  /// In th, this message translates to:
+  /// **'เริ่มเคลม'**
+  String get claimStart;
+
+  /// No description provided for @claimNeedsPolicy.
+  ///
+  /// In th, this message translates to:
+  /// **'บันทึกกรมธรรม์ก่อนเริ่มเคลม'**
+  String get claimNeedsPolicy;
+
+  /// No description provided for @claimKind.
+  ///
+  /// In th, this message translates to:
+  /// **'ประเภทการเคลม'**
+  String get claimKind;
+
+  /// No description provided for @claimStarted.
+  ///
+  /// In th, this message translates to:
+  /// **'เริ่มเคลมแล้ว รายการเอกสารอยู่ในงานครอบครัว'**
+  String get claimStarted;
+
+  /// No description provided for @claimBy.
+  ///
+  /// In th, this message translates to:
+  /// **'เริ่มโดย {name} · เอกสาร {done}/{total}'**
+  String claimBy(String name, int done, int total);
+
+  /// No description provided for @claimInsurerContact.
+  ///
+  /// In th, this message translates to:
+  /// **'ติดต่อบริษัทประกัน'**
+  String get claimInsurerContact;
+
+  /// No description provided for @claimStatus.
+  ///
+  /// In th, this message translates to:
+  /// **'สถานะ (บันทึกเอง)'**
+  String get claimStatus;
+
+  /// No description provided for @claimAskHelp.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอให้ทีมมิตรช่วย'**
+  String get claimAskHelp;
+
+  /// No description provided for @claimHelpAsked.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตรได้รับคำขอแล้ว'**
+  String get claimHelpAsked;
+
+  /// No description provided for @myInsuranceRequests.
+  ///
+  /// In th, this message translates to:
+  /// **'คำขอประกันของฉัน'**
+  String get myInsuranceRequests;
+
+  /// No description provided for @myInsuranceRequestsBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ติดตามสถานะคำขอที่ส่งถึงบริษัทประกัน'**
+  String get myInsuranceRequestsBody;
+
+  /// No description provided for @consentsWaiting.
+  ///
+  /// In th, this message translates to:
+  /// **'มี {count} คำขอรอความยินยอมจากคุณ'**
+  String consentsWaiting(int count);
+
+  /// No description provided for @premiumRange.
+  ///
+  /// In th, this message translates to:
+  /// **'เบี้ยโดยประมาณ'**
+  String get premiumRange;
+
+  /// No description provided for @premiumRangeValue.
+  ///
+  /// In th, this message translates to:
+  /// **'{min}–{max} ต่อปี'**
+  String premiumRangeValue(String min, String max);
+
+  /// No description provided for @illustrativeNote.
+  ///
+  /// In th, this message translates to:
+  /// **'ตัวเลขเพื่อประกอบความเข้าใจเท่านั้น ไม่ใช่ใบเสนอราคา บริษัทประกันเป็นผู้พิจารณา'**
+  String get illustrativeNote;
+
+  /// No description provided for @benefitsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ความคุ้มครอง'**
+  String get benefitsTitle;
+
+  /// No description provided for @conditionsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เงื่อนไข'**
+  String get conditionsTitle;
+
+  /// No description provided for @exclusionsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ข้อยกเว้น'**
+  String get exclusionsTitle;
+
+  /// No description provided for @signUpToAsk.
+  ///
+  /// In th, this message translates to:
+  /// **'สมัครสมาชิกเพื่อขอให้บริษัทประกันติดต่อ'**
+  String get signUpToAsk;
+
+  /// No description provided for @askInsurerTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอให้บริษัทประกันติดต่อ'**
+  String get askInsurerTitle;
+
+  /// No description provided for @askFor.
+  ///
+  /// In th, this message translates to:
+  /// **'สำหรับ'**
+  String get askFor;
+
+  /// No description provided for @askForMe.
+  ///
+  /// In th, this message translates to:
+  /// **'ตัวฉันเอง'**
+  String get askForMe;
+
+  /// No description provided for @askConsultation.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอคำปรึกษา'**
+  String get askConsultation;
+
+  /// No description provided for @askQuote.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอใบเสนอราคา'**
+  String get askQuote;
+
+  /// No description provided for @askConsentMe.
+  ///
+  /// In th, this message translates to:
+  /// **'ฉันยินยอมให้ส่งชื่อและอีเมลของฉันให้บริษัทประกันนี้'**
+  String get askConsentMe;
+
+  /// No description provided for @askConsentThem.
+  ///
+  /// In th, this message translates to:
+  /// **'มิตรจะถาม{name}ก่อน ข้อมูลจะถึงบริษัทประกันเมื่อเขายินยอมเท่านั้น'**
+  String askConsentThem(String name);
+
+  /// No description provided for @askSend.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งคำขอ'**
+  String get askSend;
+
+  /// No description provided for @askSent.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งถึงบริษัทประกันแล้ว'**
+  String get askSent;
+
+  /// No description provided for @askSentForConsent.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งคำขอความยินยอมแล้ว'**
+  String get askSentForConsent;
+
+  /// No description provided for @inquiriesEmpty.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีคำขอ'**
+  String get inquiriesEmpty;
+
+  /// No description provided for @inqForSomeone.
+  ///
+  /// In th, this message translates to:
+  /// **'{requester} ขอให้ {subject}'**
+  String inqForSomeone(String requester, String subject);
+
+  /// No description provided for @inqAwaitingConsent.
+  ///
+  /// In th, this message translates to:
+  /// **'รอความยินยอม'**
+  String get inqAwaitingConsent;
+
+  /// No description provided for @inqSent.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งแล้ว'**
+  String get inqSent;
+
+  /// No description provided for @inqContacted.
+  ///
+  /// In th, this message translates to:
+  /// **'บริษัทติดต่อแล้ว'**
+  String get inqContacted;
+
+  /// No description provided for @inqApplying.
+  ///
+  /// In th, this message translates to:
+  /// **'กำลังสมัคร'**
+  String get inqApplying;
+
+  /// No description provided for @inqIssued.
+  ///
+  /// In th, this message translates to:
+  /// **'ออกกรมธรรม์แล้ว'**
+  String get inqIssued;
+
+  /// No description provided for @inqDeclined.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่รับประกัน'**
+  String get inqDeclined;
+
+  /// No description provided for @inqWithdrawn.
+  ///
+  /// In th, this message translates to:
+  /// **'ยกเลิกแล้ว'**
+  String get inqWithdrawn;
+
+  /// No description provided for @insurerNote.
+  ///
+  /// In th, this message translates to:
+  /// **'ข้อความจากบริษัทประกัน'**
+  String get insurerNote;
+
+  /// No description provided for @consentAsk.
+  ///
+  /// In th, this message translates to:
+  /// **'{requester} อยากให้ {insurer} ติดต่อคุณเรื่องประกันนี้ ยินยอมให้ส่งชื่อและอีเมลของคุณหรือไม่'**
+  String consentAsk(String requester, String insurer);
+
+  /// No description provided for @consentAgree.
+  ///
+  /// In th, this message translates to:
+  /// **'ยินยอม'**
+  String get consentAgree;
+
+  /// No description provided for @consentDecline.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่ยินยอม'**
+  String get consentDecline;
+
+  /// No description provided for @continueWithInsurer.
+  ///
+  /// In th, this message translates to:
+  /// **'ไปต่อกับบริษัทประกัน'**
+  String get continueWithInsurer;
+
+  /// No description provided for @reviewIssuedPolicy.
+  ///
+  /// In th, this message translates to:
+  /// **'ตรวจกรมธรรม์ที่ออกให้'**
+  String get reviewIssuedPolicy;
+
+  /// No description provided for @withdraw.
+  ///
+  /// In th, this message translates to:
+  /// **'ยกเลิกคำขอ'**
+  String get withdraw;
+
+  /// No description provided for @needsReview.
+  ///
+  /// In th, this message translates to:
+  /// **'รอตรวจ'**
+  String get needsReview;
+
+  /// No description provided for @analysisReferral.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอคุยกับผู้เชี่ยวชาญที่มีใบอนุญาต'**
+  String get analysisReferral;
+
+  /// No description provided for @goalDebts.
+  ///
+  /// In th, this message translates to:
+  /// **'หนี้ที่ไม่อยากทิ้งไว้ให้ครอบครัว'**
+  String get goalDebts;
+
+  /// No description provided for @goalIncome.
+  ///
+  /// In th, this message translates to:
+  /// **'รายได้ที่ครอบครัวต้องใช้'**
+  String get goalIncome;
+
+  /// No description provided for @goalEducation.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่าการศึกษาของลูก'**
+  String get goalEducation;
+
+  /// No description provided for @goalFuneral.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่าใช้จ่ายงานศพ'**
+  String get goalFuneral;
+
+  /// No description provided for @goalMedical.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่ารักษาพยาบาล'**
+  String get goalMedical;
+
+  /// No description provided for @goalOther.
+  ///
+  /// In th, this message translates to:
+  /// **'อื่น ๆ'**
+  String get goalOther;
+
+  /// No description provided for @goalsSaved.
+  ///
+  /// In th, this message translates to:
+  /// **'บันทึกเป้าหมายแล้ว'**
+  String get goalsSaved;
+
+  /// No description provided for @analysisTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'วิเคราะห์ความคุ้มครอง'**
+  String get analysisTitle;
+
+  /// No description provided for @analysisQuestion.
+  ///
+  /// In th, this message translates to:
+  /// **'ถ้ามีเรื่องไม่คาดคิดเกิดขึ้น คุณอยากคุ้มครองอะไร'**
+  String get analysisQuestion;
+
+  /// No description provided for @analysisIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'ใส่จำนวนเงินเองตามที่คิดไว้ มิตรเทียบกับความคุ้มครองที่บันทึกไว้ ไม่ใช่คำแนะนำทางการเงิน'**
+  String get analysisIntro;
+
+  /// No description provided for @goalsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เป้าหมายของฉัน'**
+  String get goalsTitle;
+
+  /// No description provided for @bahtSuffix.
+  ///
+  /// In th, this message translates to:
+  /// **'บาท'**
+  String get bahtSuffix;
+
+  /// No description provided for @coverRecorded.
+  ///
+  /// In th, this message translates to:
+  /// **'ความคุ้มครองที่บันทึกไว้'**
+  String get coverRecorded;
+
+  /// No description provided for @questionsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'คำถามสำหรับผู้เชี่ยวชาญ'**
+  String get questionsTitle;
+
+  /// No description provided for @questionsNote.
+  ///
+  /// In th, this message translates to:
+  /// **'มิตรไม่แนะนำผลิตภัณฑ์หรือจำนวนเงิน ลองนำคำถามเหล่านี้ไปถามผู้เชี่ยวชาญที่มีใบอนุญาต'**
+  String get questionsNote;
+
+  /// No description provided for @renewalCalendar.
+  ///
+  /// In th, this message translates to:
+  /// **'ปฏิทินต่ออายุ 12 เดือน'**
+  String get renewalCalendar;
+
+  /// No description provided for @therapistConfirmed.
+  ///
+  /// In th, this message translates to:
+  /// **'นัดแรกยืนยันแล้ว: {when}'**
+  String therapistConfirmed(String when);
+
+  /// No description provided for @therapistAccepted.
+  ///
+  /// In th, this message translates to:
+  /// **'นักบำบัดรับนัดแล้ว รอยืนยันวันเวลา'**
+  String get therapistAccepted;
+
+  /// No description provided for @therapistDeclined.
+  ///
+  /// In th, this message translates to:
+  /// **'นักบำบัดรับนัดไม่ได้ ทีมมิตรจะช่วยหาท่านอื่น'**
+  String get therapistDeclined;
+
+  /// No description provided for @therapistPending.
+  ///
+  /// In th, this message translates to:
+  /// **'รอนักบำบัดตอบรับ'**
+  String get therapistPending;
+
+  /// No description provided for @optSelf.
+  ///
+  /// In th, this message translates to:
+  /// **'ตัวฉันเอง'**
+  String get optSelf;
+
+  /// No description provided for @assistantTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ถามมิตร'**
+  String get assistantTitle;
+
+  /// No description provided for @assistantNote.
+  ///
+  /// In th, this message translates to:
+  /// **'มิตรตอบจากบทความที่ทีมตรวจแล้วเท่านั้น ไม่อ่านข้อมูลส่วนตัวของคุณ และไม่ให้คำแนะนำทางการเงิน กฎหมาย หรือการแพทย์'**
+  String get assistantNote;
+
+  /// No description provided for @assistantHint.
+  ///
+  /// In th, this message translates to:
+  /// **'ถามเรื่องประกัน การเคลม Living Will หรือสิ่งที่ต้องทำหลังการสูญเสีย'**
+  String get assistantHint;
+
+  /// No description provided for @talkToPerson.
+  ///
+  /// In th, this message translates to:
+  /// **'คุยกับคน'**
+  String get talkToPerson;
+
+  /// No description provided for @articleSource.
+  ///
+  /// In th, this message translates to:
+  /// **'ที่มา: {source} · ตรวจเมื่อ {reviewed}'**
+  String articleSource(String source, String reviewed);
 }
 
 class _AppLocalizationsDelegate

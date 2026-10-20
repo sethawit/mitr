@@ -19,15 +19,13 @@ const chatActionRoutes = {
   'therapist': '/plan/therapy',
   'funeral': '/plan/funeral',
   'documents': '/plan/documents',
-  'family': '/settings/family',
+  'family': '/members',
 };
 
-/// The conversation with Mitr. Before sign-up it replaces the onboarding
-/// questions; signed in ([signedIn]) it reviews the plan and saves a new one.
+/// "Prepare my future": a conversation with Mitr that follows what worries
+/// the person and builds (or renews) their plan.
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({super.key, this.signedIn = false});
-
-  final bool signedIn;
+  const ChatScreen({super.key});
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -185,11 +183,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _keep() async {
     final router = GoRouter.of(context);
-    if (!widget.signedIn) {
-      ref.read(draftProvider.notifier).markPlanReady();
-      router.go('/signup');
-      return;
-    }
     final saved = await runMutation(
       context,
       ref,
@@ -222,9 +215,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: widget.signedIn
-            ? BackButton(onPressed: () => context.go('/home'))
-            : null,
+        leading: BackButton(onPressed: () => context.go('/plan')),
         title: Text(tr.chatTitle),
         actions: [
           IconButton(
@@ -240,7 +231,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             onPressed: _busy || chat.isEmpty ? null : _startOver,
             icon: const Icon(Icons.restart_alt),
           ),
-          if (!widget.signedIn) const LanguageSwitch(),
           const SizedBox(width: 12),
         ],
       ),
@@ -254,11 +244,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 children: [
                   for (final m in chat.messages)
-                    _Bubble(
-                      message: m,
-                      signedIn: widget.signedIn,
-                      onCard: _openCard,
-                    ),
+                    _Bubble(message: m, onCard: _openCard),
                   if (_busy)
                     const Align(
                       alignment: Alignment.centerLeft,
@@ -296,16 +282,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           key: const Key('chat-keep'),
           onPressed: _busy ? null : _keep,
           icon: const Icon(Icons.bookmark_add_outlined),
-          label: Text(widget.signedIn ? tr.renewSave : tr.keepPlan),
+          label: Text(tr.renewSave),
         ),
-        if (!widget.signedIn)
-          TextButton(
-            onPressed: () {
-              ref.read(draftProvider.notifier).markPlanReady();
-              context.go('/signin');
-            },
-            child: Text(tr.haveAccountSignIn),
-          ),
       ],
     ),
   );
@@ -454,14 +432,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({
-    required this.message,
-    required this.signedIn,
-    required this.onCard,
-  });
+  const _Bubble({required this.message, required this.onCard});
 
   final ChatMessage message;
-  final bool signedIn;
   final ValueChanged<String> onCard;
 
   @override
@@ -503,7 +476,7 @@ class _Bubble extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: maxWidth.clamp(0, 560)),
-                child: _Card(card: c, signedIn: signedIn, onCard: onCard),
+                child: _Card(card: c, onCard: onCard),
               ),
             ),
         ],
@@ -513,14 +486,9 @@ class _Bubble extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({
-    required this.card,
-    required this.signedIn,
-    required this.onCard,
-  });
+  const _Card({required this.card, required this.onCard});
 
   final ChatCard card;
-  final bool signedIn;
   final ValueChanged<String> onCard;
 
   @override
@@ -530,8 +498,7 @@ class _Card extends StatelessWidget {
     final action = card.action;
     final outside = action == 'open_e_living_will';
     final canOpen =
-        action != null &&
-        (outside || (signedIn && chatActionRoutes.containsKey(action)));
+        action != null && (outside || chatActionRoutes.containsKey(action));
 
     return Container(
       key: Key('card-${action ?? card.kind.name}'),

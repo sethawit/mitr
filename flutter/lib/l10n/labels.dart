@@ -1,4 +1,3 @@
-import '../data/models/account.dart';
 import '../data/models/funeral.dart';
 import '../data/models/therapy.dart';
 import '../data/models/vault.dart';
@@ -6,14 +5,6 @@ import 'app_localizations.dart';
 
 /// Display labels for model enums. Models stay locale-free; screens resolve
 /// labels here.
-
-extension SecurityQuestionLabel on SecurityQuestion {
-  String label(AppLocalizations l) => switch (this) {
-    SecurityQuestion.careMost => l.secCareMost,
-    SecurityQuestion.birthPlace => l.secBirthPlace,
-    SecurityQuestion.firstSchool => l.secFirstSchool,
-  };
-}
 
 extension VendorKindLabel on VendorKind {
   String label(AppLocalizations l) => switch (this) {
@@ -39,6 +30,7 @@ extension ServiceKindLabel on ServiceKind {
     ServiceKind.passing => l.passingTitle,
     ServiceKind.grief => l.griefTitle,
     ServiceKind.concierge => l.conciergeTitle,
+    ServiceKind.insurance => l.analysisReferral,
   };
 }
 
@@ -64,6 +56,7 @@ extension TherapyStatusLabel on TherapyStatus {
 
 /// `child`, `parent`, ... as said in the UI.
 String relationLabel(AppLocalizations l, String code) => switch (code) {
+  'self' => l.optSelf,
   'child' => l.optChild,
   'parent' => l.optParent,
   'spouse' => l.optSpouse,

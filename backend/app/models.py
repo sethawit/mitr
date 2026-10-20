@@ -9,7 +9,17 @@ import secrets
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base, Json
@@ -25,8 +35,10 @@ def new_id(prefix: str) -> str:
     return f"{prefix}_{secrets.token_hex(8)}"
 
 
-class Patient(Base):
-    """The person a plan belongs to. Family accounts point at one."""
+class Person(Base):
+    """Someone Mitr knows about, with or without an account. Every record
+    (plan, documents, policies, orders) belongs to a person; the column that
+    points here is called `patient_id` for historical reasons."""
 
     __tablename__ = "patients"
 
@@ -55,20 +67,30 @@ class Account(Base):
     role: Mapped[str] = mapped_column(String(20))  # patient | family
     patient_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), index=True)
     password_hash: Mapped[str] = mapped_column(String(200))
-    security_question: Mapped[str] = mapped_column(String(40))
-    answer_hash: Mapped[str] = mapped_column(String(200))
+    # Kept for accounts made before email codes; new accounts leave them empty.
+    security_question: Mapped[str] = mapped_column(String(40), default="")
+    answer_hash: Mapped[str] = mapped_column(String(200), default="")
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Bumped by "sign out everywhere"; tokens carry it and older ones stop working.
+    token_version: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     org_id: Mapped[str | None] = mapped_column(String(40), index=True)
 
-    patient: Mapped[Patient] = relationship()
+    patient: Mapped[Person] = relationship()
 
     @property
     def is_patient(self) -> bool:
         return self.role == "patient"
 
+    @property
+    def person_id(self) -> str:
+        """The person this account is; their own records hang off it."""
+        return self.patient_id
+
 
 class FamilyMember(Base):
-    """An invitation from a patient; `joined` once someone signs up with it."""
+    """A member of someone's family circle (`patient_id` is the circle's owner).
+    Starts as an invitation; `person_id` is set once someone joins with the code."""
 
     __tablename__ = "family_members"
 
@@ -78,10 +100,11 @@ class FamilyMember(Base):
     relation: Mapped[str] = mapped_column(String(100))
     code: Mapped[str] = mapped_column(String(20), unique=True, index=True)
     account_id: Mapped[str | None] = mapped_column(ForeignKey("accounts.id"))
+    person_id: Mapped[str | None] = mapped_column(ForeignKey("patients.id"), index=True)
     # coordinator | member. One coordinator leads the family's work.
     role: Mapped[str] = mapped_column(String(20), default="member")
-    # What this person may see: plan, documents, vault, funeral, therapy,
-    # tasks, legacy. A coordinator sees everything.
+    # The shares granted when they join (plan, documents, vault, funeral,
+    # therapy, tasks, legacy); after that the `shares` table is the truth.
     permissions: Mapped[list[str]] = mapped_column(Json, default=lambda: ["funeral", "tasks"])
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
@@ -221,6 +244,8 @@ class TherapyPlan(Base):
     # The therapist's answer: pending | accepted | declined.
     partner_status: Mapped[str] = mapped_column(String(20), default="pending")
     partner_note: Mapped[str | None] = mapped_column(Text)
+    # The first appointment, confirmed by the therapist or the Mitr team.
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
     therapist: Mapped[Therapist] = relationship()
@@ -292,9 +317,12 @@ class ServiceRequest(Base):
     urgent: Mapped[bool] = mapped_column(Boolean, default=False)
     note: Mapped[str | None] = mapped_column(Text)
     therapy_plan_id: Mapped[str | None] = mapped_column(ForeignKey("therapy_plans.id"))
+    # The staff member handling it.
+    assigned_to: Mapped[str | None] = mapped_column(ForeignKey("admin_users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
-    patient: Mapped[Patient] = relationship()
+    patient: Mapped[Person] = relationship()
     therapy_plan: Mapped[TherapyPlan | None] = relationship()
 
 
@@ -305,6 +333,9 @@ class AdminUser(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(200))
     password_hash: Mapped[str] = mapped_column(String(200))
+    # admin: everything. agent: requests and chats, only their own or
+    # unassigned work.
+    role: Mapped[str] = mapped_column(String(10), default="admin", server_default="admin")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -451,3 +482,187 @@ class AuditEvent(Base):
     patient_id: Mapped[str | None] = mapped_column(String(40), index=True)
     target: Mapped[str | None] = mapped_column(String(100))
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+class Share(Base):
+    """The owner lets one viewer see one category of their records. Nothing
+    else grants access: not a relationship, not being a beneficiary."""
+
+    __tablename__ = "shares"
+    __table_args__ = (UniqueConstraint("owner_id", "viewer_id", "category"),)
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), index=True)
+    viewer_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), index=True)
+    category: Mapped[str] = mapped_column(String(20))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class EmailCode(Base):
+    """A one-time code sent by email (to verify an address or reset a password)."""
+
+    __tablename__ = "email_codes"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), index=True)
+    purpose: Mapped[str] = mapped_column(String(20))  # verify | reset
+    code_hash: Mapped[str] = mapped_column(String(100))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class OutboxEmail(Base):
+    """Every email Mitr sends. Until a provider is chosen this is the only
+    delivery (a mock): staff and tests read it here."""
+
+    __tablename__ = "outbox"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    to: Mapped[str] = mapped_column(String(320), index=True)
+    subject: Mapped[str] = mapped_column(String(300))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+class ConsentRecord(Base):
+    """What someone agreed to, which version, and when they withdrew."""
+
+    __tablename__ = "consents"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    account_id: Mapped[str] = mapped_column(ForeignKey("accounts.id"), index=True)
+    # terms | privacy | marketing | partner_sharing
+    kind: Mapped[str] = mapped_column(String(30))
+    version: Mapped[str] = mapped_column(String(20))
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Notification(Base):
+    """Something a person should know. Stored as a kind and parameters so it
+    reads in the language of whoever opens it."""
+
+    __tablename__ = "notifications"
+    __table_args__ = (UniqueConstraint("person_id", "dedupe_key"),)
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    person_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(40))
+    params: Mapped[dict[str, Any]] = mapped_column(Json, default=dict)
+    # Where the app opens it, e.g. "/care/tasks" or "/insurance/pol_…".
+    link: Mapped[str | None] = mapped_column(String(300))
+    # Set for reminders a job may create again, so each is sent once.
+    dedupe_key: Mapped[str | None] = mapped_column(String(120))
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+class Policy(Base):
+    """An insurance policy the person holds or pays for."""
+
+    __tablename__ = "policies"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), index=True)
+    # Who is covered: the owner unless named otherwise (a child, a parent).
+    insured_name: Mapped[str] = mapped_column(String(200), default="")
+    insured_person_id: Mapped[str | None] = mapped_column(ForeignKey("patients.id"))
+    insurer_id: Mapped[str | None] = mapped_column(String(40))
+    insurer_name: Mapped[str] = mapped_column(String(200))
+    product: Mapped[str] = mapped_column(String(200), default="")
+    # life | health | critical_illness | accident | other
+    kind: Mapped[str] = mapped_column(String(20))
+    number_enc: Mapped[str] = mapped_column(Text, default="")
+    coverage: Mapped[int] = mapped_column(Integer, default=0)
+    premium: Mapped[int] = mapped_column(Integer, default=0)
+    # monthly | quarterly | yearly | single
+    frequency: Mapped[str] = mapped_column(String(12), default="yearly")
+    starts_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    renews_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    notes: Mapped[str] = mapped_column(Text, default="")
+    claim_instructions: Mapped[str] = mapped_column(Text, default="")
+    file_ids: Mapped[list[str]] = mapped_column(Json, default=list)
+    # Added by an insurer through Mitr; the owner checks and confirms it.
+    needs_review: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+    beneficiaries: Mapped[list["Beneficiary"]] = relationship(
+        cascade="all, delete-orphan", order_by="Beneficiary.position"
+    )
+
+
+class Beneficiary(Base):
+    """Who receives a policy's benefit. Naming someone never gives them access."""
+
+    __tablename__ = "beneficiaries"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    policy_id: Mapped[str] = mapped_column(ForeignKey("policies.id"), index=True)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    name: Mapped[str] = mapped_column(String(200))
+    relationship: Mapped[str] = mapped_column(String(60), default="")
+    share: Mapped[int] = mapped_column(Integer, default=0)
+    person_id: Mapped[str | None] = mapped_column(ForeignKey("patients.id"))
+
+
+class ClaimCase(Base):
+    """A claim the family is preparing on one policy. The status is what the
+    family records; Mitr never submits to the insurer."""
+
+    __tablename__ = "claim_cases"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    policy_id: Mapped[str] = mapped_column(ForeignKey("policies.id"), index=True)
+    # The policy owner: the claim lives with their records.
+    owner_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), index=True)
+    claimant_id: Mapped[str] = mapped_column(ForeignKey("patients.id"))
+    claimant_name: Mapped[str] = mapped_column(String(200))
+    # death | illness | accident | hospital
+    kind: Mapped[str] = mapped_column(String(20))
+    # preparing | submitted | more_documents | paid | declined | closed
+    status: Mapped[str] = mapped_column(String(20), default="preparing")
+    notes: Mapped[str] = mapped_column(Text, default="")
+    task_ids: Mapped[list[str]] = mapped_column(Json, default=list)
+    # The family asked the Mitr team for help with it.
+    help_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Inquiry(Base):
+    """Someone asked an insurer about a product, for themselves or for a
+    loved one. It reaches the insurer only once the insured person consents."""
+
+    __tablename__ = "inquiries"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    product_id: Mapped[str] = mapped_column(String(40))
+    insurer_id: Mapped[str] = mapped_column(String(40), index=True)
+    requester_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), index=True)
+    # Who would be insured: the requester, or a loved one.
+    subject_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), index=True)
+    # consultation | quote
+    kind: Mapped[str] = mapped_column(String(20), default="consultation")
+    # awaiting_consent | sent | contacted | applying | issued | declined | withdrawn
+    status: Mapped[str] = mapped_column(String(20), default="sent")
+    # What the insured person agreed the insurer may see, frozen at consent.
+    contact: Mapped[dict[str, Any]] = mapped_column(Json, default=dict)
+    consented_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    insurer_note: Mapped[str] = mapped_column(Text, default="")
+    policy_id: Mapped[str | None] = mapped_column(ForeignKey("policies.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ProtectionGoals(Base):
+    """What the person would want to protect if something unexpected
+    happened, with the amounts they entered themselves."""
+
+    __tablename__ = "protection_goals"
+
+    person_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), primary_key=True)
+    # [{"kind": debts|income|education|funeral|medical|other, "amount": int, "note": str}]
+    goals: Mapped[list[dict[str, Any]]] = mapped_column(Json, default=list)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/session/session.dart';
+import '../../core/providers.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/motion.dart';
-import '../../data/models/account.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
-/// First screen: patient or family member.
+/// First screen: what Mitr is for, and whether you start for yourself or
+/// for your family. Both lead to the same kind of account.
 class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
@@ -17,9 +17,9 @@ class WelcomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    void pick(AccountRole role) {
-      ref.read(draftProvider.notifier).setRole(role);
-      context.go(role == AccountRole.patient ? '/intro' : '/join');
+    void pick(AppView view) {
+      ref.read(viewProvider.notifier).set(view);
+      context.go('/signup');
     }
 
     return PageScaffold(
@@ -29,25 +29,15 @@ class WelcomeScreen extends ConsumerWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              spacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              children: [
-                Text(
-                  tr.brandName,
-                  style: typeStyle(
-                    34,
-                    500,
-                    height: 1.1,
-                    letterSpacing: -0.6,
-                    color: AppColors.accent,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(tr.brandTagline, style: t.titleSmall),
-                ),
-              ],
+            Text(
+              tr.brandName,
+              style: typeStyle(
+                34,
+                500,
+                height: 1.1,
+                letterSpacing: -0.6,
+                color: AppColors.accent,
+              ),
             ),
             const SizedBox(height: 28),
             Text(tr.welcomeTitle, style: t.headlineMedium),
@@ -60,25 +50,34 @@ class WelcomeScreen extends ConsumerWidget {
         ),
         Text(tr.welcomeWho, style: t.titleMedium),
         _RoleCard(
-          key: const Key('role-patient'),
-          icon: Icons.favorite_outline,
-          title: tr.welcomePatient,
-          body: tr.welcomePatientBody,
-          onTap: () => pick(AccountRole.patient),
+          key: const Key('start-individual'),
+          icon: Icons.shield_outlined,
+          title: tr.welcomeIndividual,
+          body: tr.welcomeIndividualBody,
+          onTap: () => pick(AppView.individual),
         ),
         _RoleCard(
-          key: const Key('role-family'),
+          key: const Key('start-family'),
           icon: Icons.family_restroom,
           tint: AppColors.peachSoft,
           iconColor: AppColors.peachDeep,
-          title: tr.welcomeFamily,
-          body: tr.welcomeFamilyBody,
-          onTap: () => pick(AccountRole.family),
+          title: tr.welcomeFamilyStart,
+          body: tr.welcomeFamilyStartBody,
+          onTap: () => pick(AppView.family),
         ),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(tr.haveAccount),
+            TextButton(
+              key: const Key('welcome-explore'),
+              onPressed: () => context.go('/explore'),
+              child: Text(tr.exploreTitle),
+            ),
+            TextButton(
+              key: const Key('welcome-join'),
+              onPressed: () => context.go('/join'),
+              child: Text(tr.welcomeHaveCode),
+            ),
             TextButton(
               key: const Key('welcome-signin'),
               onPressed: () => context.go('/signin'),

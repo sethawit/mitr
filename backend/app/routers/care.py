@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import journal, serialize
-from ..access import Viewer, can_see, current_viewer, manager
+from ..access import Viewer, can_see, current_owner, current_viewer, manager
 from ..db import get_db
 from ..engine import coordinator
 from ..i18n import lang_of
@@ -18,19 +18,19 @@ from ..models import (
     Activity,
     FamilyMember,
     FuneralOrder,
-    Patient,
+    Person,
     Plan,
     Task,
     new_id,
     now,
 )
+from ..notify import notify
 from ..schemas import CamelModel
-from ..security import current_patient
 from ..services import create_after_loss_tasks, plan_json, vendors_by_id
 
 router = APIRouter(prefix="/me", tags=["family command center"])
 
-TASK_CATEGORIES = {"care", "funeral", "admin", "legacy", "other"}
+TASK_CATEGORIES = {"care", "funeral", "admin", "legacy", "claim", "other"}
 
 
 class TaskBody(CamelModel):
@@ -71,6 +71,14 @@ def _assignee_ok(db: Session, patient_id: str, assignee: str | None) -> None:
         raise HTTPException(422, "unknown_assignee")
 
 
+def _tell_assignee(db: Session, t: Task, viewer: Viewer) -> None:
+    if t.assignee in (None, "patient"):
+        return
+    m = db.get(FamilyMember, t.assignee)
+    if m is not None and m.person_id and m.person_id != viewer.person_id:
+        notify(db, m.person_id, "task_assigned", {"title": t.title}, "/care/tasks")
+
+
 def _task(db: Session, task_id: str, patient_id: str) -> Task:
     t = db.get(Task, task_id)
     if t is None or t.patient_id != patient_id:
@@ -86,7 +94,7 @@ def list_tasks(
 ):
     rows = db.scalars(
         select(Task)
-        .where(Task.patient_id == viewer.patient_id)
+        .where(Task.patient_id == viewer.subject_id)
         .order_by(Task.status.desc(), Task.due_on.is_(None), Task.due_on, Task.created_at)
     )
     return [serialize.task(t, lang) for t in rows]
@@ -101,10 +109,10 @@ def create_task(
 ):
     if body.category not in TASK_CATEGORIES:
         raise HTTPException(422, "unknown_category")
-    _assignee_ok(db, viewer.patient_id, body.assignee)
+    _assignee_ok(db, viewer.subject_id, body.assignee)
     t = Task(
         id=new_id("task"),
-        patient_id=viewer.patient_id,
+        patient_id=viewer.subject_id,
         title=body.title.strip(),
         detail=body.detail.strip(),
         category=body.category,
@@ -113,7 +121,8 @@ def create_task(
         created_by=viewer.name,
     )
     db.add(t)
-    journal.log(db, viewer.patient_id, viewer.name, "task_added", t.title)
+    journal.log(db, viewer.subject_id, viewer.name, "task_added", t.title)
+    _tell_assignee(db, t, viewer)
     db.commit()
     return serialize.task(t, lang)
 
@@ -126,7 +135,7 @@ def update_task(
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
-    t = _task(db, task_id, viewer.patient_id)
+    t = _task(db, task_id, viewer.subject_id)
     # Members may tick off and take on work; the patient and the coordinator
     # may also reword, reassign and reschedule.
     edits = body.title or body.detail is not None or body.category or body.due_on
@@ -148,8 +157,11 @@ def update_task(
         is_self = viewer.member is not None and body.assignee == viewer.member.id
         if not viewer.manages and not is_self:
             raise HTTPException(403, "may_only_take_on_yourself")
-        _assignee_ok(db, viewer.patient_id, body.assignee)
+        _assignee_ok(db, viewer.subject_id, body.assignee)
+        changed = t.assignee != body.assignee
         t.assignee = body.assignee
+        if changed:
+            _tell_assignee(db, t, viewer)
     if body.status:
         if body.status not in ("todo", "done"):
             raise HTTPException(422, "unknown_status")
@@ -158,14 +170,14 @@ def update_task(
             t.done_at = now() if body.status == "done" else None
             t.done_by = viewer.name if body.status == "done" else None
             title = serialize.task(t, lang)["title"]
-            journal.log(db, viewer.patient_id, viewer.name, f"task_{body.status}", title)
+            journal.log(db, viewer.subject_id, viewer.name, f"task_{body.status}", title)
     db.commit()
     return serialize.task(t, lang)
 
 
 @router.delete("/tasks/{task_id}", status_code=204)
 def delete_task(task_id: str, viewer: Viewer = Depends(manager), db: Session = Depends(get_db)):
-    db.delete(_task(db, task_id, viewer.patient_id))
+    db.delete(_task(db, task_id, viewer.subject_id))
     db.commit()
 
 
@@ -174,9 +186,9 @@ def add_after_loss(
     viewer: Viewer = Depends(manager), db: Session = Depends(get_db), lang=Depends(lang_of)
 ):
     """Adds the after-loss checklist (only the steps not there yet)."""
-    added = create_after_loss_tasks(db, viewer.patient_id, viewer.name)
+    added = create_after_loss_tasks(db, viewer.subject_id, viewer.name)
     if added:
-        journal.log(db, viewer.patient_id, viewer.name, "checklist_added", str(added))
+        journal.log(db, viewer.subject_id, viewer.name, "checklist_added", str(added))
     db.commit()
     return {"added": added, "tasks": list_tasks(viewer, db, lang)}
 
@@ -185,7 +197,7 @@ def add_after_loss(
 def activity_feed(viewer: Viewer = Depends(current_viewer), db: Session = Depends(get_db)):
     rows = db.scalars(
         select(Activity)
-        .where(Activity.patient_id == viewer.patient_id)
+        .where(Activity.patient_id == viewer.subject_id)
         .order_by(Activity.at.desc())
         .limit(100)
     )
@@ -198,7 +210,7 @@ def activity_feed(viewer: Viewer = Depends(current_viewer), db: Session = Depend
 @router.post("/wishes/draft")
 def draft_wishes(
     body: Transcript,
-    me=Depends(current_patient),
+    me=Depends(current_owner),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
@@ -210,7 +222,7 @@ def draft_wishes(
 
 @router.put("/wishes")
 def approve_wishes(
-    body: Wishes, me=Depends(current_patient), db: Session = Depends(get_db), lang=Depends(lang_of)
+    body: Wishes, me=Depends(current_owner), db: Session = Depends(get_db), lang=Depends(lang_of)
 ):
     plan = db.get(Plan, me.patient_id)
     if plan is None:
@@ -233,7 +245,7 @@ def _wishes_json(plan: Plan | None) -> dict[str, Any]:
 
 @router.get("/wishes")
 def get_wishes(viewer: Viewer = Depends(can_see("plan")), db: Session = Depends(get_db)):
-    return _wishes_json(db.get(Plan, viewer.patient_id))
+    return _wishes_json(db.get(Plan, viewer.subject_id))
 
 
 @router.get("/brief")
@@ -241,8 +253,8 @@ def family_brief(
     viewer: Viewer = Depends(current_viewer), db: Session = Depends(get_db), lang=Depends(lang_of)
 ):
     """What to do next, written for whoever asks, from what they may see."""
-    pid = viewer.patient_id
-    patient = db.get(Patient, pid)
+    pid = viewer.subject_id
+    patient = db.get(Person, pid)
     ctx: dict[str, Any] = {"passing_status": patient.passing_status}
     if viewer.can("tasks"):
         open_tasks = db.scalars(

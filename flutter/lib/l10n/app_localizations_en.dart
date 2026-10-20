@@ -49,12 +49,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionDenied => 'This account cannot see or change this part';
 
   @override
-  String get back => 'Back';
-
-  @override
-  String get next => 'Next';
-
-  @override
   String get save => 'Save';
 
   @override
@@ -84,9 +78,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHome => 'Home';
 
   @override
-  String get navPlan => 'Plan';
-
-  @override
   String get navSettings => 'Settings';
 
   @override
@@ -103,57 +94,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeWho => 'Who are you?';
 
   @override
-  String get welcomePatient => 'Patient / planning for myself';
-
-  @override
-  String get welcomePatientBody =>
-      'Answer a few short questions and get your own plan';
-
-  @override
-  String get welcomeFamily => 'Family member';
-
-  @override
-  String get welcomeFamilyBody =>
-      'Sign up with the invitation code from the patient';
-
-  @override
   String get haveAccount => 'Already have an account?';
-
-  @override
-  String get haveAccountSignIn => 'I have an account, sign in';
 
   @override
   String get noAccount => 'No account yet?';
 
   @override
-  String get respectTitle => 'We respect every choice you make';
-
-  @override
-  String get respectBody =>
-      'Planning ahead does not mean time is running out. Many people plan while they are well, so the people they love never have to guess what they wanted.';
-
-  @override
-  String get respectPoint1 =>
-      'Answer only what feels right. You can skip and come back any time.';
-
-  @override
-  String get respectPoint2 => 'You decide who sees what.';
-
-  @override
-  String get respectPoint3 => 'The plan is yours, not a binding contract.';
-
-  @override
-  String get respectContinue => 'Start the questions';
-
-  @override
   String get questionsSourceNote =>
       'Questions and the plan come from the team\'s service. General information, not legal or medical advice.';
-
-  @override
-  String get keepPlan => 'Keep this plan, sign up';
-
-  @override
-  String get startQuestions => 'Start the questions';
 
   @override
   String get optBuddhist => 'Buddhist';
@@ -186,9 +134,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planIntro => 'In order of priority.';
 
   @override
-  String get yourPlanBelow => 'The plan you just made';
-
-  @override
   String get signIn => 'Sign in';
 
   @override
@@ -203,13 +148,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signUpIntro =>
       'Use your email and a password, plus a question in case you forget it.';
-
-  @override
-  String get signUpNeedsPlanTitle => 'Answer the questions first';
-
-  @override
-  String get signUpNeedsPlanBody =>
-      'Your plan is built from your answers. About 3 minutes.';
 
   @override
   String get signUpSubmit => 'Sign up and keep my plan';
@@ -257,9 +195,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldNewPassword => 'New password';
 
   @override
-  String get fieldAnswer => 'Answer';
-
-  @override
   String get fieldRelation => 'Relationship';
 
   @override
@@ -270,22 +205,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hidePassword => 'Hide password';
-
-  @override
-  String get securityTitle => 'Security question';
-
-  @override
-  String get securityHelp =>
-      'Used with your email if you forget your password.';
-
-  @override
-  String get secCareMost => 'Who do you care about most?';
-
-  @override
-  String get secBirthPlace => 'Which province were you born in?';
-
-  @override
-  String get secFirstSchool => 'What was your first school?';
 
   @override
   String get errEmail => 'Enter a valid email';
@@ -310,9 +229,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authUnknownEmail => 'No account for this email';
 
   @override
-  String get authWrongAnswer => 'That answer does not match';
-
-  @override
   String get authInvalidInvite =>
       'This invitation code is wrong or already used';
 
@@ -326,10 +242,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotIntro => 'Enter the email you signed up with.';
 
   @override
-  String get forgotAnswerIntro =>
-      'Answer your security question, then choose a new password.';
-
-  @override
   String get resetSubmit => 'Set new password';
 
   @override
@@ -337,10 +249,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backToSignIn => 'Back to sign in';
-
-  @override
-  String get planUpdatedOnSignIn =>
-      'Saved the plan you just made in place of your old one';
 
   @override
   String homeGreeting(String name) {
@@ -755,9 +663,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brandName => 'Mitr';
 
   @override
-  String get brandTagline => 'Warm companionship';
-
-  @override
   String get titleJoin => 'Join';
 
   @override
@@ -1153,9 +1058,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyConfirmed => 'The patient has arranged this with our team.';
-
-  @override
-  String get navFamily => 'Family';
 
   @override
   String get careTitle => 'Family Command Center';
@@ -1720,4 +1622,814 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fieldOrgCodeHelp =>
       'If your insurer, hospital or employer gave you one';
+
+  @override
+  String get authWrongCode => 'That code is not right';
+
+  @override
+  String get authCodeExpired =>
+      'The code expired or was used; ask for a new one';
+
+  @override
+  String get consentRequired => 'Please agree to the terms and privacy policy';
+
+  @override
+  String get consentTerms => 'I agree to the terms of use and privacy policy';
+
+  @override
+  String get consentTermsBody =>
+      'Mitr keeps only what it needs, encrypted, and never sells your data';
+
+  @override
+  String get consentMarketing => 'Send me news from Mitr (optional)';
+
+  @override
+  String get errCode => 'Enter the 6-digit code';
+
+  @override
+  String get fieldCode => 'Code from the email';
+
+  @override
+  String get forgotCodeIntro =>
+      'If this email has an account, we sent a 6-digit code. It works for 10 minutes.';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get privacyTitle => 'Privacy and account';
+
+  @override
+  String get privacySubtitle => 'Consents, your data, and signed-in devices';
+
+  @override
+  String get verifyPending => 'Email not verified yet';
+
+  @override
+  String get consentsTitle => 'Consents';
+
+  @override
+  String get consentsBody =>
+      'What you agreed to. Optional ones can be withdrawn any time.';
+
+  @override
+  String get consentRequiredNote =>
+      'Needed to use Mitr; withdraw by deleting the account';
+
+  @override
+  String get consentOptionalNote => 'Optional';
+
+  @override
+  String get consentKindTerms => 'Terms of use';
+
+  @override
+  String get consentKindPrivacy => 'Privacy policy';
+
+  @override
+  String get consentKindMarketing => 'News from Mitr';
+
+  @override
+  String get consentKindPartners =>
+      'Share my contact details with partners when I ask';
+
+  @override
+  String get yourDataTitle => 'Your data';
+
+  @override
+  String get yourDataBody =>
+      'Download everything Mitr keeps about you as a file';
+
+  @override
+  String get exportData => 'Download my data';
+
+  @override
+  String get sessionsTitle => 'Signed-in devices';
+
+  @override
+  String get sessionsBody => 'Sign out of every device, including this one';
+
+  @override
+  String get signOutEverywhere => 'Sign out everywhere';
+
+  @override
+  String get signOutEverywhereBody =>
+      'You will need to sign in again on every device.';
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountBody =>
+      'Permanently deletes your plan, documents, policies, messages and shares';
+
+  @override
+  String get deleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountConfirm =>
+      'This cannot be undone. Enter your password to confirm.';
+
+  @override
+  String get verifyTitle => 'Verify your email';
+
+  @override
+  String verifyBody(String email) {
+    return 'We sent a 6-digit code to $email';
+  }
+
+  @override
+  String get verifySubmit => 'Verify';
+
+  @override
+  String get verifyDone => 'Email verified';
+
+  @override
+  String get resendCode => 'Send a new code';
+
+  @override
+  String get codeSent => 'Code sent';
+
+  @override
+  String get consentGateBody =>
+      'Before going on, please read and agree to Mitr\'s terms of use and privacy policy.';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get notificationsEmpty => 'No notifications yet';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get switchToIndividual => 'My view';
+
+  @override
+  String get switchToFamily => 'Family view';
+
+  @override
+  String get navProtection => 'Protection';
+
+  @override
+  String get navMarket => 'Insurance';
+
+  @override
+  String get navLifePlanning => 'Life Planning';
+
+  @override
+  String get navSupport => 'Support';
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get navMembers => 'Members';
+
+  @override
+  String get navFamilyInsurance => 'Insurance';
+
+  @override
+  String get navPlanning => 'Planning';
+
+  @override
+  String get supportIntro =>
+      'Help when you or your family need it: emotional, practical and claims.';
+
+  @override
+  String get supportEmotional => 'Emotional support';
+
+  @override
+  String get supportEmotionalBody =>
+      'Licensed therapists, for you or someone you love';
+
+  @override
+  String get supportAfterLoss => 'After-loss assistance';
+
+  @override
+  String get supportAfterLossBody =>
+      'A checklist and shared tasks for the family';
+
+  @override
+  String get supportClaims => 'Insurance claims';
+
+  @override
+  String get supportClaimsBody => 'The documents and steps, one at a time';
+
+  @override
+  String get supportPerson => 'Talk to the Mitr team';
+
+  @override
+  String get supportPersonBody => 'A real person helps coordinate';
+
+  @override
+  String get supportAsk => 'Ask the team to call';
+
+  @override
+  String get supportAsked => 'Sent; the team will call';
+
+  @override
+  String get crisisTitle => 'Need urgent help';
+
+  @override
+  String get crisisMental => 'Mental health hotline';
+
+  @override
+  String get crisisEmergency => 'Medical emergency';
+
+  @override
+  String get familyMine => 'My family';
+
+  @override
+  String get goalTitle => 'Get started';
+
+  @override
+  String get goalQuestion => 'What would you like to do first?';
+
+  @override
+  String get goalHint =>
+      'You can change your mind any time; everything is in one app.';
+
+  @override
+  String get goalMyself => 'Protect myself';
+
+  @override
+  String get goalMyselfBody =>
+      'Record your insurance, beneficiaries and renewals';
+
+  @override
+  String get goalLoved => 'Protect my loved ones';
+
+  @override
+  String get goalLovedBody => 'Invite your family and share what matters';
+
+  @override
+  String get goalOrganise => 'Organise existing insurance';
+
+  @override
+  String get goalOrganiseBody =>
+      'All policies in one place, with renewal dates';
+
+  @override
+  String get goalFuture => 'Prepare my future';
+
+  @override
+  String get goalFutureBody => 'Living Will, wishes, important documents';
+
+  @override
+  String get goalSupport => 'Get family support';
+
+  @override
+  String get goalSupportBody => 'Emotional support, after-loss help, claims';
+
+  @override
+  String get insLife => 'Life insurance';
+
+  @override
+  String get insHealth => 'Health insurance';
+
+  @override
+  String get insCritical => 'Critical illness insurance';
+
+  @override
+  String get insAccident => 'Personal accident insurance';
+
+  @override
+  String get marketIntro =>
+      'Understand each kind of insurance before you decide.';
+
+  @override
+  String get marketDisclaimer =>
+      'Mitr explains and coordinates; a licensed insurer decides on and issues any policy.';
+
+  @override
+  String get policiesEmpty => 'No policies yet';
+
+  @override
+  String get welcomeIndividual => 'For myself';
+
+  @override
+  String get welcomeIndividualBody =>
+      'Your insurance, beneficiaries and plans for the future';
+
+  @override
+  String get welcomeFamilyStart => 'For my family';
+
+  @override
+  String get welcomeFamilyStartBody =>
+      'Look after the people you love, together';
+
+  @override
+  String get welcomeHaveCode => 'I have an invitation code';
+
+  @override
+  String get lifePlanningIntro =>
+      'Prepare when you are ready; nothing here is required.';
+
+  @override
+  String get prepareFuture => 'Prepare my future';
+
+  @override
+  String get prepareFutureBody =>
+      'Tell Mitr what you worry about and get your plan';
+
+  @override
+  String get lpLivingWillBody => 'The official e-Living Will service';
+
+  @override
+  String get lpFuneralBody => 'Wishes, providers and budget';
+
+  @override
+  String get lpDocumentsBody =>
+      'Important documents and messages to loved ones';
+
+  @override
+  String get lpTherapy => 'Support for loved ones';
+
+  @override
+  String get lpTherapyBody => 'Therapists for the people you worry about';
+
+  @override
+  String get yourPlan => 'My plan';
+
+  @override
+  String get exploreTitle => 'Look around first';
+
+  @override
+  String get exploreBody =>
+      'How each kind of insurance protects a family. Sign up when you are ready.';
+
+  @override
+  String get insOther => 'Other insurance';
+
+  @override
+  String get freqMonthly => 'Monthly';
+
+  @override
+  String get freqQuarterly => 'Quarterly';
+
+  @override
+  String get freqYearly => 'Yearly';
+
+  @override
+  String get freqSingle => 'Single premium';
+
+  @override
+  String get policiesEmptyOwn =>
+      'No policies yet. Add your first to see all your cover in one place.';
+
+  @override
+  String get protectionSummary => 'Your cover';
+
+  @override
+  String get totalCoverage => 'Total cover';
+
+  @override
+  String get yearlyPremium => 'Premium per year';
+
+  @override
+  String get nextRenewal => 'Next renewal';
+
+  @override
+  String renewsOn(String date) {
+    return 'Renews $date';
+  }
+
+  @override
+  String get policyAdd => 'Add a policy';
+
+  @override
+  String get policyTitle => 'Policy';
+
+  @override
+  String get policySaved => 'Policy saved';
+
+  @override
+  String get policyDelete => 'Delete policy';
+
+  @override
+  String get policyDeleteBody =>
+      'Removes this policy from Mitr. The policy itself is not cancelled.';
+
+  @override
+  String get policyMissing => 'This policy was not found';
+
+  @override
+  String get policyKind => 'Type';
+
+  @override
+  String get policyInsurer => 'Insurer';
+
+  @override
+  String get policyInsurerOther => 'Another insurer';
+
+  @override
+  String get policyInsurerName => 'Insurer name';
+
+  @override
+  String claimContact(String phone, String email) {
+    return 'Claims: $phone · $email';
+  }
+
+  @override
+  String get policyProduct => 'Plan name';
+
+  @override
+  String get policyNumber => 'Policy number';
+
+  @override
+  String get policyInsured => 'Insured person';
+
+  @override
+  String get policyInsuredHelp => 'Leave empty if it is you';
+
+  @override
+  String get policyCoverage => 'Cover (baht)';
+
+  @override
+  String get policyPremium => 'Premium (baht)';
+
+  @override
+  String get policyFrequency => 'Paid';
+
+  @override
+  String get policyRenewsPick => 'Pick the renewal date';
+
+  @override
+  String get beneficiariesTitle => 'Beneficiaries';
+
+  @override
+  String get beneficiariesHelp =>
+      'Naming someone does not let them see your records; share separately on Members.';
+
+  @override
+  String get beneficiaryAdd => 'Add a beneficiary';
+
+  @override
+  String get sharesOver100 => 'Shares add up to more than 100%';
+
+  @override
+  String get policyClaimInstructions => 'How the family claims';
+
+  @override
+  String get policyNotes => 'Notes';
+
+  @override
+  String get errNumber => 'Enter a number';
+
+  @override
+  String get relationLabel => 'Relationship';
+
+  @override
+  String get lwMade => 'Made';
+
+  @override
+  String get lwToDo => 'Not made yet';
+
+  @override
+  String get lwNotStarted => 'Not started';
+
+  @override
+  String get policiesRecorded => 'Policies recorded';
+
+  @override
+  String get lifeCover => 'Life cover';
+
+  @override
+  String get beneficiariesRecorded => 'With beneficiaries';
+
+  @override
+  String get nextStepsTitle => 'Next steps';
+
+  @override
+  String get sharePolicies => 'Insurance policies';
+
+  @override
+  String get sharesBackNothing => 'Shares nothing with you yet';
+
+  @override
+  String sharesBackSome(String items) {
+    return 'Shares with you: $items';
+  }
+
+  @override
+  String get familyInsuranceIntro =>
+      'Cover of the people who share with you; only what they chose to share.';
+
+  @override
+  String get familyInsuranceEmpty => 'No one shares with you yet';
+
+  @override
+  String policiesCount(int count) {
+    return '$count policies';
+  }
+
+  @override
+  String get noPolicyRecorded => 'No policy recorded';
+
+  @override
+  String get policiesNotShared => 'Not shared';
+
+  @override
+  String get reviewPolicies => 'Review policies';
+
+  @override
+  String get qaProtect => 'Protect someone I love';
+
+  @override
+  String get qaInvite => 'Invite';
+
+  @override
+  String get qaPolicies => 'Shared policies';
+
+  @override
+  String get qaHelp => 'Get help';
+
+  @override
+  String get claimDeath => 'Death claim';
+
+  @override
+  String get claimIllness => 'Illness claim';
+
+  @override
+  String get claimAccident => 'Accident claim';
+
+  @override
+  String get claimHospital => 'Hospital claim';
+
+  @override
+  String get claimPreparing => 'Preparing';
+
+  @override
+  String get claimSubmitted => 'Submitted';
+
+  @override
+  String get claimMoreDocs => 'More documents asked';
+
+  @override
+  String get claimPaid => 'Paid';
+
+  @override
+  String get claimDeclined => 'Declined';
+
+  @override
+  String get claimClosed => 'Closed';
+
+  @override
+  String get claimsIntro =>
+      'Mitr helps gather the documents and share the work; you submit the claim to the insurer.';
+
+  @override
+  String get claimsEmpty => 'No claims yet';
+
+  @override
+  String get claimStart => 'Start a claim';
+
+  @override
+  String get claimNeedsPolicy => 'Record the policy before starting a claim';
+
+  @override
+  String get claimKind => 'Kind of claim';
+
+  @override
+  String get claimStarted =>
+      'Claim started; the documents are now family tasks';
+
+  @override
+  String claimBy(String name, int done, int total) {
+    return 'Started by $name · documents $done/$total';
+  }
+
+  @override
+  String get claimInsurerContact => 'Insurer contact';
+
+  @override
+  String get claimStatus => 'Status (you record it)';
+
+  @override
+  String get claimAskHelp => 'Ask the Mitr team for help';
+
+  @override
+  String get claimHelpAsked => 'The Mitr team has your request';
+
+  @override
+  String get myInsuranceRequests => 'My insurance requests';
+
+  @override
+  String get myInsuranceRequestsBody => 'Follow what you asked insurers';
+
+  @override
+  String consentsWaiting(int count) {
+    return '$count waiting for your consent';
+  }
+
+  @override
+  String get premiumRange => 'Illustrative premium';
+
+  @override
+  String premiumRangeValue(String min, String max) {
+    return '$min–$max a year';
+  }
+
+  @override
+  String get illustrativeNote =>
+      'For illustration only, not a quote; the insurer decides.';
+
+  @override
+  String get benefitsTitle => 'What it covers';
+
+  @override
+  String get conditionsTitle => 'Conditions';
+
+  @override
+  String get exclusionsTitle => 'Exclusions';
+
+  @override
+  String get signUpToAsk => 'Sign up to ask the insurer to get in touch';
+
+  @override
+  String get askInsurerTitle => 'Ask the insurer to get in touch';
+
+  @override
+  String get askFor => 'For';
+
+  @override
+  String get askForMe => 'Myself';
+
+  @override
+  String get askConsultation => 'Consultation';
+
+  @override
+  String get askQuote => 'Quote';
+
+  @override
+  String get askConsentMe =>
+      'I agree to share my name and email with this insurer';
+
+  @override
+  String askConsentThem(String name) {
+    return 'Mitr will ask $name first; nothing reaches the insurer until they agree.';
+  }
+
+  @override
+  String get askSend => 'Send request';
+
+  @override
+  String get askSent => 'Sent to the insurer';
+
+  @override
+  String get askSentForConsent => 'We asked for their consent';
+
+  @override
+  String get inquiriesEmpty => 'No requests yet';
+
+  @override
+  String inqForSomeone(String requester, String subject) {
+    return '$requester asked for $subject';
+  }
+
+  @override
+  String get inqAwaitingConsent => 'Waiting for consent';
+
+  @override
+  String get inqSent => 'Sent';
+
+  @override
+  String get inqContacted => 'Contacted';
+
+  @override
+  String get inqApplying => 'Applying';
+
+  @override
+  String get inqIssued => 'Policy issued';
+
+  @override
+  String get inqDeclined => 'Declined';
+
+  @override
+  String get inqWithdrawn => 'Withdrawn';
+
+  @override
+  String get insurerNote => 'From the insurer';
+
+  @override
+  String consentAsk(String requester, String insurer) {
+    return '$requester would like $insurer to contact you about this. Share your name and email with them?';
+  }
+
+  @override
+  String get consentAgree => 'I agree';
+
+  @override
+  String get consentDecline => 'No thanks';
+
+  @override
+  String get continueWithInsurer => 'Continue with the insurer';
+
+  @override
+  String get reviewIssuedPolicy => 'Review the issued policy';
+
+  @override
+  String get withdraw => 'Withdraw';
+
+  @override
+  String get needsReview => 'To review';
+
+  @override
+  String get analysisReferral => 'Talk to a licensed professional';
+
+  @override
+  String get goalDebts => 'Debts I would not leave to my family';
+
+  @override
+  String get goalIncome => 'Income my family relies on';
+
+  @override
+  String get goalEducation => 'Children’s education';
+
+  @override
+  String get goalFuneral => 'Funeral costs';
+
+  @override
+  String get goalMedical => 'Medical costs';
+
+  @override
+  String get goalOther => 'Other';
+
+  @override
+  String get goalsSaved => 'Goals saved';
+
+  @override
+  String get analysisTitle => 'Protection review';
+
+  @override
+  String get analysisQuestion =>
+      'If something unexpected happens, what would you want to protect?';
+
+  @override
+  String get analysisIntro =>
+      'Enter your own amounts; Mitr compares them with the cover you recorded. This is not financial advice.';
+
+  @override
+  String get goalsTitle => 'My goals';
+
+  @override
+  String get bahtSuffix => 'baht';
+
+  @override
+  String get coverRecorded => 'Cover recorded';
+
+  @override
+  String get questionsTitle => 'Questions for a professional';
+
+  @override
+  String get questionsNote =>
+      'Mitr does not recommend products or amounts; take these to a licensed professional.';
+
+  @override
+  String get renewalCalendar => 'Renewals in the next 12 months';
+
+  @override
+  String therapistConfirmed(String when) {
+    return 'First session confirmed: $when';
+  }
+
+  @override
+  String get therapistAccepted =>
+      'The therapist accepted; the time will be confirmed';
+
+  @override
+  String get therapistDeclined =>
+      'The therapist cannot take this; the Mitr team will help find another';
+
+  @override
+  String get therapistPending => 'Waiting for the therapist to answer';
+
+  @override
+  String get optSelf => 'Myself';
+
+  @override
+  String get assistantTitle => 'Ask Mitr';
+
+  @override
+  String get assistantNote =>
+      'Mitr answers only from articles the team reviewed. It does not read your records or give financial, legal or medical advice.';
+
+  @override
+  String get assistantHint =>
+      'Ask about insurance, claims, Living Wills or what to do after a loss';
+
+  @override
+  String get talkToPerson => 'Talk to a person';
+
+  @override
+  String articleSource(String source, String reviewed) {
+    return 'Source: $source · reviewed $reviewed';
+  }
 }

@@ -52,11 +52,26 @@ class SettingsScreen extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: OutlinedButton(
                 key: const Key('settings-family'),
-                onPressed: () => context.go('/settings/family'),
+                onPressed: () => context.go('/members'),
                 child: Text(tr.manageFamily),
               ),
             ),
           ),
+        SectionCard(
+          title: tr.privacyTitle,
+          icon: Icons.shield_outlined,
+          subtitle: account.emailVerified
+              ? tr.privacySubtitle
+              : tr.verifyPending,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              key: const Key('settings-privacy'),
+              onPressed: () => context.go('/settings/privacy'),
+              child: Text(tr.open),
+            ),
+          ),
+        ),
         Align(
           alignment: Alignment.centerLeft,
           child: FilledButton.tonalIcon(

@@ -1,4 +1,4 @@
-from tests.conftest import auth, sign_up
+from tests.conftest import as_, auth, sign_up
 
 API = "/api/v1"
 
@@ -59,19 +59,19 @@ def test_sessions_after_passing_start_once_staff_verify_the_report(
         headers=auth(patient),
     ).json()["code"]
     fam = sign_up(client, email="w@example.com", invite=code, answers=[])
-    view = client.get(f"{API}/me/family-view", headers=auth(fam)).json()
+    view = client.get(f"{API}/me/family-view", **as_(fam, patient)).json()
     assert view["passingReportedAt"] is None
     assert [p["status"] for p in view["therapy"]] == ["waiting_activation"]
 
-    r = client.post(f"{API}/me/service-requests", json={"kind": "passing"}, headers=auth(fam))
+    r = client.post(f"{API}/me/service-requests", json={"kind": "passing"}, **as_(fam, patient))
     assert r.status_code == 200
     assert (
         client.post(
-            f"{API}/me/service-requests", json={"kind": "lawyer"}, headers=auth(fam)
+            f"{API}/me/service-requests", json={"kind": "lawyer"}, **as_(fam, patient)
         ).status_code
         == 403
     )
-    view = client.get(f"{API}/me/family-view", headers=auth(fam)).json()
+    view = client.get(f"{API}/me/family-view", **as_(fam, patient)).json()
     assert view["passingStatus"] == "reported"
     assert [p["status"] for p in view["therapy"]] == ["waiting_activation"], (
         "a report alone starts nothing"
@@ -82,7 +82,7 @@ def test_sessions_after_passing_start_once_staff_verify_the_report(
         f"{API}/admin/patients/{pid}/verify-passing", json={"verified": True}, headers=admin
     )
     assert r.json() == {"passingStatus": "verified"}
-    view = client.get(f"{API}/me/family-view", headers=auth(fam)).json()
+    view = client.get(f"{API}/me/family-view", **as_(fam, patient)).json()
     assert [p["status"] for p in view["therapy"]] == ["active"]
     assert view["caseSteps"][0]["doneAt"] is not None
 
@@ -112,3 +112,41 @@ def test_other_patients_plans_are_not_found(client, directory, patient):
     other = sign_up(client, email="other@example.com")
     r = client.post(f"{API}/me/therapy-plans/{plan['id']}/confirm", headers=auth(other))
     assert r.status_code == 404
+
+
+def test_the_therapist_confirms_the_first_session_and_the_person_hears(
+    client, directory, patient, admin
+):
+    from tests.test_partners_and_business import partner_login
+
+    plan = book(client, patient, mode="now", dates=["2026-11-02T03:00:00Z"]).json()
+    client.post(f"{API}/me/therapy-plans/{plan['id']}/confirm", headers=auth(patient))
+    th = partner_login(client, admin, "th_child", email="th@example.com")
+    job = client.get(f"{API}/partner/jobs", headers=th).json()[0]
+    client.post(
+        f"{API}/partner/jobs/{job['id']}/respond",
+        json={"status": "accepted", "note": "ห้อง 2", "confirmedAt": "2026-11-02T03:00:00Z"},
+        headers=th,
+    )
+    seen = client.get(f"{API}/me/therapy-plans", headers=auth(patient)).json()[0]
+    assert (seen["partnerStatus"], seen["partnerNote"]) == ("accepted", "ห้อง 2")
+    assert seen["confirmedAt"].startswith("2026-11-02T03:00")
+    texts = [
+        n["text"]
+        for n in client.get(
+            f"{API}/me/notifications", headers={**auth(patient), "Accept-Language": "en"}
+        ).json()["items"]
+    ]
+    assert any("confirmed your first session: 02/11/2026 10:00" in t for t in texts), texts
+
+
+def test_staff_confirm_when_the_therapist_has_no_login(client, directory, patient, admin):
+    plan = book(client, patient, mode="now", dates=["2026-11-02T03:00:00Z"]).json()
+    r = client.post(
+        f"{API}/admin/therapy-plans/{plan['id']}/confirm",
+        json={"confirmedAt": "2026-11-03T02:00:00Z"},
+        headers=admin,
+    )
+    assert r.status_code == 200
+    seen = client.get(f"{API}/me/therapy-plans", headers=auth(patient)).json()[0]
+    assert seen["partnerStatus"] == "accepted" and seen["confirmedAt"].startswith("2026-11-03")

@@ -7,13 +7,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import serialize
-from ..access import Viewer, can_see
+from ..access import Viewer, can_see, current_owner
 from ..db import get_db
 from ..i18n import lang_of
 from ..models import Account, Hospital, Payment, Therapist, TherapyPlan, new_id
 from ..payments import twoc2p
 from ..schemas import CamelModel
-from ..security import current_patient
 from ..services import confirm_therapy, own_payment, payment_ref, require_payments, settle
 
 router = APIRouter(tags=["therapy"])
@@ -101,7 +100,7 @@ def list_plans(
 ):
     plans = db.scalars(
         select(TherapyPlan)
-        .where(TherapyPlan.patient_id == viewer.patient_id)
+        .where(TherapyPlan.patient_id == viewer.subject_id)
         .order_by(TherapyPlan.created_at.desc())
     )
     return [serialize.therapy_plan(p, lang) for p in plans]
@@ -110,7 +109,7 @@ def list_plans(
 @router.post("/me/therapy-plans")
 def create_plan(
     body: CreatePlan,
-    me: Account = Depends(current_patient),
+    me: Account = Depends(current_owner),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
@@ -141,7 +140,7 @@ def create_plan(
 @router.post("/me/therapy-plans/{plan_id}/confirm")
 def confirm_plan(
     plan_id: str,
-    me: Account = Depends(current_patient),
+    me: Account = Depends(current_owner),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
@@ -159,7 +158,7 @@ def confirm_plan(
 def start_payment(
     plan_id: str,
     body: StartPayment,
-    me: Account = Depends(current_patient),
+    me: Account = Depends(current_owner),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
@@ -189,7 +188,7 @@ def start_payment(
 
 @router.get("/me/therapy-plans/payments/{ref}")
 def refresh_payment(
-    ref: str, me: Account = Depends(current_patient), db=Depends(get_db), lang=Depends(lang_of)
+    ref: str, me: Account = Depends(current_owner), db=Depends(get_db), lang=Depends(lang_of)
 ):
     p: Payment = own_payment(db, ref, me.patient_id, "therapy")
     if p.status == "pending":

@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../home/home_screen.dart';
 import 'plan_widgets.dart';
+import '../hub/hubs.dart';
 
 /// The whole plan in priority order, with shortcuts to Living Will,
 /// Funeral and Documents.
@@ -20,40 +21,71 @@ class PlanScreen extends ConsumerWidget {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
     return PageScaffold(
-      title: tr.navPlan,
+      title: tr.navLifePlanning,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (key, icon, label, route) in [
-              (
-                'short-lw',
-                Icons.description_outlined,
-                tr.livingWillTitle,
-                '/plan/living-will',
-              ),
-              (
-                'short-funeral',
-                Icons.local_florist_outlined,
-                tr.funeralTitle,
-                '/plan/funeral',
-              ),
-              (
-                'short-docs',
-                Icons.folder_outlined,
-                tr.documentsTitle,
-                '/plan/documents',
-              ),
-            ])
-              ActionChip(
-                key: Key(key),
-                avatar: Icon(icon, size: 18),
-                label: Text(label),
-                onPressed: () => context.go(route),
-              ),
-          ],
+        Text(
+          tr.lifePlanningIntro,
+          style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
         ),
+        for (final (key, icon, title, sub, route) in [
+          (
+            'lp-future',
+            Icons.forum_outlined,
+            tr.prepareFuture,
+            tr.prepareFutureBody,
+            '/plan/talk',
+          ),
+          (
+            'lp-lw',
+            Icons.description_outlined,
+            tr.livingWillTitle,
+            tr.lpLivingWillBody,
+            '/plan/living-will',
+          ),
+          (
+            'lp-docs',
+            Icons.folder_outlined,
+            tr.documentsTitle,
+            tr.lpDocumentsBody,
+            '/plan/documents',
+          ),
+          (
+            'lp-funeral',
+            Icons.local_florist_outlined,
+            tr.funeralTitle,
+            tr.lpFuneralBody,
+            '/plan/funeral',
+          ),
+          (
+            'lp-therapy',
+            Icons.spa_outlined,
+            tr.lpTherapy,
+            tr.lpTherapyBody,
+            '/plan/therapy',
+          ),
+          (
+            'lp-wishes',
+            Icons.favorite_border,
+            tr.wishesTitle,
+            tr.wishesSubtitle,
+            '/care/wishes',
+          ),
+          (
+            'lp-memorial',
+            Icons.auto_stories_outlined,
+            tr.memorialTitle,
+            tr.memorialSubtitle,
+            '/care/memorial',
+          ),
+        ])
+          LinkTile(
+            key: Key(key),
+            icon: icon,
+            title: title,
+            subtitle: sub,
+            onTap: () => context.go(route),
+          ),
+        Text(tr.yourPlan, style: t.titleMedium),
         AsyncBody(
           value: ref.watch(planProvider),
           builder: (plan) {

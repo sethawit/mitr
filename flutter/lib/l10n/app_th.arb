@@ -26,8 +26,6 @@
     }
   },
   "permissionDenied": "บัญชีนี้ไม่มีสิทธิ์ดูหรือแก้ไขส่วนนี้",
-  "back": "ย้อนกลับ",
-  "next": "ถัดไป",
   "save": "บันทึก",
   "delete": "ลบ",
   "open": "เปิด",
@@ -44,28 +42,14 @@
     }
   },
   "navHome": "หน้าหลัก",
-  "navPlan": "แผน",
   "navSettings": "ตั้งค่า",
   "welcomeEyebrow": "ยินดีต้อนรับ",
   "welcomeTitle": "เตรียมสิ่งสำคัญไว้ล่วงหน้า ในแบบที่เป็นคุณ",
   "welcomeBody": "มิตรช่วยวางแผนเรื่อง Living Will งานศพ ทรัพย์สิน และคำฝากถึงคนที่คุณรัก ทีละขั้น ไม่เร่งรีบ",
   "welcomeWho": "คุณคือใคร",
-  "welcomePatient": "ผู้ป่วย / ผู้ที่อยากวางแผนให้ตัวเอง",
-  "welcomePatientBody": "ตอบคำถามสั้น ๆ แล้วรับแผนเฉพาะคุณ",
-  "welcomeFamily": "สมาชิกครอบครัว",
-  "welcomeFamilyBody": "ใช้รหัสเชิญจากผู้ป่วยเพื่อสมัครใช้งาน",
   "haveAccount": "มีบัญชีแล้ว?",
-  "haveAccountSignIn": "มีบัญชีแล้ว เข้าสู่ระบบ",
   "noAccount": "ยังไม่มีบัญชี?",
-  "respectTitle": "เราเคารพทุกการตัดสินใจของคุณ",
-  "respectBody": "การเตรียมตัวล่วงหน้าไม่ได้แปลว่าเวลาใกล้หมด หลายคนวางแผนตั้งแต่ยังแข็งแรง เพื่อให้คนที่รักไม่ต้องเดาว่าคุณต้องการอะไร",
-  "respectPoint1": "ตอบเท่าที่สบายใจ ข้ามได้ และกลับมาแก้ได้ทุกเมื่อ",
-  "respectPoint2": "คุณเป็นผู้ตัดสินใจว่าใครเห็นอะไร",
-  "respectPoint3": "แผนนี้เป็นของคุณ ไม่ใช่สัญญาผูกมัด",
-  "respectContinue": "เริ่มตอบคำถาม",
   "questionsSourceNote": "คำถามและแผนมาจากระบบของทีม เป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำทางกฎหมายหรือการแพทย์",
-  "keepPlan": "เก็บแผนนี้ไว้ สมัครใช้งาน",
-  "startQuestions": "เริ่มตอบคำถาม",
   "optBuddhist": "พุทธ",
   "optChristian": "คริสต์",
   "optMuslim": "อิสลาม",
@@ -76,14 +60,11 @@
   "optSibling": "พี่น้อง",
   "planTitle": "แผนของคุณ",
   "planIntro": "เรียงตามลำดับความสำคัญ",
-  "yourPlanBelow": "แผนที่คุณเพิ่งได้รับ",
   "signIn": "เข้าสู่ระบบ",
   "signUp": "สมัครใช้งาน",
   "signInTitle": "เข้าสู่ระบบ",
   "signUpTitle": "สมัครเพื่อเก็บแผน",
   "signUpIntro": "ใช้อีเมลและรหัสผ่าน พร้อมคำถามกันลืมรหัสผ่าน",
-  "signUpNeedsPlanTitle": "ตอบคำถามก่อนสมัคร",
-  "signUpNeedsPlanBody": "แผนของคุณสร้างจากคำตอบ ใช้เวลาประมาณ 3 นาที",
   "signUpSubmit": "สมัครและเก็บแผน",
   "joinTitle": "เข้าร่วมในฐานะครอบครัว",
   "joinIntro": "ใส่รหัสเชิญที่ได้รับจากผู้ป่วย แล้วสมัครด้วยอีเมล",
@@ -108,16 +89,10 @@
   "fieldPassword": "รหัสผ่าน",
   "fieldConfirmPassword": "ยืนยันรหัสผ่าน",
   "fieldNewPassword": "รหัสผ่านใหม่",
-  "fieldAnswer": "คำตอบ",
   "fieldRelation": "ความสัมพันธ์",
   "fieldRelationHint": "เช่น ลูกสาว คู่ชีวิต",
   "showPassword": "แสดงรหัสผ่าน",
   "hidePassword": "ซ่อนรหัสผ่าน",
-  "securityTitle": "คำถามกันลืมรหัสผ่าน",
-  "securityHelp": "ใช้ร่วมกับอีเมลเมื่อลืมรหัสผ่าน",
-  "secCareMost": "คุณห่วงใยใครมากที่สุด",
-  "secBirthPlace": "คุณเกิดที่จังหวัดอะไร",
-  "secFirstSchool": "โรงเรียนแรกของคุณชื่ออะไร",
   "errEmail": "กรุณาใส่อีเมลให้ถูกต้อง",
   "errRequired": "กรุณากรอกช่องนี้",
   "errPasswordShort": "รหัสผ่านอย่างน้อย 8 ตัวอักษร",
@@ -125,16 +100,13 @@
   "authEmailTaken": "อีเมลนี้มีบัญชีแล้ว ลองเข้าสู่ระบบ",
   "authWrongCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
   "authUnknownEmail": "ไม่พบบัญชีของอีเมลนี้",
-  "authWrongAnswer": "คำตอบไม่ถูกต้อง",
   "authInvalidInvite": "รหัสเชิญไม่ถูกต้องหรือถูกใช้ไปแล้ว",
   "forgotPassword": "ลืมรหัสผ่าน?",
   "forgotTitle": "ตั้งรหัสผ่านใหม่",
   "forgotIntro": "ใส่อีเมลที่ใช้สมัคร",
-  "forgotAnswerIntro": "ตอบคำถามที่ตั้งไว้ แล้วตั้งรหัสผ่านใหม่",
   "resetSubmit": "ตั้งรหัสผ่านใหม่",
   "resetDone": "ตั้งรหัสผ่านใหม่แล้ว เข้าสู่ระบบได้เลย",
   "backToSignIn": "กลับไปหน้าเข้าสู่ระบบ",
-  "planUpdatedOnSignIn": "บันทึกแผนใหม่ที่เพิ่งทำแทนแผนเดิมแล้ว",
   "homeGreeting": "สวัสดี {name}",
   "@homeGreeting": {
     "placeholders": {
@@ -374,7 +346,6 @@
   "passingConfirmBody": "ทีมของเราจะโทรหาคุณเพื่อยืนยันและเริ่มดำเนินการ",
   "passingSent": "แจ้งทีมแล้ว",
   "brandName": "มิตร — Mitr",
-  "brandTagline": "เพื่อนร่วมทางที่อบอุ่น",
   "titleJoin": "เข้าร่วม",
   "titleForgot": "ลืมรหัสผ่าน",
   "chatTitle": "มิตร",
@@ -611,7 +582,6 @@
     }
   },
   "familyConfirmed": "ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว",
-  "navFamily": "ครอบครัว",
   "careTitle": "ศูนย์ดูแลครอบครัว",
   "careIntro": "งานที่ครอบครัวทำร่วมกัน ใครดูแลอะไร และสิ่งที่คุณฝากไว้ให้เขา",
   "careFamily": "ครอบครัว",
@@ -912,5 +882,365 @@
   "shareTasks": "งานของครอบครัว",
   "shareLegacy": "ข้อความและหน้ารำลึก",
   "fieldOrgCode": "รหัสองค์กร (ไม่บังคับ)",
-  "fieldOrgCodeHelp": "ถ้าบริษัทประกัน โรงพยาบาล หรือนายจ้างให้รหัสมา"
+  "fieldOrgCodeHelp": "ถ้าบริษัทประกัน โรงพยาบาล หรือนายจ้างให้รหัสมา",
+  "authWrongCode": "รหัสไม่ถูกต้อง",
+  "authCodeExpired": "รหัสหมดอายุหรือใช้ไปแล้ว ขอรหัสใหม่",
+  "consentRequired": "กรุณายอมรับข้อตกลงและนโยบายความเป็นส่วนตัว",
+  "consentTerms": "ฉันยอมรับข้อตกลงการใช้งานและนโยบายความเป็นส่วนตัว",
+  "consentTermsBody": "มิตรเก็บข้อมูลเท่าที่จำเป็น เข้ารหัสไว้ และไม่ขายข้อมูลของคุณ",
+  "consentMarketing": "รับข่าวสารจากมิตร (ไม่บังคับ)",
+  "errCode": "ใส่รหัส 6 หลัก",
+  "fieldCode": "รหัสจากอีเมล",
+  "forgotCodeIntro": "ถ้ามีบัญชีกับอีเมลนี้ เราส่งรหัส 6 หลักไปแล้ว ใช้ได้ 10 นาที",
+  "sendCode": "ส่งรหัส",
+  "privacyTitle": "ความเป็นส่วนตัวและบัญชี",
+  "privacySubtitle": "ความยินยอม ข้อมูลของคุณ และอุปกรณ์ที่เข้าสู่ระบบ",
+  "verifyPending": "ยังไม่ได้ยืนยันอีเมล",
+  "consentsTitle": "ความยินยอม",
+  "consentsBody": "สิ่งที่คุณตกลงไว้ ถอนความยินยอมที่ไม่บังคับได้ทุกเมื่อ",
+  "consentRequiredNote": "จำเป็นต่อการใช้มิตร ถอนได้โดยลบบัญชี",
+  "consentOptionalNote": "ไม่บังคับ",
+  "consentKindTerms": "ข้อตกลงการใช้งาน",
+  "consentKindPrivacy": "นโยบายความเป็นส่วนตัว",
+  "consentKindMarketing": "ข่าวสารจากมิตร",
+  "consentKindPartners": "แบ่งปันข้อมูลติดต่อกับพาร์ทเนอร์เมื่อฉันขอ",
+  "yourDataTitle": "ข้อมูลของคุณ",
+  "yourDataBody": "ดาวน์โหลดทุกอย่างที่มิตรเก็บเกี่ยวกับคุณเป็นไฟล์",
+  "exportData": "ดาวน์โหลดข้อมูลของฉัน",
+  "sessionsTitle": "อุปกรณ์ที่เข้าสู่ระบบ",
+  "sessionsBody": "ออกจากระบบทุกเครื่อง รวมเครื่องนี้",
+  "signOutEverywhere": "ออกจากระบบทุกเครื่อง",
+  "signOutEverywhereBody": "คุณจะต้องเข้าสู่ระบบใหม่ในทุกเครื่อง",
+  "deleteAccountTitle": "ลบบัญชี",
+  "deleteAccountBody": "ลบแผน เอกสาร กรมธรรม์ ข้อความ และการแบ่งปันทั้งหมดอย่างถาวร",
+  "deleteAccount": "ลบบัญชีของฉัน",
+  "deleteAccountConfirm": "ย้อนกลับไม่ได้ ใส่รหัสผ่านเพื่อยืนยัน",
+  "verifyTitle": "ยืนยันอีเมล",
+  "verifyBody": "เราส่งรหัส 6 หลักไปที่ {email}",
+  "@verifyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifySubmit": "ยืนยัน",
+  "verifyDone": "ยืนยันอีเมลแล้ว",
+  "resendCode": "ส่งรหัสใหม่",
+  "codeSent": "ส่งรหัสแล้ว",
+  "consentGateBody": "ก่อนใช้งานต่อ กรุณาอ่านและยอมรับข้อตกลงการใช้งานและนโยบายความเป็นส่วนตัวของมิตร",
+  "continueLabel": "ดำเนินการต่อ",
+  "notificationsTitle": "การแจ้งเตือน",
+  "markAllRead": "อ่านทั้งหมด",
+  "notificationsEmpty": "ยังไม่มีการแจ้งเตือน",
+  "navProfile": "โปรไฟล์",
+  "switchToIndividual": "มุมมองของฉัน",
+  "switchToFamily": "มุมมองครอบครัว",
+  "navProtection": "การคุ้มครอง",
+  "navMarket": "ประกัน",
+  "navLifePlanning": "วางแผนชีวิต",
+  "navSupport": "ช่วยเหลือ",
+  "navDashboard": "ครอบครัว",
+  "navMembers": "สมาชิก",
+  "navFamilyInsurance": "ประกันครอบครัว",
+  "navPlanning": "งานครอบครัว",
+  "supportIntro": "ความช่วยเหลือเมื่อคุณหรือครอบครัวต้องการ ทั้งเรื่องใจ เรื่องเอกสาร และการเคลม",
+  "supportEmotional": "ดูแลใจ",
+  "supportEmotionalBody": "นักบำบัดที่มีใบอนุญาต สำหรับคุณหรือคนที่คุณรัก",
+  "supportAfterLoss": "ช่วยเหลือหลังการสูญเสีย",
+  "supportAfterLossBody": "รายการสิ่งที่ต้องทำ แบ่งงานให้ครอบครัว",
+  "supportClaims": "เคลมประกัน",
+  "supportClaimsBody": "เอกสารที่ต้องใช้และขั้นตอน ทีละข้อ",
+  "supportPerson": "คุยกับทีมมิตร",
+  "supportPersonBody": "มีคนจริงช่วยประสานงานให้",
+  "supportAsk": "ขอให้ทีมติดต่อกลับ",
+  "supportAsked": "ส่งแล้ว ทีมจะติดต่อกลับ",
+  "crisisTitle": "ต้องการความช่วยเหลือเร่งด่วน",
+  "crisisMental": "สายด่วนสุขภาพจิต",
+  "crisisEmergency": "เจ็บป่วยฉุกเฉิน",
+  "familyMine": "ครอบครัวของฉัน",
+  "goalTitle": "เริ่มต้น",
+  "goalQuestion": "อยากเริ่มจากอะไร",
+  "goalHint": "เปลี่ยนใจได้ทุกเมื่อ ทุกอย่างอยู่ในแอปเดียว",
+  "goalMyself": "คุ้มครองตัวเอง",
+  "goalMyselfBody": "บันทึกประกันที่มี ผู้รับประโยชน์ และวันต่ออายุ",
+  "goalLoved": "คุ้มครองคนที่รัก",
+  "goalLovedBody": "ชวนครอบครัว แบ่งปันข้อมูลที่จำเป็น",
+  "goalOrganise": "จัดระเบียบประกันที่มี",
+  "goalOrganiseBody": "รวมกรมธรรม์ไว้ที่เดียว พร้อมวันต่ออายุ",
+  "goalFuture": "เตรียมอนาคต",
+  "goalFutureBody": "Living Will ความปรารถนา เอกสารสำคัญ",
+  "goalSupport": "ขอความช่วยเหลือให้ครอบครัว",
+  "goalSupportBody": "ดูแลใจ ช่วยหลังการสูญเสีย และเคลมประกัน",
+  "insLife": "ประกันชีวิต",
+  "insHealth": "ประกันสุขภาพ",
+  "insCritical": "ประกันโรคร้ายแรง",
+  "insAccident": "ประกันอุบัติเหตุ",
+  "marketIntro": "ทำความเข้าใจประกันแต่ละแบบก่อนตัดสินใจ",
+  "marketDisclaimer": "มิตรให้ข้อมูลและช่วยประสานงาน บริษัทประกันที่มีใบอนุญาตเป็นผู้พิจารณาอนุมัติและออกกรมธรรม์",
+  "policiesEmpty": "ยังไม่มีกรมธรรม์",
+  "welcomeIndividual": "สำหรับตัวฉันเอง",
+  "welcomeIndividualBody": "จัดการประกัน ผู้รับประโยชน์ และแผนอนาคตของคุณ",
+  "welcomeFamilyStart": "สำหรับครอบครัว",
+  "welcomeFamilyStartBody": "ดูแลการคุ้มครองของคนที่คุณรักร่วมกัน",
+  "welcomeHaveCode": "มีรหัสเชิญจากครอบครัว",
+  "lifePlanningIntro": "เตรียมไว้เมื่อพร้อม ไม่มีอะไรบังคับ",
+  "prepareFuture": "เตรียมอนาคตกับมิตร",
+  "prepareFutureBody": "คุยกับมิตรว่าคุณห่วงเรื่องอะไร แล้วได้แผนของคุณ",
+  "lpLivingWillBody": "ระบบ e-Living Will ทางการ",
+  "lpFuneralBody": "ความต้องการ ร้านค้า และงบประมาณ",
+  "lpDocumentsBody": "เอกสารสำคัญและข้อความถึงคนที่รัก",
+  "lpTherapy": "ดูแลใจคนที่รัก",
+  "lpTherapyBody": "นักบำบัดสำหรับคนที่คุณห่วง",
+  "yourPlan": "แผนของฉัน",
+  "exploreTitle": "ดูก่อนสมัคร",
+  "exploreBody": "ประกันแต่ละแบบช่วยครอบครัวอย่างไร สมัครเมื่อพร้อม",
+  "insOther": "ประกันอื่น ๆ",
+  "freqMonthly": "รายเดือน",
+  "freqQuarterly": "ราย 3 เดือน",
+  "freqYearly": "รายปี",
+  "freqSingle": "จ่ายครั้งเดียว",
+  "policiesEmptyOwn": "ยังไม่มีกรมธรรม์ เพิ่มกรมธรรม์แรกเพื่อเห็นความคุ้มครองทั้งหมดในที่เดียว",
+  "protectionSummary": "ภาพรวมความคุ้มครอง",
+  "totalCoverage": "ทุนประกันรวม",
+  "yearlyPremium": "เบี้ยต่อปี",
+  "nextRenewal": "ต่ออายุครั้งถัดไป",
+  "renewsOn": "ต่ออายุ {date}",
+  "@renewsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "policyAdd": "เพิ่มกรมธรรม์",
+  "policyTitle": "กรมธรรม์",
+  "policySaved": "บันทึกกรมธรรม์แล้ว",
+  "policyDelete": "ลบกรมธรรม์",
+  "policyDeleteBody": "ลบข้อมูลกรมธรรม์นี้ออกจากมิตร กรมธรรม์จริงไม่ถูกยกเลิก",
+  "policyMissing": "ไม่พบกรมธรรม์นี้",
+  "policyKind": "ประเภท",
+  "policyInsurer": "บริษัทประกัน",
+  "policyInsurerOther": "บริษัทอื่น",
+  "policyInsurerName": "ชื่อบริษัทประกัน",
+  "claimContact": "ติดต่อเคลม: {phone} · {email}",
+  "@claimContact": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "policyProduct": "ชื่อแผนประกัน",
+  "policyNumber": "เลขกรมธรรม์",
+  "policyInsured": "ผู้เอาประกัน",
+  "policyInsuredHelp": "เว้นว่างถ้าเป็นตัวคุณเอง",
+  "policyCoverage": "ทุนประกัน (บาท)",
+  "policyPremium": "เบี้ยประกัน (บาท)",
+  "policyFrequency": "จ่ายทุก",
+  "policyRenewsPick": "เลือกวันต่ออายุ",
+  "beneficiariesTitle": "ผู้รับประโยชน์",
+  "beneficiariesHelp": "การระบุชื่อไม่ได้ให้สิทธิ์ดูข้อมูลของคุณ แบ่งปันแยกต่างหากในหน้าสมาชิก",
+  "beneficiaryAdd": "เพิ่มผู้รับประโยชน์",
+  "sharesOver100": "สัดส่วนรวมเกิน 100%",
+  "policyClaimInstructions": "วิธีเคลมสำหรับครอบครัว",
+  "policyNotes": "บันทึก",
+  "errNumber": "ใส่ตัวเลข",
+  "relationLabel": "ความสัมพันธ์",
+  "lwMade": "ทำแล้ว",
+  "lwToDo": "ยังไม่ได้ทำ",
+  "lwNotStarted": "ยังไม่เริ่ม",
+  "policiesRecorded": "กรมธรรม์ที่บันทึก",
+  "lifeCover": "ทุนประกันชีวิต",
+  "beneficiariesRecorded": "มีผู้รับประโยชน์",
+  "nextStepsTitle": "สิ่งที่ควรทำต่อ",
+  "sharePolicies": "กรมธรรม์ประกัน",
+  "sharesBackNothing": "ยังไม่ได้แบ่งปันอะไรกับคุณ",
+  "sharesBackSome": "แบ่งปันกับคุณ: {items}",
+  "@sharesBackSome": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "familyInsuranceIntro": "ประกันของคนที่แบ่งปันกับคุณ เห็นเฉพาะสิ่งที่เขาเลือกแบ่งปัน",
+  "familyInsuranceEmpty": "ยังไม่มีใครแบ่งปันกับคุณ",
+  "policiesCount": "{count} กรมธรรม์",
+  "@policiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noPolicyRecorded": "ยังไม่มีกรมธรรม์ที่บันทึก",
+  "policiesNotShared": "ไม่ได้แบ่งปัน",
+  "reviewPolicies": "ดูกรมธรรม์",
+  "qaProtect": "คุ้มครองคนที่รัก",
+  "qaInvite": "ชวนสมาชิก",
+  "qaPolicies": "ดูกรมธรรม์ที่แบ่งปัน",
+  "qaHelp": "ขอความช่วยเหลือ",
+  "claimDeath": "เคลมมรณกรรม",
+  "claimIllness": "เคลมโรคร้ายแรง",
+  "claimAccident": "เคลมอุบัติเหตุ",
+  "claimHospital": "เคลมค่ารักษาพยาบาล",
+  "claimPreparing": "กำลังเตรียม",
+  "claimSubmitted": "ส่งแล้ว",
+  "claimMoreDocs": "ขอเอกสารเพิ่ม",
+  "claimPaid": "ได้รับเงินแล้ว",
+  "claimDeclined": "ถูกปฏิเสธ",
+  "claimClosed": "ปิดแล้ว",
+  "claimsIntro": "มิตรช่วยรวบรวมเอกสารและแบ่งงานในครอบครัว คุณเป็นผู้ยื่นเคลมกับบริษัทประกันเอง",
+  "claimsEmpty": "ยังไม่มีการเคลม",
+  "claimStart": "เริ่มเคลม",
+  "claimNeedsPolicy": "บันทึกกรมธรรม์ก่อนเริ่มเคลม",
+  "claimKind": "ประเภทการเคลม",
+  "claimStarted": "เริ่มเคลมแล้ว รายการเอกสารอยู่ในงานครอบครัว",
+  "claimBy": "เริ่มโดย {name} · เอกสาร {done}/{total}",
+  "@claimBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "claimInsurerContact": "ติดต่อบริษัทประกัน",
+  "claimStatus": "สถานะ (บันทึกเอง)",
+  "claimAskHelp": "ขอให้ทีมมิตรช่วย",
+  "claimHelpAsked": "ทีมมิตรได้รับคำขอแล้ว",
+  "myInsuranceRequests": "คำขอประกันของฉัน",
+  "myInsuranceRequestsBody": "ติดตามสถานะคำขอที่ส่งถึงบริษัทประกัน",
+  "consentsWaiting": "มี {count} คำขอรอความยินยอมจากคุณ",
+  "@consentsWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumRange": "เบี้ยโดยประมาณ",
+  "premiumRangeValue": "{min}–{max} ต่อปี",
+  "@premiumRangeValue": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "illustrativeNote": "ตัวเลขเพื่อประกอบความเข้าใจเท่านั้น ไม่ใช่ใบเสนอราคา บริษัทประกันเป็นผู้พิจารณา",
+  "benefitsTitle": "ความคุ้มครอง",
+  "conditionsTitle": "เงื่อนไข",
+  "exclusionsTitle": "ข้อยกเว้น",
+  "signUpToAsk": "สมัครสมาชิกเพื่อขอให้บริษัทประกันติดต่อ",
+  "askInsurerTitle": "ขอให้บริษัทประกันติดต่อ",
+  "askFor": "สำหรับ",
+  "askForMe": "ตัวฉันเอง",
+  "askConsultation": "ขอคำปรึกษา",
+  "askQuote": "ขอใบเสนอราคา",
+  "askConsentMe": "ฉันยินยอมให้ส่งชื่อและอีเมลของฉันให้บริษัทประกันนี้",
+  "askConsentThem": "มิตรจะถาม{name}ก่อน ข้อมูลจะถึงบริษัทประกันเมื่อเขายินยอมเท่านั้น",
+  "@askConsentThem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askSend": "ส่งคำขอ",
+  "askSent": "ส่งถึงบริษัทประกันแล้ว",
+  "askSentForConsent": "ส่งคำขอความยินยอมแล้ว",
+  "inquiriesEmpty": "ยังไม่มีคำขอ",
+  "inqForSomeone": "{requester} ขอให้ {subject}",
+  "@inqForSomeone": {
+    "placeholders": {
+      "requester": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "inqAwaitingConsent": "รอความยินยอม",
+  "inqSent": "ส่งแล้ว",
+  "inqContacted": "บริษัทติดต่อแล้ว",
+  "inqApplying": "กำลังสมัคร",
+  "inqIssued": "ออกกรมธรรม์แล้ว",
+  "inqDeclined": "ไม่รับประกัน",
+  "inqWithdrawn": "ยกเลิกแล้ว",
+  "insurerNote": "ข้อความจากบริษัทประกัน",
+  "consentAsk": "{requester} อยากให้ {insurer} ติดต่อคุณเรื่องประกันนี้ ยินยอมให้ส่งชื่อและอีเมลของคุณหรือไม่",
+  "@consentAsk": {
+    "placeholders": {
+      "requester": {
+        "type": "String"
+      },
+      "insurer": {
+        "type": "String"
+      }
+    }
+  },
+  "consentAgree": "ยินยอม",
+  "consentDecline": "ไม่ยินยอม",
+  "continueWithInsurer": "ไปต่อกับบริษัทประกัน",
+  "reviewIssuedPolicy": "ตรวจกรมธรรม์ที่ออกให้",
+  "withdraw": "ยกเลิกคำขอ",
+  "needsReview": "รอตรวจ",
+  "analysisReferral": "ขอคุยกับผู้เชี่ยวชาญที่มีใบอนุญาต",
+  "goalDebts": "หนี้ที่ไม่อยากทิ้งไว้ให้ครอบครัว",
+  "goalIncome": "รายได้ที่ครอบครัวต้องใช้",
+  "goalEducation": "ค่าการศึกษาของลูก",
+  "goalFuneral": "ค่าใช้จ่ายงานศพ",
+  "goalMedical": "ค่ารักษาพยาบาล",
+  "goalOther": "อื่น ๆ",
+  "goalsSaved": "บันทึกเป้าหมายแล้ว",
+  "analysisTitle": "วิเคราะห์ความคุ้มครอง",
+  "analysisQuestion": "ถ้ามีเรื่องไม่คาดคิดเกิดขึ้น คุณอยากคุ้มครองอะไร",
+  "analysisIntro": "ใส่จำนวนเงินเองตามที่คิดไว้ มิตรเทียบกับความคุ้มครองที่บันทึกไว้ ไม่ใช่คำแนะนำทางการเงิน",
+  "goalsTitle": "เป้าหมายของฉัน",
+  "bahtSuffix": "บาท",
+  "coverRecorded": "ความคุ้มครองที่บันทึกไว้",
+  "questionsTitle": "คำถามสำหรับผู้เชี่ยวชาญ",
+  "questionsNote": "มิตรไม่แนะนำผลิตภัณฑ์หรือจำนวนเงิน ลองนำคำถามเหล่านี้ไปถามผู้เชี่ยวชาญที่มีใบอนุญาต",
+  "renewalCalendar": "ปฏิทินต่ออายุ 12 เดือน",
+  "therapistConfirmed": "นัดแรกยืนยันแล้ว: {when}",
+  "@therapistConfirmed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "therapistAccepted": "นักบำบัดรับนัดแล้ว รอยืนยันวันเวลา",
+  "therapistDeclined": "นักบำบัดรับนัดไม่ได้ ทีมมิตรจะช่วยหาท่านอื่น",
+  "therapistPending": "รอนักบำบัดตอบรับ",
+  "optSelf": "ตัวฉันเอง",
+  "assistantTitle": "ถามมิตร",
+  "assistantNote": "มิตรตอบจากบทความที่ทีมตรวจแล้วเท่านั้น ไม่อ่านข้อมูลส่วนตัวของคุณ และไม่ให้คำแนะนำทางการเงิน กฎหมาย หรือการแพทย์",
+  "assistantHint": "ถามเรื่องประกัน การเคลม Living Will หรือสิ่งที่ต้องทำหลังการสูญเสีย",
+  "talkToPerson": "คุยกับคน",
+  "articleSource": "ที่มา: {source} · ตรวจเมื่อ {reviewed}",
+  "@articleSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "reviewed": {
+        "type": "String"
+      }
+    }
+  }
 }

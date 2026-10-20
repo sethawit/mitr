@@ -53,8 +53,7 @@ def sign_up(client, email="noi@example.com", answers=None, invite=None, name="�
         "email": email,
         "password": "correct horse",
         "name": name,
-        "securityQuestion": "care_most",
-        "securityAnswer": "น้ำใส",
+        "consents": ["terms", "privacy"],
         "answers": COMPLETE_ANSWERS if answers is None else answers,
     }
     if invite:
@@ -66,6 +65,12 @@ def sign_up(client, email="noi@example.com", answers=None, invite=None, name="�
 
 def auth(session) -> dict[str, str]:
     return {"Authorization": f"Bearer {session['token']}"}
+
+
+def as_(session, owner) -> dict:
+    """Request kwargs acting on [owner]'s records (a session or a person id)."""
+    pid = owner if isinstance(owner, str) else owner["account"]["personId"]
+    return {"headers": auth(session), "params": {"for": pid}}
 
 
 @pytest.fixture

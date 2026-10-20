@@ -1,6 +1,6 @@
-# มิตร (Mitr) — Plan Ahead with Care · Flutter frontend
+# มิตร (Mitr) 2.0 — Family protection · Flutter frontend
 
-Mitr helps a person prepare for the end of life and for what comes after: a Living Will, the funeral, belongings, a will, and messages to the people they love. Family members join with an invitation code and see only what they need on the day.
+Mitr helps a family protect each other: record your insurance and who benefits, share what you choose with the people you love, get help with claims, grief and paperwork, and plan ahead for the end of life. One account has two views. *Individual* is your own protection; *Family* is the people who share with you.
 
 The backend is in `../backend` (FastAPI, PostgreSQL, 2C2P, Claude). The app has no local data of its own: every screen reads from and writes to it.
 
@@ -29,39 +29,26 @@ Checks: `flutter analyze` and `flutter test` (translations and date formatting).
 
 ## What the app does
 
-**Onboarding (before any account).**
-1. *Who are you?* Patient or family member.
-2. Patient: a short note that planning ahead is their choice and says nothing about how much time they have.
-3. **A conversation with Mitr**, by text or voice, in Thai or English. Mitr asks what worries them most; they answer in their own words or tap a suggestion ("I don't know where to start" gets the common topics). Mitr picks up the worry and follows it one question at a time:
-   - pain or unwanted treatment → asks whether they know the Living Will, explains it, opens the official e-Living Will site, and asks "Did you finish?" when they come back to the app;
-   - someone they worry about ("ห่วงแม่", "my kids") → offers a licensed therapist for that person;
-   - the funeral → asks the faith and offers funeral planning;
-   - assets, a will, the house, online accounts, a last message → the matching follow-up.
-   The backend (FastAPI + InterSystems IRIS, RAG over approved guidance) writes every Mitr reply and builds the plan.
-4. The result: a personal plan, Living Will first, then the funeral, then the rest.
-5. *Keep this plan* leads to sign-up, with the plan shown under the form. Closing the app and coming back lands on the same sign-up screen with the plan below.
+**Before an account.** The welcome screen explains Mitr and offers *For myself* or *For my family* (both make the same kind of account), *Look around first* (insurance education and the catalogue, no account), *I have an invitation code*, and sign in.
 
-**Voice.** The microphone uses the phone's own speech recognition (Thai or English, from the app language); saying it sends it. The speaker button reads Mitr's replies aloud with the phone's text-to-speech. No audio leaves the phone. Without a recogniser or permission, the mic explains and typing still works.
+**Accounts.** Email and password, and agreement to the terms and privacy policy (marketing is optional). A 6-digit code by email verifies the address and resets a forgotten password. After sign-up, *What would you like to do first?* leads to the right place. Anyone whose consent is out of date sees the consent screen before anything else. *Privacy and account* (from the profile) shows consents, downloads all your data, signs out every device, and deletes the account.
 
-**Accounts.** Email and password plus a security question (default: "Who do you care about most?"). Forgot password asks for the email, shows the chosen question, checks the answer and sets a new password. A family member chooses *Family member*, enters the invitation code, then signs up the same way.
+**Header, on every tab.** The Individual/Family switch (remembered), *Ask Mitr*, notifications with an unread count, and the profile.
 
-**Patient app: Home, Plan, Settings.**
-- *Home*: the current plan at the top (progress and next review date; tap to open), then everything still to do, each with a checkbox and an *Open* button.
-- *Plan*: all items in priority order, shortcuts to Living Will, Funeral and Documents, and *Review my plan*.
-- *Living Will*: what it is (Section 12, National Health Act B.E. 2550), a button to the official Thai e-Living Will service, and what to tell the person responsible: contact our team to organize the funeral, the will and belongings.
-- *Talk to Mitr* (Home): continue the conversation any time; saving replaces the plan.
-- *Support for loved ones* (`/plan/therapy`): describe who the sessions are for (relation, age), the hospital, distance (3–20 km), language and grief focus; see matching licensed therapists (photo, rating and reviews, years of experience), grief specialists then nearest first; open a full profile (current work, education, approaches, availability, clinic with call and map, reviews from families); book 1, 4 or 8 sessions either on dates now (weekly from a first date) or **to start after the patient passes away**. Paid through the same 2C2P flow. When family taps *Tell the team*, waiting sessions start, and the family sees them on their Home.
-- *Funeral*: first the wishes (faith, feel of the day, a song, food: Thai/halal/vegetarian, flowers, coffin, hospital to collect from, budget). Places of worship of another faith are left out and the best fits come first. A **low-cost budget** shows a ready package of the cheapest fitting shops, accepted in one tap. Then pick an area, one place of worship, one coffin and body-care company, one flower shop and one food package, nearest first with distance and price. Shops more than 15 km from the area are marked; the screen states they will be replaced by a nearby partner at a similar price. A summary totals the cost, then payment.
-- *Payment*: while the server has payments off (the default for now), the patient reviews and confirms; nothing is charged and the team calls about payment. With payments on, PromptPay QR or credit/debit card, both through 2C2P. Card details are entered on 2C2P's hosted page, so the app never sees them. After payment the choices are locked.
-- *Family* tab (Family Command Center, `/care`): the coordinator, a "what to do next" brief, shared tasks, and links to LifeVault, My wishes, Remembrance and Activity.
-- *LifeVault* (`/care/vault`): documents with a kind and a release rule (from now, or after the passing is verified), encrypted on the server; policies, accounts and assets with reference numbers and instructions; last messages addressed to family members, delivered after the passing is verified or on a later date.
-- *Family tasks* (`/care/tasks`): open, mine and done; add, assign, set a due date; the after-loss checklist in one tap.
-- *My wishes* (`/care/wishes`): drafted from the conversation by the care coordinator, edited line by line, approved.
-- *Settings*: account, language, Family (invite members, name the coordinator, choose what each person sees), sign out. Sign-up takes an optional organisation code from an insurer, hospital or employer.
-- *Review every 5 years*: from three months before the review date, Home and Plan show a banner that runs the questions again. Finished items stay finished if they are still in the new plan.
-- Plan items for a lawyer or house cleaning ask the team to call back.
+**Individual view: Home, Protection, Insurance, Life Planning, Support.**
+- *Home*: your cover (policies, life cover, beneficiaries recorded, Living Will), next steps from simple rules, and the planning conversation.
+- *Protection*: every policy with cover, premium per year and next renewal; add or edit a policy, its beneficiaries (shares up to 100%; naming someone gives them no access), claim instructions and renewal date; start a claim. Policies an insurer issued through Mitr are marked *To review*. *Protection review* asks what you would want to protect, takes your own amounts, compares them with your recorded cover, and turns gaps into questions for a licensed professional.
+- *Insurance*: what each kind of insurance does and Demo Life Assurance's products with illustrative premium ranges, conditions and exclusions. Ask the insurer to get in touch for yourself (after agreeing to share your name and email) or for someone in your family (they are asked to consent first). *My insurance requests* tracks each one, shows the insurer's note and a link to continue with them, and is where you answer a family member's request.
+- *Life Planning*: *Prepare my future* (the conversation with Mitr, by text or voice, that builds the plan), Living Will, documents, funeral, support for loved ones, wishes and remembrance.
+- *Support*: emotional support (licensed therapists, for yourself or someone you love, with the therapist's answer and confirmed first session), after-loss help, claims (each claim's documents as family tasks, the status you record, the insurer's contact, *Ask the Mitr team for help*), a person to talk to, and the crisis lines 1323 and 1669.
 
-**Family app: Home, Family tasks, Settings.** Home is the family's command center, limited to what the patient shared: the case after a passing (reported, then the team's steps once verified), tasks waiting for them, the brief, the funeral venue and body-care company, therapy booked for them, and links to LifeVault, wishes, messages for them, remembrance and activity. *Tell our team the patient has passed away* sends a report (optionally urgent); nothing starts until the team verifies it. After verification: the after-loss checklist, released messages, a memorial page the coordinator may share, and a request for grief support.
+**Family view: Dashboard, Members, Insurance, Planning, Support.**
+- *Dashboard*: pick whose family you are looking at (your own, or someone who shares with you) and quick actions. Your own family is the command center; someone else's shows only what they shared.
+- *Members*: your circle, invitation codes, the organiser, what you share with each person, and what each shares back.
+- *Insurance*: for everyone who shares with you, their recorded cover and next renewal, "No policy recorded" or "Not shared".
+- *Planning*: the family's tasks, activity, LifeVault, wishes and remembrance, as in v1.
+
+**Ask Mitr** answers from reviewed articles only, shows its sources, does not read your records or give advice, and hands over to a person.
 
 ## Architecture
 
@@ -111,28 +98,21 @@ Peach is too light for text, so status labels use a darkened peach (`#9A5434`). 
 
 ## API contract
 
-Paths live in `lib/core/network/api_paths.dart`, prefixed `/api/v1`. JSON bodies, ISO-8601 timestamps. `/me/...` acts on the account behind `Authorization: Bearer <token>`.
+Paths live in `lib/core/network/api_paths.dart`, prefixed `/api/v1`, and the backend's OpenAPI page (`/docs`) has every body. Requests act on the signed-in person; in the Family view the app adds `?for=<personId>` for the selected person, and the server allows it only through a share. Owner-only calls (circle management, the dashboard summary, the protection review, inquiries, the assistant) always go without it.
 
-| Feature | Endpoint | Body → response |
-|---|---|---|
-| Sign up | `POST /auth/signup` | `{email, password, name, securityQuestion, securityAnswer, inviteCode?, answers[]}` → `{token, account}`. With `answers`, the server saves the plan. With `inviteCode`, the account becomes family of that patient. |
-| Sign in | `POST /auth/signin` | `{email, password}` → `{token, account}` |
-| Forgot (1) | `POST /auth/forgot/question` | `{email}` → `{securityQuestion}` |
-| Forgot (2) | `POST /auth/forgot/reset` | `{email, securityAnswer, newPassword}` → 204 |
-| Invite | `GET /invites/{code}` | → `{code, patientName, name, relation}` |
-| Conversation | `POST /chat/next` | `{state:{messages[], slots[], done}, input:{text? \| answer? \| event?}}` → the same `state` with Mitr's new messages appended. A Mitr message may carry `question {id, type, text, options[]}` (answer chips) and `cards[{kind: info\|action\|plan, title, body?, action?, items?}]`. `event` is `start` or `returned` (back from the e-Living Will site). `slots` are the structured answers the plan is built from. Works without a token; `Accept-Language` picks the reply language. |
-| Plan preview | `POST /preparation/next` | `{answers}` (the chat's slots) → `{plan[], summary?}`, used under sign-up. |
-| Plan | `GET /me/plan` (404 = none), `PUT /me/plan {answers}`, `PATCH /me/plan/items/{id} {done}` | → `{items[], answers[], createdAt, done[], summary?}` |
-| Funeral | `GET /funeral/areas`, `GET /funeral/vendors?area=&religion=&food=&…`, `POST /funeral/package {areaId, preferences}` → `{kind: vendorId}`, `GET/PUT /me/funeral-order {areaId, picks{kind: vendorId}, preferences?}` | vendors carry `distanceKm` and `tags`; with preferences, other faiths' places are left out and best fits come first. `preferences {religion, theme, song?, food, flowers, coffin, hospitalId?, budget: low\|standard\|premium}` |
-| Therapists | `GET /hospitals`, `GET /therapists?hospital=&age=&maxKm=&language=&grief=`, `GET /therapists/{id}`, `GET/POST /me/therapy-plans {therapistId, need, sessions, mode: now\|after_passing, dates[]}`, `POST /me/therapy-plans/{id}/payments {method}`, `GET /me/therapy-plans/payments/{ref}` | `need {recipientName, relation, recipientAge, hospitalId, maxKm, language, grief}`. A therapist is `{id, name, title, licenseNo, photoUrl?, yearsExperience, currentWork, bio, education[], approaches[], specialties[], languages[], availability, clinic, phone, lat, lng, pricePerSession, rating, reviewCount, sessionsDone, reviews[{author, rating, text}], distanceKm?}`; the app shows initials when `photoUrl` is missing. Status `draft → scheduled` (now) or `waiting_activation → active` when the family's passing notice arrives. The family view includes paid plans. |
-| Payment | `POST /me/funeral-order/payments {method: card\|promptpay}` → `{ref, method, amount, webPaymentUrl?, qrImageUrl?}`; `GET /me/funeral-order/payments/{ref}` → order | Server creates the 2C2P payment and marks the order paid on 2C2P's callback. |
-| Files | `GET/POST(multipart "file") /me/files`, `DELETE /me/files/{id}` | |
-| Messages | `GET/POST /me/messages`, `PUT/DELETE /me/messages/{id}` | `{recipients, body}` |
-| Family | `GET/POST /me/family {name, relation}` → member with `code`; `GET /me/family-view` | family view: `{patientName, temple?, bodyCare?, paid, passingReportedAt?}` |
-| Call-backs | `POST /me/service-requests {kind: lawyer\|cleaning\|organize\|passing}` | family accounts may send only `passing` |
+| Area | Endpoints |
+|---|---|
+| Account | `POST /auth/signup {email, password, name, consents[], inviteCode?, orgCode?}`, `POST /auth/signin`, `POST /auth/forgot/code`, `POST /auth/forgot/reset {email, code, newPassword}`, `GET /me`, `POST /me/join {code}`, `POST /me/verify-email`, `GET/POST /me/consents`, `GET /me/export`, `DELETE /me {password}`, `POST /me/sign-out-everywhere` |
+| Notifications | `GET /me/notifications`, `POST /me/notifications/read {ids[] \| all}` |
+| Protection | `GET /insurers`, `GET/POST /me/policies`, `PUT/DELETE /me/policies/{id}`, `GET /me/summary`, `GET /me/family/protection`, `GET /me/analysis`, `PUT /me/analysis/goals`, `POST /me/analysis/referral` |
+| Claims | `GET/POST /me/claims {policyId, kind}`, `PATCH /me/claims/{id} {status?, notes?}`, `POST /me/claims/{id}/help` |
+| Marketplace | `GET /products`, `GET/POST /me/inquiries {productId, kind, forPersonId?, consent}`, `POST /me/inquiries/{id}/consent {agree}`, `POST /me/inquiries/{id}/withdraw` |
+| Assistant | `POST /assistant/ask {question}` → `{answer, sources[{id, title}], refused}`, `GET /assistant/articles/{id}`, `POST /assistant/escalate` |
+| Family | `GET/POST /me/family`, `PATCH /me/family/{id} {role?, permissions?}`, `GET /me/family-view` |
+| Planning (v1) | `POST /chat/next`, `GET/PUT /me/plan`, funeral, therapy, LifeVault, tasks, wishes, legacy: unchanged from v1 |
 
-Question objects: `{id, type: single|multi|text, text, help?, options[{id, label, exclusive?}], optional}`. Plan items: `{id, title, detail, action?}`, where `action` is `living_will`, `funeral`, `documents`, `message`, `family`, `service:lawyer` or `service:cleaning`. Auth failures return 4xx with `detail` set to `email_taken`, `wrong_credentials`, `unknown_email`, `wrong_answer` or `invalid_invite`. HTTP 403 shows the permission-denied state.
+Auth failures return 4xx with `detail` such as `email_taken`, `wrong_credentials`, `wrong_code`, `code_expired`, `consent_required` or `invalid_invite`. HTTP 403 shows the permission-denied state.
 
 ## Not built yet
 
-Sending messages to recipients, push notifications, government notification, legal execution.
+Push notifications to the phone (notices are in-app and by email to the outbox), deep links from notifications and email, real insurer partners and products, government notification, legal execution.

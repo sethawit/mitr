@@ -39,6 +39,7 @@ export function RequestsPage() {
   const q = params.get('q') ?? ''
   const kind = (params.get('kind') as RequestKind | null) ?? undefined
   const status = (params.get('status') as RequestStatus | null) ?? undefined
+  const mine = params.get('mine') === '1'
   const set = (key: string, value: string | undefined) => {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
@@ -46,7 +47,7 @@ export function RequestsPage() {
     setParams(next, { replace: true })
   }
 
-  const list = useData((repo) => repo.listRequests({ q, kind, status }), [q, kind, status])
+  const list = useData((repo) => repo.listRequests({ q, kind, status, mine }), [q, kind, status, mine])
   const query = params.toString() ? `?${params}` : ''
 
   return (
@@ -62,6 +63,13 @@ export function RequestsPage() {
             value={kind}
             onChange={(v) => set('kind', v)}
             options={requestKinds.map((k) => ({ value: k, label: t.kind[k] }))}
+          />
+          <Chips
+            label="assignee"
+            allLabel={t.all}
+            value={mine ? 'mine' : undefined}
+            onChange={(v) => set('mine', v ? '1' : undefined)}
+            options={[{ value: 'mine' as const, label: t.assignedToMe }]}
           />
           <Chips
             label="status"
@@ -156,6 +164,13 @@ function DetailBody({ r }: { r: RequestView }) {
   const [savedAt, setSavedAt] = useState(0)
 
   const setStatus = (status: RequestStatus) => repo.updateRequest(r.id, { status })
+  const me = useData((x) => x.whoAmI(), [])
+  const staff = useData((x) => (me.state === 'ready' && me.data.role === 'admin' ? x.listStaff() : Promise.resolve([])), [me.state])
+  const [assigned, setAssigned] = useState(r.assignedTo ?? null)
+  const assign = async (assignee: string) => {
+    const updated = await repo.updateRequest(r.id, { assignee })
+    setAssigned(updated.assignedTo ?? null)
+  }
   const saveNote = async () => {
     await repo.updateRequest(r.id, { note })
     setSavedAt(Date.now())
@@ -180,6 +195,35 @@ function DetailBody({ r }: { r: RequestView }) {
             </>
           )}
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted">{t.assignedTo}</span>
+          <span className="font-medium">{assigned?.name ?? t.unassigned}</span>
+          {me.state === 'ready' && assigned?.id !== me.data.id && (
+            <button type="button" className={btnSecondary} onClick={() => void assign(me.data.id)}>
+              {t.takeIt}
+            </button>
+          )}
+          {me.state === 'ready' && assigned?.id === me.data.id && (
+            <button type="button" className={btnSecondary} onClick={() => void assign('')}>
+              {t.release}
+            </button>
+          )}
+          {staff.state === 'ready' && staff.data.length > 0 && (
+            <select
+              aria-label={t.assignTo}
+              className="rounded-xl border border-line bg-white px-3 py-2"
+              value={assigned?.id ?? ''}
+              onChange={(e) => void assign(e.target.value)}
+            >
+              <option value="">{t.unassigned}</option>
+              {staff.data.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
         <div className="mt-5 flex flex-wrap gap-2">
           {r.status === 'new' && (
             <button type="button" className={btnPrimary} onClick={() => setStatus('in_progress')}>
@@ -369,8 +413,16 @@ function PrefsBlock({ prefs }: { prefs: NonNullable<RequestView['order']>['prefe
 }
 
 function TherapyCard({ r }: { r: RequestView }) {
-  const { t, lang } = useApp()
+  const { t, lang, repo } = useApp()
   const b = r.therapy!
+  const [when, setWhen] = useState('')
+  const [confirmed, setConfirmed] = useState(b.confirmedAt ?? null)
+  const confirm = async () => {
+    if (!when) return
+    const iso = new Date(when).toISOString()
+    await repo.confirmAppointment(b.planId, iso)
+    setConfirmed(iso)
+  }
   const therapist = useData((repo) => repo.getShop(b.therapistId), [b.therapistId])
   const tone =
     b.status === 'waiting'
@@ -417,6 +469,22 @@ function TherapyCard({ r }: { r: RequestView }) {
       </p>
       {b.partnerStatus && (
         <p className="mt-2 text-sm text-muted">{t.therapistAnswer[b.partnerStatus]}</p>
+      )}
+      {confirmed ? (
+        <p className="mt-2 text-sm font-medium text-teal">{t.confirmed(fmtDateTime(confirmed, lang))}</p>
+      ) : (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <input
+            type="datetime-local"
+            value={when}
+            onChange={(e) => setWhen(e.target.value)}
+            aria-label={t.firstSession}
+            className="h-10 rounded-xl border border-line bg-white px-3 text-sm"
+          />
+          <button type="button" className={btnSecondary} disabled={!when} onClick={() => void confirm()}>
+            {t.confirmAppointment}
+          </button>
+        </div>
       )}
     </Card>
   )

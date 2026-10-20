@@ -9,7 +9,6 @@ import '../../data/repositories/repositories.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import 'auth_fields.dart';
-import 'plan_below.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -37,8 +36,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final tr = context.l10n;
     // The router leaves this screen as soon as the session is set, so the
     // plan save below runs on the container, not this widget.
-    final container = ProviderScope.containerOf(context);
-    final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _busy = true;
       _error = null;
@@ -48,15 +45,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           .read(reposProvider)
           .auth
           .signIn(_email.text, _password.text);
-      final draft = ref.read(draftProvider);
       ref.read(sessionProvider.notifier).signIn(session);
-      if (draft.planReady && session.account.isPatient) {
-        // A plan made just now replaces the one saved before.
-        await container.read(reposProvider).plan.savePlan(draft.answers);
-        container.read(refreshProvider.notifier).bump();
-        showMessage(messenger, tr.planUpdatedOnSignIn);
-      }
-      container.read(draftProvider.notifier).clear();
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = authErrorText(tr, e.code));
     } catch (e) {
@@ -132,14 +121,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             Text(tr.noAccount),
             TextButton(
               key: const Key('to-welcome'),
-              onPressed: () => context.go(
-                ref.read(draftProvider).planReady ? '/signup' : '/welcome',
-              ),
+              onPressed: () => context.go('/welcome'),
               child: Text(tr.signUp),
             ),
           ],
         ),
-        const PlanBelow(),
       ],
     );
   }

@@ -301,11 +301,21 @@ class TherapyPlan {
     this.dates = const [],
     this.therapist,
     this.paymentRef,
+    this.partnerStatus = 'pending',
+    this.partnerNote,
+    this.confirmedAt,
   });
 
   final String id;
   final String patientId;
   final String therapistId;
+
+  /// The therapist's answer: `pending`, `accepted` or `declined`.
+  final String partnerStatus;
+  final String? partnerNote;
+
+  /// The first appointment, once the therapist or the Mitr team confirms it.
+  final DateTime? confirmedAt;
   final TherapyNeed need;
   final int sessions;
   final TherapyMode mode;
@@ -339,6 +349,9 @@ class TherapyPlan {
     dates: dates,
     therapist: therapist ?? this.therapist,
     paymentRef: paymentRef ?? this.paymentRef,
+    partnerStatus: partnerStatus,
+    partnerNote: partnerNote,
+    confirmedAt: confirmedAt,
   );
 
   factory TherapyPlan.fromJson(Map<String, dynamic> j) => TherapyPlan(
@@ -355,6 +368,9 @@ class TherapyPlan {
         ? Therapist.fromJson(j['therapist'] as Map<String, dynamic>)
         : null,
     paymentRef: j['paymentRef'] as String?,
+    partnerStatus: j['partnerStatus'] as String? ?? 'pending',
+    partnerNote: j['partnerNote'] as String?,
+    confirmedAt: parseDate(j['confirmedAt']),
   );
 
   Map<String, dynamic> toJson() => {

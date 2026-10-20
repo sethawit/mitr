@@ -12,7 +12,10 @@ import '../../theme/app_theme.dart';
 /// The patient's Family Command Center: who coordinates, what is open, what
 /// happened, and the shared places (LifeVault, wishes, remembrance).
 class CareHubScreen extends ConsumerWidget {
-  const CareHubScreen({super.key});
+  const CareHubScreen({super.key, this.header});
+
+  /// Shown first, e.g. the Family view's person picker.
+  final Widget? header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,6 +24,7 @@ class CareHubScreen extends ConsumerWidget {
     return PageScaffold(
       title: tr.careTitle,
       children: [
+        ?header,
         Text(
           tr.careIntro,
           style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
@@ -40,7 +44,7 @@ class CareHubScreen extends ConsumerWidget {
                   : tr.careCoordinator(coordinator.name),
               trailing: OutlinedButton(
                 key: const Key('care-manage-family'),
-                onPressed: () => context.go('/settings/family'),
+                onPressed: () => context.go('/members'),
                 child: Text(tr.manageFamily),
               ),
               child: Text(

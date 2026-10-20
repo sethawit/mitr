@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/models/account.dart';
 import '../data/models/care.dart';
 import '../data/models/funeral.dart';
+import '../data/models/insurance.dart';
 import '../data/models/preparation.dart';
 import '../data/models/therapy.dart';
 import '../data/models/vault.dart';
@@ -67,6 +68,11 @@ final membersProvider = FutureProvider<List<FamilyMember>>(
   (ref) => _repos(ref).family.listMembers(),
 );
 
+/// My own family circle, whoever the Family view is looking at.
+final myMembersProvider = FutureProvider<List<FamilyMember>>(
+  (ref) => _repos(ref).family.listMembers(own: true),
+);
+
 final familyViewProvider = FutureProvider<FamilyView>(
   (ref) => _repos(ref).family.familyView(),
 );
@@ -121,4 +127,36 @@ final memorialProvider = FutureProvider<Memorial>(
 
 final messagesForMeProvider = FutureProvider<List<ReleasedMessage>>(
   (ref) => _repos(ref).care.messagesForMe(),
+);
+
+final policiesProvider = FutureProvider<List<Policy>>(
+  (ref) => _repos(ref).insurance.listPolicies(),
+);
+
+final insurersProvider = FutureProvider<List<Insurer>>(
+  (ref) => _repos(ref).insurance.insurers(),
+);
+
+final summaryProvider = FutureProvider<ProtectionSummary>(
+  (ref) => _repos(ref).insurance.summary(),
+);
+
+final familyProtectionProvider = FutureProvider<List<FamilyProtection>>(
+  (ref) => _repos(ref).insurance.familyProtection(),
+);
+
+final claimsProvider = FutureProvider<List<ClaimCase>>(
+  (ref) => _repos(ref).insurance.listClaims(),
+);
+
+final productsProvider = FutureProvider<List<Product>>(
+  (ref) => _repos(ref).insurance.products(),
+);
+
+final inquiriesProvider = FutureProvider<List<Inquiry>>(
+  (ref) => _repos(ref).insurance.inquiries(),
+);
+
+final analysisProvider = FutureProvider<ProtectionAnalysis>(
+  (ref) => _repos(ref).insurance.analysis(),
 );

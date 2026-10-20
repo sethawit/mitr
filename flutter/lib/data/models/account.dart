@@ -10,19 +10,6 @@ enum AccountRole {
       values.firstWhere((v) => v.name == n, orElse: () => patient);
 }
 
-/// Question asked when the password is forgotten.
-enum SecurityQuestion {
-  careMost('care_most'),
-  birthPlace('birth_place'),
-  firstSchool('first_school');
-
-  const SecurityQuestion(this.code);
-  final String code;
-
-  static SecurityQuestion fromCode(String? c) =>
-      values.firstWhere((v) => v.code == c, orElse: () => careMost);
-}
-
 class Account {
   const Account({
     required this.id,
@@ -31,7 +18,11 @@ class Account {
     required this.role,
     required this.patientId,
     this.patientName,
-  });
+    String? personId,
+    this.caringFor = const [],
+    this.emailVerified = true,
+    this.consentNeeded = false,
+  }) : personId = personId ?? patientId;
 
   final String id;
   final String email;
@@ -45,6 +36,16 @@ class Account {
   /// Shown to family members ("You are helping ...").
   final String? patientName;
 
+  /// The person this account is; their own records hang off it.
+  final String personId;
+
+  /// People whose family circle this account belongs to.
+  final List<CaredFor> caringFor;
+  final bool emailVerified;
+
+  /// Terms or privacy not (or no longer) agreed: ask before going on.
+  final bool consentNeeded;
+
   bool get isPatient => role == AccountRole.patient;
 
   factory Account.fromJson(Map<String, dynamic> j) => Account(
@@ -54,6 +55,13 @@ class Account {
     role: AccountRole.fromName(j['role'] as String?),
     patientId: j['patientId'] as String,
     patientName: j['patientName'] as String?,
+    personId: j['personId'] as String?,
+    caringFor: [
+      for (final c in (j['caringFor'] as List? ?? const []))
+        CaredFor.fromJson(c as Map<String, dynamic>),
+    ],
+    emailVerified: j['emailVerified'] as bool? ?? true,
+    consentNeeded: j['consentNeeded'] as bool? ?? false,
   );
 
   Map<String, dynamic> toJson() => {
@@ -63,7 +71,26 @@ class Account {
     'role': role.name,
     'patientId': patientId,
     'patientName': patientName,
+    'personId': personId,
+    'caringFor': [for (final c in caringFor) c.toJson()],
+    'emailVerified': emailVerified,
+    'consentNeeded': consentNeeded,
   };
+}
+
+/// Someone who added this account to their family circle.
+class CaredFor {
+  const CaredFor({required this.personId, required this.name});
+
+  final String personId;
+  final String name;
+
+  factory CaredFor.fromJson(Map<String, dynamic> j) => CaredFor(
+    personId: j['personId'] as String,
+    name: j['name'] as String? ?? '',
+  );
+
+  Map<String, dynamic> toJson() => {'personId': personId, 'name': name};
 }
 
 /// Signed-in account plus the bearer token FastAPI issued for it.
@@ -89,8 +116,7 @@ class SignUpRequest {
     required this.email,
     required this.password,
     required this.name,
-    required this.question,
-    required this.answer,
+    this.consents = const ['terms', 'privacy'],
     this.inviteCode,
     this.orgCode,
     this.planAnswers = const [],
@@ -99,8 +125,10 @@ class SignUpRequest {
   final String email;
   final String password;
   final String name;
-  final SecurityQuestion question;
-  final String answer;
+
+  /// `terms` and `privacy` are required; `marketing` and `partner_sharing`
+  /// are optional.
+  final List<String> consents;
 
   /// Set when a family member joins a patient's plan.
   final String? inviteCode;
@@ -115,8 +143,7 @@ class SignUpRequest {
     'email': email,
     'password': password,
     'name': name,
-    'securityQuestion': question.code,
-    'securityAnswer': answer,
+    'consents': consents,
     'inviteCode': ?inviteCode,
     'orgCode': ?orgCode,
     'answers': planAnswers,
@@ -136,6 +163,8 @@ class FamilyMember {
     required this.createdAt,
     this.role = 'member',
     this.permissions = const {},
+    this.sharesWithMe = const {},
+    this.personId,
   });
 
   final String id;
@@ -154,6 +183,12 @@ class FamilyMember {
   /// What a member may see: see `shareCategories`.
   final Set<String> permissions;
 
+  /// Set once they joined; only the circle's owner sees it.
+  final String? personId;
+
+  /// What this member shares back with me (only in my own circle).
+  final Set<String> sharesWithMe;
+
   bool get isCoordinator => role == 'coordinator';
 
   factory FamilyMember.fromJson(Map<String, dynamic> j) => FamilyMember(
@@ -166,6 +201,8 @@ class FamilyMember {
     createdAt: parseDate(j['createdAt']) ?? DateTime.now(),
     role: j['role'] as String? ?? 'member',
     permissions: stringList(j['permissions']).toSet(),
+    sharesWithMe: stringList(j['sharesWithMe']).toSet(),
+    personId: j['personId'] as String?,
   );
 }
 
@@ -189,5 +226,28 @@ class InviteInfo {
     patientName: j['patientName'] as String? ?? '',
     name: j['name'] as String? ?? '',
     relation: j['relation'] as String? ?? '',
+  );
+}
+
+/// One thing a person agreed to (or did not).
+class Consent {
+  const Consent({
+    required this.kind,
+    required this.required,
+    required this.granted,
+    this.grantedAt,
+  });
+
+  /// `terms`, `privacy`, `marketing`, `partner_sharing`.
+  final String kind;
+  final bool required;
+  final bool granted;
+  final DateTime? grantedAt;
+
+  factory Consent.fromJson(Map<String, dynamic> j) => Consent(
+    kind: j['kind'] as String,
+    required: j['required'] as bool? ?? false,
+    granted: j['granted'] as bool? ?? false,
+    grantedAt: parseDate(j['grantedAt']),
   );
 }

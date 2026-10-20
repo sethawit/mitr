@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import journal, serialize
-from ..access import CATEGORIES, Viewer, current_viewer
+from ..access import CATEGORIES, Viewer, current_owner, current_viewer, grant, shares_between
 from ..db import get_db
 from ..i18n import lang_of
 from ..models import (
@@ -13,21 +13,25 @@ from ..models import (
     Area,
     FamilyMember,
     FuneralOrder,
-    Patient,
+    Person,
+    Policy,
     ServiceRequest,
     Task,
     TherapyPlan,
     new_id,
     now,
 )
+from ..notify import notify, notify_circle
 from ..schemas import CamelModel
-from ..security import current_patient, invite_code
-from ..services import CASE_STEPS, vendors_by_id
+from ..security import invite_code
+from ..serialize import iso
+from ..services import CASE_STEPS, _aware, vendors_by_id
+from .auth import caring_for
 
 router = APIRouter(prefix="/me", tags=["family"])
 
 # grief: someone in the family asks for support; anyone may send it.
-KINDS = {"lawyer", "cleaning", "organize", "passing", "grief", "concierge"}
+KINDS = {"lawyer", "cleaning", "organize", "passing", "grief", "concierge", "insurance"}
 FAMILY_KINDS = {"passing", "grief", "concierge"}
 
 
@@ -66,21 +70,72 @@ def _one_coordinator(db: Session, patient_id: str, keep: str) -> None:
         )
     ):
         m.role = "member"
+        # A former coordinator keeps only the shares they were given as a member.
+        if m.person_id:
+            grant(db, patient_id, m.person_id, set(m.permissions or []))
 
 
 @router.get("/family")
 def list_members(viewer: Viewer = Depends(current_viewer), db: Session = Depends(get_db)):
-    """The patient manages the list; family members see who else is in it."""
+    """The owner manages the list; family members see who else is in it. The
+    owner also sees, for each joined member, what that member shares back."""
     rows = db.scalars(
         select(FamilyMember)
-        .where(FamilyMember.patient_id == viewer.patient_id)
+        .where(FamilyMember.patient_id == viewer.subject_id)
         .order_by(FamilyMember.created_at)
     )
-    return [serialize.member(m, with_code=viewer.is_patient) for m in rows]
+    out = []
+    for m in rows:
+        data = serialize.member(m, with_code=viewer.is_self)
+        if viewer.is_self:
+            data["sharesWithMe"] = (
+                sorted(shares_between(db, m.person_id, viewer.person_id)) if m.person_id else []
+            )
+        out.append(data)
+    return out
+
+
+@router.get("/family/protection")
+def family_protection(account: Account = Depends(current_owner), db: Session = Depends(get_db)):
+    """For everyone who shares with me: their recorded policies, if they
+    share them. Absent policies read as "none recorded", never "uninsured"."""
+    today = now()
+    out = []
+    for c in caring_for(db, account):
+        shared = "policies" in shares_between(db, c["personId"], account.person_id)
+        policies = (
+            list(db.scalars(select(Policy).where(Policy.owner_id == c["personId"])))
+            if shared
+            else []
+        )
+        renewals = sorted(
+            (p for p in policies if p.renews_on and _aware(p.renews_on) >= today),
+            key=lambda p: p.renews_on,
+        )
+        out.append(
+            {
+                **c,
+                "status": "not_shared"
+                if not shared
+                else "recorded"
+                if policies
+                else "none_recorded",
+                "policyCount": len(policies),
+                "lifeCover": sum(p.coverage for p in policies if p.kind == "life"),
+                "nextRenewal": {
+                    "policyId": renewals[0].id,
+                    "name": renewals[0].product or renewals[0].insurer_name,
+                    "on": iso(renewals[0].renews_on),
+                }
+                if renewals
+                else None,
+            }
+        )
+    return out
 
 
 @router.post("/family")
-def invite(body: Invite, me: Account = Depends(current_patient), db: Session = Depends(get_db)):
+def invite(body: Invite, me: Account = Depends(current_owner), db: Session = Depends(get_db)):
     _check(body.role, body.permissions)
     for _ in range(5):
         m = FamilyMember(
@@ -112,7 +167,7 @@ def invite(body: Invite, me: Account = Depends(current_patient), db: Session = D
 def update_member(
     member_id: str,
     body: MemberPatch,
-    me: Account = Depends(current_patient),
+    me: Account = Depends(current_owner),
     db: Session = Depends(get_db),
 ):
     """The patient decides who coordinates and who sees what."""
@@ -127,6 +182,12 @@ def update_member(
             journal.log(db, me.patient_id, me.name, "coordinator_named", m.name)
     if body.permissions is not None:
         m.permissions = sorted(set(body.permissions))
+    if m.person_id and (body.permissions is not None or body.role is not None):
+        cats = set(CATEGORIES) if m.role == "coordinator" else set(m.permissions or [])
+        before = shares_between(db, me.patient_id, m.person_id)
+        grant(db, me.patient_id, m.person_id, cats)
+        if cats - before:
+            notify(db, m.person_id, "share_granted", {"owner": me.name}, "/family")
     db.commit()
     return serialize.member(m)
 
@@ -136,10 +197,10 @@ def family_view(
     viewer: Viewer = Depends(current_viewer), db: Session = Depends(get_db), lang=Depends(lang_of)
 ):
     """A family member's home: what they may see, the case and their tasks."""
-    if viewer.is_patient:
+    if viewer.is_self:
         raise HTTPException(403, "family_only")
-    pid = viewer.patient_id
-    patient = db.get(Patient, pid)
+    pid = viewer.subject_id
+    patient = db.get(Person, pid)
     order = db.get(FuneralOrder, pid)
     area = db.get(Area, order.area_id) if order and order.area_id else None
     origin = (area.lat, area.lng) if area else None
@@ -182,9 +243,7 @@ def family_view(
         "therapy": [serialize.therapy_plan(p, lang) for p in therapy],
         "memberId": viewer.member.id if viewer.member else None,
         "role": viewer.member.role if viewer.member else "member",
-        "permissions": sorted(CATEGORIES)
-        if viewer.manages
-        else sorted(viewer.member.permissions or []),
+        "permissions": sorted(viewer.shares),
         "myOpenTasks": mine,
     }
 
@@ -195,26 +254,27 @@ def create_request(
 ):
     if body.kind not in KINDS:
         raise HTTPException(422, "unknown_kind")
-    if not viewer.is_patient and body.kind not in FAMILY_KINDS:
+    if not viewer.is_self and body.kind not in FAMILY_KINDS:
         raise HTTPException(403, "family_may_not_send_this")
     r = ServiceRequest(
         id=new_id("req"),
-        patient_id=viewer.patient_id,
+        patient_id=viewer.subject_id,
         kind=body.kind,
-        from_name=None if viewer.is_patient else viewer.name,
+        from_name=None if viewer.is_self else viewer.name,
         note=body.note,
         urgent=body.urgent,
     )
     db.add(r)
     if body.kind == "passing":
         # A report only: staff verify it before anything irreversible starts.
-        patient = db.get(Patient, viewer.patient_id)
+        patient = db.get(Person, viewer.subject_id)
         if patient.passing_status == "none":
             patient.passing_status = "reported"
             patient.passing_reported_at = now()
             patient.urgent = patient.urgent or body.urgent
-        journal.log(db, viewer.patient_id, viewer.name, "passing_reported", body.note or "")
+        journal.log(db, viewer.subject_id, viewer.name, "passing_reported", body.note or "")
+        notify_circle(db, viewer.subject_id, "passing_reported", {"name": patient.name}, "/family")
     else:
-        journal.log(db, viewer.patient_id, viewer.name, f"request_{body.kind}", body.note or "")
+        journal.log(db, viewer.subject_id, viewer.name, f"request_{body.kind}", body.note or "")
     db.commit()
     return serialize.service_request(r)

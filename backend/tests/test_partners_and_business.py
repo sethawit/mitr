@@ -104,8 +104,7 @@ def test_business_api_enrols_and_reports_counts_only(client, admin):
         "email": "member@example.com",
         "password": "correct horse",
         "name": "สมชาย",
-        "securityQuestion": "care_most",
-        "securityAnswer": "x",
+        "consents": ["terms", "privacy"],
         "orgCode": e["code"],
     }
     assert client.post(f"{API}/auth/signup", json=body).status_code == 200

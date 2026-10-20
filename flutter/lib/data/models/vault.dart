@@ -81,7 +81,8 @@ enum ServiceKind {
   organize,
   passing,
   grief,
-  concierge;
+  concierge,
+  insurance;
 
   static ServiceKind fromName(String? n) =>
       values.firstWhere((v) => v.name == n, orElse: () => organize);

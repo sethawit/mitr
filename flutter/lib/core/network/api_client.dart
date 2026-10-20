@@ -28,7 +28,22 @@ class ApiClient {
     http.Client? httpClient,
     this.token,
     this.languageCode = 'th',
+    this.subjectId,
   }) : _http = httpClient ?? http.Client();
+
+  /// Whose records requests act on, when not the caller's own (`?for=`).
+  final String? subjectId;
+
+  /// The same client acting on the caller's own records, whatever the
+  /// Family view has selected.
+  ApiClient get own => subjectId == null
+      ? this
+      : ApiClient(
+          config,
+          httpClient: _http,
+          token: token,
+          languageCode: languageCode,
+        );
 
   final AppConfig config;
   final http.Client _http;
@@ -55,7 +70,10 @@ class ApiClient {
     final base = config.apiBaseUrl.endsWith('/')
         ? config.apiBaseUrl.substring(0, config.apiBaseUrl.length - 1)
         : config.apiBaseUrl;
-    return Uri.parse('$base$path').replace(queryParameters: query);
+    final q = {...?query, 'for': ?subjectId};
+    return Uri.parse(
+      '$base$path',
+    ).replace(queryParameters: q.isEmpty ? null : q);
   }
 
   Future<dynamic> get(String path, {Map<String, String>? query}) =>
@@ -103,6 +121,11 @@ class ApiClient {
       statusCode: response.statusCode,
     );
   }
+
+  /// DELETE with a JSON body (deleting an account needs the password).
+  Future<dynamic> deleteWith(String path, Object body) => _send(
+    () => _http.delete(_uri(path), headers: _headers, body: jsonEncode(body)),
+  );
 
   Future<dynamic> delete(String path) =>
       _send(() => _http.delete(_uri(path), headers: _headers));

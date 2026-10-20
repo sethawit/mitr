@@ -3,6 +3,7 @@
 import secrets
 from datetime import UTC, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -17,8 +18,8 @@ from .models import (
     FamilyMember,
     FuneralOrder,
     LastMessage,
-    Patient,
     Payment,
+    Person,
     Plan,
     ServiceRequest,
     Task,
@@ -27,6 +28,7 @@ from .models import (
     new_id,
     now,
 )
+from .notify import notify, notify_circle
 
 
 def plan_json(p: Plan, lang: str) -> dict[str, Any]:
@@ -151,7 +153,7 @@ def own_payment(db: Session, ref: str, patient_id: str, purpose: str) -> Payment
 CASE_STEPS = ("verified", "transport", "venue", "services", "paperwork", "closed")
 
 
-def released(patient: Patient, release: str) -> bool:
+def released(patient: Person, release: str) -> bool:
     """Whether something kept for `release` may be opened by family now."""
     return release == "now" or patient.passing_status == "verified"
 
@@ -194,7 +196,7 @@ def create_after_loss_tasks(db: Session, patient_id: str, actor: str) -> int:
 
 def release_messages(db: Session, patient_id: str) -> int:
     """Releases last messages that are due; only ever after a verified passing."""
-    patient = db.get(Patient, patient_id)
+    patient = db.get(Person, patient_id)
     if patient is None or patient.passing_status != "verified":
         return 0
     count = 0
@@ -207,6 +209,16 @@ def release_messages(db: Session, patient_id: str) -> int:
         if due and m.recipient_member_ids:
             m.released_at = now()
             count += 1
+            for member_id in m.recipient_member_ids:
+                member = db.get(FamilyMember, member_id)
+                if member is not None and member.person_id:
+                    notify(
+                        db,
+                        member.person_id,
+                        "message_released",
+                        {"name": patient.name},
+                        "/care/for-you",
+                    )
     return count
 
 
@@ -214,7 +226,7 @@ def _aware(d):
     return d if d.tzinfo else d.replace(tzinfo=UTC)
 
 
-def verify_passing(db: Session, patient: Patient, staff_name: str) -> None:
+def verify_passing(db: Session, patient: Person, staff_name: str) -> None:
     """Staff confirmed the report: start everything that waited for it."""
     if patient.passing_status == "verified":
         return
@@ -226,3 +238,37 @@ def verify_passing(db: Session, patient: Patient, staff_name: str) -> None:
     db.flush()
     release_messages(db, patient.id)
     journal.log(db, patient.id, staff_name, "passing_verified", "verified")
+    notify_circle(db, patient.id, "passing_verified", {"name": patient.name}, "/family")
+
+
+def renewal_reminders(db: Session) -> int:
+    """Tells owners 30 and 7 days before a policy renews; each once."""
+    from .models import Policy
+
+    sent = 0
+    today = now()
+    for p in db.scalars(select(Policy).where(Policy.renews_on.is_not(None))):
+        days = (_aware(p.renews_on) - today).days
+        for mark in (30, 7):
+            if 0 <= days <= mark:
+                key = f"renew:{p.id}:{_aware(p.renews_on).date()}:{mark}"
+                params = {"policy": p.product or p.insurer_name, "days": days}
+                sent += notify(db, p.owner_id, "renewal_due", params, f"/protection/{p.id}", key)
+                break
+    return sent
+
+
+BANGKOK = ZoneInfo("Asia/Bangkok")
+
+
+def tell_appointment(db: Session, tp: TherapyPlan, lang: str) -> None:
+    """The person who booked hears the therapist's answer and the date."""
+    name = tp.therapist.name.get(lang, tp.therapist.name.get("th", ""))
+    if tp.partner_status == "declined":
+        kind, params = "appointment_declined", {"therapist": name}
+    elif tp.confirmed_at is not None:
+        when = f"{_aware(tp.confirmed_at).astimezone(BANGKOK):%d/%m/%Y %H:%M}"
+        kind, params = "appointment_confirmed", {"therapist": name, "when": when}
+    else:
+        kind, params = "appointment_accepted", {"therapist": name}
+    notify(db, tp.patient_id, kind, params, "/plan/therapy")

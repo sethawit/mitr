@@ -1,6 +1,6 @@
 # Mitr API
 
-FastAPI backend for the Mitr app (`../flutter`) and the team console (`../web`). PostgreSQL through SQLAlchemy and Alembic, Argon2 password hashing, JWT sessions, 2C2P payments, and Claude to reword Mitr's replies.
+FastAPI backend for the Mitr app (`../flutter`), the team console and the partner portal (`../web`). Mitr 2.0 is family protection: people record their insurance and beneficiaries, share what they choose with family, get help with claims and grief, and still plan ahead for the end of life. PostgreSQL through SQLAlchemy and Alembic, Argon2 password hashing, JWT sessions, 2C2P payments, and Claude for drafts and cited answers.
 
 ## Run
 
@@ -13,7 +13,9 @@ uv run python -m app.cli create-admin you@example.com "Your Name"
 uv run uvicorn app.main:app --reload    # http://localhost:8000/docs
 ```
 
-To see every screen with data, load the fictional demo set into a local database (refused when `ENVIRONMENT=production`): `uv run python -m app.demo`. It creates two families (one still planning, one after a verified passing), shops, therapists, an insurer and partner logins; the accounts and their shared password are listed in `app/demo.py`.
+To see every screen with data, load the fictional demo set into a local database (refused when `ENVIRONMENT=production`): `uv run python -m app.demo`. It creates Alex's family (policies with beneficiaries and renewals, protection goals, a hospital claim, an insurance request waiting for their father's consent, a policy their spouse shares back), the two end-of-life families from v1 (one still planning, one after a verified passing with a death claim), shops, therapists, the Demo Life Assurance insurer login, and a staff agent. The accounts and their shared password are listed in `app/demo.py`.
+
+Time-based work (renewal reminders, dated last messages) runs from `uv run python -m app.jobs`; schedule it hourly. It is safe to run any number of times.
 
 Or everything in Docker: `docker compose up --build` (runs the migrations on start).
 
@@ -22,7 +24,7 @@ Point the app at it with `flutter run --dart-define=API_BASE_URL=http://localhos
 ## Checks
 
 ```bash
-uv run pytest                   # 53 tests, SQLite
+uv run pytest                   # 103 tests, SQLite
 DATABASE_URL=postgresql+psycopg://mitr:mitr@localhost:5432/mitr_test uv run pytest   # same tests on PostgreSQL
 uv run ruff check . && uv run ruff format --check .
 ```
@@ -31,7 +33,8 @@ The tests drop and recreate every table in the database they point at, so give t
 
 ## How it works
 
-- **Accounts.** Patients sign up with email, password and a security question; family members sign up with an invitation code and become family of that patient. Passwords and security answers are Argon2 hashes. Tokens are HS256 JWTs (30 days for the app, 12 hours for staff), with separate audiences so an app token never opens the console.
+- **People, circles and shares** (`app/access.py`). Every account owns its own person and records. A family circle belongs to one person; members join with a code at sign-up or later (`POST /me/join`). What a member sees is a set of shares, one per category (`plan`, `documents`, `vault`, `funeral`, `therapy`, `tasks`, `legacy`, `policies`). A request acts on the caller's own records, or on someone else's with `?for=<personId>`, and only through a share. The circle's organiser (`coordinator`) also manages the family's work.
+- **Accounts.** Email and password, agreement to the terms and privacy policy at sign-up (versioned consent records), and a 6-digit email code to verify the address or reset the password. Email goes to an outbox table until a provider is chosen (`app/mailer.py`). People can export their data, delete their account, and sign out everywhere. Tokens are HS256 JWTs (30 days for the app, 12 hours for staff) with separate audiences, and carry a version so a reset or sign-out-everywhere ends old sessions.
 - **The conversation** (`app/engine/chat.py`). Rules, in Thai and English, pick up the worry (pain, a loved one, the funeral, assets, a will, the house, online accounts, a last message), fill the plan's slots, ask one follow-up at a time and choose the cards. The plan always comes from `app/engine/preparation.py`. When the patient types in their own words and `ANTHROPIC_API_KEY` is set, `app/engine/rewrite.py` asks Claude to reword that turn's replies to answer what they said. Claude cannot change what is offered or asked, and any error or odd answer keeps the rule text.
 - **Funeral** (`app/engine/funeral.py`). Shops are sorted nearest the chosen area. With wishes, places of worship of another faith are left out, halal food comes first for a Muslim funeral, and a low budget favours `budget` shops. The package endpoint picks the best fit per kind, preferring shops within 15 km, then the cheapest.
 - **Therapists.** Matched by the recipient's age group (child up to 12, teen up to 19, adult, elderly 60+), language and distance from the hospital, with grief specialists first. Sessions booked "after passing" wait until a family member reports the passing, then become active.
@@ -53,11 +56,32 @@ The tests drop and recreate every table in the database they point at, so give t
 | Mitr for Business | Organisations with a hashed API key and a join code. `X-Api-Key` routes under `/api/v1/business/v1` issue personal enrolment codes and report aggregate counts only. People join with the code at sign-up. | `routers/business.py` |
 | Legacy & Remembrance | Last messages go to chosen family members after verification (or on a later date); a private memorial page the patient or coordinator may publish only after verification; shared memories; a grief-support request. | `routers/legacy.py` |
 
+### Mitr 2.0
+
+| Feature | What the API does | Code |
+| --- | --- | --- |
+| Notifications | In-app notices stored as a kind and parameters, so each reads in the opener's language; the most important also go by email. Joins, shares, tasks, passing reports and verification, case steps, released messages, renewals, claims, insurer updates, appointments. | `notify.py`, `routers/notifications.py`, `jobs.py` |
+| Insurance vault | Policies (insurer, product, type, encrypted number, cover, premium and frequency, renewal, claim instructions, linked documents) with beneficiaries and shares that must not pass 100%. Naming a beneficiary never grants access. Seen by family only through the `policies` share. | `routers/policies.py`, `insurers.py` |
+| Individual dashboard | Policy count, life cover, beneficiaries recorded, Living Will status, renewals in 60 days, and rule-based next steps. | `routers/summary.py` |
+| Family view | For everyone who shares with me: their cover, or "none recorded" (never "uninsured"), or "not shared". Members see what each person shares back. | `routers/family.py` |
+| Claims | A claim per policy, started by the owner or someone with the `policies` share. The kind's checklist (death, illness, accident, hospital) becomes family tasks. The family records the status; Mitr never submits. Asking for help puts it in the console. | `routers/claims.py`, `engine/claims.py` |
+| Marketplace | Demo Life Assurance's catalogue with illustrative premium ranges. A request for yourself needs your consent to share your contact details. A request for a loved one waits until they consent. An issued policy lands in the vault marked for review. | `routers/market.py`, `products.py` |
+| Insurer portal | Insurer partners see only consented leads with the contact details agreed, set contacted, applying, issued, declined or withdrawn with a note, and see pilot counts. | `routers/insurer.py` |
+| Protection review | The person's own goals (debts, income, education, funeral, medical) next to recorded cover. Gaps are questions for a licensed professional, never recommendations; a referral request goes to the team. | `routers/analysis.py` |
+| Support | Therapists confirm the first session (or staff do in the console), and the person is told. Crisis lines 1323 and 1669 are on every support screen. | `routers/partner.py`, `routers/admin.py` |
+| Ask Mitr | Answers only from a reviewed article library, with citations. Keyword retrieval works in Thai without spaces. Claude writes the answer when a key is set; an answer without a citation is replaced by a quote from the source. Advice questions are refused, and "talk to a person" creates a request. | `routers/assistant.py`, `library.py` |
+| Console | Dashboard counts, request assignment, staff roles (`admin`, `agent`: agents see their own or unassigned work), the audit log, the outbox. | `routers/admin.py` |
+
 Sign-in, password reset, invitation and enrolment lookups are rate-limited per client (`app/ratelimit.py`), and sensitive reads (downloads, vault, staff summaries, verification) go to an audit table.
 
 Display text that staff enter is stored as `{"th": ..., "en": ...}`. The app gets its `Accept-Language`, falling back to Thai. Mitr's own words live in `app/i18n/{th,en}.json`.
 
 ## Before launch
+
+- Legal review before real users: the OIC (insurance brokerage and advice rules) for the marketplace, insurer portal, protection review and assistant wording; PDPA for consents, sharing, export and deletion.
+- Choose an email provider and send the outbox through it; until then codes and notices only reach the outbox.
+- Replace the mock insurer directory, catalogue and continue link with real partners, and review the article library with them.
+- Run `app.jobs` from a scheduler.
 
 - When turning payments on: get 2C2P sandbox keys and run one card and one PromptPay payment end to end. The paymentToken and paymentInquiry request fields follow 2C2P's v4.3 docs but have not been run against 2C2P yet.
 - Set `ENVIRONMENT=production`, a random `JWT_SECRET`, an https `PUBLIC_BASE_URL`, and the real `CORS_ORIGINS`.

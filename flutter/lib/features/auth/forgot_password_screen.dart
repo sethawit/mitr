@@ -4,13 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/providers.dart';
 import '../../core/widgets/common.dart';
-import '../../data/models/account.dart';
 import '../../data/repositories/repositories.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import 'auth_fields.dart';
 
-/// Email first, then the security question chosen at sign-up and a new
+/// Email first; Mitr emails a 6-digit code; then the code and a new
 /// password.
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -23,16 +22,16 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
-  final _answer = TextEditingController();
+  final _code = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
-  SecurityQuestion? _question;
+  bool _sent = false;
   String? _error;
   bool _busy = false;
 
   @override
   void dispose() {
-    for (final c in [_email, _answer, _password, _confirm]) {
+    for (final c in [_email, _code, _password, _confirm]) {
       c.dispose();
     }
     super.dispose();
@@ -56,9 +55,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     }
   }
 
-  Future<void> _findQuestion() => _run(() async {
-    final q = await ref.read(reposProvider).auth.securityQuestion(_email.text);
-    setState(() => _question = q);
+  Future<void> _sendCode() => _run(() async {
+    await ref.read(reposProvider).auth.requestResetCode(_email.text.trim());
+    setState(() => _sent = true);
   });
 
   Future<void> _reset() => _run(() async {
@@ -68,7 +67,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     await ref
         .read(reposProvider)
         .auth
-        .resetPassword(_email.text, _answer.text, _password.text);
+        .resetWithCode(_email.text.trim(), _code.text.trim(), _password.text);
     showMessage(messenger, tr.resetDone);
     router.go('/signin');
   });
@@ -77,14 +76,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    final q = _question;
+    final sent = _sent;
     return PageScaffold(
       title: tr.titleForgot,
       showLanguage: true,
       children: [
         Text(tr.forgotTitle, style: t.headlineSmall),
         Text(
-          q == null ? tr.forgotIntro : tr.forgotAnswerIntro,
+          sent ? tr.forgotCodeIntro : tr.forgotIntro,
           style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
         ),
         Form(
@@ -99,19 +98,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 validator: emailValidator(tr),
                 keyboardType: TextInputType.emailAddress,
               ),
-              if (q != null) ...[
+              if (sent) ...[
                 const SizedBox(height: 18),
-                Text(
-                  q.label(tr),
-                  key: const Key('fp-question'),
-                  style: t.titleSmall,
-                ),
-                const SizedBox(height: 6),
                 LabeledField(
-                  key: const Key('fp-answer'),
-                  label: tr.fieldAnswer,
-                  controller: _answer,
-                  validator: requiredValidator(tr),
+                  key: const Key('fp-code'),
+                  label: tr.fieldCode,
+                  controller: _code,
+                  keyboardType: TextInputType.number,
+                  validator: codeValidator(tr),
                 ),
                 const SizedBox(height: 14),
                 PasswordField(
@@ -143,10 +137,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 children: [
                   FilledButton(
                     key: const Key('fp-submit'),
-                    onPressed: _busy
-                        ? null
-                        : (q == null ? _findQuestion : _reset),
-                    child: Text(q == null ? tr.next : tr.resetSubmit),
+                    onPressed: _busy ? null : (sent ? _reset : _sendCode),
+                    child: Text(sent ? tr.resetSubmit : tr.sendCode),
                   ),
                   TextButton(
                     onPressed: () => context.go('/signin'),

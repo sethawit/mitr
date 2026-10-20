@@ -16,7 +16,10 @@ import '../therapy/therapy_screen.dart';
 /// A family member's command center: the case after a passing, their
 /// tasks, the coordinator's brief, and what the patient shared with them.
 class FamilyHomeScreen extends ConsumerWidget {
-  const FamilyHomeScreen({super.key});
+  const FamilyHomeScreen({super.key, this.header});
+
+  /// Shown first, e.g. the Family view's person picker.
+  final Widget? header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,6 +28,7 @@ class FamilyHomeScreen extends ConsumerWidget {
     return PageScaffold(
       title: tr.navHome,
       children: [
+        ?header,
         AsyncBody(
           value: ref.watch(familyViewProvider),
           builder: (v) => Column(

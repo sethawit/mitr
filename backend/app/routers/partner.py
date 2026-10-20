@@ -5,6 +5,7 @@ Partners see only what a job needs: a first name, dates and the wishes that
 concern their service; never documents, plans or contact details.
 """
 
+from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -14,10 +15,11 @@ from sqlalchemy.orm import Session
 
 from .. import journal
 from ..db import get_db
+from ..insurers import BY_ID as INSURERS
 from ..models import (
     FuneralOrder,
     PartnerUser,
-    Patient,
+    Person,
     ShopMessage,
     Therapist,
     TherapyPlan,
@@ -29,6 +31,7 @@ from ..ratelimit import limit
 from ..schemas import CamelModel
 from ..security import current_partner, partner_token, verify_secret
 from ..serialize import iso
+from ..services import tell_appointment
 from .admin import message_json, notify
 
 router = APIRouter(prefix="/partner", tags=["partner"])
@@ -56,6 +59,8 @@ class Profile(CamelModel):
 class Answer(CamelModel):
     status: str
     note: str = Field(default="", max_length=2000)
+    # A therapist accepting confirms the first appointment.
+    confirmed_at: datetime | None = None
 
 
 class Message(CamelModel):
@@ -84,6 +89,12 @@ def _shop(db: Session, p: PartnerUser) -> Vendor | Therapist:
 
 @router.get("/me")
 def profile(p: PartnerUser = Depends(current_partner), db: Session = Depends(get_db)):
+    if (insurer := INSURERS.get(p.shop_id)) is not None:
+        return {
+            "id": insurer["id"],
+            "kind": "insurer",
+            "name": {"th": insurer["name"], "en": insurer["name"]},
+        }
     shop = _shop(db, p)
     therapist = isinstance(shop, Therapist)
     return {
@@ -152,7 +163,7 @@ def _jobs(db: Session, shop: Vendor | Therapist) -> list[dict[str, Any]]:
         kind = next((k for k, v in o.picks.items() if v == shop.id), None)
         if kind is None:
             continue
-        patient = db.get(Patient, o.patient_id)
+        patient = db.get(Person, o.patient_id)
         prefs = o.preferences or {}
         answer = (o.confirmations or {}).get(kind, {})
         jobs.append(
@@ -197,7 +208,10 @@ async def respond(
         tp = db.get(TherapyPlan, job_id[3:])
         tp.partner_status = body.status
         tp.partner_note = body.note.strip() or None
+        if body.status == "accepted" and body.confirmed_at is not None:
+            tp.confirmed_at = body.confirmed_at
         patient_id = tp.patient_id
+        tell_appointment(db, tp, lang="th")
     else:
         _, patient_id, kind = job_id.split(":", 2)
         o = db.get(FuneralOrder, patient_id)

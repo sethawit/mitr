@@ -1,5 +1,11 @@
 import type {
   AdminRequest,
+  AuditEntry,
+  ClaimHelp,
+  Dashboard,
+  OutboxEmail,
+  Staff,
+  StaffRole,
   CaseStepKey,
   Lang,
   Organization,
@@ -28,8 +34,19 @@ export interface AdminRepository {
   getRequest(id: string): Promise<RequestView | undefined>
   updateRequest(
     id: string,
-    patch: { status?: RequestStatus; note?: string },
+    patch: { status?: RequestStatus; note?: string; assignee?: string },
   ): Promise<AdminRequest>
+
+  /** Staff confirm the first session when the therapist has no login. */
+  confirmAppointment(planId: string, confirmedAt: string): Promise<void>
+  /** The signed-in staff member. */
+  whoAmI(): Promise<Staff>
+  dashboard(): Promise<Dashboard>
+  listStaff(): Promise<Staff[]>
+  addStaff(input: { email: string; name: string; password: string; role: StaffRole }): Promise<Staff>
+  listAudit(): Promise<AuditEntry[]>
+  listOutbox(): Promise<OutboxEmail[]>
+  listClaimsNeedingHelp(): Promise<ClaimHelp[]>
 
   listShops(query: ShopQuery): Promise<Shop[]>
   getShop(id: string): Promise<Shop | undefined>

@@ -46,6 +46,7 @@ export function TextInput({
   multiline?: boolean
   inputMode?: 'decimal' | 'numeric' | 'tel' | 'url' | 'text'
   placeholder?: string
+  type?: 'text' | 'email' | 'password'
 }) {
   const cls = `${input} ${invalid ? 'border-danger' : 'border-line'}`
   return multiline ? (

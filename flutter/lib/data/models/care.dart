@@ -9,6 +9,7 @@ const shareCategories = [
   'therapy',
   'tasks',
   'legacy',
+  'policies',
 ];
 
 /// Work the family shares: from the after-loss checklist or added by hand.
@@ -235,4 +236,63 @@ class ReleasedMessage {
     body: j['body'] as String? ?? '',
     releasedAt: parseDate(j['releasedAt']),
   );
+}
+
+/// Something the person should know; text arrives in their language.
+class AppNotification {
+  const AppNotification({
+    required this.id,
+    required this.text,
+    required this.read,
+    required this.at,
+    this.link,
+  });
+
+  final String id;
+  final String text;
+  final bool read;
+  final DateTime at;
+  final String? link;
+
+  factory AppNotification.fromJson(Map<String, dynamic> j) => AppNotification(
+    id: j['id'] as String,
+    text: j['text'] as String? ?? '',
+    read: j['read'] as bool? ?? false,
+    at: parseDate(j['at']) ?? DateTime.now(),
+    link: j['link'] as String?,
+  );
+}
+
+typedef Source = ({String id, String title});
+
+/// A reviewed article from the assistant's library.
+typedef Article = ({String title, String body, String source, String reviewed});
+
+/// One question and Mitr's answer.
+class AssistantTurn {
+  const AssistantTurn({
+    required this.question,
+    required this.answer,
+    this.sources = const [],
+    this.refused = false,
+  });
+
+  final String question;
+  final String answer;
+  final List<Source> sources;
+  final bool refused;
+
+  factory AssistantTurn.fromJson(String question, Map<String, dynamic> j) =>
+      AssistantTurn(
+        question: question,
+        answer: j['answer'] as String? ?? '',
+        refused: j['refused'] as bool? ?? false,
+        sources: [
+          for (final s in j['sources'] as List? ?? const [])
+            (
+              id: (s as Map)['id'] as String,
+              title: s['title'] as String? ?? '',
+            ),
+        ],
+      );
 }

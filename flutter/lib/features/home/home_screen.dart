@@ -7,6 +7,7 @@ import '../../core/queries.dart';
 import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/motion.dart';
+import '../../data/models/insurance.dart';
 import '../../data/models/preparation.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
@@ -26,6 +27,10 @@ class HomeScreen extends ConsumerWidget {
         Text(
           tr.homeGreeting(account.name),
           style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        AsyncBody(
+          value: ref.watch(summaryProvider),
+          builder: (s) => _Protection(summary: s),
         ),
         SectionCard(
           key: const Key('home-talk'),
@@ -49,6 +54,65 @@ class HomeScreen extends ConsumerWidget {
               ? EmptyState(tr.noPlan, icon: Icons.checklist)
               : _HomeBody(plan: plan),
         ),
+      ],
+    );
+  }
+}
+
+/// Where protection stands, and the next few things to do.
+class _Protection extends StatelessWidget {
+  const _Protection({required this.summary});
+
+  final ProtectionSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final tr = context.l10n;
+    final lw = switch (summary.livingWill) {
+      'made' => tr.lwMade,
+      'to_do' => tr.lwToDo,
+      _ => tr.lwNotStarted,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionCard(
+          key: const Key('home-protection'),
+          title: tr.protectionSummary,
+          icon: Icons.shield_outlined,
+          child: Column(
+            children: [
+              KeyValueRow(tr.policiesRecorded, '${summary.policyCount}'),
+              KeyValueRow(tr.lifeCover, fmtBaht(summary.lifeCover.toDouble())),
+              KeyValueRow(
+                tr.beneficiariesRecorded,
+                '${summary.beneficiariesRecorded}/${summary.policyCount}',
+              ),
+              KeyValueRow(tr.livingWillTitle, lw),
+            ],
+          ),
+        ),
+        if (summary.nextSteps.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          SectionCard(
+            key: const Key('home-next'),
+            title: tr.nextStepsTitle,
+            icon: Icons.flag_outlined,
+            color: AppColors.peachSoft,
+            child: Column(
+              children: [
+                for (final s in summary.nextSteps)
+                  ListTile(
+                    key: Key('next-${s.kind}'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(s.text),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go(s.link),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }

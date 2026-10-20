@@ -1,35 +1,42 @@
-"""Who may see what on a patient's plan.
+"""Who may see what.
 
-The patient sees everything. A family member sees the categories the patient
-granted them; the coordinator sees everything and may manage the family's
-work (tasks, the memorial, the after-loss checklist).
+Every request acts on a subject: the caller's own records, or with
+`?for=<personId>` someone else's. The caller always sees their own records.
+Someone else's records are visible only through a share (owner -> viewer,
+one category). The organiser of the owner's family circle (role
+`coordinator`) may also manage the family's work: tasks, the memorial, the
+after-loss checklist.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .db import get_db
-from .models import Account, FamilyMember
+from .models import Account, FamilyMember, Share
 from .security import current_account
 
-CATEGORIES = ("plan", "documents", "vault", "funeral", "therapy", "tasks", "legacy")
+CATEGORIES = ("plan", "documents", "vault", "funeral", "therapy", "tasks", "legacy", "policies")
 
 
 @dataclass
 class Viewer:
     account: Account
-    member: FamilyMember | None
+    # Whose records this request is about.
+    subject_id: str
+    # The caller's membership in the subject's family circle, if any.
+    member: FamilyMember | None = None
+    shares: set[str] = field(default_factory=set)
 
     @property
-    def patient_id(self) -> str:
-        return self.account.patient_id
+    def person_id(self) -> str:
+        return self.account.person_id
 
     @property
-    def is_patient(self) -> bool:
-        return self.account.is_patient
+    def is_self(self) -> bool:
+        return self.subject_id == self.person_id
 
     @property
     def is_coordinator(self) -> bool:
@@ -37,25 +44,40 @@ class Viewer:
 
     @property
     def manages(self) -> bool:
-        return self.is_patient or self.is_coordinator
+        return self.is_self or self.is_coordinator
 
     @property
     def name(self) -> str:
         return self.account.name
 
     def can(self, category: str) -> bool:
-        if self.manages:
-            return True
-        return self.member is not None and category in (self.member.permissions or [])
+        return self.is_self or category in self.shares
+
+
+def shares_between(db: Session, owner_id: str, viewer_id: str) -> set[str]:
+    return set(
+        db.scalars(
+            select(Share.category).where(Share.owner_id == owner_id, Share.viewer_id == viewer_id)
+        )
+    )
 
 
 def current_viewer(
-    account: Account = Depends(current_account), db: Session = Depends(get_db)
+    subject: str | None = Query(default=None, alias="for"),
+    account: Account = Depends(current_account),
+    db: Session = Depends(get_db),
 ) -> Viewer:
-    member = None
-    if not account.is_patient:
-        member = db.scalar(select(FamilyMember).where(FamilyMember.account_id == account.id))
-    return Viewer(account, member)
+    if not subject or subject == account.person_id:
+        return Viewer(account, account.person_id)
+    member = db.scalar(
+        select(FamilyMember).where(
+            FamilyMember.patient_id == subject, FamilyMember.person_id == account.person_id
+        )
+    )
+    shares = shares_between(db, subject, account.person_id)
+    if member is None and not shares:
+        raise HTTPException(403, "no_access")
+    return Viewer(account, subject, member, shares)
 
 
 def can_see(category: str):
@@ -68,7 +90,34 @@ def can_see(category: str):
 
 
 def manager(viewer: Viewer = Depends(current_viewer)) -> Viewer:
-    """The patient or the family's coordinator."""
+    """The owner, or the organiser of the owner's family."""
     if not viewer.manages:
-        raise HTTPException(403, "patient_or_coordinator_only")
+        raise HTTPException(403, "owner_or_coordinator_only")
     return viewer
+
+
+def current_owner(
+    subject: str | None = Query(default=None, alias="for"),
+    account: Account = Depends(current_account),
+) -> Account:
+    """Writes that only the owner may make act on the caller's own records."""
+    if subject and subject != account.person_id:
+        raise HTTPException(403, "own_records_only")
+    return account
+
+
+def grant(db: Session, owner_id: str, viewer_id: str, categories: set[str]) -> None:
+    """Makes the viewer's shares from the owner exactly [categories]."""
+    from .models import new_id
+
+    have = {
+        s.category: s
+        for s in db.scalars(
+            select(Share).where(Share.owner_id == owner_id, Share.viewer_id == viewer_id)
+        )
+    }
+    for cat, row in have.items():
+        if cat not in categories:
+            db.delete(row)
+    for cat in categories - set(have):
+        db.add(Share(id=new_id("sh"), owner_id=owner_id, viewer_id=viewer_id, category=cat))

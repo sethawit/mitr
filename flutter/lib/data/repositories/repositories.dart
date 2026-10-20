@@ -1,5 +1,6 @@
 import '../models/account.dart';
 import '../models/care.dart';
+import '../models/insurance.dart';
 import '../models/chat.dart';
 import '../models/funeral.dart';
 import '../models/preparation.dart';
@@ -31,9 +32,21 @@ abstract class AuthRepository {
   Future<AuthSession> signUp(SignUpRequest request);
   Future<AuthSession> signIn(String email, String password);
 
-  /// First step of a reset: which question this email chose.
-  Future<SecurityQuestion> securityQuestion(String email);
-  Future<void> resetPassword(String email, String answer, String newPassword);
+  /// The signed-in account as the server knows it now.
+  Future<Account> me();
+
+  /// Emails a reset code (silently does nothing for an unknown email).
+  Future<void> requestResetCode(String email);
+  Future<void> resetWithCode(String email, String code, String newPassword);
+  Future<void> verifyEmail(String code);
+  Future<void> resendVerification();
+  Future<List<Consent>> consents();
+  Future<List<Consent>> setConsent(String kind, bool granted);
+
+  /// Everything Mitr keeps about me, as JSON text.
+  Future<String> exportData();
+  Future<void> deleteAccount(String password);
+  Future<void> signOutEverywhere();
 
   /// Who an invitation code belongs to, before the family member signs up.
   Future<InviteInfo> checkInvite(String code);
@@ -156,6 +169,13 @@ abstract class VaultRepository {
 
 /// The Family Command Center, the AI care coordinator, and remembrance.
 abstract class CareRepository {
+  /// Ask Mitr: an answer from the reviewed library, with its sources.
+  Future<AssistantTurn> askAssistant(String question);
+  Future<Article> article(String id);
+
+  /// Hands the question to the Mitr team.
+  Future<void> escalate(String question);
+
   Future<List<CareTask>> listTasks();
   Future<CareTask> addTask({
     required String title,
@@ -189,10 +209,16 @@ abstract class CareRepository {
   Future<void> addMemory(String text);
   Future<void> removeMemory(String id);
   Future<List<ReleasedMessage>> messagesForMe();
+
+  Future<({int unread, List<AppNotification> items})> notifications();
+
+  /// Marks [ids] read, or everything when empty.
+  Future<void> markNotificationsRead([List<String> ids]);
 }
 
 abstract class FamilyRepository {
-  Future<List<FamilyMember>> listMembers();
+  /// The circle of whoever the app is looking at; with [own], mine.
+  Future<List<FamilyMember>> listMembers({bool own = false});
   Future<FamilyMember> invite(
     String name,
     String relation, {
@@ -221,6 +247,48 @@ abstract class ServiceRepository {
   });
 }
 
+/// The insurance vault: the person's policies and beneficiaries.
+abstract class InsuranceRepository {
+  Future<List<Insurer>> insurers();
+  Future<List<Policy>> listPolicies();
+
+  /// Adds when [id] is null.
+  Future<Policy> savePolicy(String? id, Policy policy);
+  Future<void> deletePolicy(String id);
+
+  /// The Individual dashboard, always for the signed-in person.
+  Future<ProtectionSummary> summary();
+
+  Future<ProtectionAnalysis> analysis();
+  Future<ProtectionAnalysis> saveGoals(List<ProtectionGoal> goals);
+
+  /// Asks the Mitr team to connect me with a licensed professional.
+  Future<void> askReferral();
+
+  Future<List<Product>> products();
+  Future<List<Inquiry>> inquiries();
+
+  /// For a loved one, [forPersonId]; for myself, [consent] must be true.
+  Future<Inquiry> ask(
+    String productId, {
+    String kind = 'consultation',
+    String? forPersonId,
+    bool consent = false,
+  });
+  Future<Inquiry> answerConsent(String inquiryId, bool agree);
+  Future<Inquiry> withdrawInquiry(String inquiryId);
+
+  Future<List<ClaimCase>> listClaims();
+  Future<ClaimCase> startClaim(String policyId, String kind);
+  Future<ClaimCase> updateClaim(String id, {String? status, String? notes});
+
+  /// Puts the claim on the Mitr team's list.
+  Future<ClaimCase> askClaimHelp(String id);
+
+  /// Everyone who shares with me, and what of their cover I may see.
+  Future<List<FamilyProtection>> familyProtection();
+}
+
 /// What the server offers this app.
 abstract class ConfigRepository {
   /// Off: orders and bookings are confirmed and paid by arrangement.
@@ -241,6 +309,7 @@ class AppRepositories {
     required this.services,
     required this.config,
     required this.care,
+    required this.insurance,
   });
 
   final AuthRepository auth;
@@ -254,4 +323,5 @@ class AppRepositories {
   final ServiceRepository services;
   final ConfigRepository config;
   final CareRepository care;
+  final InsuranceRepository insurance;
 }

@@ -1,13 +1,15 @@
 import { ChatsCircle, Check, ClipboardText, PaperPlaneRight, Plus, SealCheck, SignOut, Storefront, Trash, X } from '@phosphor-icons/react'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
-import { apiBase, storedToken, useLang } from '../app/context'
+import { storedToken, useLang } from '../app/context'
 import { fmtBaht, fmtDateTime } from '../app/format'
 import { BrandMark } from '../components/Shell'
 import { SignInPage } from '../pages/SignIn'
 import { BilingualField, Field, TextInput } from '../components/form'
 import { Card, EmptyState, SectionTitle, Skeleton, btnPrimary, btnSecondary } from '../components/ui'
 import type { Bilingual } from '../data/types'
+import { PartnerApi } from './api'
+import { InsurerPortal } from './Insurer'
 
 type Job = {
   id: string
@@ -42,27 +44,6 @@ type Profile = {
 
 type Message = { id: string; from: 'admin' | 'shop'; text: string; at: string }
 
-/** The partner API (`/api/v1/partner`), signed in as one shop or therapist. */
-class PartnerApi {
-  private token: string
-  private onUnauthorized: () => void
-
-  constructor(token: string, onUnauthorized: () => void) {
-    this.token = token
-    this.onUnauthorized = onUnauthorized
-  }
-
-  async call<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const res = await fetch(`${apiBase}/api/v1/partner${path}`, {
-      ...init,
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.token}` },
-    })
-    if (res.status === 401) this.onUnauthorized()
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail ?? `HTTP ${res.status}`)
-    return res.json()
-  }
-}
-
 const partnerToken = storedToken('mitr_partner_token')
 
 export function PartnerApp() {
@@ -83,6 +64,23 @@ export function PartnerApp() {
       />
     )
   }
+  return <PartnerHome api={api} signOut={signOut} />
+}
+
+/** Insurers get their leads; shops and therapists their jobs. */
+function PartnerHome({ api, signOut }: { api: PartnerApi; signOut: () => void }) {
+  const [kind, setKind] = useState<string>()
+  useEffect(() => {
+    void api.call<{ kind: string }>('/me').then((p) => setKind(p.kind))
+  }, [api])
+  if (!kind) return <Skeleton rows={4} />
+  if (kind === 'insurer') {
+    return (
+      <PartnerShell signOut={signOut} insurer>
+        <InsurerPortal api={api} />
+      </PartnerShell>
+    )
+  }
   return (
     <PartnerShell signOut={signOut}>
       <Routes>
@@ -95,7 +93,7 @@ export function PartnerApp() {
   )
 }
 
-function PartnerShell({ children, signOut }: { children: ReactNode; signOut: () => void }) {
+function PartnerShell({ children, signOut, insurer = false }: { children: ReactNode; signOut: () => void; insurer?: boolean }) {
   const { t, lang, setLang } = useLang()
   const tabs = [
     { to: '/partner/jobs', label: t.pJobs, icon: ClipboardText },
@@ -121,7 +119,7 @@ function PartnerShell({ children, signOut }: { children: ReactNode; signOut: () 
         </button>
       </header>
       <nav className="mx-auto flex max-w-3xl gap-1 px-4 pt-4 md:px-8">
-        {tabs.map(({ to, label, icon: Icon }) => (
+        {(insurer ? [] : tabs).map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -176,9 +174,18 @@ function Jobs({ api }: { api: PartnerApi }) {
   )
 }
 
+/** An ISO time as the value of a datetime-local input, in local time. */
+function toLocalInput(iso: string) {
+  const d = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 function JobCard({ api, job, done }: { api: PartnerApi; job: Job; done: () => void }) {
   const { t, lang } = useLang()
   const [note, setNote] = useState(job.note ?? '')
+  // A therapist accepting confirms the first session; starts at the date asked for.
+  const [when, setWhen] = useState(job.dates?.[0] ? toLocalInput(job.dates[0]) : '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const answer = async (status: 'accepted' | 'declined') => {
@@ -187,7 +194,11 @@ function JobCard({ api, job, done }: { api: PartnerApi; job: Job; done: () => vo
     try {
       await api.call(`/jobs/${encodeURIComponent(job.id)}/respond`, {
         method: 'POST',
-        body: JSON.stringify({ status, note }),
+        body: JSON.stringify({
+          status,
+          note,
+          confirmedAt: status === 'accepted' && when ? new Date(when).toISOString() : undefined,
+        }),
       })
       done()
     } catch (e) {
@@ -235,6 +246,17 @@ function JobCard({ api, job, done }: { api: PartnerApi; job: Job; done: () => vo
         <Field label={t.answerNote}>
           <TextInput value={note} onChange={setNote} label={t.answerNote} />
         </Field>
+        {therapy && (
+          <Field label={t.firstSession} hint={t.firstSessionHint}>
+            <input
+              type="datetime-local"
+              value={when}
+              onChange={(e) => setWhen(e.target.value)}
+              aria-label={t.firstSession}
+              className="h-11 rounded-xl border border-line bg-white px-3 text-[15px]"
+            />
+          </Field>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" disabled={busy} onClick={() => answer('accepted')} className={btnPrimary}>
             <Check size={18} weight="bold" /> {t.accept}

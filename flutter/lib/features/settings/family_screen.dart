@@ -37,7 +37,7 @@ class FamilyScreen extends ConsumerWidget {
           ),
         ),
         AsyncBody(
-          value: ref.watch(membersProvider),
+          value: ref.watch(myMembersProvider),
           builder: (members) => members.isEmpty
               ? EmptyState(tr.familyEmpty, icon: Icons.family_restroom)
               : Column(
@@ -190,6 +190,18 @@ class _MemberCard extends ConsumerWidget {
                   ),
             style: t.bodySmall,
           ),
+          if (member.joined)
+            Text(
+              member.sharesWithMe.isEmpty
+                  ? tr.sharesBackNothing
+                  : tr.sharesBackSome(
+                      shareCategories
+                          .where(member.sharesWithMe.contains)
+                          .map((c) => shareCategoryLabel(tr, c))
+                          .join(', '),
+                    ),
+              style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
+            ),
           if (!member.joined)
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,

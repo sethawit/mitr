@@ -30,18 +30,20 @@ def normalize_answer(answer: str) -> str:
     return " ".join(answer.strip().lower().split())
 
 
-def issue_token(subject: str, audience: str, lifetime: timedelta) -> str:
+def issue_token(subject: str, audience: str, lifetime: timedelta, version: int = 0) -> str:
     s = get_settings()
     now = datetime.now(UTC)
     return jwt.encode(
-        {"sub": subject, "aud": audience, "iat": now, "exp": now + lifetime},
+        {"sub": subject, "aud": audience, "iat": now, "exp": now + lifetime, "ver": version},
         s.jwt_secret,
         algorithm="HS256",
     )
 
 
 def account_token(account: Account) -> str:
-    return issue_token(account.id, "app", timedelta(days=get_settings().jwt_days))
+    return issue_token(
+        account.id, "app", timedelta(days=get_settings().jwt_days), account.token_version
+    )
 
 
 def admin_token(admin: AdminUser) -> str:
@@ -49,6 +51,10 @@ def admin_token(admin: AdminUser) -> str:
 
 
 def token_subject(token: str | None, audience: str) -> str:
+    return token_claims(token, audience)["sub"]
+
+
+def token_claims(token: str | None, audience: str) -> dict:
     if not token:
         raise HTTPException(401, "not_signed_in")
     try:
@@ -57,7 +63,7 @@ def token_subject(token: str | None, audience: str) -> str:
         )
     except jwt.PyJWTError:
         raise HTTPException(401, "invalid_token") from None
-    return claims["sub"]
+    return claims
 
 
 def _bearer(authorization: str | None) -> str | None:
@@ -69,16 +75,11 @@ def _bearer(authorization: str | None) -> str | None:
 def current_account(
     authorization: str | None = Header(default=None), db: Session = Depends(get_db)
 ) -> Account:
-    account = db.get(Account, token_subject(_bearer(authorization), "app"))
-    if account is None:
+    claims = token_claims(_bearer(authorization), "app")
+    account = db.get(Account, claims["sub"])
+    # A token from before "sign out everywhere" (or a deleted account) is dead.
+    if account is None or claims.get("ver", 0) != account.token_version:
         raise HTTPException(401, "invalid_token")
-    return account
-
-
-def current_patient(account: Account = Depends(current_account)) -> Account:
-    """The signed-in patient; family members get 403."""
-    if not account.is_patient:
-        raise HTTPException(403, "patients_only")
     return account
 
 
@@ -120,3 +121,16 @@ def api_key() -> str:
 def hash_api_key(key: str) -> str:
     """Keys are long and random, so a plain SHA-256 is enough to look them up."""
     return hashlib.sha256(key.encode()).hexdigest()
+
+
+CODE_MINUTES = 10
+CODE_ATTEMPTS = 5
+
+
+def new_code() -> str:
+    return f"{secrets.randbelow(1_000_000):06d}"
+
+
+def code_hash(email: str, code: str) -> str:
+    key = get_settings().jwt_secret.encode()
+    return hashlib.sha256(key + f":{email.lower()}:{code}".encode()).hexdigest()

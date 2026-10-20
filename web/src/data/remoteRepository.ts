@@ -1,6 +1,12 @@
 import type { AdminRepository } from './repository'
 import type {
   AdminRequest,
+  AuditEntry,
+  ClaimHelp,
+  Dashboard,
+  OutboxEmail,
+  Staff,
+  StaffRole,
   CaseStepKey,
   Lang,
   Organization,
@@ -62,13 +68,40 @@ export class RemoteRepository implements AdminRepository {
     return s ? `?${s}` : ''
   }
 
-  listRequests(q: RequestQuery) {
-    return this.call<RequestView[]>(`/requests${this.qs(q)}`)
+  listRequests({ mine, ...q }: RequestQuery) {
+    return this.call<RequestView[]>(`/requests${this.qs({ ...q, mine: mine ? 'true' : undefined })}`)
+  }
+  async confirmAppointment(planId: string, confirmedAt: string) {
+    await this.call<void>(`/therapy-plans/${planId}/confirm`, {
+      method: 'POST',
+      body: JSON.stringify({ confirmedAt }),
+    })
+  }
+  whoAmI() {
+    return this.call<Staff>('/auth/me')
+  }
+  dashboard() {
+    return this.call<Dashboard>('/dashboard')
+  }
+  listStaff() {
+    return this.call<Staff[]>('/staff')
+  }
+  addStaff(input: { email: string; name: string; password: string; role: StaffRole }) {
+    return this.call<Staff>('/staff', { method: 'POST', body: JSON.stringify(input) })
+  }
+  listAudit() {
+    return this.call<AuditEntry[]>('/audit')
+  }
+  listOutbox() {
+    return this.call<OutboxEmail[]>('/outbox')
+  }
+  listClaimsNeedingHelp() {
+    return this.call<ClaimHelp[]>('/claims')
   }
   getRequest(id: string) {
     return this.call<RequestView>(`/requests/${id}`)
   }
-  updateRequest(id: string, patch: Partial<Pick<AdminRequest, 'status' | 'note'>>) {
+  updateRequest(id: string, patch: Partial<Pick<AdminRequest, 'status' | 'note'>> & { assignee?: string }) {
     return this.call<AdminRequest>(`/requests/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(patch),

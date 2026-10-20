@@ -12,7 +12,13 @@ class ApiPaths {
 
   static const signUp = '$prefix/auth/signup';
   static const signIn = '$prefix/auth/signin';
-  static const forgotQuestion = '$prefix/auth/forgot/question';
+  static const me = '$prefix/me';
+  static const forgotCode = '$prefix/auth/forgot/code';
+  static const verifyEmail = '$prefix/me/verify-email';
+  static const resendVerification = '$prefix/me/verify-email/resend';
+  static const consents = '$prefix/me/consents';
+  static const exportData = '$prefix/me/export';
+  static const signOutEverywhere = '$prefix/me/sign-out-everywhere';
   static const forgotReset = '$prefix/auth/forgot/reset';
   static String invite(String code) => '$prefix/invites/$code';
 
@@ -60,11 +66,32 @@ class ApiPaths {
   static const wishes = '$prefix/me/wishes';
   static const wishesDraft = '$prefix/me/wishes/draft';
   static const brief = '$prefix/me/brief';
+  static const familyProtection = '$prefix/me/family/protection';
+  static const analysis = '$prefix/me/analysis';
+  static const analysisGoals = '$prefix/me/analysis/goals';
+  static const analysisReferral = '$prefix/me/analysis/referral';
+  static const assistantAsk = '$prefix/assistant/ask';
+  static String article(String id) => '$prefix/assistant/articles/$id';
+  static const assistantEscalate = '$prefix/assistant/escalate';
+  static const products = '$prefix/products';
+  static const inquiries = '$prefix/me/inquiries';
+  static String inquiryConsent(String id) => '$prefix/me/inquiries/$id/consent';
+  static String inquiryWithdraw(String id) =>
+      '$prefix/me/inquiries/$id/withdraw';
+  static const claims = '$prefix/me/claims';
+  static String claim(String id) => '$prefix/me/claims/$id';
+  static String claimHelp(String id) => '$prefix/me/claims/$id/help';
+  static const summary = '$prefix/me/summary';
+  static const insurers = '$prefix/insurers';
+  static const policies = '$prefix/me/policies';
+  static String policy(String id) => '$prefix/me/policies/$id';
   static const vault = '$prefix/me/vault';
   static String vaultItem(String id) => '$prefix/me/vault/$id';
   static const memorial = '$prefix/me/memorial';
   static const memories = '$prefix/me/memories';
   static String memory(String id) => '$prefix/me/memories/$id';
+  static const notifications = '$prefix/me/notifications';
+  static const notificationsRead = '$prefix/me/notifications/read';
   static const legacyMessages = '$prefix/me/legacy/messages';
   static String publicMemorial(String slug) => '$prefix/memorials/$slug';
 }

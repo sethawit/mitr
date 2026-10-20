@@ -75,6 +75,7 @@ export type RequestKind =
   | 'therapy'
   | 'grief'
   | 'concierge'
+  | 'insurance'
 export const requestKinds: RequestKind[] = [
   'passing',
   'funeral_order',
@@ -84,6 +85,7 @@ export const requestKinds: RequestKind[] = [
   'organize',
   'therapy',
   'grief',
+  'insurance',
 ]
 
 export type RequestStatus = 'new' | 'in_progress' | 'done'
@@ -101,6 +103,8 @@ export type AdminRequest = {
   note?: string
   urgent?: boolean
   therapy?: TherapyBooking
+  /** The staff member handling it. */
+  assignedTo?: { id: string; name: string } | null
 }
 
 /** After a reported passing: staff verify it, then work through the steps. */
@@ -124,6 +128,9 @@ export type TherapyBooking = {
   status: 'scheduled' | 'waiting' | 'active'
   dates?: string[]
   partnerStatus?: PartnerAnswer
+  planId: string
+  /** The first session, once confirmed. */
+  confirmedAt?: string | null
 }
 
 /** A request with what the list and detail need already joined in. */
@@ -176,6 +183,50 @@ export type RequestQuery = {
   q?: string
   kind?: RequestKind
   status?: RequestStatus
+  /** Only requests assigned to the signed-in staff member. */
+  mine?: boolean
+}
+
+/** admin: everything. agent: requests and chats, their own or unassigned. */
+export type StaffRole = 'admin' | 'agent'
+export type Staff = { id: string; name: string; email: string; role: StaffRole }
+
+export type Dashboard = {
+  new: number
+  insuranceInquiries: number
+  consultations: number
+  funeral: number
+  grief: number
+  followUp: number
+  completed: number
+  mine: number
+  unassigned: number
+  claimsNeedingHelp: number
+}
+
+export type AuditEntry = {
+  id: string
+  actor: string
+  action: string
+  patientId?: string | null
+  target?: string | null
+  at: string
+}
+
+export type OutboxEmail = { id: string; to: string; subject: string; body: string; at: string }
+
+/** A claim whose family asked the team for help. */
+export type ClaimHelp = {
+  id: string
+  ownerId: string
+  ownerName: string
+  policyName: string
+  insurerName: string
+  kind: 'death' | 'illness' | 'accident' | 'hospital'
+  status: string
+  claimantName: string
+  tasks: { id: string; title: string; status: 'todo' | 'done' }[]
+  updatedAt: string
 }
 
 export type ShopQuery = { q?: string; kind?: ShopKind }

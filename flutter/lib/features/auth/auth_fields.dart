@@ -105,3 +105,7 @@ FormFieldValidator<String> confirmValidator(
   TextEditingController password,
 ) =>
     (v) => v == password.text ? null : tr.errPasswordMismatch;
+
+/// A 6-digit code from an email.
+FormFieldValidator<String> codeValidator(AppLocalizations tr) =>
+    (v) => RegExp(r'^\d{6}$').hasMatch(v?.trim() ?? '') ? null : tr.errCode;

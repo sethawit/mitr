@@ -1,5 +1,5 @@
 from app.models import Activity, VaultItem
-from tests.conftest import auth, sign_up
+from tests.conftest import as_, auth, sign_up
 
 API = "/api/v1"
 
@@ -14,15 +14,17 @@ def join(client, patient, email, role="member", permissions=None, name="วิ�
 
 def test_family_sees_only_what_the_patient_granted(client, patient):
     _, fam = join(client, patient, "w@example.com", permissions=["tasks"])
-    assert client.get(f"{API}/me/plan", headers=auth(fam)).status_code == 403
-    assert client.get(f"{API}/me/tasks", headers=auth(fam)).status_code == 200
+    assert client.get(f"{API}/me/plan", **as_(fam, patient)).status_code == 403
+    assert client.get(f"{API}/me/tasks", **as_(fam, patient)).status_code == 200
     m = client.get(f"{API}/me/family", headers=auth(patient)).json()[0]
     client.patch(
         f"{API}/me/family/{m['id']}", json={"permissions": ["tasks", "plan"]}, headers=auth(patient)
     )
-    assert client.get(f"{API}/me/plan", headers=auth(fam)).status_code == 200
-    assert client.put(f"{API}/me/plan", json={"answers": []}, headers=auth(fam)).status_code == 403
-    assert client.get(f"{API}/me/family", headers=auth(fam)).json()[0]["code"] == "", (
+    assert client.get(f"{API}/me/plan", **as_(fam, patient)).status_code == 200
+    assert (
+        client.put(f"{API}/me/plan", json={"answers": []}, **as_(fam, patient)).status_code == 403
+    )
+    assert client.get(f"{API}/me/family", **as_(fam, patient)).json()[0]["code"] == "", (
         "codes stay with the patient"
     )
 
@@ -35,8 +37,10 @@ def test_one_coordinator_who_sees_everything(client, patient):
     }
     assert roles == {a["id"]: "member", b["id"]: "coordinator"}
     client.patch(f"{API}/me/family/{a['id']}", json={"role": "coordinator"}, headers=auth(patient))
-    assert client.get(f"{API}/me/plan", headers=auth(coord)).status_code == 200
-    assert client.get(f"{API}/me/family-view", headers=auth(coord)).json()["role"] == "coordinator"
+    assert client.get(f"{API}/me/plan", **as_(coord, patient)).status_code == 200
+    assert (
+        client.get(f"{API}/me/family-view", **as_(coord, patient)).json()["role"] == "coordinator"
+    )
     assert (
         client.patch(
             f"{API}/me/family/{a['id']}", json={"permissions": ["cars"]}, headers=auth(patient)
@@ -58,19 +62,19 @@ def test_shared_tasks(client, patient, db):
         headers=auth(patient),
     ).json()
     assert t["assignee"] == member["id"]
-    assert client.get(f"{API}/me/family-view", headers=auth(fam)).json()["myOpenTasks"] == 1
+    assert client.get(f"{API}/me/family-view", **as_(fam, patient)).json()["myOpenTasks"] == 1
 
     done = client.patch(
-        f"{API}/me/tasks/{t['id']}", json={"status": "done"}, headers=auth(fam)
+        f"{API}/me/tasks/{t['id']}", json={"status": "done"}, **as_(fam, patient)
     ).json()
     assert (done["status"], done["doneBy"]) == ("done", "วิทยา")
     assert (
         client.patch(
-            f"{API}/me/tasks/{t['id']}", json={"title": "x"}, headers=auth(fam)
+            f"{API}/me/tasks/{t['id']}", json={"title": "x"}, **as_(fam, patient)
         ).status_code
         == 403
     )
-    assert client.delete(f"{API}/me/tasks/{t['id']}", headers=auth(fam)).status_code == 403
+    assert client.delete(f"{API}/me/tasks/{t['id']}", **as_(fam, patient)).status_code == 403
     assert (
         client.post(
             f"{API}/me/tasks", json={"title": "x", "assignee": "fm_nobody"}, headers=auth(patient)
@@ -78,7 +82,7 @@ def test_shared_tasks(client, patient, db):
         == 422
     )
 
-    feed = client.get(f"{API}/me/activity", headers=auth(fam)).json()
+    feed = client.get(f"{API}/me/activity", **as_(fam, patient)).json()
     assert [a["kind"] for a in feed][:2] == ["task_done", "task_added"]
     assert db.query(Activity).count() >= 3
 
@@ -111,14 +115,14 @@ def test_vault_references_are_encrypted_and_released_after_passing(client, patie
         json={**item, "title": "บัญชีออม", "kind": "bank", "release": "now"},
         headers=auth(patient),
     )
-    assert [x["title"] for x in client.get(f"{API}/me/vault", headers=auth(fam)).json()] == [
+    assert [x["title"] for x in client.get(f"{API}/me/vault", **as_(fam, patient)).json()] == [
         "บัญชีออม"
     ]
 
-    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, headers=auth(fam))
+    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, **as_(fam, patient))
     client.post(
         f"{API}/admin/patients/{patient['account']['patientId']}/verify-passing",
         json={"verified": True},
         headers=admin,
     )
-    assert len(client.get(f"{API}/me/vault", headers=auth(fam)).json()) == 2
+    assert len(client.get(f"{API}/me/vault", **as_(fam, patient)).json()) == 2

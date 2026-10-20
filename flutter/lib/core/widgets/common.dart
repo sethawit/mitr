@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../data/repositories/repositories.dart';
 import '../../l10n/l10n.dart';
@@ -8,6 +9,8 @@ import '../config/app_config.dart';
 import '../network/api_client.dart';
 import '../providers.dart';
 import 'motion.dart';
+import '../session/session.dart';
+import '../../features/settings/notifications_screen.dart';
 
 /// Standard page: left-aligned app bar and a
 /// width-constrained body whose sections cascade in. Screens before sign-in
@@ -39,6 +42,22 @@ class PageScaffold extends ConsumerWidget {
         actions: [
           ...actions,
           if (showLanguage) const LanguageSwitch(),
+          if (!showLanguage && ref.watch(accountProvider) != null) ...[
+            const ViewSwitch(),
+            IconButton(
+              key: const Key('ask-mitr'),
+              tooltip: context.l10n.assistantTitle,
+              onPressed: () => context.push('/assistant'),
+              icon: const Icon(Icons.auto_awesome_outlined),
+            ),
+            const NotificationBell(),
+            IconButton(
+              key: const Key('profile'),
+              tooltip: context.l10n.navProfile,
+              onPressed: () => context.go('/settings'),
+              icon: const Icon(Icons.account_circle_outlined),
+            ),
+          ],
           const SizedBox(width: 12),
         ],
       ),
@@ -63,6 +82,28 @@ class PageScaffold extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Individual or Family view, one tap.
+class ViewSwitch extends ConsumerWidget {
+  const ViewSwitch({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
+    final family = ref.watch(viewProvider) == AppView.family;
+    return IconButton(
+      key: const Key('view-switch'),
+      tooltip: family ? tr.switchToIndividual : tr.switchToFamily,
+      onPressed: () {
+        ref
+            .read(viewProvider.notifier)
+            .set(family ? AppView.individual : AppView.family);
+        context.go(family ? '/home' : '/family');
+      },
+      icon: Icon(family ? Icons.person_outline : Icons.family_restroom),
     );
   }
 }
@@ -598,9 +639,13 @@ class KeyValueRow extends StatelessWidget {
         builder: (context, c) {
           final labelText = Text(label, style: t.bodySmall);
           if (c.maxWidth < 360) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [labelText, const SizedBox(height: 2), valueText],
+            // Full width, so a parent column that centres does not move it.
+            return SizedBox(
+              width: double.infinity,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [labelText, const SizedBox(height: 2), valueText],
+              ),
             );
           }
           return Row(
@@ -620,8 +665,10 @@ String authErrorText(AppLocalizations l, String code) => switch (code) {
   'email_taken' => l.authEmailTaken,
   'wrong_credentials' => l.authWrongCredentials,
   'unknown_email' => l.authUnknownEmail,
-  'wrong_answer' => l.authWrongAnswer,
   'invalid_invite' => l.authInvalidInvite,
+  'wrong_code' => l.authWrongCode,
+  'code_expired' => l.authCodeExpired,
+  'consent_required' => l.consentRequired,
   _ => l.saveFailed(code),
 };
 

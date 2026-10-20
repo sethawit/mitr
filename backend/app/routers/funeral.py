@@ -5,14 +5,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import serialize
-from ..access import Viewer, can_see
+from ..access import Viewer, can_see, current_owner
 from ..db import get_db
 from ..engine import funeral as match
 from ..i18n import lang_of
 from ..models import Account, Area, FuneralOrder, Payment, Vendor, now
 from ..payments import twoc2p
 from ..schemas import CamelModel
-from ..security import current_patient
 from ..services import (
     confirm_funeral,
     own_payment,
@@ -93,13 +92,13 @@ def suggest_package(body: PackageBody, db: Session = Depends(get_db), lang=Depen
 def get_order(
     viewer: Viewer = Depends(can_see("funeral")), db=Depends(get_db), lang=Depends(lang_of)
 ):
-    return order_json(db, viewer.patient_id, lang)
+    return order_json(db, viewer.subject_id, lang)
 
 
 @router.put("/me/funeral-order")
 def save_order(
     body: SaveOrder,
-    me: Account = Depends(current_patient),
+    me: Account = Depends(current_owner),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
@@ -133,7 +132,7 @@ def _ready(db: Session, patient_id: str, lang: str) -> dict[str, Any]:
 
 @router.post("/me/funeral-order/confirm")
 def confirm_order(
-    me: Account = Depends(current_patient), db: Session = Depends(get_db), lang=Depends(lang_of)
+    me: Account = Depends(current_owner), db: Session = Depends(get_db), lang=Depends(lang_of)
 ):
     """With payments off: lock the order; the team calls about payment."""
     require_payments(False)
@@ -146,7 +145,7 @@ def confirm_order(
 @router.post("/me/funeral-order/payments")
 def start_payment(
     body: StartPayment,
-    me: Account = Depends(current_patient),
+    me: Account = Depends(current_owner),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
@@ -173,7 +172,7 @@ def start_payment(
 
 @router.get("/me/funeral-order/payments/{ref}")
 def refresh_payment(
-    ref: str, me: Account = Depends(current_patient), db=Depends(get_db), lang=Depends(lang_of)
+    ref: str, me: Account = Depends(current_owner), db=Depends(get_db), lang=Depends(lang_of)
 ):
     p = own_payment(db, ref, me.patient_id, "funeral")
     if p.status == "pending":

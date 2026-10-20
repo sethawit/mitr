@@ -157,6 +157,7 @@ class _FinderState extends ConsumerState<_Finder> {
                       runSpacing: 8,
                       children: [
                         for (final r in [
+                          'self',
                           'child',
                           'parent',
                           'spouse',
@@ -697,6 +698,26 @@ class TherapyPlanCard extends StatelessWidget {
               tr.therapyWaitingBody(p.need.recipientName),
               style: t.bodySmall,
             ),
+          if (p.isConfirmed)
+            Text(
+              key: Key('therapy-answer-${p.id}'),
+              switch (p.partnerStatus) {
+                'declined' => tr.therapistDeclined,
+                'accepted' when p.confirmedAt != null => tr.therapistConfirmed(
+                  fmtDateTime(p.confirmedAt),
+                ),
+                'accepted' => tr.therapistAccepted,
+                _ => tr.therapistPending,
+              },
+              style: t.bodySmall?.copyWith(
+                color: p.partnerStatus == 'declined'
+                    ? AppColors.danger
+                    : AppColors.accent,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          if (p.partnerNote != null && p.partnerNote!.isNotEmpty)
+            Text(p.partnerNote!, style: t.bodySmall),
           if (onTap != null) ...[
             const SizedBox(height: 8),
             Consumer(

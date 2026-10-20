@@ -1,4 +1,4 @@
-from tests.conftest import auth, sign_up
+from tests.conftest import as_, auth, sign_up
 
 API = "/api/v1"
 
@@ -16,12 +16,12 @@ def test_a_report_waits_for_staff_and_can_be_cleared(client, patient, admin):
     _, fam = family(client, patient)
     pid = patient["account"]["patientId"]
     r = client.post(
-        f"{API}/me/service-requests", json={"kind": "passing", "urgent": True}, headers=auth(fam)
+        f"{API}/me/service-requests", json={"kind": "passing", "urgent": True}, **as_(fam, patient)
     )
     assert r.status_code == 200
     req = client.get(f"{API}/admin/requests", headers=admin).json()[0]
     assert (req["urgent"], req["case"]["passingStatus"]) == (True, "reported")
-    assert client.get(f"{API}/me/tasks", headers=auth(fam)).json() == [], (
+    assert client.get(f"{API}/me/tasks", **as_(fam, patient)).json() == [], (
         "nothing starts on a report"
     )
 
@@ -30,7 +30,9 @@ def test_a_report_waits_for_staff_and_can_be_cleared(client, patient, admin):
         json={"verified": False, "note": "wrong number"},
         headers=admin,
     )
-    assert client.get(f"{API}/me/family-view", headers=auth(fam)).json()["passingStatus"] == "none"
+    assert (
+        client.get(f"{API}/me/family-view", **as_(fam, patient)).json()["passingStatus"] == "none"
+    )
 
 
 def test_verifying_starts_the_case(client, patient, admin):
@@ -42,11 +44,11 @@ def test_verifying_starts_the_case(client, patient, admin):
         ).status_code
         == 409
     )
-    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, headers=auth(fam))
+    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, **as_(fam, patient))
     client.post(
         f"{API}/admin/patients/{pid}/verify-passing", json={"verified": True}, headers=admin
     )
-    assert len(client.get(f"{API}/me/tasks", headers=auth(fam)).json()) == 12
+    assert len(client.get(f"{API}/me/tasks", **as_(fam, patient)).json()) == 12
 
     steps = client.patch(
         f"{API}/admin/patients/{pid}/case", json={"step": "transport", "done": True}, headers=admin
@@ -81,28 +83,28 @@ def test_last_messages_reach_only_their_recipients_after_verification(client, pa
         },
         headers=auth(patient),
     )
-    assert client.get(f"{API}/me/legacy/messages", headers=auth(fam)).json() == []
-    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, headers=auth(fam))
+    assert client.get(f"{API}/me/legacy/messages", **as_(fam, patient)).json() == []
+    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, **as_(fam, patient))
     client.post(
         f"{API}/admin/patients/{pid}/verify-passing", json={"verified": True}, headers=admin
     )
-    got = client.get(f"{API}/me/legacy/messages", headers=auth(fam)).json()
+    got = client.get(f"{API}/me/legacy/messages", **as_(fam, patient)).json()
     assert [m["body"] for m in got] == ["แม่รักลูก"], "a dated message waits for its date"
 
 
 def test_memorial_is_private_until_published_after_passing(client, patient, admin):
     _, fam = family(client, patient)
     pid = patient["account"]["patientId"]
-    m = client.get(f"{API}/me/memorial", headers=auth(fam)).json()
+    m = client.get(f"{API}/me/memorial", **as_(fam, patient)).json()
     assert client.get(f"{API}/memorials/{m['slug']}").status_code == 404
     body = {"title": "คุณน้อย", "story": "ครูผู้ใจดี", "published": True}
     assert client.put(f"{API}/me/memorial", json=body, headers=auth(patient)).status_code == 409
-    client.post(f"{API}/me/memories", json={"text": "แม่ชอบปลูกต้นไม้"}, headers=auth(fam))
-    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, headers=auth(fam))
+    client.post(f"{API}/me/memories", json={"text": "แม่ชอบปลูกต้นไม้"}, **as_(fam, patient))
+    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, **as_(fam, patient))
     client.post(
         f"{API}/admin/patients/{pid}/verify-passing", json={"verified": True}, headers=admin
     )
-    assert client.put(f"{API}/me/memorial", json=body, headers=auth(fam)).status_code == 403, (
+    assert client.put(f"{API}/me/memorial", json=body, **as_(fam, patient)).status_code == 403, (
         "members cannot publish"
     )
     client.put(f"{API}/me/memorial", json=body, headers=auth(patient))
