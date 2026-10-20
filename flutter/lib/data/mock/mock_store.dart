@@ -289,7 +289,11 @@ class MockStore {
     if (hit != null) return ((hit as Map)['status'] as int, hit['body']);
     if (path == '$prefix/funeral/vendors') {
       final area = _shared(lang)[key(path, {'area': query['area'] ?? ''})];
-      if (area != null) return (200, (area as Map)['body']);
+      if (area != null) {
+        final prefs = {...query}..remove('area');
+        final vendors = ((area as Map)['body'] as List).cast<Map>();
+        return (200, prefs.isEmpty ? vendors : _rank(vendors, prefs));
+      }
     }
     if (path == '$prefix/therapists') return _therapists(query, lang);
     return null;
@@ -449,15 +453,66 @@ class MockStore {
                 as Map?)?['body']
             as List? ??
         const [];
-    final cheapest = <String, Map>{};
-    for (final v in vendors.cast<Map>()) {
-      final kind = v['kind'] as String;
-      if (cheapest[kind] == null ||
-          (v['price'] as num) < (cheapest[kind]!['price'] as num)) {
-        cheapest[kind] = v;
-      }
+    final p = (b['preferences'] as Map? ?? const {}).cast<String, dynamic>();
+    final ranked = _rank(vendors.cast<Map>(), p);
+    final picks = <String, String>{};
+    for (final kind in const ['temple', 'coffin', 'flower', 'food']) {
+      final ofKind = ranked.where((v) => v['kind'] == kind).toList();
+      if (ofKind.isEmpty) continue;
+      final best = ofKind.map((v) => _score(v, p)).reduce(max);
+      final fitting = ofKind.where((v) => _score(v, p) == best).toList()
+        ..sort((a, c) {
+          final far = _far(a).compareTo(_far(c));
+          return far != 0 ? far : (a['price'] as num).compareTo(c['price']);
+        });
+      picks[kind] = fitting.first['id'] as String;
     }
-    return (200, {for (final e in cheapest.entries) e.key: e.value['id']});
+    return (200, picks);
+  }
+
+  // As backend/app/engine/funeral.py: places of another faith are left out,
+  // best fit first, then the cheapest on a low budget, else the nearest.
+  static const _faiths = {'buddhist', 'christian', 'muslim'};
+
+  static int _far(Map v) => ((v['distanceKm'] as num?) ?? 0) > 15 ? 1 : 0;
+
+  static bool _fits(Map v, Map<String, dynamic> p) {
+    final religion = p['religion'] ?? 'buddhist';
+    return v['kind'] != 'temple' ||
+        !_faiths.contains(religion) ||
+        (v['tags'] as List).contains(religion);
+  }
+
+  static int _score(Map v, Map<String, dynamic> p) {
+    final wanted = switch (v['kind']) {
+      'coffin' => p['coffin'] ?? 'simple',
+      'flower' => p['flowers'] ?? 'white',
+      'food' => p['food'] ?? 'thai',
+      _ => null,
+    };
+    final tags = (v['tags'] as List).cast<String>();
+    var s = wanted != null && tags.contains(wanted) ? 2 : 0;
+    final budget = p['budget'] ?? 'standard';
+    if (budget == 'low' && tags.contains('budget')) s += 1;
+    if (budget == 'premium' && tags.contains('premium')) s += 1;
+    if (p['religion'] == 'muslim' && v['kind'] == 'food') {
+      s += tags.contains('halal') ? 3 : -3;
+    }
+    return s;
+  }
+
+  static List<Map> _rank(List<Map> vendors, Map<String, dynamic> p) {
+    final low = p['budget'] == 'low';
+    num dist(Map v) => (v['distanceKm'] as num?) ?? 0;
+    return vendors.where((v) => _fits(v, p)).toList()..sort((a, c) {
+      final s = _score(c, p).compareTo(_score(a, p));
+      if (s != 0) return s;
+      if (low) {
+        final price = (a['price'] as num).compareTo(c['price'] as num);
+        if (price != 0) return price;
+      }
+      return dist(a).compareTo(dist(c));
+    });
   }
 
   // -------------------------------------------------------------- assistant
