@@ -794,8 +794,11 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var index = destinations.lastIndexWhere((d) => location.startsWith(d.path));
-    if (index < 0) index = 0;
+    // Screens outside the tabs (settings, claims) highlight none.
+    final found = destinations.lastIndexWhere(
+      (d) => location.startsWith(d.path),
+    );
+    final index = found < 0 ? null : found;
     void go(int i) => onSelect(destinations[i].path);
 
     if (MediaQuery.sizeOf(context).width >= 900) {
@@ -820,20 +823,32 @@ class AppShell extends StatelessWidget {
         ),
       );
     }
+    final bar = NavigationBar(
+      selectedIndex: index ?? 0,
+      onDestinationSelected: go,
+      destinations: [
+        for (final d in destinations)
+          NavigationDestination(
+            key: Key('nav-${d.path}'),
+            icon: Icon(d.icon),
+            label: d.label(context.l10n),
+          ),
+      ],
+    );
     return Scaffold(
       body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
-        onDestinationSelected: go,
-        destinations: [
-          for (final d in destinations)
-            NavigationDestination(
-              key: Key('nav-${d.path}'),
-              icon: Icon(d.icon),
-              label: d.label(context.l10n),
+      // NavigationBar always selects one; draw that one as unselected.
+      bottomNavigationBar: index != null
+          ? bar
+          : NavigationBarTheme(
+              data: NavigationBarTheme.of(context).copyWith(
+                indicatorColor: Colors.transparent,
+                iconTheme: const WidgetStatePropertyAll(
+                  IconThemeData(color: AppColors.inkMuted),
+                ),
+              ),
+              child: bar,
             ),
-        ],
-      ),
     );
   }
 }

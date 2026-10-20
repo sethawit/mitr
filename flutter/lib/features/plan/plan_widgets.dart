@@ -65,8 +65,8 @@ Future<void> requestService(
   );
 }
 
-/// One plan item. With [onToggle] it gets a done checkbox; with [onOpen] an
-/// Open button when the app can help with it.
+/// One plan item. With [onToggle] it gets a done checkbox; with [onOpen] the
+/// row opens the screen that helps with it.
 class PlanItemTile extends StatelessWidget {
   const PlanItemTile({
     super.key,
@@ -84,7 +84,8 @@ class PlanItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Padding(
+    final open = onOpen != null && canOpen(item) ? onOpen : null;
+    final row = Padding(
       key: Key('item-${item.id}'),
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -114,8 +115,8 @@ class PlanItemTile extends StatelessWidget {
                       color: done ? AppColors.inkMuted : null,
                     ),
                   ),
-                  // The screen Open leads to explains the step itself.
-                  if (onOpen == null || !canOpen(item)) ...[
+                  // The screen it opens explains the step itself.
+                  if (open == null) ...[
                     const SizedBox(height: 2),
                     Text(item.detail, style: t.bodySmall),
                   ],
@@ -123,17 +124,20 @@ class PlanItemTile extends StatelessWidget {
               ),
             ),
           ),
-          if (onOpen != null && canOpen(item))
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: TextButton(
-                key: Key('open-${item.id}'),
-                onPressed: onOpen,
-                child: Text(context.l10n.open),
-              ),
+          if (open != null)
+            const Padding(
+              padding: EdgeInsets.only(top: 10, left: 8),
+              child: Icon(Icons.chevron_right, color: AppColors.inkMuted),
             ),
         ],
       ),
+    );
+    if (open == null) return row;
+    return InkWell(
+      key: Key('open-${item.id}'),
+      onTap: open,
+      borderRadius: BorderRadius.circular(12),
+      child: row,
     );
   }
 }
