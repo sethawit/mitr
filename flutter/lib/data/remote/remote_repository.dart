@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_paths.dart';
+import '../sources/api_data_source.dart';
 import '../models/account.dart';
 import '../models/care.dart';
 import '../models/insurance.dart';
@@ -30,7 +31,7 @@ class RemoteRepository
         CareRepository {
   RemoteRepository(this.api);
 
-  final ApiClient api;
+  final ApiDataSource api;
 
   AppRepositories asBundle() => AppRepositories(
     auth: this,

@@ -84,11 +84,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeEyebrow => 'Welcome';
 
   @override
-  String get welcomeTitle => 'Prepare what matters, your way';
+  String get welcomeTitle => 'Protect the people you love, in one place';
 
   @override
   String get welcomeBody =>
-      'Mitr helps you plan your Living Will, funeral, belongings and messages for the people you love, one step at a time.';
+      'Record your insurance and beneficiaries, share what matters with your family, get help with claims and grief, and plan ahead when you are ready.';
 
   @override
   String get welcomeWho => 'Who are you?';
@@ -1781,7 +1781,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMarket => 'Insurance';
 
   @override
-  String get navLifePlanning => 'Life Planning';
+  String get navLifePlanning => 'Planning';
 
   @override
   String get navSupport => 'Support';
@@ -2432,4 +2432,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String articleSource(String source, String reviewed) {
     return 'Source: $source · reviewed $reviewed';
   }
+
+  @override
+  String get demoNote =>
+      'This demo uses made-up data and needs no connection. Changes are forgotten when the app closes.';
+
+  @override
+  String get demoPick => 'Try Mitr as';
+
+  @override
+  String get demoAlex =>
+      'Protects their family: policies, beneficiaries, a claim';
+
+  @override
+  String get demoPloy => 'Alex\'s spouse, the family organiser';
+
+  @override
+  String get demoPrasert =>
+      'Alex\'s father, with an insurance request waiting for his consent';
+
+  @override
+  String get demoMali => 'Planning ahead: Living Will, funeral and family';
+
+  @override
+  String get demoFah => 'Mali\'s daughter, the family coordinator';
+
+  @override
+  String get demoNamsai =>
+      'After losing her mother, claiming the life insurance';
+
+  @override
+  String get demoReadOnly =>
+      'This is the demo, so this isn\'t saved. The rest of the demo works as normal.';
+
+  @override
+  String get demoNoData => 'This part has no demo data.';
+
+  @override
+  String get demoOwnAccount => 'Create my own demo account';
 }

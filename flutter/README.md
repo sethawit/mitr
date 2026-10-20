@@ -16,6 +16,8 @@ flutter run -d chrome
 flutter build web
 ```
 
+Until production is deployed the app runs on **mock data** by default: no server needed. The welcome screen offers six demo people; screens read a recording of the backend's demo data (`assets/demo/snapshot.json`); everyday changes are kept in memory until the app closes, and anything else says the demo doesn't save it. Pass `API_BASE_URL` (or `MOCK=false`) to use a real API. Refresh the recording with `uv run python -m app.demo_snapshot ../flutter/assets/demo/snapshot.json` in `../backend`, against a database holding only `python -m app.demo`.
+
 Optional defines: `TEAM_PHONE` and `TEAM_LINE` (the team contact shown on the Living Will and family screens; hidden while empty), `API_DEV_TOKEN` (bearer token used while signed out, for integration testing only) and `LIVING_WILL_URL` (default `https://e-livingwill.nationalhealth.or.th/`, the NHCO e-Living Will service; confirm this address before a real launch).
 
 Checks: `flutter analyze` and `flutter test` (translations and date formatting).

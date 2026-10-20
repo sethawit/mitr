@@ -296,6 +296,7 @@ class _PolicyScreenState extends ConsumerState<PolicyScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   key: const Key('policy-kind'),
                   initialValue: _kind,
                   decoration: InputDecoration(labelText: tr.policyKind),
@@ -310,6 +311,7 @@ class _PolicyScreenState extends ConsumerState<PolicyScreen> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String?>(
+                  isExpanded: true,
                   key: const Key('policy-insurer'),
                   initialValue: _insurerId,
                   decoration: InputDecoration(labelText: tr.policyInsurer),
@@ -392,6 +394,7 @@ class _PolicyScreenState extends ConsumerState<PolicyScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: _frequency,
                         decoration: InputDecoration(
                           labelText: tr.policyFrequency,

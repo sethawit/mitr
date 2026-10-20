@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../l10n/l10n.dart';
+import '../../data/sources/api_data_source.dart';
 import '../config/app_config.dart';
 
 class ApiException implements Exception {
@@ -22,7 +23,7 @@ class ApiException implements Exception {
 ///
 /// Centralizes base URL, timeout, auth header and error conversion so
 /// repositories only deal with decoded JSON.
-class ApiClient {
+class ApiClient implements ApiDataSource {
   ApiClient(
     this.config, {
     http.Client? httpClient,
@@ -36,6 +37,7 @@ class ApiClient {
 
   /// The same client acting on the caller's own records, whatever the
   /// Family view has selected.
+  @override
   ApiClient get own => subjectId == null
       ? this
       : ApiClient(
@@ -76,9 +78,11 @@ class ApiClient {
     ).replace(queryParameters: q.isEmpty ? null : q);
   }
 
+  @override
   Future<dynamic> get(String path, {Map<String, String>? query}) =>
       _send(() => _http.get(_uri(path, query), headers: _headers));
 
+  @override
   Future<dynamic> post(String path, [Object? body]) => _send(
     () => _http.post(
       _uri(path),
@@ -87,6 +91,7 @@ class ApiClient {
     ),
   );
 
+  @override
   Future<dynamic> patch(String path, [Object? body]) => _send(
     () => _http.patch(
       _uri(path),
@@ -95,6 +100,7 @@ class ApiClient {
     ),
   );
 
+  @override
   Future<dynamic> put(String path, [Object? body]) => _send(
     () => _http.put(
       _uri(path),
@@ -104,6 +110,7 @@ class ApiClient {
   );
 
   /// Raw bytes (a document download).
+  @override
   Future<List<int>> getBytes(String path) async {
     final http.Response response;
     try {
@@ -123,14 +130,17 @@ class ApiClient {
   }
 
   /// DELETE with a JSON body (deleting an account needs the password).
+  @override
   Future<dynamic> deleteWith(String path, Object body) => _send(
     () => _http.delete(_uri(path), headers: _headers, body: jsonEncode(body)),
   );
 
+  @override
   Future<dynamic> delete(String path) =>
       _send(() => _http.delete(_uri(path), headers: _headers));
 
   /// `multipart/form-data` with one `file` field and plain [fields].
+  @override
   Future<dynamic> upload(
     String path,
     String filename,

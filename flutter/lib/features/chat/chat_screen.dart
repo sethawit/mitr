@@ -336,34 +336,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ).textTheme.labelMedium?.copyWith(color: AppColors.inkMuted),
               ),
             ),
-          Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 44,
-                  child: ListView.separated(
-                    key: const Key('chat-chips'),
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: q.options.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (_, i) {
-                      final o = q.options[i];
-                      return FilterChip(
-                        key: Key('chip-${o.id}'),
-                        label: Text(o.label),
-                        selected: _picks.contains(o.id),
-                        showCheckmark: multi,
-                        onSelected: (_) => toggle(o),
-                      );
-                    },
+          // Wrapped, not scrolled sideways, so every answer is in view.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Wrap(
+              key: const Key('chat-chips'),
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final o in q.options)
+                  FilterChip(
+                    key: Key('chip-${o.id}'),
+                    label: Text(o.label),
+                    selected: _picks.contains(o.id),
+                    showCheckmark: multi,
+                    onSelected: (_) => toggle(o),
                   ),
-                ),
-              ),
-              if (multi)
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: FilledButton(
+                if (multi)
+                  FilledButton(
                     key: const Key('chip-send'),
                     onPressed: _picks.isEmpty
                         ? null
@@ -380,8 +371,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           ),
                     child: Text(context.l10n.chatSend),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

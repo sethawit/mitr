@@ -12,3 +12,4 @@
 *.aab
 # Screen recordings (large)
 demo/
+!flutter/assets/demo/

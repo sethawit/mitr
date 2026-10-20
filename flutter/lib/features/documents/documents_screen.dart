@@ -130,6 +130,7 @@ class _Files extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 key: const Key('file-category'),
                 initialValue: category,
                 decoration: InputDecoration(labelText: tr.fileCategory),
@@ -392,6 +393,7 @@ Future<void> _editItem(
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   key: const Key('item-kind'),
                   initialValue: kind,
                   decoration: InputDecoration(labelText: tr.itemKind),
@@ -506,8 +508,8 @@ class _Messages extends ConsumerWidget {
       trailing: FilledButton.icon(
         key: const Key('message-new'),
         onPressed: () => editMessage(context, ref, null),
-        icon: const Icon(Icons.edit_outlined, size: 18),
-        label: Text(tr.messageNew),
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(tr.add),
       ),
       child: AsyncBody(
         value: ref.watch(messagesProvider),

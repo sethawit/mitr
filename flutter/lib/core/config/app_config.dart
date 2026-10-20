@@ -31,6 +31,13 @@ class AppConfig {
   /// Where published memorial pages live; the slug is appended.
   final String memorialBaseUrl;
 
+  /// Mock data unless the build names an API (`API_BASE_URL`) or turns it
+  /// off (`MOCK=false`). The default flips once production is deployed.
+  bool get useMock => const bool.fromEnvironment(
+    'MOCK',
+    defaultValue: !bool.hasEnvironment('API_BASE_URL'),
+  );
+
   factory AppConfig.fromEnvironment() {
     const baseUrl = String.fromEnvironment(
       'API_BASE_URL',

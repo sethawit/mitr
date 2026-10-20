@@ -84,11 +84,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get welcomeEyebrow => 'ยินดีต้อนรับ';
 
   @override
-  String get welcomeTitle => 'เตรียมสิ่งสำคัญไว้ล่วงหน้า ในแบบที่เป็นคุณ';
+  String get welcomeTitle => 'ดูแลการคุ้มครองของคนที่คุณรัก ในที่เดียว';
 
   @override
   String get welcomeBody =>
-      'มิตรช่วยวางแผนเรื่อง Living Will งานศพ ทรัพย์สิน และคำฝากถึงคนที่คุณรัก ทีละขั้น ไม่เร่งรีบ';
+      'บันทึกประกันและผู้รับประโยชน์ แบ่งปันสิ่งสำคัญกับครอบครัว ขอความช่วยเหลือเรื่องเคลมและการดูแลใจ และเตรียมอนาคตเมื่อคุณพร้อม';
 
   @override
   String get welcomeWho => 'คุณคือใคร';
@@ -1774,7 +1774,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get navMembers => 'สมาชิก';
 
   @override
-  String get navFamilyInsurance => 'ประกันครอบครัว';
+  String get navFamilyInsurance => 'ประกัน';
 
   @override
   String get navPlanning => 'งานครอบครัว';
@@ -2402,4 +2402,40 @@ class AppLocalizationsTh extends AppLocalizations {
   String articleSource(String source, String reviewed) {
     return 'ที่มา: $source · ตรวจเมื่อ $reviewed';
   }
+
+  @override
+  String get demoNote =>
+      'เดโมนี้ใช้ข้อมูลสมมติและไม่ต้องต่ออินเทอร์เน็ต สิ่งที่เปลี่ยนจะหายเมื่อปิดแอป';
+
+  @override
+  String get demoPick => 'ลองใช้มิตรในฐานะ';
+
+  @override
+  String get demoAlex =>
+      'ดูแลการคุ้มครองของครอบครัว: กรมธรรม์ ผู้รับประโยชน์ การเคลม';
+
+  @override
+  String get demoPloy => 'คู่สมรสของอเล็กซ์ ผู้ประสานงานครอบครัว';
+
+  @override
+  String get demoPrasert => 'พ่อของอเล็กซ์ มีคำขอประกันรอความยินยอม';
+
+  @override
+  String get demoMali => 'วางแผนล่วงหน้า: Living Will งานศพ และครอบครัว';
+
+  @override
+  String get demoFah => 'ลูกสาวของคุณมะลิ ผู้ประสานงานครอบครัว';
+
+  @override
+  String get demoNamsai => 'หลังการสูญเสียแม่ กำลังเคลมประกันชีวิต';
+
+  @override
+  String get demoReadOnly =>
+      'นี่คือเดโม ส่วนนี้ไม่ได้บันทึก ส่วนอื่นของเดโมใช้ได้ตามปกติ';
+
+  @override
+  String get demoNoData => 'ไม่มีข้อมูลส่วนนี้ในเดโม';
+
+  @override
+  String get demoOwnAccount => 'สร้างบัญชีเดโมของฉันเอง';
 }

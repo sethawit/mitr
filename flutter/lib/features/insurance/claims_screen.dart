@@ -93,9 +93,9 @@ Future<void> startClaim(
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<String>(
+              isExpanded: true,
               key: const Key('claim-policy'),
               initialValue: picked,
-              isExpanded: true,
               decoration: InputDecoration(labelText: tr.policyTitle),
               items: [
                 for (final p in policies)
@@ -108,6 +108,7 @@ Future<void> startClaim(
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               key: const Key('claim-kind'),
               initialValue: kind,
               decoration: InputDecoration(labelText: tr.claimKind),
@@ -192,6 +193,7 @@ class _ClaimCard extends ConsumerWidget {
             ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             key: Key('claim-status-${c.id}'),
             initialValue: c.status,
             decoration: InputDecoration(labelText: tr.claimStatus),

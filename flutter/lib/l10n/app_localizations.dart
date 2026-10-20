@@ -239,13 +239,13 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In th, this message translates to:
-  /// **'เตรียมสิ่งสำคัญไว้ล่วงหน้า ในแบบที่เป็นคุณ'**
+  /// **'ดูแลการคุ้มครองของคนที่คุณรัก ในที่เดียว'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeBody.
   ///
   /// In th, this message translates to:
-  /// **'มิตรช่วยวางแผนเรื่อง Living Will งานศพ ทรัพย์สิน และคำฝากถึงคนที่คุณรัก ทีละขั้น ไม่เร่งรีบ'**
+  /// **'บันทึกประกันและผู้รับประโยชน์ แบ่งปันสิ่งสำคัญกับครอบครัว ขอความช่วยเหลือเรื่องเคลมและการดูแลใจ และเตรียมอนาคตเมื่อคุณพร้อม'**
   String get welcomeBody;
 
   /// No description provided for @welcomeWho.
@@ -3329,7 +3329,7 @@ abstract class AppLocalizations {
   /// No description provided for @navFamilyInsurance.
   ///
   /// In th, this message translates to:
-  /// **'ประกันครอบครัว'**
+  /// **'ประกัน'**
   String get navFamilyInsurance;
 
   /// No description provided for @navPlanning.
@@ -4501,6 +4501,72 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ที่มา: {source} · ตรวจเมื่อ {reviewed}'**
   String articleSource(String source, String reviewed);
+
+  /// No description provided for @demoNote.
+  ///
+  /// In th, this message translates to:
+  /// **'เดโมนี้ใช้ข้อมูลสมมติและไม่ต้องต่ออินเทอร์เน็ต สิ่งที่เปลี่ยนจะหายเมื่อปิดแอป'**
+  String get demoNote;
+
+  /// No description provided for @demoPick.
+  ///
+  /// In th, this message translates to:
+  /// **'ลองใช้มิตรในฐานะ'**
+  String get demoPick;
+
+  /// No description provided for @demoAlex.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูแลการคุ้มครองของครอบครัว: กรมธรรม์ ผู้รับประโยชน์ การเคลม'**
+  String get demoAlex;
+
+  /// No description provided for @demoPloy.
+  ///
+  /// In th, this message translates to:
+  /// **'คู่สมรสของอเล็กซ์ ผู้ประสานงานครอบครัว'**
+  String get demoPloy;
+
+  /// No description provided for @demoPrasert.
+  ///
+  /// In th, this message translates to:
+  /// **'พ่อของอเล็กซ์ มีคำขอประกันรอความยินยอม'**
+  String get demoPrasert;
+
+  /// No description provided for @demoMali.
+  ///
+  /// In th, this message translates to:
+  /// **'วางแผนล่วงหน้า: Living Will งานศพ และครอบครัว'**
+  String get demoMali;
+
+  /// No description provided for @demoFah.
+  ///
+  /// In th, this message translates to:
+  /// **'ลูกสาวของคุณมะลิ ผู้ประสานงานครอบครัว'**
+  String get demoFah;
+
+  /// No description provided for @demoNamsai.
+  ///
+  /// In th, this message translates to:
+  /// **'หลังการสูญเสียแม่ กำลังเคลมประกันชีวิต'**
+  String get demoNamsai;
+
+  /// No description provided for @demoReadOnly.
+  ///
+  /// In th, this message translates to:
+  /// **'นี่คือเดโม ส่วนนี้ไม่ได้บันทึก ส่วนอื่นของเดโมใช้ได้ตามปกติ'**
+  String get demoReadOnly;
+
+  /// No description provided for @demoNoData.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่มีข้อมูลส่วนนี้ในเดโม'**
+  String get demoNoData;
+
+  /// No description provided for @demoOwnAccount.
+  ///
+  /// In th, this message translates to:
+  /// **'สร้างบัญชีเดโมของฉันเอง'**
+  String get demoOwnAccount;
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/account.dart';
 import '../../data/models/chat.dart';
 import '../../data/models/preparation.dart';
+import '../../data/mock/mock_store.dart';
 import '../providers.dart';
 
 /// The signed-in account and its token, remembered across restarts.
@@ -13,10 +14,21 @@ class SessionNotifier extends Notifier<AuthSession?> {
 
   @override
   AuthSession? build() {
-    final raw = ref.watch(prefsProvider).getString(_key);
+    final prefs = ref.watch(prefsProvider);
+    final raw = prefs.getString(_key);
     if (raw == null) return null;
     try {
-      return AuthSession.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      final session = AuthSession.fromJson(
+        jsonDecode(raw) as Map<String, dynamic>,
+      );
+      // A sign-in from the other mode (a real account in a mock build, or a
+      // demo person in a live one) has nothing to read: start signed out.
+      final demo = session.token.startsWith(MockStore.tokenPrefix);
+      if (demo != (ref.watch(mockStoreProvider) != null)) {
+        prefs.remove(_key);
+        return null;
+      }
+      return session;
     } catch (_) {
       return null;
     }

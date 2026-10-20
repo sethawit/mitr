@@ -196,6 +196,7 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
           Text(tr.askInsurerTitle, style: t.titleMedium),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
+            isExpanded: true,
             key: const Key('ask-for'),
             initialValue: _for,
             decoration: InputDecoration(labelText: tr.askFor),

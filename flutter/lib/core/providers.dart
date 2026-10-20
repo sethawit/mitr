@@ -4,6 +4,10 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/mock/mock_data_source.dart';
+import '../data/mock/mock_store.dart';
+import '../data/sources/api_data_source.dart';
+
 import '../data/remote/remote_repository.dart';
 import '../data/repositories/repositories.dart';
 import 'config/app_config.dart';
@@ -17,6 +21,10 @@ final prefsProvider = Provider<SharedPreferences>(
 final configProvider = Provider<AppConfig>(
   (ref) => AppConfig.fromEnvironment(),
 );
+
+/// The recorded demo data, loaded at start while the app runs on mock
+/// data (see [AppConfig.useMock]); null when it talks to a real API.
+final mockStoreProvider = Provider<MockStore?>((ref) => null);
 
 /// App language (TH default, EN optional), remembered across restarts.
 class LocaleNotifier extends Notifier<Locale> {
@@ -109,14 +117,21 @@ final subjectProvider = Provider<String?>((ref) {
 final reposProvider = Provider<AppRepositories>((ref) {
   final lang = ref.watch(localeProvider).languageCode;
   final session = ref.watch(sessionProvider);
-  return RemoteRepository(
-    ApiClient(
-      ref.watch(configProvider),
-      token: session?.token,
-      languageCode: lang,
-      subjectId: ref.watch(subjectProvider),
-    ),
-  ).asBundle();
+  final store = ref.watch(mockStoreProvider);
+  final ApiDataSource source = store != null
+      ? MockDataSource(
+          store,
+          token: session?.token,
+          languageCode: lang,
+          subjectId: ref.watch(subjectProvider),
+        )
+      : ApiClient(
+          ref.watch(configProvider),
+          token: session?.token,
+          languageCode: lang,
+          subjectId: ref.watch(subjectProvider),
+        );
+  return RemoteRepository(source).asBundle();
 });
 
 /// Bumped after every successful mutation so all views re-fetch. This is what

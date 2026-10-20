@@ -28,6 +28,7 @@ class NotificationBell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(inboxProvider).value?.unread ?? 0;
     return IconButton(
+      visualDensity: VisualDensity.compact,
       key: const Key('bell'),
       tooltip: context.l10n.notificationsTitle,
       onPressed: () => context.push('/notifications'),

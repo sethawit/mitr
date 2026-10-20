@@ -135,9 +135,9 @@ class _PickerState extends ConsumerState<_Picker> {
         Text(tr.funeralArea, style: t.labelLarge),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           key: const Key('funeral-area'),
           initialValue: _areaId,
-          isExpanded: true,
           items: [
             for (final a in widget.areas)
               DropdownMenuItem(value: a.id, child: Text(a.name)),
@@ -688,9 +688,9 @@ class _PreferencesFormState extends ConsumerState<PreferencesForm> {
             Text(tr.prefHospital, style: t.labelLarge),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               key: const Key('pref-hospital'),
               initialValue: _p.hospitalId ?? hospitals.first.id,
-              isExpanded: true,
               items: [
                 for (final h in hospitals)
                   DropdownMenuItem(value: h.id, child: Text(h.name)),

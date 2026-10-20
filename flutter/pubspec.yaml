@@ -1,7 +1,7 @@
 name: mitr
 description: "Mitr: plan ahead with care."
 publish_to: 'none'
-version: 0.2.0+4
+version: 0.2.0+8
 
 environment:
   sdk: ^3.12.2
@@ -27,6 +27,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  assets:
+    - assets/demo/snapshot.json
   uses-material-design: true
   generate: true
   fonts:

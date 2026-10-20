@@ -337,6 +337,7 @@ Future<void> _editTask(
                 const SizedBox(height: 12),
               ],
               DropdownButtonFormField<String?>(
+                isExpanded: true,
                 key: const Key('task-assignee'),
                 initialValue: assignee,
                 decoration: InputDecoration(labelText: tr.taskAssignee),

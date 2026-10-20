@@ -211,9 +211,9 @@ class _FinderState extends ConsumerState<_Finder> {
                     Text(tr.fieldHospital, style: t.labelLarge),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       key: const Key('therapy-hospital'),
                       initialValue: hospitalId,
-                      isExpanded: true,
                       items: [
                         for (final h in hospitals)
                           DropdownMenuItem(value: h.id, child: Text(h.name)),

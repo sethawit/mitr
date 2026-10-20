@@ -42,11 +42,16 @@ class PageScaffold extends ConsumerWidget {
         actions: [
           ...actions,
           if (showLanguage) const LanguageSwitch(),
-          if (!showLanguage && ref.watch(accountProvider) != null) ...[
+          // Top-level pages carry the app-wide actions; a page with a back
+          // button keeps the room for its title.
+          if (!showLanguage &&
+              !(ModalRoute.of(context)?.impliesAppBarDismissal ?? false) &&
+              ref.watch(accountProvider) != null) ...[
             const ViewSwitch(),
             IconButton(
               key: const Key('ask-mitr'),
               tooltip: context.l10n.assistantTitle,
+              visualDensity: VisualDensity.compact,
               onPressed: () => context.push('/assistant'),
               icon: const Icon(Icons.auto_awesome_outlined),
             ),
@@ -54,6 +59,7 @@ class PageScaffold extends ConsumerWidget {
             IconButton(
               key: const Key('profile'),
               tooltip: context.l10n.navProfile,
+              visualDensity: VisualDensity.compact,
               onPressed: () => context.go('/settings'),
               icon: const Icon(Icons.account_circle_outlined),
             ),
@@ -96,6 +102,7 @@ class ViewSwitch extends ConsumerWidget {
     final family = ref.watch(viewProvider) == AppView.family;
     return IconButton(
       key: const Key('view-switch'),
+      visualDensity: VisualDensity.compact,
       tooltip: family ? tr.switchToIndividual : tr.switchToFamily,
       onPressed: () {
         ref
@@ -566,7 +573,11 @@ Future<T?> runMutation<T>(
   } on AuthException catch (e) {
     showMessage(messenger, authErrorText(l, e.code));
   } on ApiException catch (e) {
-    showMessage(messenger, l.saveFailed(e.message));
+    // The offline demo explains in its own words what it doesn't save.
+    showMessage(
+      messenger,
+      e.statusCode == 423 ? e.message : l.saveFailed(e.message),
+    );
   } catch (e) {
     showMessage(messenger, l.saveFailed('$e'));
   }

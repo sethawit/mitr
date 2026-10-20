@@ -76,7 +76,8 @@ class _MemorialBodyState extends ConsumerState<_MemorialBody> {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
     final m = widget.memorial;
-    final link = '${ref.watch(configProvider).memorialBaseUrl}${m.slug}';
+    final config = ref.watch(configProvider);
+    final link = '${config.memorialBaseUrl}${m.slug}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -136,7 +137,8 @@ class _MemorialBodyState extends ConsumerState<_MemorialBody> {
                   const SizedBox(height: 8),
                   Text(tr.memorialPublishLater, style: t.bodySmall),
                 ],
-                if (m.published) ...[
+                // The demo has no web host for the public page to live on.
+                if (m.published && !config.useMock) ...[
                   const SizedBox(height: 12),
                   Row(
                     children: [
