@@ -39,7 +39,21 @@ class PaymentScreen extends ConsumerWidget {
               );
             }
             if (!order.isComplete) {
-              return EmptyState(tr.funeralPickAll, icon: Icons.checklist);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  EmptyState(tr.funeralPickAll, icon: Icons.checklist),
+                  const SizedBox(height: 14),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: FilledButton(
+                      key: const Key('pay-pick'),
+                      onPressed: () => context.go('/plan/funeral'),
+                      child: Text(tr.funeralPickNow),
+                    ),
+                  ),
+                ],
+              );
             }
             return PaymentPanel(
               summaryTitle: tr.funeralSummary,

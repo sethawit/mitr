@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 /// "Warm companionship": warm ivory ground, deep-ink text, one deep-teal
@@ -131,6 +132,15 @@ ThemeData buildTheme() {
     fontFamily: fontFamily,
     textTheme: text,
     scaffoldBackgroundColor: AppColors.background,
+    // Next slides in from the right, back slides out, and an edge swipe
+    // goes back, on every platform.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
     splashFactory: InkSparkle.splashFactory,
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.background,

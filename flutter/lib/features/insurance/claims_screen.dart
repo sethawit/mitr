@@ -37,12 +37,6 @@ class ClaimsScreen extends ConsumerWidget {
     return PageScaffold(
       title: tr.supportClaims,
       children: [
-        Text(
-          tr.claimsIntro,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
         AsyncBody(
           value: ref.watch(claimsProvider),
           builder: (claims) => Column(

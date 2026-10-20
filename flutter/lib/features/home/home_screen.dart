@@ -37,7 +37,6 @@ class HomeScreen extends ConsumerWidget {
           title: tr.homeTalkTitle,
           icon: Icons.chat_bubble_outline,
           color: AppColors.accentSoft,
-          subtitle: tr.homeTalkBody,
           child: Align(
             alignment: Alignment.centerLeft,
             child: FilledButton.icon(
@@ -148,7 +147,8 @@ class _HomeBody extends ConsumerWidget {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final item in remaining)
+                    // The rest are one tap away on the plan.
+                    for (final item in remaining.take(3))
                       PlanItemTile(
                         item: item,
                         onToggle: (v) => runMutation(
@@ -197,13 +197,6 @@ class _PlanHero extends StatelessWidget {
               tr.planTitle,
               style: t.headlineSmall?.copyWith(color: AppColors.heroInk),
             ),
-            if (plan.summary != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                plan.summary!,
-                style: t.bodyMedium?.copyWith(color: AppColors.heroMuted),
-              ),
-            ],
             const SizedBox(height: 18),
             ClipRRect(
               borderRadius: BorderRadius.circular(99),

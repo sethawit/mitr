@@ -18,13 +18,13 @@ class LinkTile extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final VoidCallback onTap;
 
   @override
@@ -35,7 +35,7 @@ class LinkTile extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       leading: IconTile(icon),
       title: Text(title),
-      subtitle: Text(subtitle),
+      subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: const Icon(Icons.chevron_right),
       onTap: onTap,
     ),
@@ -53,32 +53,27 @@ class SupportScreen extends ConsumerWidget {
     return PageScaffold(
       title: tr.navSupport,
       children: [
-        Text(
-          tr.supportIntro,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
-        LinkTile(
-          key: const Key('support-emotional'),
-          icon: Icons.spa_outlined,
-          title: tr.supportEmotional,
-          subtitle: tr.supportEmotionalBody,
-          onTap: () => context.go('/plan/therapy'),
-        ),
-        LinkTile(
-          key: const Key('support-after-loss'),
-          icon: Icons.fact_check_outlined,
-          title: tr.supportAfterLoss,
-          subtitle: tr.supportAfterLossBody,
-          onTap: () => context.go('/care/tasks'),
-        ),
-        LinkTile(
-          key: const Key('support-claims'),
-          icon: Icons.receipt_long_outlined,
-          title: tr.supportClaims,
-          subtitle: tr.supportClaimsBody,
-          onTap: () => context.go('/claims'),
+        TileGroup(
+          children: [
+            LinkTile(
+              key: const Key('support-emotional'),
+              icon: Icons.spa_outlined,
+              title: tr.supportEmotional,
+              onTap: () => context.go('/plan/therapy'),
+            ),
+            LinkTile(
+              key: const Key('support-after-loss'),
+              icon: Icons.fact_check_outlined,
+              title: tr.supportAfterLoss,
+              onTap: () => context.go('/care/tasks'),
+            ),
+            LinkTile(
+              key: const Key('support-claims'),
+              icon: Icons.receipt_long_outlined,
+              title: tr.supportClaims,
+              onTap: () => context.go('/claims'),
+            ),
+          ],
         ),
         SectionCard(
           key: const Key('support-person'),
@@ -288,10 +283,6 @@ class GoalScreen extends ConsumerWidget {
       title: tr.goalTitle,
       children: [
         Text(tr.goalQuestion, style: t.headlineSmall),
-        Text(
-          tr.goalHint,
-          style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
         for (final (key, icon, title, body, view, route) in goals)
           LinkTile(
             key: Key(key),

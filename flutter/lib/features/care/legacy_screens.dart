@@ -81,11 +81,6 @@ class _MemorialBodyState extends ConsumerState<_MemorialBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          tr.memorialIntro,
-          style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
-        const SizedBox(height: 14),
         if (_manages)
           SectionCard(
             title: tr.memorialPage,

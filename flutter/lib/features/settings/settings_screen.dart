@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -27,56 +28,70 @@ class SettingsScreen extends ConsumerWidget {
     return PageScaffold(
       title: tr.navSettings,
       children: [
-        SectionCard(
-          title: account.name,
-          icon: Icons.person_outline,
-          subtitle: account.email,
-          child: account.isPatient
-              ? const SizedBox.shrink()
-              : Text(tr.familyOf(account.patientName ?? '')),
-        ),
-        SectionCard(
-          title: tr.languageLabel,
-          icon: Icons.translate,
-          child: const Align(
-            alignment: Alignment.centerLeft,
-            child: LanguageSwitch(),
-          ),
-        ),
-        if (account.isPatient)
-          SectionCard(
-            title: tr.familiesTitle,
-            icon: Icons.family_restroom,
-            subtitle: tr.familiesSubtitle,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton(
-                key: const Key('settings-family'),
-                onPressed: () => context.go('/members'),
-                child: Text(tr.manageFamily),
+        Row(
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: AppColors.accentSoft,
+              child: Text(
+                account.name.characters.firstOrNull ?? '?',
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(color: AppColors.accent),
               ),
             ),
-          ),
-        SectionCard(
-          title: tr.privacyTitle,
-          icon: Icons.shield_outlined,
-          subtitle: account.emailVerified
-              ? tr.privacySubtitle
-              : tr.verifyPending,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton(
-              key: const Key('settings-privacy'),
-              onPressed: () => context.go('/settings/privacy'),
-              child: Text(tr.open),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    account.name,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  Text(
+                    account.isPatient
+                        ? account.email
+                        : tr.familyOf(account.patientName ?? ''),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
+        ),
+        TileGroup(
+          children: [
+            ListTile(
+              leading: const IconTile(Icons.translate),
+              title: Text(tr.languageLabel),
+              trailing: const LanguageSwitch(),
+            ),
+            const ViewSwitch(),
+            if (account.isPatient)
+              ListTile(
+                key: const Key('settings-family'),
+                leading: const IconTile(Icons.family_restroom),
+                title: Text(tr.manageFamily),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/members'),
+              ),
+            ListTile(
+              key: const Key('settings-privacy'),
+              leading: const IconTile(Icons.shield_outlined),
+              title: Text(tr.privacyTitle),
+              subtitle: account.emailVerified ? null : Text(tr.verifyPending),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go('/settings/privacy'),
+            ),
+          ],
         ),
         Align(
           alignment: Alignment.centerLeft,
-          child: FilledButton.tonalIcon(
+          child: TextButton.icon(
             key: const Key('sign-out'),
             onPressed: signOut,
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             icon: const Icon(Icons.logout),
             label: Text(tr.signOut),
           ),

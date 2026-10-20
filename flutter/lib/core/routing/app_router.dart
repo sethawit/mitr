@@ -21,6 +21,7 @@ import '../../features/funeral/funeral_screen.dart';
 import '../../features/funeral/payment_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/living_will/living_will_screen.dart';
+import '../../features/rights/rights_screen.dart';
 import '../../features/onboarding/welcome_screen.dart';
 import '../../features/plan/plan_screen.dart';
 import '../../features/settings/family_screen.dart';
@@ -29,6 +30,7 @@ import '../../features/settings/privacy_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/therapy/therapy_book_screen.dart';
 import '../../features/therapy/therapy_screen.dart';
+import '../../theme/app_theme.dart';
 import '../providers.dart';
 import '../session/session.dart';
 import '../widgets/common.dart';
@@ -72,6 +74,33 @@ GoRoute _r(
   Widget Function(GoRouterState s) b, [
   List<RouteBase> routes = const [],
 ]) => GoRoute(path: path, builder: (_, s) => b(s), routes: routes);
+
+/// A tab's root page. Switching tabs fades through instead of sliding, so
+/// the slide stays the cue for going deeper and coming back.
+GoRoute _tab(
+  String path,
+  Widget Function(GoRouterState s) b, [
+  List<RouteBase> routes = const [],
+]) => GoRoute(
+  path: path,
+  routes: routes,
+  pageBuilder: (context, s) => CustomTransitionPage(
+    key: s.pageKey,
+    child: b(s),
+    transitionDuration: const Duration(milliseconds: 260),
+    reverseTransitionDuration: const Duration(milliseconds: 200),
+    transitionsBuilder: (context, animation, _, child) => FadeTransition(
+      opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+      child: ScaleTransition(
+        scale: Tween(
+          begin: 0.985,
+          end: 1.0,
+        ).animate(CurvedAnimation(parent: animation, curve: motionCurve)),
+        child: child,
+      ),
+    ),
+  ),
+);
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -125,10 +154,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           },
         ),
         routes: [
-          _r('/home', (_) => const HomeScreen()),
-          _r('/plan', (_) => const PlanScreen(), [
+          _tab('/home', (_) => const HomeScreen()),
+          _tab('/plan', (_) => const PlanScreen(), [
             _r('talk', (_) => const ChatScreen()),
             _r('living-will', (_) => const LivingWillScreen()),
+            _r('rights', (_) => const RightsScreen()),
             _r('funeral', (_) => const FuneralScreen(), [
               _r('pay', (_) => const PaymentScreen()),
             ]),
@@ -144,10 +174,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ]),
           ]),
-          _r('/family', (_) => const FamilyDashboardScreen()),
-          _r('/members', (_) => const FamilyScreen()),
-          _r('/family-insurance', (_) => const FamilyInsuranceScreen()),
-          _r('/protection', (_) => const ProtectionScreen(), [
+          _tab('/family', (_) => const FamilyDashboardScreen()),
+          _tab('/members', (_) => const FamilyScreen()),
+          _tab('/family-insurance', (_) => const FamilyInsuranceScreen()),
+          _tab('/protection', (_) => const ProtectionScreen(), [
             _r('new', (_) => const PolicyScreen()),
             _r('analysis', (_) => const AnalysisScreen()),
             GoRoute(
@@ -156,13 +186,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                   PolicyScreen(policyId: st.pathParameters['id']),
             ),
           ]),
-          _r('/market', (_) => const MarketScreen(), [
+          _tab('/market', (_) => const MarketScreen(), [
             _r('requests', (_) => const InquiriesScreen()),
           ]),
-          _r('/support', (_) => const SupportScreen()),
-          _r('/claims', (_) => const ClaimsScreen()),
-          _r('/goal', (_) => const GoalScreen()),
-          _r('/care', (_) => const CareHubScreen(), [
+          _tab('/support', (_) => const SupportScreen()),
+          _tab('/claims', (_) => const ClaimsScreen()),
+          _tab('/goal', (_) => const GoalScreen()),
+          _tab('/care', (_) => const CareHubScreen(), [
             _r('tasks', (_) => const TasksScreen()),
             _r('activity', (_) => const ActivityScreen()),
             _r('vault', (_) => const DocumentsScreen()),
@@ -170,7 +200,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             _r('memorial', (_) => const MemorialScreen()),
             _r('for-you', (_) => const ForYouScreen()),
           ]),
-          _r('/settings', (_) => const SettingsScreen(), [
+          _tab('/settings', (_) => const SettingsScreen(), [
             _r('privacy', (_) => const PrivacyScreen()),
           ]),
         ],

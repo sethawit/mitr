@@ -5,8 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/format.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
-import '../../core/widgets/motion.dart';
+import '../../core/widgets/step_flow.dart';
 import '../../data/models/funeral.dart';
+import '../../data/models/therapy.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../payment/payment_panel.dart';
@@ -123,83 +124,101 @@ class _PickerState extends ConsumerState<_Picker> {
   @override
   Widget build(BuildContext context) {
     final tr = context.l10n;
-    final t = Theme.of(context).textTheme;
     final query = vendorQuery(_areaId, widget.prefs);
     final vendors = ref.watch(vendorsProvider(query));
+    final byId = {for (final v in vendors.value ?? const <Vendor>[]) v.id: v};
+    final low = widget.prefs.budget == 'low';
+    final kinds = VendorKind.values;
+    // Package (low budget only), area, one step per kind, then the summary.
+    final summaryIndex = (low ? 1 : 0) + 1 + kinds.length;
+    final complete = _picks.length == kinds.length;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _PrefsSummary(prefs: widget.prefs, onEdit: widget.onEditPrefs),
-        const SizedBox(height: 14),
-        Text(tr.funeralArea, style: t.labelLarge),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          key: const Key('funeral-area'),
-          initialValue: _areaId,
-          items: [
-            for (final a in widget.areas)
-              DropdownMenuItem(value: a.id, child: Text(a.name)),
-          ],
-          onChanged: (v) => setState(() => _areaId = v ?? _areaId),
-        ),
-        const SizedBox(height: 12),
-        InfoBanner(
-          tr.funeralReplaceNote('${Vendor.nearKm.round()}'),
-          icon: Icons.swap_horiz,
-          color: AppColors.peachDeep,
-        ),
-        const SizedBox(height: 14),
-        if (widget.prefs.budget == 'low')
-          _PackageCard(
-            query: query,
-            onUse: (picks) => setState(() {
-              _picks
-                ..clear()
-                ..addAll(picks);
-            }),
+    return StepFlow(
+      initialStep: complete ? summaryIndex : 0,
+      finishLabel: tr.save,
+      onFinish: () {},
+      steps: [
+        if (low)
+          FlowStep(
+            title: tr.packageTitle,
+            showNext: false,
+            child: _PackageCard(
+              query: query,
+              onUse: (picks) {
+                setState(() {
+                  _picks
+                    ..clear()
+                    ..addAll(picks);
+                });
+                StepFlow.of(context)?.goTo(summaryIndex);
+              },
+            ),
           ),
-        AsyncBody(
-          value: vendors,
-          builder: (list) {
-            final byId = {for (final v in list) v.id: v};
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final kind in VendorKind.values) ...[
-                  SectionCard(
-                    key: Key('kind-${kind.name}'),
-                    title: kind.label(tr),
-                    icon: kind.icon,
-                    subtitle: tr.bestFitFirst,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final v in list.where((v) => v.kind == kind))
-                          _VendorTile(
-                            vendor: v,
-                            fits: matchesPreference(v, widget.prefs),
-                            selected: _picks[kind] == v.id,
-                            onTap: () => setState(() => _picks[kind] = v.id),
-                          ),
-                      ],
+        FlowStep(
+          title: tr.funeralArea,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OptionList(
+                keyPrefix: 'funeral-area',
+                options: [for (final a in widget.areas) (a.id, a.name)],
+                selected: _areaId,
+                onPick: (id) => setState(() => _areaId = id),
+              ),
+              const SizedBox(height: 6),
+              InfoBanner(
+                tr.funeralReplaceNote('${Vendor.nearKm.round()}'),
+                icon: Icons.swap_horiz,
+                color: AppColors.peachDeep,
+              ),
+            ],
+          ),
+        ),
+        for (final kind in kinds)
+          FlowStep(
+            title: kind.label(tr),
+            subtitle: tr.bestFitFirst,
+            canContinue: _picks[kind] != null,
+            child: AsyncBody(
+              value: vendors,
+              builder: (list) => Column(
+                key: Key('kind-${kind.name}'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final v in list.where((v) => v.kind == kind))
+                    _VendorTile(
+                      vendor: v,
+                      fits: matchesPreference(v, widget.prefs),
+                      selected: _picks[kind] == v.id,
+                      onTap: () {
+                        setState(() => _picks[kind] = v.id);
+                        final flow = StepFlow.of(context);
+                        Future.delayed(const Duration(milliseconds: 180), () {
+                          if (mounted) flow?.next();
+                        });
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 14),
                 ],
-                _Summary(
-                  picks: {
-                    for (final e in _picks.entries) e.key: ?byId[e.value],
-                  },
-                  busy: _busy,
-                  dirty: _dirty,
-                  onSave: () => _save(),
-                  onPay: _pay,
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+          ),
+        FlowStep(
+          title: tr.funeralSummary,
+          showNext: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Summary(
+                picks: {for (final e in _picks.entries) e.key: ?byId[e.value]},
+                busy: _busy,
+                dirty: _dirty,
+                onSave: () => _save(),
+                onPay: _pay,
+              ),
+              const SizedBox(height: 14),
+              _PrefsSummary(prefs: widget.prefs, onEdit: widget.onEditPrefs),
+            ],
+          ),
         ),
       ],
     );
@@ -225,67 +244,38 @@ class _VendorTile extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Pressable(
+      child: OptionRow(
         key: Key('vendor-${vendor.id}'),
-        borderRadius: 14,
+        label: vendor.name,
+        selected: selected,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: selected ? AppColors.accentSoft : AppColors.surface,
-            border: Border.all(
-              color: selected ? AppColors.accent : AppColors.border,
-            ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: selected ? AppColors.accent : AppColors.inkFaint,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(vendor.name, style: t.titleSmall),
-                    if (vendor.detail != null)
-                      Text(vendor.detail!, style: t.bodySmall),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          tr.vendorWhere(
-                            vendor.area,
-                            (vendor.distanceKm ?? 0).toStringAsFixed(1),
-                          ),
-                          style: monoStyle(size: 12, color: AppColors.inkMuted),
-                        ),
-                        if (fits)
-                          StatusChip(tr.fitsYou, color: AppColors.accent),
-                        if (!vendor.isNear)
-                          StatusChip(
-                            tr.mayBeReplaced,
-                            color: AppColors.peachDeep,
-                          ),
-                      ],
-                    ),
-                  ],
+        trailing: Text(
+          fmtBaht(vendor.price),
+          style: monoStyle(size: 14, weight: 500),
+        ),
+        detail: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (vendor.detail != null) Text(vendor.detail!, style: t.bodySmall),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  tr.vendorWhere(
+                    vendor.area,
+                    (vendor.distanceKm ?? 0).toStringAsFixed(1),
+                  ),
+                  style: monoStyle(size: 12, color: AppColors.inkMuted),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                fmtBaht(vendor.price),
-                style: monoStyle(size: 14, weight: 500),
-              ),
-            ],
-          ),
+                if (fits) StatusChip(tr.fitsYou, color: AppColors.accent),
+                if (!vendor.isNear)
+                  StatusChip(tr.mayBeReplaced, color: AppColors.peachDeep),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -511,31 +501,36 @@ class _PackageCard extends ConsumerWidget {
       0,
       (s, id) => s + (byId[id]?.price ?? 0),
     );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: SectionCard(
-        key: const Key('budget-package'),
-        title: tr.packageTitle,
-        icon: Icons.savings_outlined,
-        color: AppColors.peachSoft,
-        subtitle: tr.packageBody(fmtBaht(total)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            OrderLines(
-              picks: {for (final e in pkg.entries) e.key: ?byId[e.value]},
-            ),
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FilledButton(
+    return SectionCard(
+      key: const Key('budget-package'),
+      title: fmtBaht(total),
+      icon: Icons.savings_outlined,
+      color: AppColors.peachSoft,
+      subtitle: tr.packageBody(fmtBaht(total)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OrderLines(
+            picks: {for (final e in pkg.entries) e.key: ?byId[e.value]},
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton(
                 key: const Key('package-use'),
                 onPressed: () => onUse(pkg),
                 child: Text(tr.packageUse),
               ),
-            ),
-          ],
-        ),
+              TextButton(
+                key: const Key('package-skip'),
+                onPressed: () => StepFlow.of(context)?.next(),
+                child: Text(tr.packageSkip),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -598,137 +593,115 @@ class _PreferencesFormState extends ConsumerState<PreferencesForm> {
     budget: budget ?? _p.budget,
   );
 
-  Widget _choices(
+  FlowStep _pick(
     String title,
     String group,
     String current,
     List<(String, String)> options,
-    FuneralPreferences Function(String) pick,
-  ) {
-    final t = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: t.labelLarge),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (id, label) in options)
-                ChoiceChip(
-                  key: Key('pref-$group-$id'),
-                  label: Text(label),
-                  selected: current == id,
-                  onSelected: (_) => setState(() => _p = pick(id)),
-                ),
-            ],
-          ),
-        ],
-      ),
+    FuneralPreferences Function(String) pick, {
+    bool advance = true,
+  }) => FlowStep(
+    title: title,
+    child: OptionList(
+      keyPrefix: 'pref-$group',
+      options: options,
+      selected: current,
+      advance: advance,
+      onPick: (id) => setState(() => _p = pick(id)),
+    ),
+  );
+
+  Future<void> _finish(List<Hospital> hospitals) async {
+    setState(() => _busy = true);
+    await widget.onSave(
+      _with(hospitalId: _p.hospitalId ?? hospitals.firstOrNull?.id),
     );
+    if (mounted) setState(() => _busy = false);
   }
 
   @override
   Widget build(BuildContext context) {
     final tr = context.l10n;
-    final t = Theme.of(context).textTheme;
     final hospitals = ref.watch(hospitalsProvider).value ?? const [];
-    return SectionCard(
+    return StepFlow(
       key: const Key('prefs-form'),
-      title: tr.funeralPrefsTitle,
-      icon: Icons.tune,
-      subtitle: tr.funeralPrefsIntro,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _choices(
-            tr.prefReligion,
-            'religion',
-            _p.religion,
-            [
-              for (final r in [
-                'buddhist',
-                'christian',
-                'muslim',
-                'other',
-                'none',
-              ])
-                (r, religionLabel(tr, r)),
-            ],
-            (v) => _with(religion: v, food: v == 'muslim' ? 'halal' : null),
-          ),
-          _choices(tr.prefTheme, 'theme', _p.theme, [
-            for (final x in ['traditional', 'simple', 'celebration'])
-              (x, themeLabel(tr, x)),
-          ], (v) => _with(theme: v)),
-          Text(tr.prefSong, style: t.labelLarge),
-          const SizedBox(height: 6),
-          TextField(
+      busy: _busy,
+      finishKey: const Key('prefs-save'),
+      finishLabel: tr.prefsSave,
+      onFinish: () => _finish(hospitals),
+      steps: [
+        _pick(
+          tr.prefReligion,
+          'religion',
+          _p.religion,
+          [
+            for (final r in [
+              'buddhist',
+              'christian',
+              'muslim',
+              'other',
+              'none',
+            ])
+              (r, religionLabel(tr, r)),
+          ],
+          (v) => _with(religion: v, food: v == 'muslim' ? 'halal' : null),
+        ),
+        _pick(tr.prefTheme, 'theme', _p.theme, [
+          for (final x in ['traditional', 'simple', 'celebration'])
+            (x, themeLabel(tr, x)),
+        ], (v) => _with(theme: v)),
+        FlowStep(
+          title: tr.prefSong,
+          subtitle: tr.optionalStep,
+          child: TextField(
             key: const Key('pref-song'),
             controller: _song,
             decoration: InputDecoration(hintText: tr.prefSongHint),
           ),
-          const SizedBox(height: 14),
-          _choices(tr.prefFood, 'food', _p.food, [
-            for (final x in ['thai', 'halal', 'vegetarian'])
-              (x, foodLabel(tr, x)),
-          ], (v) => _with(food: v)),
-          _choices(tr.prefFlowers, 'flowers', _p.flowers, [
-            ('white', tr.flowersWhite),
-            ('colourful', tr.flowersColourful),
-          ], (v) => _with(flowers: v)),
-          _choices(tr.prefCoffin, 'coffin', _p.coffin, [
-            ('simple', tr.coffinSimple),
-            ('carved', tr.coffinCarved),
-          ], (v) => _with(coffin: v)),
-          if (hospitals.isNotEmpty) ...[
-            Text(tr.prefHospital, style: t.labelLarge),
-            const SizedBox(height: 6),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              key: const Key('pref-hospital'),
-              initialValue: _p.hospitalId ?? hospitals.first.id,
-              items: [
-                for (final h in hospitals)
-                  DropdownMenuItem(value: h.id, child: Text(h.name)),
-              ],
-              onChanged: (v) => setState(() => _p = _with(hospitalId: v)),
-            ),
-            const SizedBox(height: 14),
-          ],
-          _choices(tr.prefBudget, 'budget', _p.budget, [
-            for (final x in ['low', 'standard', 'premium'])
-              (x, budgetLabel(tr, x)),
-          ], (v) => _with(budget: v)),
-          if (_p.budget == 'low') ...[
-            InfoBanner(tr.prefBudgetLowNote, icon: Icons.savings_outlined),
-            const SizedBox(height: 14),
-          ],
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
-              key: const Key('prefs-save'),
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      setState(() => _busy = true);
-                      await widget.onSave(
-                        _with(
-                          hospitalId:
-                              _p.hospitalId ?? hospitals.firstOrNull?.id,
-                        ),
-                      );
-                      if (mounted) setState(() => _busy = false);
-                    },
-              icon: const Icon(Icons.search),
-              label: Text(tr.prefsSave),
-            ),
+        ),
+        _pick(tr.prefFood, 'food', _p.food, [
+          for (final x in ['thai', 'halal', 'vegetarian'])
+            (x, foodLabel(tr, x)),
+        ], (v) => _with(food: v)),
+        _pick(tr.prefFlowers, 'flowers', _p.flowers, [
+          ('white', tr.flowersWhite),
+          ('colourful', tr.flowersColourful),
+        ], (v) => _with(flowers: v)),
+        _pick(tr.prefCoffin, 'coffin', _p.coffin, [
+          ('simple', tr.coffinSimple),
+          ('carved', tr.coffinCarved),
+        ], (v) => _with(coffin: v)),
+        if (hospitals.isNotEmpty)
+          _pick(
+            tr.prefHospital,
+            'hospital',
+            _p.hospitalId ?? hospitals.first.id,
+            [for (final h in hospitals) (h.id, h.name)],
+            (v) => _with(hospitalId: v),
           ),
-        ],
-      ),
+        FlowStep(
+          title: tr.prefBudget,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OptionList(
+                keyPrefix: 'pref-budget',
+                advance: false,
+                options: [
+                  for (final x in ['low', 'standard', 'premium'])
+                    (x, budgetLabel(tr, x)),
+                ],
+                selected: _p.budget,
+                onPick: (v) => setState(() => _p = _with(budget: v)),
+              ),
+              if (_p.budget == 'low') ...[
+                const SizedBox(height: 6),
+                InfoBanner(tr.prefBudgetLowNote, icon: Icons.savings_outlined),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

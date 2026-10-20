@@ -182,6 +182,7 @@ class _PolicyScreenState extends ConsumerState<PolicyScreen> {
   DateTime? _renewsOn;
   final _rows = <_BeneficiaryRow>[];
   bool _loaded = false;
+  bool _more = false;
 
   void _load(Policy p) {
     _loaded = true;
@@ -198,6 +199,15 @@ class _PolicyScreenState extends ConsumerState<PolicyScreen> {
     _frequency = p.frequency;
     _renewsOn = p.renewsOn;
     _rows.addAll(p.beneficiaries.map(_BeneficiaryRow.new));
+    _more =
+        [
+          p.product,
+          p.number,
+          p.insuredName,
+          p.notes,
+          p.claimInstructions,
+        ].any((v) => v.isNotEmpty) ||
+        p.renewsOn != null;
   }
 
   int get _shareTotal => _rows.fold(0, (a, r) => a + r.value.share);
@@ -347,30 +357,6 @@ class _PolicyScreenState extends ConsumerState<PolicyScreen> {
                   ),
                 const SizedBox(height: 12),
                 TextFormField(
-                  key: const Key('policy-product'),
-                  controller: _product,
-                  decoration: InputDecoration(labelText: tr.policyProduct),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const Key('policy-number'),
-                  controller: _number,
-                  decoration: InputDecoration(
-                    labelText: tr.policyNumber,
-                    helperText: tr.itemReferenceHelp,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const Key('policy-insured'),
-                  controller: _insured,
-                  decoration: InputDecoration(
-                    labelText: tr.policyInsured,
-                    helperText: tr.policyInsuredHelp,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
                   key: const Key('policy-coverage'),
                   controller: _coverage,
                   keyboardType: TextInputType.number,
@@ -412,37 +398,10 @@ class _PolicyScreenState extends ConsumerState<PolicyScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  key: const Key('policy-renews'),
-                  icon: const Icon(Icons.event_outlined),
-                  label: Text(
-                    _renewsOn == null
-                        ? tr.policyRenewsPick
-                        : tr.renewsOn(fmtDate(_renewsOn)),
-                  ),
-                  onPressed: () async {
-                    final now = DateTime.now();
-                    final d = await showDatePicker(
-                      context: context,
-                      initialDate:
-                          _renewsOn ?? now.add(const Duration(days: 365)),
-                      firstDate: DateTime(now.year - 1),
-                      lastDate: DateTime(now.year + 60),
-                    );
-                    if (d != null) setState(() => _renewsOn = d);
-                  },
-                ),
                 const SizedBox(height: 20),
                 Text(
                   tr.beneficiariesTitle,
                   style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text(
-                  tr.beneficiariesHelp,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: AppColors.inkMuted),
                 ),
                 const SizedBox(height: 8),
                 for (final (i, r) in _rows.indexed)
@@ -504,22 +463,74 @@ class _PolicyScreenState extends ConsumerState<PolicyScreen> {
                     label: Text(tr.beneficiaryAdd),
                   ),
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _claim,
-                  minLines: 2,
-                  maxLines: 6,
-                  decoration: InputDecoration(
-                    labelText: tr.policyClaimInstructions,
+                const SizedBox(height: 8),
+                if (!_more)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const Key('policy-more'),
+                      onPressed: () => setState(() => _more = true),
+                      icon: const Icon(Icons.expand_more),
+                      label: Text(tr.moreDetails),
+                    ),
+                  )
+                else ...[
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('policy-product'),
+                    controller: _product,
+                    decoration: InputDecoration(labelText: tr.policyProduct),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _notes,
-                  minLines: 2,
-                  maxLines: 6,
-                  decoration: InputDecoration(labelText: tr.policyNotes),
-                ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('policy-number'),
+                    controller: _number,
+                    decoration: InputDecoration(labelText: tr.policyNumber),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('policy-insured'),
+                    controller: _insured,
+                    decoration: InputDecoration(labelText: tr.policyInsured),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    key: const Key('policy-renews'),
+                    icon: const Icon(Icons.event_outlined),
+                    label: Text(
+                      _renewsOn == null
+                          ? tr.policyRenewsPick
+                          : tr.renewsOn(fmtDate(_renewsOn)),
+                    ),
+                    onPressed: () async {
+                      final now = DateTime.now();
+                      final d = await showDatePicker(
+                        context: context,
+                        initialDate:
+                            _renewsOn ?? now.add(const Duration(days: 365)),
+                        firstDate: DateTime(now.year - 1),
+                        lastDate: DateTime(now.year + 60),
+                      );
+                      if (d != null) setState(() => _renewsOn = d);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _claim,
+                    minLines: 2,
+                    maxLines: 6,
+                    decoration: InputDecoration(
+                      labelText: tr.policyClaimInstructions,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _notes,
+                    minLines: 2,
+                    maxLines: 6,
+                    decoration: InputDecoration(labelText: tr.policyNotes),
+                  ),
+                ],
               ],
             ),
           ),
@@ -564,12 +575,6 @@ class FamilyInsuranceScreen extends ConsumerWidget {
     return PageScaffold(
       title: tr.navFamilyInsurance,
       children: [
-        Text(
-          tr.familyInsuranceIntro,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
         AsyncBody(
           value: ref.watch(familyProtectionProvider),
           builder: (people) => people.isEmpty

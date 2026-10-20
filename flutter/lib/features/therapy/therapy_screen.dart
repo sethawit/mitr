@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../core/queries.dart';
 import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/step_flow.dart';
 import '../../core/widgets/motion.dart';
 import '../../data/models/therapy.dart';
 import '../../l10n/l10n.dart';
@@ -39,12 +40,6 @@ class TherapyScreen extends ConsumerWidget {
       title: tr.titleTherapy,
       children: [
         Text(tr.therapyTitle, style: Theme.of(context).textTheme.headlineSmall),
-        Text(
-          tr.therapyIntro,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
         AsyncBody(
           value: ref.watch(therapyPlansProvider),
           builder: (plans) => plans.isEmpty
@@ -131,151 +126,126 @@ class _FinderState extends ConsumerState<_Finder> {
   @override
   Widget build(BuildContext context) {
     final tr = context.l10n;
-    final t = Theme.of(context).textTheme;
     _prefill();
 
     return AsyncBody(
       value: ref.watch(hospitalsProvider),
       builder: (hospitals) {
         final hospitalId = _hospital ?? hospitals.first.id;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SectionCard(
-              key: const Key('therapy-find'),
-              title: tr.therapyFind,
-              icon: Icons.search,
-              child: Form(
-                key: _form,
+        if (_searched case final need?) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('therapy-change'),
+                  onPressed: () => setState(() => _searched = null),
+                  icon: const Icon(Icons.tune, size: 18),
+                  label: Text(tr.therapyChangeSearch),
+                ),
+              ),
+              _Results(need: need),
+            ],
+          );
+        }
+        return Form(
+          key: _form,
+          child: StepFlow(
+            key: const Key('therapy-find'),
+            finishKey: const Key('therapy-search'),
+            finishLabel: tr.therapySearch,
+            onFinish: () => _search(hospitalId),
+            steps: [
+              FlowStep(
+                title: tr.therapyForWho,
+                child: OptionList(
+                  keyPrefix: 'rel',
+                  options: [
+                    for (final r in [
+                      'self',
+                      'child',
+                      'parent',
+                      'spouse',
+                      'sibling',
+                      'other',
+                    ])
+                      (r, relationLabel(tr, r)),
+                  ],
+                  selected: _relation,
+                  onPick: (r) => setState(() => _relation = r),
+                ),
+              ),
+              FlowStep(
+                title: tr.therapyAboutThem,
+                validate: () => _form.currentState!.validate(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(tr.therapyForWho, style: t.labelLarge),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final r in [
-                          'self',
-                          'child',
-                          'parent',
-                          'spouse',
-                          'sibling',
-                          'other',
-                        ])
-                          ChoiceChip(
-                            key: Key('rel-$r'),
-                            label: Text(relationLabel(tr, r)),
-                            selected: _relation == r,
-                            onSelected: (_) => setState(() => _relation = r),
-                          ),
-                      ],
+                    TextFormField(
+                      key: const Key('therapy-name'),
+                      controller: _name,
+                      decoration: InputDecoration(labelText: tr.fieldName),
+                      validator: (v) =>
+                          (v?.trim().isEmpty ?? true) ? tr.errRequired : null,
                     ),
                     const SizedBox(height: 14),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          flex: 3,
-                          child: TextFormField(
-                            key: const Key('therapy-name'),
-                            controller: _name,
-                            decoration: InputDecoration(
-                              labelText: tr.fieldName,
-                            ),
-                            validator: (v) => (v?.trim().isEmpty ?? true)
-                                ? tr.errRequired
-                                : null,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          flex: 2,
-                          child: TextFormField(
-                            key: const Key('therapy-age'),
-                            controller: _age,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(labelText: tr.fieldAge),
-                            validator: (v) {
-                              final n = int.tryParse(v?.trim() ?? '');
-                              return n == null || n < 1 || n > 110
-                                  ? tr.errAge
-                                  : null;
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Text(tr.fieldHospital, style: t.labelLarge),
-                    const SizedBox(height: 6),
-                    DropdownButtonFormField<String>(
-                      isExpanded: true,
-                      key: const Key('therapy-hospital'),
-                      initialValue: hospitalId,
-                      items: [
-                        for (final h in hospitals)
-                          DropdownMenuItem(value: h.id, child: Text(h.name)),
-                      ],
-                      onChanged: (v) => setState(() => _hospital = v),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(tr.fieldDistance, style: t.labelLarge),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final km in const [3.0, 5.0, 10.0, 20.0])
-                          ChoiceChip(
-                            key: Key('km-${km.round()}'),
-                            label: Text(tr.kmValue('${km.round()}')),
-                            selected: _maxKm == km,
-                            onSelected: (_) => setState(() => _maxKm = km),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Text(tr.fieldLanguage, style: t.labelLarge),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final (code, label) in [
-                          ('th', tr.langThai),
-                          ('en', tr.langEnglish),
-                        ])
-                          ChoiceChip(
-                            label: Text(label),
-                            selected: _language == code,
-                            onSelected: (_) => setState(() => _language = code),
-                          ),
-                      ],
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      value: _grief,
-                      onChanged: (v) => setState(() => _grief = v),
-                      title: Text(tr.griefFocus),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: FilledButton.icon(
-                        key: const Key('therapy-search'),
-                        onPressed: () => _search(hospitalId),
-                        icon: const Icon(Icons.search),
-                        label: Text(tr.therapySearch),
-                      ),
+                    TextFormField(
+                      key: const Key('therapy-age'),
+                      controller: _age,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: tr.fieldAge),
+                      validator: (v) {
+                        final n = int.tryParse(v?.trim() ?? '');
+                        return n == null || n < 1 || n > 110 ? tr.errAge : null;
+                      },
                     ),
                   ],
                 ),
               ),
-            ),
-            if (_searched case final need?) ...[
-              const SizedBox(height: 14),
-              _Results(need: need),
+              FlowStep(
+                title: tr.fieldHospital,
+                child: OptionList(
+                  keyPrefix: 'therapy-hospital',
+                  options: [for (final h in hospitals) (h.id, h.name)],
+                  selected: hospitalId,
+                  onPick: (id) => setState(() => _hospital = id),
+                ),
+              ),
+              FlowStep(
+                title: tr.fieldDistance,
+                child: OptionList(
+                  keyPrefix: 'km',
+                  options: [
+                    for (final km in const [3, 5, 10, 20])
+                      ('$km', tr.kmValue('$km')),
+                  ],
+                  selected: '${_maxKm.round()}',
+                  onPick: (km) => setState(() => _maxKm = double.parse(km)),
+                ),
+              ),
+              FlowStep(
+                title: tr.fieldLanguage,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    OptionList(
+                      advance: false,
+                      options: [('th', tr.langThai), ('en', tr.langEnglish)],
+                      selected: _language,
+                      onPick: (code) => setState(() => _language = code),
+                    ),
+                    SwitchListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                      value: _grief,
+                      onChanged: (v) => setState(() => _grief = v),
+                      title: Text(tr.griefFocus),
+                    ),
+                  ],
+                ),
+              ),
             ],
-          ],
+          ),
         );
       },
     );

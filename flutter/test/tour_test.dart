@@ -84,6 +84,7 @@ void main() {
       '/plan',
       '/plan/talk',
       '/plan/living-will',
+      '/plan/rights',
       '/plan/funeral',
       '/plan/funeral/pay',
       '/plan/documents',
@@ -210,6 +211,23 @@ void main() {
             final png = await image.toByteData(format: ui.ImageByteFormat.png);
             out.writeAsBytesSync(png!.buffer.asUint8List());
           });
+          // Every word the screen builds, scrolled into view or not.
+          final texts = tester
+              .widgetList<RichText>(find.byType(RichText))
+              .map((w) => w.text.toPlainText())
+              .toList();
+          File('build/tour/text/$lang/${stop.name.replaceAll('/', '_')}.txt')
+            ..parent.createSync(recursive: true)
+            ..writeAsStringSync(texts.join('\n'));
+          final words = texts
+              .join(' ')
+              .split(RegExp(r'\s+'))
+              .where((w) => w.isNotEmpty)
+              .length;
+          File('build/tour/words.tsv').writeAsStringSync(
+            '$lang\t${stop.name}\t$words\n',
+            mode: FileMode.append,
+          );
           // The screen the router actually shows (a redirect is a finding too).
           final at = container.read(routerProvider).state.matchedLocation;
           FlutterError.onError = previous;
@@ -220,6 +238,15 @@ void main() {
             );
           }
           expect(problems, isEmpty, reason: '${stop.route} (shown: $at)');
+          // A word budget keeps screens scannable. Thai has no spaces
+          // between words, so only English is counted.
+          if (lang == 'en') {
+            expect(
+              words,
+              lessThanOrEqualTo(180),
+              reason: '${stop.route} words',
+            );
+          }
         },
       );
     }

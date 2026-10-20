@@ -88,7 +88,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get welcomeBody =>
-      'บันทึกประกันและผู้รับประโยชน์ แบ่งปันสิ่งสำคัญกับครอบครัว ขอความช่วยเหลือเรื่องเคลมและการดูแลใจ และเตรียมอนาคตเมื่อคุณพร้อม';
+      'ประกัน การแบ่งปันกับครอบครัว ความช่วยเหลือเรื่องเคลม และการเตรียมอนาคต ในที่เดียว';
 
   @override
   String get welcomeWho => 'คุณคือใคร';
@@ -98,10 +98,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get noAccount => 'ยังไม่มีบัญชี?';
-
-  @override
-  String get questionsSourceNote =>
-      'คำถามและแผนมาจากระบบของทีม เป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำทางกฎหมายหรือการแพทย์';
 
   @override
   String get optBuddhist => 'พุทธ';
@@ -129,9 +125,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get planTitle => 'แผนของคุณ';
-
-  @override
-  String get planIntro => 'เรียงตามลำดับความสำคัญ';
 
   @override
   String get signIn => 'เข้าสู่ระบบ';
@@ -333,31 +326,28 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get lwWhatBody =>
-      'หนังสือแสดงเจตนาไม่ประสงค์จะรับบริการสาธารณสุขที่เป็นไปเพียงเพื่อยืดการตายในวาระสุดท้ายของชีวิต ตามมาตรา 12 พ.ร.บ.สุขภาพแห่งชาติ พ.ศ. 2550';
+      'หนังสือแสดงเจตนาไม่รับการรักษาที่เพียงยืดการตาย (มาตรา 12 พ.ร.บ.สุขภาพแห่งชาติ พ.ศ. 2550)';
 
   @override
-  String get lwPoint1 => 'ทำได้เมื่ออายุ 18 ปีขึ้นไป และมีสติสัมปชัญญะสมบูรณ์';
+  String get lwPoint1 => 'อายุ 18 ปีขึ้นไป มีสติสัมปชัญญะสมบูรณ์';
 
   @override
-  String get lwPoint2 =>
-      'ระบุได้ว่าต้องการหรือไม่ต้องการการรักษาแบบใด เช่น การใส่ท่อช่วยหายใจ';
+  String get lwPoint2 => 'เลือกได้ว่าไม่รับการรักษาใด เช่น ท่อช่วยหายใจ';
 
   @override
-  String get lwPoint3 => 'ยังได้รับการดูแลเพื่อบรรเทาความทุกข์ทรมานตามปกติ';
+  String get lwPoint3 => 'ยังได้รับการดูแลบรรเทาอาการ';
 
   @override
-  String get lwPoint4 => 'แก้ไขได้ตลอด ฉบับล่าสุดคือฉบับที่ใช้';
+  String get lwPoint4 => 'แก้ไขได้ตลอด';
 
   @override
-  String get lwNotLastWill =>
-      'Living Will เป็นเรื่องการรักษา ไม่ใช่พินัยกรรมแบ่งทรัพย์สิน';
+  String get lwNotLastWill => 'เป็นเรื่องการรักษา ไม่ใช่การแบ่งทรัพย์สิน';
 
   @override
   String get lwMakeTitle => 'ทำ e-Living Will ออนไลน์';
 
   @override
-  String get lwMakeBody =>
-      'ระบบทางการของสำนักงานคณะกรรมการสุขภาพแห่งชาติ (สช.) ยืนยันตัวตนด้วย ThaiID';
+  String get lwMakeBody => 'ระบบทางการของ สช. ยืนยันตัวตนด้วย ThaiID';
 
   @override
   String get lwOpen => 'เปิด Thai e-Living Will';
@@ -366,8 +356,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get lwTellTitle => 'บอกคนที่รับผิดชอบดูแลคุณ';
 
   @override
-  String get lwTellBody =>
-      'เมื่อถึงเวลา ให้เขาติดต่อทีมของเรา เราช่วยจัดการให้ได้';
+  String get lwTellBody => 'จากนั้นทีมเราช่วยเรื่อง';
 
   @override
   String get lwTellFuneral => 'งานศพตามที่คุณเลือกไว้';
@@ -423,6 +412,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get funeralPickAll => 'เลือกให้ครบทั้ง 4 หมวดก่อนชำระเงิน';
+
+  @override
+  String get funeralPickNow => 'เลือกบริการ';
 
   @override
   String get funeralGoPay => 'ไปชำระเงิน';
@@ -505,9 +497,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get filesTitle => 'ไฟล์';
 
   @override
-  String get filesHelp => 'สำเนาบัตร ทะเบียนบ้าน โฉนด กรมธรรม์';
-
-  @override
   String get filesEmpty => 'ยังไม่มีไฟล์\nกดอัปโหลดเพื่อเพิ่ม';
 
   @override
@@ -520,9 +509,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get messagesTitle => 'ข้อความถึงคนที่รัก';
-
-  @override
-  String get messagesHelp => 'ส่งถึงผู้รับเมื่อถึงเวลา';
 
   @override
   String get messagesEmpty => 'ยังไม่มีข้อความ\nเขียนถึงใครสักคนได้เลย';
@@ -568,15 +554,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get familiesTitle => 'ครอบครัว';
 
   @override
-  String get familiesSubtitle =>
-      'เชิญครอบครัวให้เห็นสถานที่จัดงานและบริษัทที่ดูแลร่าง';
-
-  @override
   String get manageFamily => 'จัดการครอบครัว';
-
-  @override
-  String get familyIntro =>
-      'ครอบครัวที่เข้าร่วมจะเห็นเฉพาะสถานที่จัดงานและบริษัทที่ดูแลร่าง พร้อมปุ่มแจ้งทีมเมื่อคุณจากไป';
 
   @override
   String get familyAdd => 'เพิ่มสมาชิกครอบครัว';
@@ -608,9 +586,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get familyHomeIntro => 'ข้อมูลที่ผู้ป่วยเลือกให้ครอบครัวรู้';
-
-  @override
   String get familyPlace => 'สถานที่จัดงาน';
 
   @override
@@ -635,8 +610,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get passingTitle => 'แจ้งทีมเมื่อผู้ป่วยเสียชีวิต';
 
   @override
-  String get passingBody =>
-      'ทีมจะโทรยืนยันกับคุณก่อน แล้วจึงเริ่มสิ่งที่ผู้ป่วยเตรียมไว้';
+  String get passingBody => 'ทีมจะโทรยืนยันก่อนเริ่มทุกอย่าง';
 
   @override
   String get passingNotify => 'แจ้งทีม';
@@ -687,9 +661,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get homeTalkTitle => 'คุยกับมิตร';
 
   @override
-  String get homeTalkBody => 'เล่าเรื่องที่กังวล แล้วมิตรจะช่วยปรับแผนให้';
-
-  @override
   String get homeTalkButton => 'เริ่มคุย';
 
   @override
@@ -716,10 +687,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get therapyTitle => 'ดูแลใจคนที่คุณรัก';
-
-  @override
-  String get therapyIntro =>
-      'นักบำบัดที่มีใบอนุญาต ช่วยคนที่คุณห่วงผ่านช่วงเวลาที่ยากที่สุด จองไว้ตอนนี้ หรือให้เริ่มหลังคุณจากไปก็ได้';
 
   @override
   String get therapyNone => 'ยังไม่มีการจอง\nหานักบำบัดให้คนที่คุณห่วงด้านล่าง';
@@ -874,10 +841,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get funeralPrefsTitle => 'งานแบบที่คุณต้องการ';
-
-  @override
-  String get funeralPrefsIntro =>
-      'บอกมิตรว่าอยากให้งานเป็นแบบไหน แล้วมิตรจะจับคู่ร้านที่ตรงใจให้';
 
   @override
   String get prefReligion => 'ศาสนา / พิธี';
@@ -1053,10 +1016,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get careTitle => 'ศูนย์ดูแลครอบครัว';
 
   @override
-  String get careIntro =>
-      'งานที่ครอบครัวทำร่วมกัน ใครดูแลอะไร และสิ่งที่คุณฝากไว้ให้เขา';
-
-  @override
   String get careFamily => 'ครอบครัว';
 
   @override
@@ -1080,10 +1039,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get tasksTitle => 'งานของครอบครัว';
-
-  @override
-  String get tasksIntro =>
-      'แบ่งงานกัน ใครทำอะไร ภายในเมื่อไร ทุกคนที่มีสิทธิ์เห็นงานเดียวกัน';
 
   @override
   String get tasksOpen => 'ยังไม่เสร็จ';
@@ -1142,7 +1097,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get checklistBody =>
-      'แจ้งตาย ประกัน ธนาคาร มรดก และบัญชีออนไลน์ ครบในที่เดียว ระบบจะเพิ่มให้เองเมื่อทีมยืนยันการจากไป หรือเพิ่มตอนนี้ก็ได้';
+      'แจ้งตาย ประกัน ธนาคาร และบัญชีต่าง ๆ เพิ่มให้เมื่อยืนยันการเสียชีวิตแล้ว';
 
   @override
   String get checklistAdd => 'เพิ่มรายการ';
@@ -1152,9 +1107,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get activityTitle => 'ความเคลื่อนไหว';
-
-  @override
-  String get activitySubtitle => 'ใครทำอะไร เมื่อไร';
 
   @override
   String get activityEmpty => 'ยังไม่มีความเคลื่อนไหว';
@@ -1225,28 +1177,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get actRequest => 'ส่งคำขอถึงทีมมิตร';
 
   @override
-  String get briefTitle => 'สิ่งที่ควรทำต่อ';
-
-  @override
-  String get briefNote =>
-      'สรุปจากข้อมูลที่คุณเห็นได้ เพื่อช่วยจัดลำดับ ไม่ใช่คำแนะนำทางการแพทย์หรือกฎหมาย';
-
-  @override
   String get vaultTitle => 'LifeVault';
-
-  @override
-  String get vaultSubtitle => 'เอกสาร กรมธรรม์ บัญชี และข้อความ';
-
-  @override
-  String get vaultFamilySubtitle => 'เอกสารและข้อมูลที่ผู้ป่วยฝากไว้';
-
-  @override
-  String get vaultIntro =>
-      'เก็บทุกอย่างที่ครอบครัวจะต้องใช้ไว้ในที่เดียว เข้ารหัสไว้ และเปิดให้คนที่คุณอนุญาตเมื่อถึงเวลาที่คุณเลือก';
-
-  @override
-  String get vaultFamilyIntro =>
-      'สิ่งที่ผู้ป่วยแบ่งปันกับคุณ บางอย่างจะเปิดได้หลังทีมมิตรยืนยันการจากไป';
 
   @override
   String get filesNotYet => 'ยังไม่มีอะไรเปิดให้คุณตอนนี้';
@@ -1295,9 +1226,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get itemsTitle => 'กรมธรรม์ บัญชี และทรัพย์สิน';
-
-  @override
-  String get itemsHelp => 'ครอบครัวจะรู้ว่ามีอะไร อยู่ที่ไหน และต้องทำอย่างไร';
 
   @override
   String get itemsEmpty => 'ยังไม่มีรายการ';
@@ -1365,17 +1293,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get wishesTitle => 'ความปรารถนาของฉัน';
 
   @override
-  String get wishesSubtitle =>
-      'เขียนด้วยคำของคุณเอง ครอบครัวจะรู้ว่าคุณต้องการอะไร';
-
-  @override
-  String get wishesFamilySubtitle => 'สิ่งที่ผู้ป่วยต้องการ';
-
-  @override
-  String get wishesIntro =>
-      'ผู้ช่วยดูแลจะร่างจากบทสนทนาของคุณ แก้ไขได้ทุกบรรทัด บรรทัดละหนึ่งข้อ แล้วกดยืนยัน';
-
-  @override
   String get wishesDraft => 'ร่างจากบทสนทนา';
 
   @override
@@ -1423,13 +1340,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get memorialTitle => 'หน้ารำลึก';
 
   @override
-  String get memorialSubtitle => 'เรื่องราวและความทรงจำ';
-
-  @override
-  String get memorialIntro =>
-      'หน้าส่วนตัวสำหรับครอบครัว เผยแพร่ได้หลังทีมยืนยันการจากไป และเฉพาะเมื่อครอบครัวเลือก';
-
-  @override
   String get memorialPage => 'หน้ารำลึก';
 
   @override
@@ -1472,17 +1382,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get forYouTitle => 'ข้อความถึงคุณ';
 
   @override
-  String get forYouSubtitle => 'สิ่งที่ผู้ป่วยฝากไว้ให้คุณ';
-
-  @override
   String get forYouEmpty => 'ยังไม่มีข้อความ';
 
   @override
   String get forYouFrom => 'ข้อความที่ฝากไว้';
-
-  @override
-  String get familyCoordinatorIntro =>
-      'คุณเป็นผู้ประสานงาน คุณเห็นทุกอย่าง และช่วยแบ่งงานให้ครอบครัวได้';
 
   @override
   String get familyNoTasks => 'ไม่มีงานที่ค้างอยู่กับคุณ';
@@ -1496,8 +1399,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get caseReportedTitle => 'ทีมมิตรกำลังตรวจสอบ';
 
   @override
-  String get caseReportedBody =>
-      'เราได้รับแจ้งแล้ว ทีมจะโทรหาผู้ประสานงานเพื่อยืนยันก่อนเริ่มทุกอย่าง';
+  String get caseReportedBody => 'ทีมจะโทรหาผู้ประสานงานเพื่อยืนยันก่อน';
 
   @override
   String get caseTitle => 'การดูแลหลังการจากไป';
@@ -1538,8 +1440,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get griefTitle => 'อยากมีคนคุยด้วยไหม';
 
   @override
-  String get griefBody =>
-      'ทีมมิตรช่วยหานักบำบัดหรือกลุ่มสนับสนุนให้ได้ เมื่อคุณพร้อม';
+  String get griefBody => 'เราช่วยหานักบำบัดหรือกลุ่มช่วยเหลือได้';
 
   @override
   String get griefAsk => 'ขอให้ทีมติดต่อกลับ';
@@ -1555,7 +1456,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get coordinatorRoleBody =>
-      'เห็นทุกอย่าง แบ่งงาน และเป็นคนที่ทีมมิตรติดต่อ มีได้คนเดียว';
+      'เห็นทุกอย่างและรับสายจากทีม ครอบครัวละหนึ่งคน';
 
   @override
   String get accessEdit => 'สิทธิ์การเข้าถึง';
@@ -1654,11 +1555,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get consentsTitle => 'ความยินยอม';
 
   @override
-  String get consentsBody =>
-      'สิ่งที่คุณตกลงไว้ ถอนความยินยอมที่ไม่บังคับได้ทุกเมื่อ';
-
-  @override
-  String get consentRequiredNote => 'จำเป็นต่อการใช้มิตร ถอนได้โดยลบบัญชี';
+  String get consentRequiredNote => 'จำเป็น';
 
   @override
   String get consentOptionalNote => 'ไม่บังคับ';
@@ -1680,16 +1577,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get yourDataTitle => 'ข้อมูลของคุณ';
 
   @override
-  String get yourDataBody => 'ดาวน์โหลดทุกอย่างที่มิตรเก็บเกี่ยวกับคุณเป็นไฟล์';
-
-  @override
   String get exportData => 'ดาวน์โหลดข้อมูลของฉัน';
 
   @override
   String get sessionsTitle => 'อุปกรณ์ที่เข้าสู่ระบบ';
-
-  @override
-  String get sessionsBody => 'ออกจากระบบทุกเครื่อง รวมเครื่องนี้';
 
   @override
   String get signOutEverywhere => 'ออกจากระบบทุกเครื่อง';
@@ -1701,8 +1592,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get deleteAccountTitle => 'ลบบัญชี';
 
   @override
-  String get deleteAccountBody =>
-      'ลบแผน เอกสาร กรมธรรม์ ข้อความ และการแบ่งปันทั้งหมดอย่างถาวร';
+  String get deleteAccountBody => 'ลบทุกอย่างถาวร';
 
   @override
   String get deleteAccount => 'ลบบัญชีของฉัน';
@@ -1780,27 +1670,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get navPlanning => 'งานครอบครัว';
 
   @override
-  String get supportIntro =>
-      'ความช่วยเหลือเมื่อคุณหรือครอบครัวต้องการ ทั้งเรื่องใจ เรื่องเอกสาร และการเคลม';
-
-  @override
   String get supportEmotional => 'ดูแลใจ';
-
-  @override
-  String get supportEmotionalBody =>
-      'นักบำบัดที่มีใบอนุญาต สำหรับคุณหรือคนที่คุณรัก';
 
   @override
   String get supportAfterLoss => 'ช่วยเหลือหลังการสูญเสีย';
 
   @override
-  String get supportAfterLossBody => 'รายการสิ่งที่ต้องทำ แบ่งงานให้ครอบครัว';
-
-  @override
   String get supportClaims => 'เคลมประกัน';
-
-  @override
-  String get supportClaimsBody => 'เอกสารที่ต้องใช้และขั้นตอน ทีละข้อ';
 
   @override
   String get supportPerson => 'คุยกับทีมมิตร';
@@ -1831,9 +1707,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get goalQuestion => 'อยากเริ่มจากอะไร';
-
-  @override
-  String get goalHint => 'เปลี่ยนใจได้ทุกเมื่อ ทุกอย่างอยู่ในแอปเดียว';
 
   @override
   String get goalMyself => 'คุ้มครองตัวเอง';
@@ -1878,9 +1751,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get insAccident => 'ประกันอุบัติเหตุ';
 
   @override
-  String get marketIntro => 'ทำความเข้าใจประกันแต่ละแบบก่อนตัดสินใจ';
-
-  @override
   String get marketDisclaimer =>
       'มิตรให้ข้อมูลและช่วยประสานงาน บริษัทประกันที่มีใบอนุญาตเป็นผู้พิจารณาอนุมัติและออกกรมธรรม์';
 
@@ -1904,32 +1774,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get welcomeHaveCode => 'มีรหัสเชิญจากครอบครัว';
 
   @override
-  String get lifePlanningIntro => 'เตรียมไว้เมื่อพร้อม ไม่มีอะไรบังคับ';
-
-  @override
   String get prepareFuture => 'เตรียมอนาคตกับมิตร';
 
   @override
-  String get prepareFutureBody =>
-      'คุยกับมิตรว่าคุณห่วงเรื่องอะไร แล้วได้แผนของคุณ';
-
-  @override
-  String get lpLivingWillBody => 'ระบบ e-Living Will ทางการ';
-
-  @override
-  String get lpFuneralBody => 'ความต้องการ ร้านค้า และงบประมาณ';
-
-  @override
-  String get lpDocumentsBody => 'เอกสารสำคัญและข้อความถึงคนที่รัก';
-
-  @override
   String get lpTherapy => 'ดูแลใจคนที่รัก';
-
-  @override
-  String get lpTherapyBody => 'นักบำบัดสำหรับคนที่คุณห่วง';
-
-  @override
-  String get yourPlan => 'แผนของฉัน';
 
   @override
   String get exploreTitle => 'ดูก่อนสมัคร';
@@ -2019,9 +1867,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get policyInsured => 'ผู้เอาประกัน';
 
   @override
-  String get policyInsuredHelp => 'เว้นว่างถ้าเป็นตัวคุณเอง';
-
-  @override
   String get policyCoverage => 'ทุนประกัน (บาท)';
 
   @override
@@ -2035,10 +1880,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get beneficiariesTitle => 'ผู้รับประโยชน์';
-
-  @override
-  String get beneficiariesHelp =>
-      'การระบุชื่อไม่ได้ให้สิทธิ์ดูข้อมูลของคุณ แบ่งปันแยกต่างหากในหน้าสมาชิก';
 
   @override
   String get beneficiaryAdd => 'เพิ่มผู้รับประโยชน์';
@@ -2089,10 +1930,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String sharesBackSome(String items) {
     return 'แบ่งปันกับคุณ: $items';
   }
-
-  @override
-  String get familyInsuranceIntro =>
-      'ประกันของคนที่แบ่งปันกับคุณ เห็นเฉพาะสิ่งที่เขาเลือกแบ่งปัน';
 
   @override
   String get familyInsuranceEmpty => 'ยังไม่มีใครแบ่งปันกับคุณ';
@@ -2152,10 +1989,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get claimClosed => 'ปิดแล้ว';
-
-  @override
-  String get claimsIntro =>
-      'มิตรช่วยรวบรวมเอกสารและแบ่งงานในครอบครัว คุณเป็นผู้ยื่นเคลมกับบริษัทประกันเอง';
 
   @override
   String get claimsEmpty => 'ยังไม่มีการเคลม';
@@ -2344,10 +2177,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'ถ้ามีเรื่องไม่คาดคิดเกิดขึ้น คุณอยากคุ้มครองอะไร';
 
   @override
-  String get analysisIntro =>
-      'ใส่จำนวนเงินเองตามที่คิดไว้ มิตรเทียบกับความคุ้มครองที่บันทึกไว้ ไม่ใช่คำแนะนำทางการเงิน';
-
-  @override
   String get goalsTitle => 'เป้าหมายของฉัน';
 
   @override
@@ -2438,4 +2267,119 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get demoOwnAccount => 'สร้างบัญชีเดโมของฉันเอง';
+
+  @override
+  String get noteShow => 'ดูหมายเหตุ';
+
+  @override
+  String get moreDetails => 'รายละเอียดเพิ่ม';
+
+  @override
+  String get rightsTitle => 'สิทธิการรักษาพยาบาล';
+
+  @override
+  String get rightsCheckTitle => 'ตรวจสิทธิของคุณ';
+
+  @override
+  String get rightsCheckBody =>
+      'บัตรทอง ประกันสังคม หรือข้าราชการ เตรียมเลขบัตรประชาชนไว้';
+
+  @override
+  String get rightsNhso => 'บัตรทอง';
+
+  @override
+  String get rightsSso => 'ประกันสังคม';
+
+  @override
+  String get rightsSocial => 'ช่วยเหลือสังคม';
+
+  @override
+  String get rightsUcTitle => 'บัตรทอง (30 บาท)';
+
+  @override
+  String get rightsUc1 => 'สำหรับคนไทยที่ไม่มีประกันสังคมหรือสิทธิข้าราชการ';
+
+  @override
+  String get rightsUc2 =>
+      'ใช้บัตรประชาชน ไปหน่วยบริการที่ลงทะเบียนหรือที่ร่วม 30 บาทรักษาทุกที่';
+
+  @override
+  String get rightsUc3 => 'ฉุกเฉินวิกฤต เข้าโรงพยาบาลที่ใกล้ที่สุดได้';
+
+  @override
+  String get rightsPalliativeTitle => 'ดูแลแบบประคับประคอง';
+
+  @override
+  String get rightsPal1 => 'ใช้สิทธิได้ทั้งที่โรงพยาบาลและที่บ้าน';
+
+  @override
+  String get rightsPal2 => 'ยาบรรเทาปวดและทีมสุขภาพเยี่ยมบ้าน';
+
+  @override
+  String get rightsPal3 => 'บางแห่งให้ยืมอุปกรณ์ เช่น เครื่องผลิตออกซิเจน';
+
+  @override
+  String get rightsAllowanceTitle => 'เบี้ยยังชีพผู้สูงอายุ';
+
+  @override
+  String rightsAge(String ages) {
+    return 'อายุ $ages ปี';
+  }
+
+  @override
+  String rightsPerMonth(int baht) {
+    final intl.NumberFormat bahtNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String bahtString = bahtNumberFormat.format(baht);
+
+    return '$bahtString บาท/เดือน';
+  }
+
+  @override
+  String get rightsAllowanceHow =>
+      'ลงทะเบียนที่ อบต. เทศบาล หรือสำนักงานเขต ตามทะเบียนบ้าน';
+
+  @override
+  String get rightsElderTitle => 'สิทธิผู้สูงอายุ';
+
+  @override
+  String get rightsElder1 => 'ช่องทางพิเศษในโรงพยาบาลรัฐ';
+
+  @override
+  String get rightsElder2 => 'ส่วนลดขนส่งสาธารณะบางประเภท แสดงบัตรประชาชน';
+
+  @override
+  String get rightsElder3 => 'ครอบครัวที่ยากจนขอเงินช่วยจัดการศพได้';
+
+  @override
+  String get rightsCheckNote =>
+      'หลักเกณฑ์และจำนวนเงินอาจเปลี่ยน ตรวจกับหน่วยงานอีกครั้ง';
+
+  @override
+  String get rightsAsk => 'ถามมิตรเรื่องสิทธิ';
+
+  @override
+  String get back => 'ย้อนกลับ';
+
+  @override
+  String get next => 'ถัดไป';
+
+  @override
+  String get packageSkip => 'เลือกเอง';
+
+  @override
+  String get optionalStep => 'ไม่บังคับ ข้ามได้';
+
+  @override
+  String get therapyChangeSearch => 'เปลี่ยนการค้นหา';
+
+  @override
+  String get therapyAboutThem => 'เขาชื่ออะไร อายุเท่าไร';
+
+  @override
+  String get planGroupAhead => 'วางแผนล่วงหน้า';
+
+  @override
+  String get planGroupAfter => 'สำหรับวันข้างหน้า';
 }

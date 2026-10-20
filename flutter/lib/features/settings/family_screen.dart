@@ -21,12 +21,6 @@ class FamilyScreen extends ConsumerWidget {
     return PageScaffold(
       title: tr.familiesTitle,
       children: [
-        Text(
-          tr.familyIntro,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
         Align(
           alignment: Alignment.centerLeft,
           child: FilledButton.icon(

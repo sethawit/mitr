@@ -14,7 +14,7 @@ import '../care/care_hub_screen.dart';
 import '../therapy/therapy_screen.dart';
 
 /// A family member's command center: the case after a passing, their
-/// tasks, the coordinator's brief, and what the patient shared with them.
+/// tasks and what the patient shared with them.
 class FamilyHomeScreen extends ConsumerWidget {
   const FamilyHomeScreen({super.key, this.header});
 
@@ -35,13 +35,6 @@ class FamilyHomeScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(tr.familyHomeTitle(v.patientName), style: t.headlineSmall),
-              const SizedBox(height: 6),
-              Text(
-                v.isCoordinator
-                    ? tr.familyCoordinatorIntro
-                    : tr.familyHomeIntro,
-                style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
-              ),
               const SizedBox(height: 14),
               if (v.passingStatus != 'none') ...[
                 _CaseCard(view: v),
@@ -64,8 +57,6 @@ class FamilyHomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 14),
               ],
-              const BriefCard(),
-              const SizedBox(height: 14),
               if (v.can('funeral')) ...[
                 _VendorCard(
                   key: const Key('family-temple'),

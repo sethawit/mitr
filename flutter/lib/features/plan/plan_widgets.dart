@@ -114,8 +114,11 @@ class PlanItemTile extends StatelessWidget {
                       color: done ? AppColors.inkMuted : null,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(item.detail, style: t.bodySmall),
+                  // The screen Open leads to explains the step itself.
+                  if (onOpen == null || !canOpen(item)) ...[
+                    const SizedBox(height: 2),
+                    Text(item.detail, style: t.bodySmall),
+                  ],
                 ],
               ),
             ),
@@ -149,7 +152,7 @@ class PlanPreview extends StatelessWidget {
       title: tr.planTitle,
       icon: Icons.checklist,
       color: AppColors.accentSoft,
-      subtitle: step.summary ?? tr.planIntro,
+      subtitle: step.summary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [for (final i in step.plan) PlanItemTile(item: i)],

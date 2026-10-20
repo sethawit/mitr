@@ -72,7 +72,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     return PageScaffold(
       title: tr.assistantTitle,
       children: [
-        InfoBanner(tr.assistantNote, icon: Icons.info_outline),
+        NoteOnce('assistant', tr.assistantNote),
         for (final turn in _turns) ...[
           Align(
             alignment: Alignment.centerRight,

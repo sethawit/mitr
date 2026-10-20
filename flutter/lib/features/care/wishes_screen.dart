@@ -7,7 +7,6 @@ import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/care.dart';
 import '../../l10n/l10n.dart';
-import '../../theme/app_theme.dart';
 
 String wishesHeading(AppLocalizations tr, String key) => switch (key) {
   'care' => tr.wishCare,
@@ -156,11 +155,6 @@ class _EditorState extends ConsumerState<_Editor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          tr.wishesIntro,
-          style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
-        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,

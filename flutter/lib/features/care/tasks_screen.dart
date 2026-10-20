@@ -56,12 +56,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         label: Text(tr.taskAdd),
       ),
       children: [
-        Text(
-          tr.tasksIntro,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
         Wrap(
           spacing: 8,
           runSpacing: 8,

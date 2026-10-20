@@ -45,10 +45,6 @@ class MarketScreen extends ConsumerWidget {
       showLanguage: explore,
       children: [
         if (explore) Text(tr.exploreBody, style: t.bodyLarge),
-        Text(
-          tr.marketIntro,
-          style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
         if (!explore)
           LinkTile(
             key: const Key('market-requests'),
@@ -82,7 +78,7 @@ class MarketScreen extends ConsumerWidget {
             ],
           ),
         ),
-        InfoBanner(tr.marketDisclaimer, icon: Icons.info_outline),
+        NoteOnce('market', tr.marketDisclaimer),
         if (explore) ...[
           FilledButton(
             key: const Key('explore-signup'),

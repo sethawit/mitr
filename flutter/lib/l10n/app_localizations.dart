@@ -245,7 +245,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeBody.
   ///
   /// In th, this message translates to:
-  /// **'บันทึกประกันและผู้รับประโยชน์ แบ่งปันสิ่งสำคัญกับครอบครัว ขอความช่วยเหลือเรื่องเคลมและการดูแลใจ และเตรียมอนาคตเมื่อคุณพร้อม'**
+  /// **'ประกัน การแบ่งปันกับครอบครัว ความช่วยเหลือเรื่องเคลม และการเตรียมอนาคต ในที่เดียว'**
   String get welcomeBody;
 
   /// No description provided for @welcomeWho.
@@ -265,12 +265,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ยังไม่มีบัญชี?'**
   String get noAccount;
-
-  /// No description provided for @questionsSourceNote.
-  ///
-  /// In th, this message translates to:
-  /// **'คำถามและแผนมาจากระบบของทีม เป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำทางกฎหมายหรือการแพทย์'**
-  String get questionsSourceNote;
 
   /// No description provided for @optBuddhist.
   ///
@@ -325,12 +319,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'แผนของคุณ'**
   String get planTitle;
-
-  /// No description provided for @planIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'เรียงตามลำดับความสำคัญ'**
-  String get planIntro;
 
   /// No description provided for @signIn.
   ///
@@ -701,37 +689,37 @@ abstract class AppLocalizations {
   /// No description provided for @lwWhatBody.
   ///
   /// In th, this message translates to:
-  /// **'หนังสือแสดงเจตนาไม่ประสงค์จะรับบริการสาธารณสุขที่เป็นไปเพียงเพื่อยืดการตายในวาระสุดท้ายของชีวิต ตามมาตรา 12 พ.ร.บ.สุขภาพแห่งชาติ พ.ศ. 2550'**
+  /// **'หนังสือแสดงเจตนาไม่รับการรักษาที่เพียงยืดการตาย (มาตรา 12 พ.ร.บ.สุขภาพแห่งชาติ พ.ศ. 2550)'**
   String get lwWhatBody;
 
   /// No description provided for @lwPoint1.
   ///
   /// In th, this message translates to:
-  /// **'ทำได้เมื่ออายุ 18 ปีขึ้นไป และมีสติสัมปชัญญะสมบูรณ์'**
+  /// **'อายุ 18 ปีขึ้นไป มีสติสัมปชัญญะสมบูรณ์'**
   String get lwPoint1;
 
   /// No description provided for @lwPoint2.
   ///
   /// In th, this message translates to:
-  /// **'ระบุได้ว่าต้องการหรือไม่ต้องการการรักษาแบบใด เช่น การใส่ท่อช่วยหายใจ'**
+  /// **'เลือกได้ว่าไม่รับการรักษาใด เช่น ท่อช่วยหายใจ'**
   String get lwPoint2;
 
   /// No description provided for @lwPoint3.
   ///
   /// In th, this message translates to:
-  /// **'ยังได้รับการดูแลเพื่อบรรเทาความทุกข์ทรมานตามปกติ'**
+  /// **'ยังได้รับการดูแลบรรเทาอาการ'**
   String get lwPoint3;
 
   /// No description provided for @lwPoint4.
   ///
   /// In th, this message translates to:
-  /// **'แก้ไขได้ตลอด ฉบับล่าสุดคือฉบับที่ใช้'**
+  /// **'แก้ไขได้ตลอด'**
   String get lwPoint4;
 
   /// No description provided for @lwNotLastWill.
   ///
   /// In th, this message translates to:
-  /// **'Living Will เป็นเรื่องการรักษา ไม่ใช่พินัยกรรมแบ่งทรัพย์สิน'**
+  /// **'เป็นเรื่องการรักษา ไม่ใช่การแบ่งทรัพย์สิน'**
   String get lwNotLastWill;
 
   /// No description provided for @lwMakeTitle.
@@ -743,7 +731,7 @@ abstract class AppLocalizations {
   /// No description provided for @lwMakeBody.
   ///
   /// In th, this message translates to:
-  /// **'ระบบทางการของสำนักงานคณะกรรมการสุขภาพแห่งชาติ (สช.) ยืนยันตัวตนด้วย ThaiID'**
+  /// **'ระบบทางการของ สช. ยืนยันตัวตนด้วย ThaiID'**
   String get lwMakeBody;
 
   /// No description provided for @lwOpen.
@@ -761,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @lwTellBody.
   ///
   /// In th, this message translates to:
-  /// **'เมื่อถึงเวลา ให้เขาติดต่อทีมของเรา เราช่วยจัดการให้ได้'**
+  /// **'จากนั้นทีมเราช่วยเรื่อง'**
   String get lwTellBody;
 
   /// No description provided for @lwTellFuneral.
@@ -865,6 +853,12 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'เลือกให้ครบทั้ง 4 หมวดก่อนชำระเงิน'**
   String get funeralPickAll;
+
+  /// No description provided for @funeralPickNow.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกบริการ'**
+  String get funeralPickNow;
 
   /// No description provided for @funeralGoPay.
   ///
@@ -1016,12 +1010,6 @@ abstract class AppLocalizations {
   /// **'ไฟล์'**
   String get filesTitle;
 
-  /// No description provided for @filesHelp.
-  ///
-  /// In th, this message translates to:
-  /// **'สำเนาบัตร ทะเบียนบ้าน โฉนด กรมธรรม์'**
-  String get filesHelp;
-
   /// No description provided for @filesEmpty.
   ///
   /// In th, this message translates to:
@@ -1045,12 +1033,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ข้อความถึงคนที่รัก'**
   String get messagesTitle;
-
-  /// No description provided for @messagesHelp.
-  ///
-  /// In th, this message translates to:
-  /// **'ส่งถึงผู้รับเมื่อถึงเวลา'**
-  String get messagesHelp;
 
   /// No description provided for @messagesEmpty.
   ///
@@ -1130,23 +1112,11 @@ abstract class AppLocalizations {
   /// **'ครอบครัว'**
   String get familiesTitle;
 
-  /// No description provided for @familiesSubtitle.
-  ///
-  /// In th, this message translates to:
-  /// **'เชิญครอบครัวให้เห็นสถานที่จัดงานและบริษัทที่ดูแลร่าง'**
-  String get familiesSubtitle;
-
   /// No description provided for @manageFamily.
   ///
   /// In th, this message translates to:
   /// **'จัดการครอบครัว'**
   String get manageFamily;
-
-  /// No description provided for @familyIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'ครอบครัวที่เข้าร่วมจะเห็นเฉพาะสถานที่จัดงานและบริษัทที่ดูแลร่าง พร้อมปุ่มแจ้งทีมเมื่อคุณจากไป'**
-  String get familyIntro;
 
   /// No description provided for @familyAdd.
   ///
@@ -1195,12 +1165,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'แผนของ {name}'**
   String familyHomeTitle(String name);
-
-  /// No description provided for @familyHomeIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'ข้อมูลที่ผู้ป่วยเลือกให้ครอบครัวรู้'**
-  String get familyHomeIntro;
 
   /// No description provided for @familyPlace.
   ///
@@ -1253,7 +1217,7 @@ abstract class AppLocalizations {
   /// No description provided for @passingBody.
   ///
   /// In th, this message translates to:
-  /// **'ทีมจะโทรยืนยันกับคุณก่อน แล้วจึงเริ่มสิ่งที่ผู้ป่วยเตรียมไว้'**
+  /// **'ทีมจะโทรยืนยันก่อนเริ่มทุกอย่าง'**
   String get passingBody;
 
   /// No description provided for @passingNotify.
@@ -1346,12 +1310,6 @@ abstract class AppLocalizations {
   /// **'คุยกับมิตร'**
   String get homeTalkTitle;
 
-  /// No description provided for @homeTalkBody.
-  ///
-  /// In th, this message translates to:
-  /// **'เล่าเรื่องที่กังวล แล้วมิตรจะช่วยปรับแผนให้'**
-  String get homeTalkBody;
-
   /// No description provided for @homeTalkButton.
   ///
   /// In th, this message translates to:
@@ -1405,12 +1363,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ดูแลใจคนที่คุณรัก'**
   String get therapyTitle;
-
-  /// No description provided for @therapyIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'นักบำบัดที่มีใบอนุญาต ช่วยคนที่คุณห่วงผ่านช่วงเวลาที่ยากที่สุด จองไว้ตอนนี้ หรือให้เริ่มหลังคุณจากไปก็ได้'**
-  String get therapyIntro;
 
   /// No description provided for @therapyNone.
   ///
@@ -1681,12 +1633,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'งานแบบที่คุณต้องการ'**
   String get funeralPrefsTitle;
-
-  /// No description provided for @funeralPrefsIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'บอกมิตรว่าอยากให้งานเป็นแบบไหน แล้วมิตรจะจับคู่ร้านที่ตรงใจให้'**
-  String get funeralPrefsIntro;
 
   /// No description provided for @prefReligion.
   ///
@@ -2006,12 +1952,6 @@ abstract class AppLocalizations {
   /// **'ศูนย์ดูแลครอบครัว'**
   String get careTitle;
 
-  /// No description provided for @careIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'งานที่ครอบครัวทำร่วมกัน ใครดูแลอะไร และสิ่งที่คุณฝากไว้ให้เขา'**
-  String get careIntro;
-
   /// No description provided for @careFamily.
   ///
   /// In th, this message translates to:
@@ -2047,12 +1987,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'งานของครอบครัว'**
   String get tasksTitle;
-
-  /// No description provided for @tasksIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'แบ่งงานกัน ใครทำอะไร ภายในเมื่อไร ทุกคนที่มีสิทธิ์เห็นงานเดียวกัน'**
-  String get tasksIntro;
 
   /// No description provided for @tasksOpen.
   ///
@@ -2159,7 +2093,7 @@ abstract class AppLocalizations {
   /// No description provided for @checklistBody.
   ///
   /// In th, this message translates to:
-  /// **'แจ้งตาย ประกัน ธนาคาร มรดก และบัญชีออนไลน์ ครบในที่เดียว ระบบจะเพิ่มให้เองเมื่อทีมยืนยันการจากไป หรือเพิ่มตอนนี้ก็ได้'**
+  /// **'แจ้งตาย ประกัน ธนาคาร และบัญชีต่าง ๆ เพิ่มให้เมื่อยืนยันการเสียชีวิตแล้ว'**
   String get checklistBody;
 
   /// No description provided for @checklistAdd.
@@ -2179,12 +2113,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ความเคลื่อนไหว'**
   String get activityTitle;
-
-  /// No description provided for @activitySubtitle.
-  ///
-  /// In th, this message translates to:
-  /// **'ใครทำอะไร เมื่อไร'**
-  String get activitySubtitle;
 
   /// No description provided for @activityEmpty.
   ///
@@ -2294,47 +2222,11 @@ abstract class AppLocalizations {
   /// **'ส่งคำขอถึงทีมมิตร'**
   String get actRequest;
 
-  /// No description provided for @briefTitle.
-  ///
-  /// In th, this message translates to:
-  /// **'สิ่งที่ควรทำต่อ'**
-  String get briefTitle;
-
-  /// No description provided for @briefNote.
-  ///
-  /// In th, this message translates to:
-  /// **'สรุปจากข้อมูลที่คุณเห็นได้ เพื่อช่วยจัดลำดับ ไม่ใช่คำแนะนำทางการแพทย์หรือกฎหมาย'**
-  String get briefNote;
-
   /// No description provided for @vaultTitle.
   ///
   /// In th, this message translates to:
   /// **'LifeVault'**
   String get vaultTitle;
-
-  /// No description provided for @vaultSubtitle.
-  ///
-  /// In th, this message translates to:
-  /// **'เอกสาร กรมธรรม์ บัญชี และข้อความ'**
-  String get vaultSubtitle;
-
-  /// No description provided for @vaultFamilySubtitle.
-  ///
-  /// In th, this message translates to:
-  /// **'เอกสารและข้อมูลที่ผู้ป่วยฝากไว้'**
-  String get vaultFamilySubtitle;
-
-  /// No description provided for @vaultIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'เก็บทุกอย่างที่ครอบครัวจะต้องใช้ไว้ในที่เดียว เข้ารหัสไว้ และเปิดให้คนที่คุณอนุญาตเมื่อถึงเวลาที่คุณเลือก'**
-  String get vaultIntro;
-
-  /// No description provided for @vaultFamilyIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'สิ่งที่ผู้ป่วยแบ่งปันกับคุณ บางอย่างจะเปิดได้หลังทีมมิตรยืนยันการจากไป'**
-  String get vaultFamilyIntro;
 
   /// No description provided for @filesNotYet.
   ///
@@ -2431,12 +2323,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'กรมธรรม์ บัญชี และทรัพย์สิน'**
   String get itemsTitle;
-
-  /// No description provided for @itemsHelp.
-  ///
-  /// In th, this message translates to:
-  /// **'ครอบครัวจะรู้ว่ามีอะไร อยู่ที่ไหน และต้องทำอย่างไร'**
-  String get itemsHelp;
 
   /// No description provided for @itemsEmpty.
   ///
@@ -2564,24 +2450,6 @@ abstract class AppLocalizations {
   /// **'ความปรารถนาของฉัน'**
   String get wishesTitle;
 
-  /// No description provided for @wishesSubtitle.
-  ///
-  /// In th, this message translates to:
-  /// **'เขียนด้วยคำของคุณเอง ครอบครัวจะรู้ว่าคุณต้องการอะไร'**
-  String get wishesSubtitle;
-
-  /// No description provided for @wishesFamilySubtitle.
-  ///
-  /// In th, this message translates to:
-  /// **'สิ่งที่ผู้ป่วยต้องการ'**
-  String get wishesFamilySubtitle;
-
-  /// No description provided for @wishesIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'ผู้ช่วยดูแลจะร่างจากบทสนทนาของคุณ แก้ไขได้ทุกบรรทัด บรรทัดละหนึ่งข้อ แล้วกดยืนยัน'**
-  String get wishesIntro;
-
   /// No description provided for @wishesDraft.
   ///
   /// In th, this message translates to:
@@ -2672,18 +2540,6 @@ abstract class AppLocalizations {
   /// **'หน้ารำลึก'**
   String get memorialTitle;
 
-  /// No description provided for @memorialSubtitle.
-  ///
-  /// In th, this message translates to:
-  /// **'เรื่องราวและความทรงจำ'**
-  String get memorialSubtitle;
-
-  /// No description provided for @memorialIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'หน้าส่วนตัวสำหรับครอบครัว เผยแพร่ได้หลังทีมยืนยันการจากไป และเฉพาะเมื่อครอบครัวเลือก'**
-  String get memorialIntro;
-
   /// No description provided for @memorialPage.
   ///
   /// In th, this message translates to:
@@ -2768,12 +2624,6 @@ abstract class AppLocalizations {
   /// **'ข้อความถึงคุณ'**
   String get forYouTitle;
 
-  /// No description provided for @forYouSubtitle.
-  ///
-  /// In th, this message translates to:
-  /// **'สิ่งที่ผู้ป่วยฝากไว้ให้คุณ'**
-  String get forYouSubtitle;
-
   /// No description provided for @forYouEmpty.
   ///
   /// In th, this message translates to:
@@ -2785,12 +2635,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ข้อความที่ฝากไว้'**
   String get forYouFrom;
-
-  /// No description provided for @familyCoordinatorIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'คุณเป็นผู้ประสานงาน คุณเห็นทุกอย่าง และช่วยแบ่งงานให้ครอบครัวได้'**
-  String get familyCoordinatorIntro;
 
   /// No description provided for @familyNoTasks.
   ///
@@ -2813,7 +2657,7 @@ abstract class AppLocalizations {
   /// No description provided for @caseReportedBody.
   ///
   /// In th, this message translates to:
-  /// **'เราได้รับแจ้งแล้ว ทีมจะโทรหาผู้ประสานงานเพื่อยืนยันก่อนเริ่มทุกอย่าง'**
+  /// **'ทีมจะโทรหาผู้ประสานงานเพื่อยืนยันก่อน'**
   String get caseReportedBody;
 
   /// No description provided for @caseTitle.
@@ -2891,7 +2735,7 @@ abstract class AppLocalizations {
   /// No description provided for @griefBody.
   ///
   /// In th, this message translates to:
-  /// **'ทีมมิตรช่วยหานักบำบัดหรือกลุ่มสนับสนุนให้ได้ เมื่อคุณพร้อม'**
+  /// **'เราช่วยหานักบำบัดหรือกลุ่มช่วยเหลือได้'**
   String get griefBody;
 
   /// No description provided for @griefAsk.
@@ -2921,7 +2765,7 @@ abstract class AppLocalizations {
   /// No description provided for @coordinatorRoleBody.
   ///
   /// In th, this message translates to:
-  /// **'เห็นทุกอย่าง แบ่งงาน และเป็นคนที่ทีมมิตรติดต่อ มีได้คนเดียว'**
+  /// **'เห็นทุกอย่างและรับสายจากทีม ครอบครัวละหนึ่งคน'**
   String get coordinatorRoleBody;
 
   /// No description provided for @accessEdit.
@@ -3098,16 +2942,10 @@ abstract class AppLocalizations {
   /// **'ความยินยอม'**
   String get consentsTitle;
 
-  /// No description provided for @consentsBody.
-  ///
-  /// In th, this message translates to:
-  /// **'สิ่งที่คุณตกลงไว้ ถอนความยินยอมที่ไม่บังคับได้ทุกเมื่อ'**
-  String get consentsBody;
-
   /// No description provided for @consentRequiredNote.
   ///
   /// In th, this message translates to:
-  /// **'จำเป็นต่อการใช้มิตร ถอนได้โดยลบบัญชี'**
+  /// **'จำเป็น'**
   String get consentRequiredNote;
 
   /// No description provided for @consentOptionalNote.
@@ -3146,12 +2984,6 @@ abstract class AppLocalizations {
   /// **'ข้อมูลของคุณ'**
   String get yourDataTitle;
 
-  /// No description provided for @yourDataBody.
-  ///
-  /// In th, this message translates to:
-  /// **'ดาวน์โหลดทุกอย่างที่มิตรเก็บเกี่ยวกับคุณเป็นไฟล์'**
-  String get yourDataBody;
-
   /// No description provided for @exportData.
   ///
   /// In th, this message translates to:
@@ -3163,12 +2995,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'อุปกรณ์ที่เข้าสู่ระบบ'**
   String get sessionsTitle;
-
-  /// No description provided for @sessionsBody.
-  ///
-  /// In th, this message translates to:
-  /// **'ออกจากระบบทุกเครื่อง รวมเครื่องนี้'**
-  String get sessionsBody;
 
   /// No description provided for @signOutEverywhere.
   ///
@@ -3191,7 +3017,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountBody.
   ///
   /// In th, this message translates to:
-  /// **'ลบแผน เอกสาร กรมธรรม์ ข้อความ และการแบ่งปันทั้งหมดอย่างถาวร'**
+  /// **'ลบทุกอย่างถาวร'**
   String get deleteAccountBody;
 
   /// No description provided for @deleteAccount.
@@ -3338,23 +3164,11 @@ abstract class AppLocalizations {
   /// **'งานครอบครัว'**
   String get navPlanning;
 
-  /// No description provided for @supportIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'ความช่วยเหลือเมื่อคุณหรือครอบครัวต้องการ ทั้งเรื่องใจ เรื่องเอกสาร และการเคลม'**
-  String get supportIntro;
-
   /// No description provided for @supportEmotional.
   ///
   /// In th, this message translates to:
   /// **'ดูแลใจ'**
   String get supportEmotional;
-
-  /// No description provided for @supportEmotionalBody.
-  ///
-  /// In th, this message translates to:
-  /// **'นักบำบัดที่มีใบอนุญาต สำหรับคุณหรือคนที่คุณรัก'**
-  String get supportEmotionalBody;
 
   /// No description provided for @supportAfterLoss.
   ///
@@ -3362,23 +3176,11 @@ abstract class AppLocalizations {
   /// **'ช่วยเหลือหลังการสูญเสีย'**
   String get supportAfterLoss;
 
-  /// No description provided for @supportAfterLossBody.
-  ///
-  /// In th, this message translates to:
-  /// **'รายการสิ่งที่ต้องทำ แบ่งงานให้ครอบครัว'**
-  String get supportAfterLossBody;
-
   /// No description provided for @supportClaims.
   ///
   /// In th, this message translates to:
   /// **'เคลมประกัน'**
   String get supportClaims;
-
-  /// No description provided for @supportClaimsBody.
-  ///
-  /// In th, this message translates to:
-  /// **'เอกสารที่ต้องใช้และขั้นตอน ทีละข้อ'**
-  String get supportClaimsBody;
 
   /// No description provided for @supportPerson.
   ///
@@ -3439,12 +3241,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'อยากเริ่มจากอะไร'**
   String get goalQuestion;
-
-  /// No description provided for @goalHint.
-  ///
-  /// In th, this message translates to:
-  /// **'เปลี่ยนใจได้ทุกเมื่อ ทุกอย่างอยู่ในแอปเดียว'**
-  String get goalHint;
 
   /// No description provided for @goalMyself.
   ///
@@ -3530,12 +3326,6 @@ abstract class AppLocalizations {
   /// **'ประกันอุบัติเหตุ'**
   String get insAccident;
 
-  /// No description provided for @marketIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'ทำความเข้าใจประกันแต่ละแบบก่อนตัดสินใจ'**
-  String get marketIntro;
-
   /// No description provided for @marketDisclaimer.
   ///
   /// In th, this message translates to:
@@ -3578,59 +3368,17 @@ abstract class AppLocalizations {
   /// **'มีรหัสเชิญจากครอบครัว'**
   String get welcomeHaveCode;
 
-  /// No description provided for @lifePlanningIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'เตรียมไว้เมื่อพร้อม ไม่มีอะไรบังคับ'**
-  String get lifePlanningIntro;
-
   /// No description provided for @prepareFuture.
   ///
   /// In th, this message translates to:
   /// **'เตรียมอนาคตกับมิตร'**
   String get prepareFuture;
 
-  /// No description provided for @prepareFutureBody.
-  ///
-  /// In th, this message translates to:
-  /// **'คุยกับมิตรว่าคุณห่วงเรื่องอะไร แล้วได้แผนของคุณ'**
-  String get prepareFutureBody;
-
-  /// No description provided for @lpLivingWillBody.
-  ///
-  /// In th, this message translates to:
-  /// **'ระบบ e-Living Will ทางการ'**
-  String get lpLivingWillBody;
-
-  /// No description provided for @lpFuneralBody.
-  ///
-  /// In th, this message translates to:
-  /// **'ความต้องการ ร้านค้า และงบประมาณ'**
-  String get lpFuneralBody;
-
-  /// No description provided for @lpDocumentsBody.
-  ///
-  /// In th, this message translates to:
-  /// **'เอกสารสำคัญและข้อความถึงคนที่รัก'**
-  String get lpDocumentsBody;
-
   /// No description provided for @lpTherapy.
   ///
   /// In th, this message translates to:
   /// **'ดูแลใจคนที่รัก'**
   String get lpTherapy;
-
-  /// No description provided for @lpTherapyBody.
-  ///
-  /// In th, this message translates to:
-  /// **'นักบำบัดสำหรับคนที่คุณห่วง'**
-  String get lpTherapyBody;
-
-  /// No description provided for @yourPlan.
-  ///
-  /// In th, this message translates to:
-  /// **'แผนของฉัน'**
-  String get yourPlan;
 
   /// No description provided for @exploreTitle.
   ///
@@ -3794,12 +3542,6 @@ abstract class AppLocalizations {
   /// **'ผู้เอาประกัน'**
   String get policyInsured;
 
-  /// No description provided for @policyInsuredHelp.
-  ///
-  /// In th, this message translates to:
-  /// **'เว้นว่างถ้าเป็นตัวคุณเอง'**
-  String get policyInsuredHelp;
-
   /// No description provided for @policyCoverage.
   ///
   /// In th, this message translates to:
@@ -3829,12 +3571,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ผู้รับประโยชน์'**
   String get beneficiariesTitle;
-
-  /// No description provided for @beneficiariesHelp.
-  ///
-  /// In th, this message translates to:
-  /// **'การระบุชื่อไม่ได้ให้สิทธิ์ดูข้อมูลของคุณ แบ่งปันแยกต่างหากในหน้าสมาชิก'**
-  String get beneficiariesHelp;
 
   /// No description provided for @beneficiaryAdd.
   ///
@@ -3931,12 +3667,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'แบ่งปันกับคุณ: {items}'**
   String sharesBackSome(String items);
-
-  /// No description provided for @familyInsuranceIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'ประกันของคนที่แบ่งปันกับคุณ เห็นเฉพาะสิ่งที่เขาเลือกแบ่งปัน'**
-  String get familyInsuranceIntro;
 
   /// No description provided for @familyInsuranceEmpty.
   ///
@@ -4051,12 +3781,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ปิดแล้ว'**
   String get claimClosed;
-
-  /// No description provided for @claimsIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'มิตรช่วยรวบรวมเอกสารและแบ่งงานในครอบครัว คุณเป็นผู้ยื่นเคลมกับบริษัทประกันเอง'**
-  String get claimsIntro;
 
   /// No description provided for @claimsEmpty.
   ///
@@ -4400,12 +4124,6 @@ abstract class AppLocalizations {
   /// **'ถ้ามีเรื่องไม่คาดคิดเกิดขึ้น คุณอยากคุ้มครองอะไร'**
   String get analysisQuestion;
 
-  /// No description provided for @analysisIntro.
-  ///
-  /// In th, this message translates to:
-  /// **'ใส่จำนวนเงินเองตามที่คิดไว้ มิตรเทียบกับความคุ้มครองที่บันทึกไว้ ไม่ใช่คำแนะนำทางการเงิน'**
-  String get analysisIntro;
-
   /// No description provided for @goalsTitle.
   ///
   /// In th, this message translates to:
@@ -4567,6 +4285,210 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'สร้างบัญชีเดโมของฉันเอง'**
   String get demoOwnAccount;
+
+  /// No description provided for @noteShow.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูหมายเหตุ'**
+  String get noteShow;
+
+  /// No description provided for @moreDetails.
+  ///
+  /// In th, this message translates to:
+  /// **'รายละเอียดเพิ่ม'**
+  String get moreDetails;
+
+  /// No description provided for @rightsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'สิทธิการรักษาพยาบาล'**
+  String get rightsTitle;
+
+  /// No description provided for @rightsCheckTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ตรวจสิทธิของคุณ'**
+  String get rightsCheckTitle;
+
+  /// No description provided for @rightsCheckBody.
+  ///
+  /// In th, this message translates to:
+  /// **'บัตรทอง ประกันสังคม หรือข้าราชการ เตรียมเลขบัตรประชาชนไว้'**
+  String get rightsCheckBody;
+
+  /// No description provided for @rightsNhso.
+  ///
+  /// In th, this message translates to:
+  /// **'บัตรทอง'**
+  String get rightsNhso;
+
+  /// No description provided for @rightsSso.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกันสังคม'**
+  String get rightsSso;
+
+  /// No description provided for @rightsSocial.
+  ///
+  /// In th, this message translates to:
+  /// **'ช่วยเหลือสังคม'**
+  String get rightsSocial;
+
+  /// No description provided for @rightsUcTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'บัตรทอง (30 บาท)'**
+  String get rightsUcTitle;
+
+  /// No description provided for @rightsUc1.
+  ///
+  /// In th, this message translates to:
+  /// **'สำหรับคนไทยที่ไม่มีประกันสังคมหรือสิทธิข้าราชการ'**
+  String get rightsUc1;
+
+  /// No description provided for @rightsUc2.
+  ///
+  /// In th, this message translates to:
+  /// **'ใช้บัตรประชาชน ไปหน่วยบริการที่ลงทะเบียนหรือที่ร่วม 30 บาทรักษาทุกที่'**
+  String get rightsUc2;
+
+  /// No description provided for @rightsUc3.
+  ///
+  /// In th, this message translates to:
+  /// **'ฉุกเฉินวิกฤต เข้าโรงพยาบาลที่ใกล้ที่สุดได้'**
+  String get rightsUc3;
+
+  /// No description provided for @rightsPalliativeTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูแลแบบประคับประคอง'**
+  String get rightsPalliativeTitle;
+
+  /// No description provided for @rightsPal1.
+  ///
+  /// In th, this message translates to:
+  /// **'ใช้สิทธิได้ทั้งที่โรงพยาบาลและที่บ้าน'**
+  String get rightsPal1;
+
+  /// No description provided for @rightsPal2.
+  ///
+  /// In th, this message translates to:
+  /// **'ยาบรรเทาปวดและทีมสุขภาพเยี่ยมบ้าน'**
+  String get rightsPal2;
+
+  /// No description provided for @rightsPal3.
+  ///
+  /// In th, this message translates to:
+  /// **'บางแห่งให้ยืมอุปกรณ์ เช่น เครื่องผลิตออกซิเจน'**
+  String get rightsPal3;
+
+  /// No description provided for @rightsAllowanceTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เบี้ยยังชีพผู้สูงอายุ'**
+  String get rightsAllowanceTitle;
+
+  /// No description provided for @rightsAge.
+  ///
+  /// In th, this message translates to:
+  /// **'อายุ {ages} ปี'**
+  String rightsAge(String ages);
+
+  /// No description provided for @rightsPerMonth.
+  ///
+  /// In th, this message translates to:
+  /// **'{baht} บาท/เดือน'**
+  String rightsPerMonth(int baht);
+
+  /// No description provided for @rightsAllowanceHow.
+  ///
+  /// In th, this message translates to:
+  /// **'ลงทะเบียนที่ อบต. เทศบาล หรือสำนักงานเขต ตามทะเบียนบ้าน'**
+  String get rightsAllowanceHow;
+
+  /// No description provided for @rightsElderTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'สิทธิผู้สูงอายุ'**
+  String get rightsElderTitle;
+
+  /// No description provided for @rightsElder1.
+  ///
+  /// In th, this message translates to:
+  /// **'ช่องทางพิเศษในโรงพยาบาลรัฐ'**
+  String get rightsElder1;
+
+  /// No description provided for @rightsElder2.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่วนลดขนส่งสาธารณะบางประเภท แสดงบัตรประชาชน'**
+  String get rightsElder2;
+
+  /// No description provided for @rightsElder3.
+  ///
+  /// In th, this message translates to:
+  /// **'ครอบครัวที่ยากจนขอเงินช่วยจัดการศพได้'**
+  String get rightsElder3;
+
+  /// No description provided for @rightsCheckNote.
+  ///
+  /// In th, this message translates to:
+  /// **'หลักเกณฑ์และจำนวนเงินอาจเปลี่ยน ตรวจกับหน่วยงานอีกครั้ง'**
+  String get rightsCheckNote;
+
+  /// No description provided for @rightsAsk.
+  ///
+  /// In th, this message translates to:
+  /// **'ถามมิตรเรื่องสิทธิ'**
+  String get rightsAsk;
+
+  /// No description provided for @back.
+  ///
+  /// In th, this message translates to:
+  /// **'ย้อนกลับ'**
+  String get back;
+
+  /// No description provided for @next.
+  ///
+  /// In th, this message translates to:
+  /// **'ถัดไป'**
+  String get next;
+
+  /// No description provided for @packageSkip.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกเอง'**
+  String get packageSkip;
+
+  /// No description provided for @optionalStep.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่บังคับ ข้ามได้'**
+  String get optionalStep;
+
+  /// No description provided for @therapyChangeSearch.
+  ///
+  /// In th, this message translates to:
+  /// **'เปลี่ยนการค้นหา'**
+  String get therapyChangeSearch;
+
+  /// No description provided for @therapyAboutThem.
+  ///
+  /// In th, this message translates to:
+  /// **'เขาชื่ออะไร อายุเท่าไร'**
+  String get therapyAboutThem;
+
+  /// No description provided for @planGroupAhead.
+  ///
+  /// In th, this message translates to:
+  /// **'วางแผนล่วงหน้า'**
+  String get planGroupAhead;
+
+  /// No description provided for @planGroupAfter.
+  ///
+  /// In th, this message translates to:
+  /// **'สำหรับวันข้างหน้า'**
+  String get planGroupAfter;
 }
 
 class _AppLocalizationsDelegate

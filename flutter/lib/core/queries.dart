@@ -119,8 +119,6 @@ final wishesProvider = FutureProvider<Wishes>(
   (ref) => _repos(ref).care.wishes(),
 );
 
-final briefProvider = FutureProvider<String>((ref) => _repos(ref).care.brief());
-
 final memorialProvider = FutureProvider<Memorial>(
   (ref) => _repos(ref).care.memorial(),
 );

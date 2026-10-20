@@ -11,6 +11,7 @@ import 'package:mitr/features/insurance/claims_screen.dart';
 import 'package:mitr/features/insurance/insurance_screens.dart';
 import 'package:mitr/features/insurance/market_screen.dart';
 import 'package:mitr/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final _policy = Policy(
   id: 'pol_1',
@@ -28,8 +29,11 @@ final _policy = Policy(
   ],
 );
 
+late SharedPreferences _prefs;
+
 Widget _app(Widget child, {String? subject}) => ProviderScope(
   overrides: [
+    prefsProvider.overrideWithValue(_prefs),
     accountProvider.overrideWith((ref) => null),
     subjectProvider.overrideWith((ref) => subject),
     policiesProvider.overrideWith((ref) async => [_policy]),
@@ -125,6 +129,11 @@ Widget _app(Widget child, {String? subject}) => ProviderScope(
 );
 
 void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    _prefs = await SharedPreferences.getInstance();
+  });
+
   setUp(() => Intl.defaultLocale = 'en');
 
   testWidgets('My Protection totals cover and a year of premiums', (t) async {

@@ -26,6 +26,17 @@ def test_thai_questions_match_without_spaces(client, patient):
     assert out["sources"][0]["id"] == "claim-death"
 
 
+def test_health_rights_questions_find_their_article(client, patient):
+    th = {"Accept-Language": "th"}
+    for q, want in (
+        ("บัตรทองใช้ที่โรงพยาบาลไหนได้บ้าง", "health-uc"),
+        ("แม่อายุ 65 ได้เบี้ยยังชีพเท่าไหร่", "elder-allowance"),
+        ("ผู้ป่วยระยะท้ายอยากดูแลแบบประคับประคองที่บ้าน", "health-palliative"),
+        ("บัตรผู้สูงอายุได้สิทธิอะไรบ้าง", "elder-rights"),
+    ):
+        assert ask(client, patient, q, lang=th)["sources"][0]["id"] == want, q
+
+
 def test_advice_is_refused(client, patient):
     for q in ("Which policy should I buy?", "ควรซื้อประกันสุขภาพไหม", "How much cover should I get?"):
         out = ask(client, patient, q)

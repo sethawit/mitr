@@ -12,7 +12,6 @@ import '../../data/models/account.dart';
 import '../../data/models/care.dart';
 import '../../data/models/vault.dart';
 import '../../l10n/l10n.dart';
-import '../../theme/app_theme.dart';
 
 /// A picked file. Swapped out in tests, where no platform picker exists.
 typedef PickedFile = ({String name, List<int> bytes});
@@ -94,12 +93,6 @@ class DocumentsScreen extends ConsumerWidget {
     return PageScaffold(
       title: tr.vaultTitle,
       children: [
-        Text(
-          isPatient ? tr.vaultIntro : tr.vaultFamilyIntro,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
         if (canDocs) _Files(manages: manages, isPatient: isPatient),
         if (canVault) _Items(isPatient: isPatient),
         if (isPatient) const _Messages(),
@@ -187,7 +180,6 @@ class _Files extends ConsumerWidget {
       key: const Key('files'),
       title: tr.filesTitle,
       icon: Icons.folder_outlined,
-      subtitle: tr.filesHelp,
       trailing: manages
           ? FilledButton.icon(
               key: const Key('file-upload'),
@@ -310,7 +302,6 @@ class _Items extends ConsumerWidget {
       key: const Key('vault-items'),
       title: tr.itemsTitle,
       icon: Icons.account_balance_outlined,
-      subtitle: tr.itemsHelp,
       trailing: isPatient
           ? FilledButton.icon(
               key: const Key('item-add'),
@@ -504,7 +495,6 @@ class _Messages extends ConsumerWidget {
       key: const Key('messages'),
       title: tr.messagesTitle,
       icon: Icons.mail_outline,
-      subtitle: tr.messagesHelp,
       trailing: FilledButton.icon(
         key: const Key('message-new'),
         onPressed: () => editMessage(context, ref, null),

@@ -47,7 +47,6 @@ class PageScaffold extends ConsumerWidget {
           if (!showLanguage &&
               !(ModalRoute.of(context)?.impliesAppBarDismissal ?? false) &&
               ref.watch(accountProvider) != null) ...[
-            const ViewSwitch(),
             IconButton(
               key: const Key('ask-mitr'),
               tooltip: context.l10n.assistantTitle,
@@ -92,7 +91,46 @@ class PageScaffold extends ConsumerWidget {
   }
 }
 
-/// Individual or Family view, one tap.
+/// Rows that open other screens, in one card with hairlines between them.
+class TileGroup extends StatelessWidget {
+  const TileGroup({super.key, required this.children, this.title});
+
+  final String? title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
+            child: Text(title!, style: Theme.of(context).textTheme.titleSmall),
+          ),
+        Material(
+          color: AppColors.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) const Divider(height: 1, indent: 68),
+                children[i],
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Individual or Family view, one tap. Lives in Settings.
 class ViewSwitch extends ConsumerWidget {
   const ViewSwitch({super.key});
 
@@ -100,17 +138,17 @@ class ViewSwitch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
     final family = ref.watch(viewProvider) == AppView.family;
-    return IconButton(
+    return ListTile(
       key: const Key('view-switch'),
-      visualDensity: VisualDensity.compact,
-      tooltip: family ? tr.switchToIndividual : tr.switchToFamily,
-      onPressed: () {
+      leading: IconTile(family ? Icons.person_outline : Icons.family_restroom),
+      title: Text(family ? tr.switchToIndividual : tr.switchToFamily),
+      trailing: const Icon(Icons.swap_horiz),
+      onTap: () {
         ref
             .read(viewProvider.notifier)
             .set(family ? AppView.individual : AppView.family);
         context.go(family ? '/home' : '/family');
       },
-      icon: Icon(family ? Icons.person_outline : Icons.family_restroom),
     );
   }
 }
@@ -364,11 +402,13 @@ class InfoBanner extends StatelessWidget {
     super.key,
     this.icon = Icons.info_outline,
     this.color,
+    this.onClose,
   });
 
   final String text;
   final IconData icon;
   final Color? color;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -409,8 +449,55 @@ class InfoBanner extends StatelessWidget {
                 ),
               ),
             ),
+            if (onClose != null)
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.close, size: 18),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: onClose,
+              ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A note to read once: in full until closed, then an info button that
+/// brings it back.
+class NoteOnce extends ConsumerStatefulWidget {
+  const NoteOnce(this.id, this.text, {super.key});
+
+  final String id;
+  final String text;
+
+  @override
+  ConsumerState<NoteOnce> createState() => _NoteOnceState();
+}
+
+class _NoteOnceState extends ConsumerState<NoteOnce> {
+  String get _key => 'mitr_note_seen_${widget.id}';
+  late bool _open = !(ref.read(prefsProvider).getBool(_key) ?? false);
+
+  @override
+  Widget build(BuildContext context) {
+    if (_open) {
+      return InfoBanner(
+        widget.text,
+        onClose: () {
+          ref.read(prefsProvider).setBool(_key, true);
+          setState(() => _open = false);
+        },
+      );
+    }
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: IconButton(
+        key: Key('note-${widget.id}'),
+        visualDensity: VisualDensity.compact,
+        icon: const Icon(Icons.info_outline, color: AppColors.inkMuted),
+        tooltip: context.l10n.noteShow,
+        onPressed: () => setState(() => _open = true),
       ),
     );
   }

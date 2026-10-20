@@ -88,7 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeBody =>
-      'Record your insurance and beneficiaries, share what matters with your family, get help with claims and grief, and plan ahead when you are ready.';
+      'Insurance, family sharing, claims help and planning ahead, in one place.';
 
   @override
   String get welcomeWho => 'Who are you?';
@@ -98,10 +98,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noAccount => 'No account yet?';
-
-  @override
-  String get questionsSourceNote =>
-      'Questions and the plan come from the team\'s service. General information, not legal or medical advice.';
 
   @override
   String get optBuddhist => 'Buddhist';
@@ -129,9 +125,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planTitle => 'Your plan';
-
-  @override
-  String get planIntro => 'In order of priority.';
 
   @override
   String get signIn => 'Sign in';
@@ -338,33 +331,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lwWhatBody =>
-      'A written statement that you do not want treatment that only prolongs dying at the end of life, under Section 12 of Thailand\'s National Health Act B.E. 2550 (2007).';
+      'Your written wish to refuse treatment that only prolongs dying (National Health Act 2007, section 12).';
 
   @override
-  String get lwPoint1 =>
-      'Anyone 18 or over with full mental capacity can make one.';
+  String get lwPoint1 => 'Age 18 or over, of sound mind.';
 
   @override
-  String get lwPoint2 =>
-      'You can say which treatments you do or do not want, such as a breathing tube.';
+  String get lwPoint2 => 'Choose what you refuse, such as a breathing tube.';
 
   @override
-  String get lwPoint3 => 'You still receive care that eases suffering.';
+  String get lwPoint3 => 'Comfort care continues.';
 
   @override
-  String get lwPoint4 =>
-      'You can change it any time; the latest version counts.';
+  String get lwPoint4 => 'Change it any time.';
 
   @override
-  String get lwNotLastWill =>
-      'A Living Will is about medical care. It is not a will that divides your property.';
+  String get lwNotLastWill => 'It is about medical care, not property.';
 
   @override
   String get lwMakeTitle => 'Make an e-Living Will online';
 
   @override
-  String get lwMakeBody =>
-      'The official service of the National Health Commission Office (NHCO). You verify yourself with ThaiID.';
+  String get lwMakeBody => 'The official NHCO service. Sign in with ThaiID.';
 
   @override
   String get lwOpen => 'Open Thai e-Living Will';
@@ -373,8 +361,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lwTellTitle => 'Tell the person responsible for you';
 
   @override
-  String get lwTellBody =>
-      'When the time comes, they can contact our team. We can take care of:';
+  String get lwTellBody => 'Our team can then help with:';
 
   @override
   String get lwTellFuneral => 'The funeral you chose';
@@ -430,6 +417,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get funeralPickAll => 'Pick one in each of the 4 groups to pay';
+
+  @override
+  String get funeralPickNow => 'Choose the services';
 
   @override
   String get funeralGoPay => 'Go to payment';
@@ -513,9 +503,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesTitle => 'Files';
 
   @override
-  String get filesHelp => 'ID copies, house registration, deeds, policies';
-
-  @override
   String get filesEmpty => 'No files yet\nTap Upload to add one.';
 
   @override
@@ -528,9 +515,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messagesTitle => 'Messages to loved ones';
-
-  @override
-  String get messagesHelp => 'Delivered when the time comes';
 
   @override
   String get messagesEmpty => 'No messages yet\nWrite to someone.';
@@ -576,15 +560,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get familiesTitle => 'Family';
 
   @override
-  String get familiesSubtitle =>
-      'Invite family to see the funeral venue and the company caring for the body';
-
-  @override
   String get manageFamily => 'Manage family';
-
-  @override
-  String get familyIntro =>
-      'Family who join see only the funeral venue and the company caring for the body, plus a button to tell our team when you pass away.';
 
   @override
   String get familyAdd => 'Add a family member';
@@ -616,9 +592,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get familyHomeIntro => 'What the patient chose to share with family.';
-
-  @override
   String get familyPlace => 'Funeral venue';
 
   @override
@@ -643,8 +616,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passingTitle => 'Tell our team the patient has passed away';
 
   @override
-  String get passingBody =>
-      'The team will call to confirm first, then start what the patient arranged.';
+  String get passingBody => 'The team calls to confirm before anything starts.';
 
   @override
   String get passingNotify => 'Tell the team';
@@ -695,10 +667,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTalkTitle => 'Talk to Mitr';
 
   @override
-  String get homeTalkBody =>
-      'Tell Mitr what worries you and it will update your plan.';
-
-  @override
   String get homeTalkButton => 'Start talking';
 
   @override
@@ -725,10 +693,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get therapyTitle => 'Support for loved ones';
-
-  @override
-  String get therapyIntro =>
-      'Licensed therapists help the people you worry about through the hardest time. Book now, or set sessions to start after you pass.';
 
   @override
   String get therapyNone =>
@@ -884,10 +848,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get funeralPrefsTitle => 'The farewell you want';
-
-  @override
-  String get funeralPrefsIntro =>
-      'Tell Mitr how you want it, and Mitr matches the shops to you.';
 
   @override
   String get prefReligion => 'Faith / ceremony';
@@ -1063,10 +1023,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get careTitle => 'Family Command Center';
 
   @override
-  String get careIntro =>
-      'What your family works on together, who looks after what, and what you leave for them.';
-
-  @override
   String get careFamily => 'Family';
 
   @override
@@ -1090,10 +1046,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tasksTitle => 'Family tasks';
-
-  @override
-  String get tasksIntro =>
-      'Share the work: who does what, by when. Everyone with access sees the same list.';
 
   @override
   String get tasksOpen => 'Open';
@@ -1152,7 +1104,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checklistBody =>
-      'Death registration, insurance, banks, the estate and online accounts in one list. It is added when the team verifies the passing, or add it now.';
+      'Death registration, insurance, banks and accounts. Added once the passing is verified.';
 
   @override
   String get checklistAdd => 'Add the checklist';
@@ -1162,9 +1114,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityTitle => 'Activity';
-
-  @override
-  String get activitySubtitle => 'Who did what, and when';
 
   @override
   String get activityEmpty => 'Nothing yet';
@@ -1236,28 +1185,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actRequest => 'Sent a request to the Mitr team';
 
   @override
-  String get briefTitle => 'What to do next';
-
-  @override
-  String get briefNote =>
-      'Summarised from what you may see, to help you prioritise. Not medical or legal advice.';
-
-  @override
   String get vaultTitle => 'LifeVault';
-
-  @override
-  String get vaultSubtitle => 'Documents, policies, accounts and messages';
-
-  @override
-  String get vaultFamilySubtitle => 'Documents and details the patient left';
-
-  @override
-  String get vaultIntro =>
-      'Keep everything your family will need in one place, encrypted, opened to the people you allow when you choose.';
-
-  @override
-  String get vaultFamilyIntro =>
-      'What the patient shared with you. Some items open only after the Mitr team verifies the passing.';
 
   @override
   String get filesNotYet => 'Nothing is open to you yet';
@@ -1306,10 +1234,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemsTitle => 'Policies, accounts and assets';
-
-  @override
-  String get itemsHelp =>
-      'So your family knows what exists, where, and what to do';
 
   @override
   String get itemsEmpty => 'Nothing listed yet';
@@ -1379,16 +1303,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wishesTitle => 'My wishes';
 
   @override
-  String get wishesSubtitle => 'In your own words, so your family knows';
-
-  @override
-  String get wishesFamilySubtitle => 'What the patient wants';
-
-  @override
-  String get wishesIntro =>
-      'The care coordinator drafts this from your conversation. Change any line, one wish per line, then approve.';
-
-  @override
   String get wishesDraft => 'Draft from my conversation';
 
   @override
@@ -1437,13 +1351,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memorialTitle => 'Remembrance';
 
   @override
-  String get memorialSubtitle => 'Their story and shared memories';
-
-  @override
-  String get memorialIntro =>
-      'A private page for the family. It can be shared only after the passing is verified, and only if the family chooses.';
-
-  @override
   String get memorialPage => 'Memorial page';
 
   @override
@@ -1487,17 +1394,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forYouTitle => 'Messages for you';
 
   @override
-  String get forYouSubtitle => 'What the patient left for you';
-
-  @override
   String get forYouEmpty => 'No messages yet';
 
   @override
   String get forYouFrom => 'A message left for you';
-
-  @override
-  String get familyCoordinatorIntro =>
-      'You are the coordinator: you see everything and can share out the work.';
 
   @override
   String get familyNoTasks => 'Nothing waiting for you';
@@ -1512,7 +1412,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get caseReportedBody =>
-      'We have your message. The team will call the coordinator to confirm before anything starts.';
+      'The team will call the coordinator to confirm first.';
 
   @override
   String get caseTitle => 'After the passing';
@@ -1554,8 +1454,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get griefTitle => 'Would you like someone to talk to?';
 
   @override
-  String get griefBody =>
-      'The Mitr team can find a therapist or support group when you are ready.';
+  String get griefBody => 'We can find a therapist or support group.';
 
   @override
   String get griefAsk => 'Ask the team to call';
@@ -1571,7 +1470,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coordinatorRoleBody =>
-      'Sees everything, shares out the work and is the person the Mitr team calls. One per family.';
+      'Sees everything and takes the team\'s calls. One per family.';
 
   @override
   String get accessEdit => 'Access';
@@ -1669,12 +1568,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consentsTitle => 'Consents';
 
   @override
-  String get consentsBody =>
-      'What you agreed to. Optional ones can be withdrawn any time.';
-
-  @override
-  String get consentRequiredNote =>
-      'Needed to use Mitr; withdraw by deleting the account';
+  String get consentRequiredNote => 'Required';
 
   @override
   String get consentOptionalNote => 'Optional';
@@ -1696,17 +1590,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourDataTitle => 'Your data';
 
   @override
-  String get yourDataBody =>
-      'Download everything Mitr keeps about you as a file';
-
-  @override
   String get exportData => 'Download my data';
 
   @override
   String get sessionsTitle => 'Signed-in devices';
-
-  @override
-  String get sessionsBody => 'Sign out of every device, including this one';
 
   @override
   String get signOutEverywhere => 'Sign out everywhere';
@@ -1719,8 +1606,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountTitle => 'Delete account';
 
   @override
-  String get deleteAccountBody =>
-      'Permanently deletes your plan, documents, policies, messages and shares';
+  String get deleteAccountBody => 'Deletes everything, for good.';
 
   @override
   String get deleteAccount => 'Delete my account';
@@ -1799,28 +1685,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navPlanning => 'Planning';
 
   @override
-  String get supportIntro =>
-      'Help when you or your family need it: emotional, practical and claims.';
-
-  @override
   String get supportEmotional => 'Emotional support';
-
-  @override
-  String get supportEmotionalBody =>
-      'Licensed therapists, for you or someone you love';
 
   @override
   String get supportAfterLoss => 'After-loss assistance';
 
   @override
-  String get supportAfterLossBody =>
-      'A checklist and shared tasks for the family';
-
-  @override
   String get supportClaims => 'Insurance claims';
-
-  @override
-  String get supportClaimsBody => 'The documents and steps, one at a time';
 
   @override
   String get supportPerson => 'Talk to the Mitr team';
@@ -1851,10 +1722,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalQuestion => 'What would you like to do first?';
-
-  @override
-  String get goalHint =>
-      'You can change your mind any time; everything is in one app.';
 
   @override
   String get goalMyself => 'Protect myself';
@@ -1901,10 +1768,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insAccident => 'Personal accident insurance';
 
   @override
-  String get marketIntro =>
-      'Understand each kind of insurance before you decide.';
-
-  @override
   String get marketDisclaimer =>
       'Mitr explains and coordinates; a licensed insurer decides on and issues any policy.';
 
@@ -1929,34 +1792,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeHaveCode => 'I have an invitation code';
 
   @override
-  String get lifePlanningIntro =>
-      'Prepare when you are ready; nothing here is required.';
-
-  @override
   String get prepareFuture => 'Prepare my future';
 
   @override
-  String get prepareFutureBody =>
-      'Tell Mitr what you worry about and get your plan';
-
-  @override
-  String get lpLivingWillBody => 'The official e-Living Will service';
-
-  @override
-  String get lpFuneralBody => 'Wishes, providers and budget';
-
-  @override
-  String get lpDocumentsBody =>
-      'Important documents and messages to loved ones';
-
-  @override
   String get lpTherapy => 'Support for loved ones';
-
-  @override
-  String get lpTherapyBody => 'Therapists for the people you worry about';
-
-  @override
-  String get yourPlan => 'My plan';
 
   @override
   String get exploreTitle => 'Look around first';
@@ -2047,9 +1886,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get policyInsured => 'Insured person';
 
   @override
-  String get policyInsuredHelp => 'Leave empty if it is you';
-
-  @override
   String get policyCoverage => 'Cover (baht)';
 
   @override
@@ -2063,10 +1899,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get beneficiariesTitle => 'Beneficiaries';
-
-  @override
-  String get beneficiariesHelp =>
-      'Naming someone does not let them see your records; share separately on Members.';
 
   @override
   String get beneficiaryAdd => 'Add a beneficiary';
@@ -2117,10 +1949,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String sharesBackSome(String items) {
     return 'Shares with you: $items';
   }
-
-  @override
-  String get familyInsuranceIntro =>
-      'Cover of the people who share with you; only what they chose to share.';
 
   @override
   String get familyInsuranceEmpty => 'No one shares with you yet';
@@ -2180,10 +2008,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get claimClosed => 'Closed';
-
-  @override
-  String get claimsIntro =>
-      'Mitr helps gather the documents and share the work; you submit the claim to the insurer.';
 
   @override
   String get claimsEmpty => 'No claims yet';
@@ -2373,10 +2197,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'If something unexpected happens, what would you want to protect?';
 
   @override
-  String get analysisIntro =>
-      'Enter your own amounts; Mitr compares them with the cover you recorded. This is not financial advice.';
-
-  @override
   String get goalsTitle => 'My goals';
 
   @override
@@ -2470,4 +2290,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoOwnAccount => 'Create my own demo account';
+
+  @override
+  String get noteShow => 'Show note';
+
+  @override
+  String get moreDetails => 'More details';
+
+  @override
+  String get rightsTitle => 'Healthcare rights';
+
+  @override
+  String get rightsCheckTitle => 'Check your scheme';
+
+  @override
+  String get rightsCheckBody =>
+      'Gold Card, Social Security or civil servant. Have your ID number ready.';
+
+  @override
+  String get rightsNhso => 'Gold Card';
+
+  @override
+  String get rightsSso => 'Social Security';
+
+  @override
+  String get rightsSocial => 'Social help';
+
+  @override
+  String get rightsUcTitle => 'Gold Card (30 baht)';
+
+  @override
+  String get rightsUc1 =>
+      'For Thai citizens without Social Security or the civil servant benefit.';
+
+  @override
+  String get rightsUc2 =>
+      'Bring your ID card. Use your registered hospital or a \'30 baht anywhere\' unit.';
+
+  @override
+  String get rightsUc3 => 'Emergency: go to the nearest hospital.';
+
+  @override
+  String get rightsPalliativeTitle => 'Palliative care';
+
+  @override
+  String get rightsPal1 => 'Covered in hospital and at home.';
+
+  @override
+  String get rightsPal2 => 'Pain relief and home visits by a care team.';
+
+  @override
+  String get rightsPal3 => 'Some hospitals lend equipment, such as oxygen.';
+
+  @override
+  String get rightsAllowanceTitle => 'Old-age allowance';
+
+  @override
+  String rightsAge(String ages) {
+    return 'Age $ages';
+  }
+
+  @override
+  String rightsPerMonth(int baht) {
+    final intl.NumberFormat bahtNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String bahtString = bahtNumberFormat.format(baht);
+
+    return '$bahtString baht/month';
+  }
+
+  @override
+  String get rightsAllowanceHow =>
+      'Register at your local office (OrBorTor, municipality or district).';
+
+  @override
+  String get rightsElderTitle => 'Rights at 60+';
+
+  @override
+  String get rightsElder1 => 'Priority service at state hospitals.';
+
+  @override
+  String get rightsElder2 =>
+      'Discounts on some public transport. Show your ID card.';
+
+  @override
+  String get rightsElder3 => 'Families in need can ask for funeral assistance.';
+
+  @override
+  String get rightsCheckNote =>
+      'Rules and amounts can change. Check with the agency.';
+
+  @override
+  String get rightsAsk => 'Ask Mitr about your rights';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get packageSkip => 'Choose myself';
+
+  @override
+  String get optionalStep => 'Optional. You can skip this.';
+
+  @override
+  String get therapyChangeSearch => 'Change search';
+
+  @override
+  String get therapyAboutThem => 'Their name and age';
+
+  @override
+  String get planGroupAhead => 'Plan ahead';
+
+  @override
+  String get planGroupAfter => 'For afterwards';
 }

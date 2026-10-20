@@ -254,10 +254,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ),
                     ),
                   const SizedBox(height: 4),
-                  Text(
-                    tr.chatNote,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  NoteOnce('chat', tr.chatNote),
                 ],
               ),
             ),

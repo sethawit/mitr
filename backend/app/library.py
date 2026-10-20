@@ -195,6 +195,109 @@ ARTICLES: list[dict[str, Any]] = [
             "en": "Summarised by the Mitr team from the Department of Mental Health",
         },
     },
+    {
+        "id": "health-schemes",
+        "title": {"th": "สิทธิการรักษาพยาบาลของคุณ", "en": "Which health scheme covers you"},
+        "body": {
+            "th": "คนไทยส่วนใหญ่มีสิทธิการรักษาหลักหนึ่งสิทธิ: บัตรทอง (หลักประกันสุขภาพแห่งชาติ ดูแลโดย สปสช.) "
+            "ประกันสังคม (สำหรับลูกจ้าง ดูแลโดยสำนักงานประกันสังคม สายด่วน 1506) หรือสวัสดิการข้าราชการ (ข้าราชการและครอบครัว ดูแลโดยกรมบัญชีกลาง) "
+            "ตรวจสิทธิของตัวเองได้ที่สายด่วน สปสช. 1330 หรือไลน์ @nhso โดยใช้เลขบัตรประชาชน 13 หลัก",
+            "en": "Most Thai citizens have one main health scheme: the Gold Card (Universal Coverage, run by the NHSO), "
+            "Social Security (for employees, run by the Social Security Office, hotline 1506) or the Civil Servant "
+            "Medical Benefit (civil servants and their families, run by the Comptroller General's Department). "
+            "Check yours with the NHSO hotline 1330 or LINE @nhso, using your 13-digit ID number.",
+        },
+        "tags": [
+            "สิทธิ", "สิทธิการรักษา", "สิทธิรักษา", "health scheme", "coverage", "ประกันสังคม",
+            "social security", "ข้าราชการ", "civil servant", "1330", "ตรวจสิทธิ",
+        ],
+        "source": {
+            "th": "สรุปโดยทีมมิตรจากข้อมูลเผยแพร่ของ สปสช. และสำนักงานประกันสังคม",
+            "en": "Summarised by the Mitr team from NHSO and Social Security Office public information",
+        },
+    },
+    {
+        "id": "health-uc",
+        "title": {"th": "บัตรทอง ใช้อย่างไร", "en": "Using the Gold Card"},
+        "body": {
+            "th": "บัตรทองหรือสิทธิ 30 บาท เป็นสิทธิของคนไทยที่ไม่มีประกันสังคมหรือสวัสดิการข้าราชการ ใช้บัตรประชาชนใบเดียว "
+            "ไปที่หน่วยบริการที่ลงทะเบียนไว้ หรือหน่วยบริการที่ร่วมโครงการ 30 บาทรักษาทุกที่ "
+            "ถ้าป่วยฉุกเฉินวิกฤต เข้าโรงพยาบาลที่ใกล้ที่สุดได้ เปลี่ยนหน่วยบริการหรือถามสิทธิได้ที่ 1330",
+            "en": "The Gold Card, or 30-baht scheme, covers Thai citizens without Social Security or the Civil Servant "
+            "benefit. Bring your ID card to the clinic or hospital you registered with, or to one in the "
+            "'30 baht anywhere' programme. In a life-threatening emergency, go to the nearest hospital. "
+            "Change your registered unit or ask about cover at 1330.",
+        },
+        "tags": [
+            "บัตรทอง", "30 บาท", "gold card", "universal coverage", "สปสช", "nhso", "หลักประกันสุขภาพ",
+            "ฉุกเฉิน", "emergency", "หน่วยบริการ",
+        ],
+        "source": {
+            "th": "สรุปโดยทีมมิตรจากข้อมูลเผยแพร่ของ สปสช. (nhso.go.th)",
+            "en": "Summarised by the Mitr team from NHSO public information (nhso.go.th)",
+        },
+    },
+    {
+        "id": "health-palliative",
+        "title": {"th": "การดูแลแบบประคับประคองตามสิทธิ", "en": "Palliative care under your scheme"},
+        "body": {
+            "th": "ผู้ป่วยระยะท้ายใช้สิทธิบัตรทองรับการดูแลแบบประคับประคองได้ ทั้งที่โรงพยาบาลและที่บ้าน "
+            "เช่น ยาบรรเทาปวด การเยี่ยมบ้านโดยทีมสุขภาพ และในบางแห่งมีการยืมอุปกรณ์ เช่น เครื่องผลิตออกซิเจน "
+            "ถามทีมดูแลแบบประคับประคองของโรงพยาบาลว่ามีบริการอะไรบ้าง และคุยเรื่อง Living Will ไปพร้อมกัน",
+            "en": "People at the end of life can get palliative care under the Gold Card, in hospital and at home: "
+            "pain relief, home visits by a care team and, in some places, equipment on loan such as an oxygen "
+            "concentrator. Ask the hospital's palliative care team what they offer, and talk about a Living Will at the same time.",
+        },
+        "tags": [
+            "ประคับประคอง", "palliative", "ระยะท้าย", "ดูแลที่บ้าน", "home care", "ยาแก้ปวด", "pain",
+            "มอร์ฟีน", "morphine", "ออกซิเจน", "oxygen",
+        ],
+        "source": {
+            "th": "สรุปโดยทีมมิตรจากข้อมูลเผยแพร่ของ สปสช.",
+            "en": "Summarised by the Mitr team from NHSO public information",
+        },
+    },
+    {
+        "id": "elder-allowance",
+        "title": {"th": "เบี้ยยังชีพผู้สูงอายุ", "en": "The old-age allowance"},
+        "body": {
+            "th": "คนไทยอายุ 60 ปีขึ้นไปลงทะเบียนรับเบี้ยยังชีพได้ที่ อบต. เทศบาล หรือสำนักงานเขต (กรุงเทพฯ) ตามทะเบียนบ้าน "
+            "อัตราเป็นขั้นบันไดตามอายุ 600 ถึง 1,000 บาทต่อเดือน และโอนเข้าบัญชีทุกเดือน "
+            "หลักเกณฑ์อาจเปลี่ยน ตรวจกับสำนักงานท้องถิ่นของคุณ",
+            "en": "Thai citizens aged 60 or over register for the allowance at the local administration office "
+            "(OrBorTor, municipality, or the district office in Bangkok) where their house is registered. "
+            "It rises with age, from 600 to 1,000 baht a month, paid into a bank account monthly. "
+            "Rules can change, so check with your local office.",
+        },
+        "tags": [
+            "เบี้ยยังชีพ", "ผู้สูงอายุ", "allowance", "old-age", "elderly", "60 ปี", "อบต", "เทศบาล", "pension",
+        ],
+        "source": {
+            "th": "สรุปโดยทีมมิตรจากข้อมูลเผยแพร่ของกรมส่งเสริมการปกครองท้องถิ่น",
+            "en": "Summarised by the Mitr team from Department of Local Administration public information",
+        },
+    },
+    {
+        "id": "elder-rights",
+        "title": {"th": "สิทธิผู้สูงอายุที่ควรรู้", "en": "Rights for older people"},
+        "body": {
+            "th": "ตาม พ.ร.บ.ผู้สูงอายุ พ.ศ. 2546 คนอายุ 60 ปีขึ้นไปได้รับความสะดวกในโรงพยาบาลรัฐ เช่น ช่องทางพิเศษ "
+            "และส่วนลดค่าโดยสารขนส่งสาธารณะบางประเภท ใช้บัตรประชาชนแสดงอายุ "
+            "ถ้าผู้สูงอายุที่ยากจนเสียชีวิต ญาติขอเงินสงเคราะห์จัดการศพตามประเพณีได้ที่สำนักงานพัฒนาสังคมฯ จังหวัด หรือสายด่วน 1300",
+            "en": "Under the Older Persons Act 2003, people aged 60 or over get easier access at state hospitals, such as "
+            "a separate queue, and discounts on some public transport; the ID card shows your age. If an older "
+            "person in poverty dies, the family can ask for funeral assistance at the provincial social development "
+            "office or the 1300 hotline.",
+        },
+        "tags": [
+            "ผู้สูงอายุ", "บัตรผู้สูงอายุ", "สิทธิผู้สูงอายุ", "older", "elderly", "senior", "ส่วนลด", "discount",
+            "จัดการศพ", "funeral assistance", "1300",
+        ],
+        "source": {
+            "th": "สรุปโดยทีมมิตรจากข้อมูลเผยแพร่ของกรมกิจการผู้สูงอายุ",
+            "en": "Summarised by the Mitr team from Department of Older Persons public information",
+        },
+    },
 ]
 
 BY_ID = {a["id"]: a for a in ARTICLES}

@@ -477,25 +477,30 @@ class MockStore {
       return {'answer': _say('advice', lang), 'sources': [], 'refused': true};
     }
     final words = RegExp(r'[\p{L}\p{M}\p{N}_]{4,}', unicode: true);
-    final scored = <(int, Json)>[];
+    final scored = <(int, int, Json)>[];
     for (final a in _library) {
-      var score =
-          2 *
-          (a['tags'] as List)
-              .where((tag) => q.contains((tag as String).toLowerCase()))
-              .length;
+      final hits = [
+        for (final tag in (a['tags'] as List).cast<String>())
+          if (q.contains(tag.toLowerCase())) tag.length,
+      ];
+      var score = 2 * hits.length;
       final title = a['title'] as Map;
       score += words
           .allMatches('${title['en']} ${title['th']}'.toLowerCase())
           .where((m) => q.contains(m.group(0)!))
           .length;
-      if (score > 0) scored.add((score, a));
+      if (score > 0) {
+        scored.add((score, hits.fold(0, (m, l) => l > m ? l : m), a));
+      }
     }
     if (scored.isEmpty) {
       return {'answer': _say('unknown', lang), 'sources': [], 'refused': false};
     }
-    scored.sort((a, b) => b.$1.compareTo(a.$1));
-    final best = scored.first.$2;
+    // As the backend: on a tie the longer tag wins.
+    scored.sort(
+      (a, b) => a.$1 != b.$1 ? b.$1.compareTo(a.$1) : b.$2.compareTo(a.$2),
+    );
+    final best = scored.first.$3;
     final text = t(best['body'] as Map, lang);
     final head = lang == 'en'
         ? text.split(RegExp(r'(?<=[.!?])\s+')).take(2).join(' ')

@@ -43,7 +43,6 @@ class PrivacyScreen extends ConsumerWidget {
           key: const Key('consents'),
           title: tr.consentsTitle,
           icon: Icons.verified_user_outlined,
-          subtitle: tr.consentsBody,
           child: AsyncBody(
             value: ref.watch(consentsProvider),
             builder: (list) => Column(
@@ -74,7 +73,6 @@ class PrivacyScreen extends ConsumerWidget {
         SectionCard(
           title: tr.yourDataTitle,
           icon: Icons.download_outlined,
-          subtitle: tr.yourDataBody,
           child: Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
@@ -99,7 +97,6 @@ class PrivacyScreen extends ConsumerWidget {
         SectionCard(
           title: tr.sessionsTitle,
           icon: Icons.devices_outlined,
-          subtitle: tr.sessionsBody,
           child: Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(

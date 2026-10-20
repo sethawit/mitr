@@ -67,10 +67,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
       title: tr.analysisTitle,
       children: [
         Text(tr.analysisQuestion, style: t.headlineSmall),
-        Text(
-          tr.analysisIntro,
-          style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
+        NoteOnce('analysis', tr.questionsNote),
         AsyncBody(
           value: ref.watch(analysisProvider),
           builder: (a) {
@@ -133,7 +130,6 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                     title: tr.questionsTitle,
                     icon: Icons.help_outline,
                     color: AppColors.peachSoft,
-                    subtitle: tr.questionsNote,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

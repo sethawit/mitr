@@ -19,73 +19,16 @@ class PlanScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
-    final t = Theme.of(context).textTheme;
+    Widget link(String key, IconData icon, String title, String route) =>
+        LinkTile(
+          key: Key(key),
+          icon: icon,
+          title: title,
+          onTap: () => context.go(route),
+        );
     return PageScaffold(
       title: tr.navLifePlanning,
       children: [
-        Text(
-          tr.lifePlanningIntro,
-          style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
-        for (final (key, icon, title, sub, route) in [
-          (
-            'lp-future',
-            Icons.forum_outlined,
-            tr.prepareFuture,
-            tr.prepareFutureBody,
-            '/plan/talk',
-          ),
-          (
-            'lp-lw',
-            Icons.description_outlined,
-            tr.livingWillTitle,
-            tr.lpLivingWillBody,
-            '/plan/living-will',
-          ),
-          (
-            'lp-docs',
-            Icons.folder_outlined,
-            tr.documentsTitle,
-            tr.lpDocumentsBody,
-            '/plan/documents',
-          ),
-          (
-            'lp-funeral',
-            Icons.local_florist_outlined,
-            tr.funeralTitle,
-            tr.lpFuneralBody,
-            '/plan/funeral',
-          ),
-          (
-            'lp-therapy',
-            Icons.spa_outlined,
-            tr.lpTherapy,
-            tr.lpTherapyBody,
-            '/plan/therapy',
-          ),
-          (
-            'lp-wishes',
-            Icons.favorite_border,
-            tr.wishesTitle,
-            tr.wishesSubtitle,
-            '/care/wishes',
-          ),
-          (
-            'lp-memorial',
-            Icons.auto_stories_outlined,
-            tr.memorialTitle,
-            tr.memorialSubtitle,
-            '/care/memorial',
-          ),
-        ])
-          LinkTile(
-            key: Key(key),
-            icon: icon,
-            title: title,
-            subtitle: sub,
-            onTap: () => context.go(route),
-          ),
-        Text(tr.yourPlan, style: t.titleMedium),
         AsyncBody(
           value: ref.watch(planProvider),
           builder: (plan) {
@@ -104,7 +47,10 @@ class PlanScreen extends ConsumerWidget {
                   title: tr.planTitle,
                   icon: Icons.checklist,
                   color: AppColors.accentSoft,
-                  subtitle: plan.summary ?? tr.planIntro,
+                  subtitle: tr.renewCardBody(
+                    fmtDate(plan.createdAt),
+                    fmtDate(plan.renewAt),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -122,29 +68,68 @@ class PlanScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                SectionCard(
-                  title: tr.renewCardTitle,
-                  icon: Icons.event_repeat,
-                  subtitle: tr.renewCardBody(
-                    fmtDate(plan.createdAt),
-                    fmtDate(plan.renewAt),
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      key: const Key('plan-renew'),
-                      onPressed: () => context.go('/plan/talk'),
-                      icon: const Icon(Icons.refresh),
-                      label: Text(tr.renewStart),
-                    ),
-                  ),
-                ),
               ],
             );
           },
         ),
-        Text(tr.questionsSourceNote, style: t.bodySmall),
+        TileGroup(
+          title: tr.planGroupAhead,
+          children: [
+            link(
+              'lp-future',
+              Icons.forum_outlined,
+              tr.prepareFuture,
+              '/plan/talk',
+            ),
+            link(
+              'lp-lw',
+              Icons.description_outlined,
+              tr.livingWillTitle,
+              '/plan/living-will',
+            ),
+            link(
+              'lp-rights',
+              Icons.health_and_safety_outlined,
+              tr.rightsTitle,
+              '/plan/rights',
+            ),
+            link(
+              'lp-wishes',
+              Icons.favorite_border,
+              tr.wishesTitle,
+              '/care/wishes',
+            ),
+          ],
+        ),
+        TileGroup(
+          title: tr.planGroupAfter,
+          children: [
+            link(
+              'lp-funeral',
+              Icons.local_florist_outlined,
+              tr.funeralTitle,
+              '/plan/funeral',
+            ),
+            link(
+              'lp-therapy',
+              Icons.spa_outlined,
+              tr.lpTherapy,
+              '/plan/therapy',
+            ),
+            link(
+              'lp-docs',
+              Icons.folder_outlined,
+              tr.documentsTitle,
+              '/plan/documents',
+            ),
+            link(
+              'lp-memorial',
+              Icons.auto_stories_outlined,
+              tr.memorialTitle,
+              '/care/memorial',
+            ),
+          ],
+        ),
       ],
     );
   }

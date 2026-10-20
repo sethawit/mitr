@@ -25,10 +25,6 @@ class CareHubScreen extends ConsumerWidget {
       title: tr.careTitle,
       children: [
         ?header,
-        Text(
-          tr.careIntro,
-          style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
-        ),
         AsyncBody(
           value: ref.watch(membersProvider),
           builder: (members) {
@@ -57,7 +53,6 @@ class CareHubScreen extends ConsumerWidget {
             );
           },
         ),
-        const BriefCard(),
         AsyncBody(
           value: ref.watch(tasksProvider),
           builder: (tasks) {
@@ -87,30 +82,10 @@ class CareHubScreen extends ConsumerWidget {
         ),
         _Links(
           links: [
-            (
-              Icons.lock_outline,
-              tr.vaultTitle,
-              tr.vaultSubtitle,
-              '/care/vault',
-            ),
-            (
-              Icons.favorite_border,
-              tr.wishesTitle,
-              tr.wishesSubtitle,
-              '/care/wishes',
-            ),
-            (
-              Icons.local_florist_outlined,
-              tr.memorialTitle,
-              tr.memorialSubtitle,
-              '/care/memorial',
-            ),
-            (
-              Icons.history,
-              tr.activityTitle,
-              tr.activitySubtitle,
-              '/care/activity',
-            ),
+            (Icons.lock_outline, tr.vaultTitle, '/care/vault'),
+            (Icons.favorite_border, tr.wishesTitle, '/care/wishes'),
+            (Icons.local_florist_outlined, tr.memorialTitle, '/care/memorial'),
+            (Icons.history, tr.activityTitle, '/care/activity'),
           ],
         ),
       ],
@@ -122,14 +97,14 @@ class CareHubScreen extends ConsumerWidget {
 class _Links extends StatelessWidget {
   const _Links({required this.links});
 
-  final List<(IconData, String, String, String)> links;
+  final List<(IconData, String, String)> links;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (icon, title, sub, path) in links) ...[
+        for (final (icon, title, path) in links) ...[
           Material(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(18),
@@ -140,7 +115,6 @@ class _Links extends StatelessWidget {
               ),
               leading: IconTile(icon),
               title: Text(title),
-              subtitle: Text(sub),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.go(path),
             ),
@@ -164,67 +138,15 @@ class FamilyLinks extends StatelessWidget {
     return _Links(
       links: [
         if (can('documents') || can('vault'))
-          (
-            Icons.lock_outline,
-            tr.vaultTitle,
-            tr.vaultFamilySubtitle,
-            '/care/vault',
-          ),
+          (Icons.lock_outline, tr.vaultTitle, '/care/vault'),
         if (can('plan'))
-          (
-            Icons.favorite_border,
-            tr.wishesTitle,
-            tr.wishesFamilySubtitle,
-            '/care/wishes',
-          ),
+          (Icons.favorite_border, tr.wishesTitle, '/care/wishes'),
         if (can('legacy'))
-          (
-            Icons.mail_outline,
-            tr.forYouTitle,
-            tr.forYouSubtitle,
-            '/care/for-you',
-          ),
+          (Icons.mail_outline, tr.forYouTitle, '/care/for-you'),
         if (can('legacy'))
-          (
-            Icons.local_florist_outlined,
-            tr.memorialTitle,
-            tr.memorialSubtitle,
-            '/care/memorial',
-          ),
-        (
-          Icons.history,
-          tr.activityTitle,
-          tr.activitySubtitle,
-          '/care/activity',
-        ),
+          (Icons.local_florist_outlined, tr.memorialTitle, '/care/memorial'),
+        (Icons.history, tr.activityTitle, '/care/activity'),
       ],
-    );
-  }
-}
-
-/// The AI care coordinator's brief: what to do next, from what this person may see.
-class BriefCard extends ConsumerWidget {
-  const BriefCard({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tr = context.l10n;
-    return SectionCard(
-      key: const Key('brief'),
-      title: tr.briefTitle,
-      icon: Icons.auto_awesome_outlined,
-      color: AppColors.accentSoft,
-      child: AsyncBody(
-        value: ref.watch(briefProvider),
-        builder: (text) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(text, style: Theme.of(context).textTheme.bodyMedium),
-            const SizedBox(height: 8),
-            Text(tr.briefNote, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
-      ),
     );
   }
 }
