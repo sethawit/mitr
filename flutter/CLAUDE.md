@@ -2,7 +2,7 @@
 
 ## Mock data until production (2026-10-20) — overrides the section below
 
-At the user's request the app runs on mock data until the backend is deployed to production. The mock lives in the data-source layer: repositories talk to `ApiDataSource` (`lib/data/sources/`), implemented by `ApiClient` (HTTP) and `MockDataSource` (`lib/data/mock/`), which answers from `assets/demo/snapshot.json`, recorded from the backend's demo data by `backend/app/demo_snapshot.py`. Builds use mock unless they pass `API_BASE_URL` (or `MOCK=false`). Keep the mock answering the same paths and shapes as the backend; don't add mock branches to repositories or screens.
+At the user's request the app runs on mock data until the backend is deployed to production. The mock lives in the data-source layer: repositories talk to `ApiDataSource` (`lib/data/sources/`), implemented by `ApiClient` (HTTP) and `MockDataSource` (`lib/data/mock/`), which answers from `assets/demo/snapshot.json`, recorded from the backend's demo data by `backend/app/demo_snapshot.py`. Builds use mock unless they pass `API_BASE_URL` (or `MOCK=false`). `APP_ENV` (`demo`, `staging`, `production`) makes it explicit; production never reads the snapshot and refuses to start without https URLs (`lib/core/config/app_config.dart`). Keep the mock answering the same paths and shapes as the backend; don't add mock branches to repositories or screens.
 
 `test/tour_test.dart` opens every screen on the demo data as each persona, in Thai and English, at a small phone's width, and fails on any overflow or build error; screenshots land in `build/tour/`. Run it after layout changes and look at the screenshots.
 

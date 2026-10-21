@@ -1,0 +1,93 @@
+# Implementation audit
+
+Baseline for `MITR_PRODUCTION_IMPROVEMENT_SPEC.md` (PR-00). Taken on 21 October 2026 at commit `9df1671` (app `0.2.0+13`). Everything below was read from the code or produced by running a command; nothing here is a plan.
+
+## Repository
+
+| Path | What it is |
+|---|---|
+| `flutter/` | The mobile app. Flutter, Riverpod 3 for state, go_router 17 for navigation, `http` for the API, `shared_preferences` for local state, gen-l10n ARB files for Thai and English. |
+| `backend/` | FastAPI on PostgreSQL through SQLAlchemy and Alembic (12 migrations). Argon2 password hashing, HS256 JWT sessions, Fernet file encryption, 2C2P payments, Claude for drafts. |
+| `web/` | The team console and partner portal. React and Vite. |
+| `docs/tickets/` | Tickets 01 to 15 for Mitr 2.0 (family protection). |
+| `demo/` | Demo videos. |
+
+The spec says "do not assume a backend exists". One does. It already implements circles, shares, tasks, the activity feed, the vault, notifications, verified passing, payments and consent records, and the app's mock answers the same paths.
+
+## Baseline checks
+
+| Command | Result |
+|---|---|
+| `cd backend && uv run pytest -q` | 104 passed |
+| `cd backend && uv run ruff check .` | All checks passed |
+| `cd backend && uv run ruff format --check .` | 2 files would be reformatted (already so at `9df1671`) |
+| `cd flutter && flutter analyze` | No issues |
+| `cd flutter && flutter test` | 109 passed, including `tour_test.dart`, which opens every screen per persona in both languages at small-phone width |
+
+## Real and mock boundaries
+
+- **App data source.** Repositories call `ApiDataSource` (`flutter/lib/data/sources/api_data_source.dart`), implemented by `ApiClient` (HTTP) and `MockDataSource` (`flutter/lib/data/mock/`), which answers from `assets/demo/snapshot.json`. The snapshot is recorded from the backend's demo data by `backend/app/demo_snapshot.py`. The choice is made once in `reposProvider` (`flutter/lib/core/providers.dart`). There is no per-request fallback from API to mock, so an API failure surfaces as an error, not as demo data.
+- **Which builds use the mock.** At `9df1671` the mock was the default for any build without `API_BASE_URL` or `MOCK=false`. The TestFlight flow (`flutter build ipa --release`) passes no defines, so builds `+12` and `+13` ship the demo. PR-01 makes the environment explicit (below).
+- **Payments.** Off by default on the server (`PAYMENTS_ENABLED=false`). Confirming an order or booking creates a request for the team to call; nothing is charged. With payments on, `backend/app/payments/twoc2p.py` opens a 2C2P payment token, and the notify route decodes 2C2P's signed JWT payload before settling. The request fields follow 2C2P v4.3 docs but have never run against 2C2P. The mock never marks anything paid; `confirmOrder` sets `confirmedAt` only.
+- **AI.** The conversation is rule-based (`backend/app/engine/chat.py`); Claude only rewords replies when `ANTHROPIC_API_KEY` is set and falls back to rule text on any error. Wishes drafts have a rule fallback. The app's mock uses canned replies from the snapshot.
+- **Email.** Codes and notices go to an `outbox` table (`backend/app/mailer.py`). No provider is connected.
+- **Death verification.** A family member's notice is a report. Staff verify it in the console (`services.verify_passing`), which releases held therapy, last messages and the after-loss checklist. There is no dispute or reversal flow.
+
+## Identity and sessions
+
+- Email and password, email codes (6 digits, 10 minutes) for verification and reset, versioned consent records. `token_version` on the account ends old sessions after a reset or "sign out everywhere".
+- **Contradiction.** `FEATURES.md` and `flutter/CLAUDE.md` say sign-up and reset use a security question. The code does not. `Account.security_question` (`backend/app/models.py:71`) is a column nothing writes or reads, and reset is email-code only.
+- App tokens live 30 days with no refresh or rotation. The app stores the session JSON, token included, in `SharedPreferences` (`flutter/lib/core/session/session.dart`), which is not the platform keychain or keystore.
+- Sign-in, sign-up, reset, join and invite lookups are rate-limited in process (`backend/app/ratelimit.py`). Forgot-password answers 204 whatever the email.
+
+## Circles, invitations and tasks
+
+- **Circle.** One per person. `FamilyMember` (`backend/app/models.py:91`) is both the invitation and the membership, keyed by the owner (`patient_id`). Roles are `coordinator` and `member`. A person can belong to several circles; the app picks whose records to read with `?for=<personId>` (`subjectProvider`).
+- **Shares.** One row per category (`plan`, `documents`, `vault`, `funeral`, `therapy`, `tasks`, `legacy`, `policies`) in `shares`. Authorization is server-side through `can_see(category)` and `manager` dependencies in `backend/app/access.py`. Membership alone grants nothing beyond the invite's initial permissions (`["funeral", "tasks"]` by default).
+- **Invitations.** Codes are `MITR-` plus 6 characters from a 31-letter alphabet, stored in plain text, with no expiry and no revoke other than deleting the member. `GET /invites/{code}` returns the owner's name, the invitee's name and their relation to anyone holding the code. The spec's CIR-02 wants expiring, revocable, hashed tokens and a preview that shows less.
+- **Tasks.** `Task` (`backend/app/models.py:356`) has title, detail, category (`care`, `funeral`, `admin`, `legacy`, `other`), a single `assignee`, a due date and `todo` or `done`. `PATCH /tasks/{id}` (`backend/app/routers/care.py:130`) lets a member assign a task to themselves even when another member already holds it, so "take on" silently overwrites someone else's claim. There is no claim endpoint, no capacity, no optimistic concurrency and no `cancelled` state. The app's `TasksScreen` (`/care/tasks`) and `ActivityScreen` (`/care/activity`) exist but nothing links to them.
+
+## Files
+
+- Uploaded through the API, encrypted with Fernet (`backend/app/crypto.py`), stored on local disk under `FILE_DIR`, size-capped by `MAX_UPLOAD_MB`. Downloads go through an authorized, audited route; there are no public URLs.
+- Not present: MIME or extension allow-list, malware scan, quota, object storage, backups.
+- Release rules are per file: `now` or `after_passing`.
+
+## Telemetry
+
+No analytics or crash-reporting SDK in `flutter/pubspec.yaml` or `backend/pyproject.toml`. Notification bodies are stored as a kind plus parameters and rendered in the reader's language.
+
+## Navigation and deep links
+
+Routes are in `flutter/lib/core/routing/app_router.dart`. The tab bar shows Home, My wishes, Funeral and Family (individual view) or Home and Family (family view). Every route from earlier builds is still registered, including the hidden `/protection`, `/market`, `/claims`, `/goal`, `/support`, `/assistant`, `/care/tasks`, `/care/activity` and `/care/memorial`, and `_moved` redirects four older paths. Signed-out users are sent to `/welcome` for anything outside `_publicPaths`.
+
+The account carries `isPatient`, and the app's view (`individual` or `family`) is a per-device preference, not an authorization role. The server already models access per circle and per category.
+
+## PR-01 (this change)
+
+- `flutter/lib/core/config/app_config.dart` adds `AppEnvironment` (`demo`, `staging`, `production`) from `--dart-define=APP_ENV`. Only `demo` reads the snapshot. Without `APP_ENV`, older defines keep their meaning: none is the demo, `API_BASE_URL` or `MOCK=false` is staging. Production refuses to start without an https `API_BASE_URL` and `MEMORIAL_BASE_URL`, with `MOCK=true`, or with `API_DEV_TOKEN`; `main.dart` then shows a "misconfigured build" screen instead of the app. Covered by `flutter/test/config_test.dart`.
+- `backend/app/config.py` also refuses production with non-https `CORS_ORIGINS`, payments on without 2C2P keys, payments on against the 2C2P sandbox, or an unknown `ENVIRONMENT`. Covered by `backend/tests/test_config.py`.
+- After the change: backend 113 passed, Flutter analyze clean and 114 passed.
+
+A production build is now:
+
+```bash
+flutter build ipa --release \
+  --dart-define=APP_ENV=production \
+  --dart-define=API_BASE_URL=https://<api host> \
+  --dart-define=MEMORIAL_BASE_URL=https://<web host>/memorial/
+```
+
+TestFlight builds without defines remain demo builds, as before.
+
+## Proposed PR breakdown
+
+| PR | Change | Files |
+|---|---|---|
+| PR-02 | Atomic task claim. Add `version` and `cancelled` to `Task`, a `POST /tasks/{id}/claim` that refuses a held task with 409, and stop `PATCH` from overwriting another member's assignment. | `backend/app/models.py`, `backend/app/routers/care.py`, new migration, `backend/tests/test_family_center.py`, `flutter/lib/features/care/tasks_screen.dart`, `flutter/lib/data/mock/mock_store.dart` |
+| PR-03 | Invitations. Hash codes, add `expires_at` and `revoked_at`, a revoke route, and a preview without the invitee's name and relation. Keep old codes working until they expire. | `backend/app/routers/auth.py`, `backend/app/routers/family.py`, `backend/app/models.py`, migration, tests, `flutter/lib/features/settings/family_screen.dart` |
+| PR-04 | Session storage. Move the token to the platform keychain or keystore, migrating the stored session once. Needs a new dependency (`flutter_secure_storage`). | `flutter/lib/core/session/session.dart`, `flutter/pubspec.yaml` |
+| PR-05 | Upload validation. MIME and extension allow-list and per-person quota. Malware scanning needs a service decision. | `backend/app/routers/vault.py`, `backend/app/storage.py`, tests |
+| PR-06 | Situation-based welcome and three destinations behind a flag, keeping every route in `app_router.dart`. Needs the copy and product decisions in `open-decisions.md`. | `flutter/lib/features/onboarding/`, `flutter/lib/core/routing/app_router.dart`, ARB files |
+
+Death-report disputes, payment reconciliation and the post-loss navigator wait on the decisions in `docs/open-decisions.md`.

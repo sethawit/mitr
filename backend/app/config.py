@@ -36,6 +36,8 @@ class Settings(BaseSettings):
 
     def check(self) -> None:
         """Refuses to run in production with development defaults."""
+        if self.environment not in ("development", "staging", "production"):
+            raise RuntimeError(f"Unknown ENVIRONMENT {self.environment!r}")
         if self.environment != "production":
             return
         if self.jwt_secret == "change-me" or len(self.jwt_secret) < 32:
@@ -46,6 +48,16 @@ class Settings(BaseSettings):
             )
         if self.public_base_url.startswith("http://"):
             raise RuntimeError("PUBLIC_BASE_URL must be https in production")
+        if any(not o.startswith("https://") for o in self.cors_origins):
+            raise RuntimeError("CORS_ORIGINS must all be https in production")
+        if self.payments_enabled:
+            if not (self.twoc2p_merchant_id and self.twoc2p_secret_key):
+                raise RuntimeError(
+                    "PAYMENTS_ENABLED needs TWOC2P_MERCHANT_ID and TWOC2P_SECRET_KEY"
+                )
+            # A sandbox payment settles without real money and would confirm real orders.
+            if "sandbox" in self.twoc2p_base_url:
+                raise RuntimeError("TWOC2P_BASE_URL must not be the sandbox in production")
 
 
 @lru_cache

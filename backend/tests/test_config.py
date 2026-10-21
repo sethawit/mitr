@@ -1,0 +1,50 @@
+import pytest
+
+from app.config import Settings
+
+SAFE = {
+    "environment": "production",
+    "jwt_secret": "x" * 40,
+    "file_key": "key",
+    "public_base_url": "https://api.mitr.example",
+    "cors_origins": ["https://console.mitr.example"],
+}
+
+
+def settings(**overrides) -> Settings:
+    return Settings(_env_file=None, **{**SAFE, **overrides})
+
+
+def test_safe_production_settings_start():
+    settings().check()
+    settings(
+        payments_enabled=True,
+        twoc2p_merchant_id="m",
+        twoc2p_secret_key="s",
+        twoc2p_base_url="https://pgw.2c2p.com/payment/4.3",
+    ).check()
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"jwt_secret": "change-me"},
+        {"file_key": None},
+        {"public_base_url": "http://api.mitr.example"},
+        {"cors_origins": ["http://localhost:5173"]},
+        {"payments_enabled": True},
+        {
+            "payments_enabled": True,
+            "twoc2p_merchant_id": "m",
+            "twoc2p_secret_key": "s",
+        },
+        {"environment": "prod"},
+    ],
+)
+def test_unsafe_production_settings_refuse_to_start(overrides):
+    with pytest.raises(RuntimeError):
+        settings(**overrides).check()
+
+
+def test_development_keeps_its_defaults():
+    Settings(_env_file=None).check()
