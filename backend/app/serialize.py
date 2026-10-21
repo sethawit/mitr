@@ -155,7 +155,8 @@ def member(m: FamilyMember, with_code: bool = True) -> dict[str, Any]:
     }
 
 
-def vault_file(f: VaultFile) -> dict[str, Any]:
+def vault_file(f: VaultFile, show_audience: bool) -> dict[str, Any]:
+    """Only the owner learns who else may open a file."""
     return {
         "id": f.id,
         "name": f.name,
@@ -164,6 +165,8 @@ def vault_file(f: VaultFile) -> dict[str, Any]:
         "note": f.note,
         "category": f.category,
         "release": f.release,
+        "audience": f.audience if show_audience else None,
+        "sharedWith": list(f.shared_with) if show_audience else [],
     }
 
 

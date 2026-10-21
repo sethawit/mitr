@@ -1473,6 +1473,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesNotYet => 'Nothing is open to you yet';
 
   @override
+  String get fileShare => 'Who can open this';
+
+  @override
+  String get audiencePrivate => 'Only me';
+
+  @override
+  String get audienceSelected => 'People I choose';
+
+  @override
+  String get audienceCircle => 'Everyone with document access';
+
+  @override
+  String audienceCount(int count) {
+    return 'Shared with $count';
+  }
+
+  @override
+  String get fileShareImpactNone => 'Only you can open it.';
+
+  @override
+  String fileShareImpactPeople(String names) {
+    return '$names will be able to open it.';
+  }
+
+  @override
+  String get fileShareImpactLater =>
+      'They can open it once the passing is verified.';
+
+  @override
+  String fileShareImpactLoses(String names) {
+    return '$names will no longer be able to open it.';
+  }
+
+  @override
+  String get fileShareNoMembers => 'Nobody has joined your circle yet.';
+
+  @override
+  String get fileStartsPrivate =>
+      'New files are private. You choose who can open each one.';
+
+  @override
+  String fileShared(String name) {
+    return 'Saved who can open $name';
+  }
+
+  @override
   String get fileCategory => 'Kind of document';
 
   @override

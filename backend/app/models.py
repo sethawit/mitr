@@ -284,6 +284,10 @@ class VaultFile(Base):
     category: Mapped[str] = mapped_column(String(20), default="other")
     # now | after_passing: when family members with access may open it.
     release: Mapped[str] = mapped_column(String(20), default="after_passing")
+    # Who besides the owner may open it: nobody (private), the members named
+    # in shared_with (selected), or everyone given "documents" access (circle).
+    audience: Mapped[str] = mapped_column(String(20), default="private", server_default="private")
+    shared_with: Mapped[list[str]] = mapped_column(Json, default=list)
     content_type: Mapped[str] = mapped_column(String(120), default="application/octet-stream")
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 

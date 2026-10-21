@@ -7,7 +7,15 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import journal, serialize
-from ..access import CATEGORIES, Viewer, current_owner, current_viewer, grant, shares_between
+from ..access import (
+    CATEGORIES,
+    Viewer,
+    current_owner,
+    current_viewer,
+    grant,
+    in_audience,
+    shares_between,
+)
 from ..db import get_db
 from ..i18n import lang_of
 from ..models import (
@@ -20,6 +28,7 @@ from ..models import (
     ServiceRequest,
     Task,
     TherapyPlan,
+    VaultFile,
     new_id,
     now,
 )
@@ -27,7 +36,7 @@ from ..notify import notify, notify_circle
 from ..schemas import CamelModel
 from ..security import INVITE_DAYS, invite_code
 from ..serialize import iso
-from ..services import CASE_STEPS, _aware, vendors_by_id
+from ..services import CASE_STEPS, _aware, released, vendors_by_id
 from .auth import caring_for
 
 router = APIRouter(prefix="/me", tags=["family"])
@@ -271,6 +280,13 @@ def family_view(
         "role": viewer.member.role if viewer.member else "member",
         "permissions": sorted(viewer.shares),
         "myOpenTasks": mine,
+        # Documents chosen for this member, so the app can link to them even
+        # without access to every document.
+        "openFiles": sum(
+            1
+            for f in db.scalars(select(VaultFile).where(VaultFile.patient_id == pid))
+            if in_audience(viewer, f) and released(patient, f.release)
+        ),
     }
 
 

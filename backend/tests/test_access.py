@@ -7,10 +7,10 @@ from tests.conftest import COMPLETE_ANSWERS, as_, auth, sign_up
 
 API = "/api/v1"
 
-# A read for each shared category, as the app makes it.
+# A read for each shared category, as the app makes it. Documents are shared
+# file by file instead; test_documents covers them.
 READS = {
     "plan": "/me/plan",
-    "documents": "/me/files",
     "vault": "/me/vault",
     "funeral": "/me/funeral-order",
     "therapy": "/me/therapy-plans",

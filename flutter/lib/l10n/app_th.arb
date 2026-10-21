@@ -827,6 +827,46 @@
   "actRequest": "ส่งคำขอถึงทีมมิตร",
   "vaultTitle": "LifeVault",
   "filesNotYet": "ยังไม่มีอะไรเปิดให้คุณตอนนี้",
+  "fileShare": "ใครเปิดไฟล์นี้ได้",
+  "audiencePrivate": "เฉพาะฉัน",
+  "audienceSelected": "คนที่ฉันเลือก",
+  "audienceCircle": "ทุกคนที่ได้สิทธิ์ดูเอกสาร",
+  "audienceCount": "แชร์กับ {count} คน",
+  "@audienceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fileShareImpactNone": "เปิดได้เฉพาะคุณ",
+  "fileShareImpactPeople": "{names} จะเปิดไฟล์นี้ได้",
+  "@fileShareImpactPeople": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "fileShareImpactLater": "จะเปิดได้เมื่อยืนยันการเสียชีวิตแล้ว",
+  "fileShareImpactLoses": "{names} จะเปิดไฟล์นี้ไม่ได้อีก",
+  "@fileShareImpactLoses": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "fileShareNoMembers": "ยังไม่มีใครเข้าร่วมวงของคุณ",
+  "fileStartsPrivate": "ไฟล์ใหม่เป็นส่วนตัว คุณเลือกได้ว่าใครเปิดไฟล์ไหนได้",
+  "fileShared": "บันทึกแล้วว่าใครเปิด {name} ได้",
+  "@fileShared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fileCategory": "ประเภทเอกสาร",
   "download": "ดาวน์โหลด",
   "catIdentity": "บัตรและทะเบียน",

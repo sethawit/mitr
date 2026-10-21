@@ -2738,6 +2738,78 @@ abstract class AppLocalizations {
   /// **'ยังไม่มีอะไรเปิดให้คุณตอนนี้'**
   String get filesNotYet;
 
+  /// No description provided for @fileShare.
+  ///
+  /// In th, this message translates to:
+  /// **'ใครเปิดไฟล์นี้ได้'**
+  String get fileShare;
+
+  /// No description provided for @audiencePrivate.
+  ///
+  /// In th, this message translates to:
+  /// **'เฉพาะฉัน'**
+  String get audiencePrivate;
+
+  /// No description provided for @audienceSelected.
+  ///
+  /// In th, this message translates to:
+  /// **'คนที่ฉันเลือก'**
+  String get audienceSelected;
+
+  /// No description provided for @audienceCircle.
+  ///
+  /// In th, this message translates to:
+  /// **'ทุกคนที่ได้สิทธิ์ดูเอกสาร'**
+  String get audienceCircle;
+
+  /// No description provided for @audienceCount.
+  ///
+  /// In th, this message translates to:
+  /// **'แชร์กับ {count} คน'**
+  String audienceCount(int count);
+
+  /// No description provided for @fileShareImpactNone.
+  ///
+  /// In th, this message translates to:
+  /// **'เปิดได้เฉพาะคุณ'**
+  String get fileShareImpactNone;
+
+  /// No description provided for @fileShareImpactPeople.
+  ///
+  /// In th, this message translates to:
+  /// **'{names} จะเปิดไฟล์นี้ได้'**
+  String fileShareImpactPeople(String names);
+
+  /// No description provided for @fileShareImpactLater.
+  ///
+  /// In th, this message translates to:
+  /// **'จะเปิดได้เมื่อยืนยันการเสียชีวิตแล้ว'**
+  String get fileShareImpactLater;
+
+  /// No description provided for @fileShareImpactLoses.
+  ///
+  /// In th, this message translates to:
+  /// **'{names} จะเปิดไฟล์นี้ไม่ได้อีก'**
+  String fileShareImpactLoses(String names);
+
+  /// No description provided for @fileShareNoMembers.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีใครเข้าร่วมวงของคุณ'**
+  String get fileShareNoMembers;
+
+  /// No description provided for @fileStartsPrivate.
+  ///
+  /// In th, this message translates to:
+  /// **'ไฟล์ใหม่เป็นส่วนตัว คุณเลือกได้ว่าใครเปิดไฟล์ไหนได้'**
+  String get fileStartsPrivate;
+
+  /// No description provided for @fileShared.
+  ///
+  /// In th, this message translates to:
+  /// **'บันทึกแล้วว่าใครเปิด {name} ได้'**
+  String fileShared(String name);
+
   /// No description provided for @fileCategory.
   ///
   /// In th, this message translates to:

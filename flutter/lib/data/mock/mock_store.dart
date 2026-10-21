@@ -88,6 +88,8 @@ class MockStore {
         (_) => {
           ...b,
           'id': w.newId('file'),
+          'audience': w.subject == '-' ? 'private' : null,
+          'sharedWith': <String>[],
           'note': null,
           'uploadedAt': _now(),
         },

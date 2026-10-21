@@ -425,6 +425,22 @@ class RemoteRepository
   }
 
   @override
+  Future<VaultFile> shareFile(
+    String fileId,
+    String audience, {
+    List<String> sharedWith = const [],
+  }) async => VaultFile.fromJson(
+    _obj(
+      await _guard(
+        () => api.patch(ApiPaths.file(fileId), {
+          'audience': audience,
+          'sharedWith': sharedWith,
+        }),
+      ),
+    ),
+  );
+
+  @override
   Future<void> deleteFile(String fileId) =>
       _guard(() => api.delete(ApiPaths.file(fileId)));
 

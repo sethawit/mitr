@@ -10,6 +10,8 @@ class VaultFile {
     this.note,
     this.category = 'other',
     this.release = 'after_passing',
+    this.audience,
+    this.sharedWith = const [],
   });
 
   final String id;
@@ -24,6 +26,12 @@ class VaultFile {
   /// `now` or `after_passing`: when family with access may open it.
   final String release;
 
+  /// Who besides the owner may open it: `private`, `selected` (the members
+  /// in [sharedWith]) or `circle` (everyone given document access). Only the
+  /// owner is told; null for everyone else.
+  final String? audience;
+  final List<String> sharedWith;
+
   factory VaultFile.fromJson(Map<String, dynamic> j) => VaultFile(
     id: j['id'] as String,
     name: j['name'] as String? ?? '',
@@ -32,6 +40,8 @@ class VaultFile {
     note: j['note'] as String?,
     category: j['category'] as String? ?? 'other',
     release: j['release'] as String? ?? 'after_passing',
+    audience: j['audience'] as String?,
+    sharedWith: stringList(j['sharedWith']),
   );
 }
 

@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .db import get_db
-from .models import Account, FamilyMember, Share
+from .models import Account, FamilyMember, Share, VaultFile
 from .security import current_account
 
 CATEGORIES = ("plan", "documents", "vault", "funeral", "therapy", "tasks", "legacy", "policies")
@@ -52,6 +52,17 @@ class Viewer:
 
     def can(self, category: str) -> bool:
         return self.is_self or category in self.shares
+
+
+def in_audience(viewer: Viewer, f: VaultFile) -> bool:
+    """Being in the circle is not enough: the owner chooses, file by file."""
+    if viewer.is_self:
+        return True
+    if f.audience == "circle":
+        return viewer.can("documents")
+    if f.audience == "selected":
+        return viewer.member is not None and viewer.member.id in f.shared_with
+    return False
 
 
 def shares_between(db: Session, owner_id: str, viewer_id: str) -> set[str]:

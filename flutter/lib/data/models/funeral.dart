@@ -331,6 +331,7 @@ class FamilyView {
     this.role = 'member',
     this.permissions = const {},
     this.myOpenTasks = 0,
+    this.openFiles = 0,
     this.memberId,
   });
 
@@ -354,6 +355,10 @@ class FamilyView {
   final String role;
   final Set<String> permissions;
   final int myOpenTasks;
+
+  /// Documents this member may open now, whether or not they were given
+  /// access to every document.
+  final int openFiles;
 
   /// This family member's own id, for "my tasks".
   final String? memberId;
@@ -384,6 +389,7 @@ class FamilyView {
     role: j['role'] as String? ?? 'member',
     permissions: stringList(j['permissions']).toSet(),
     myOpenTasks: j['myOpenTasks'] as int? ?? 0,
+    openFiles: j['openFiles'] as int? ?? 0,
     memberId: j['memberId'] as String?,
   );
 }

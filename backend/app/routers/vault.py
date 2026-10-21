@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import journal, serialize, storage
-from ..access import Viewer, can_see, current_owner, manager
+from ..access import Viewer, can_see, current_owner, current_viewer, in_audience, manager
 from ..config import get_settings
 from ..crypto import decrypt, encrypt, encrypt_text
 from ..db import get_db
@@ -24,12 +24,16 @@ router = APIRouter(prefix="/me", tags=["lifevault"])
 FILE_CATEGORIES = {"identity", "insurance", "property", "bank", "medical", "other"}
 ITEM_KINDS = {"insurance", "bank", "property", "vehicle", "investment", "digital", "other"}
 RELEASES = {"now", "after_passing"}
+AUDIENCES = {"private", "selected", "circle"}
 
 
 class FilePatch(CamelModel):
     category: str | None = None
     release: str | None = None
     note: str | None = Field(default=None, max_length=2000)
+    audience: str | None = None
+    # Family member ids; required, and only used, when audience is "selected".
+    shared_with: list[str] | None = None
 
 
 class ItemBody(CamelModel):
@@ -57,14 +61,18 @@ def _visible(viewer: Viewer, patient: Person, release: str) -> bool:
 
 
 @router.get("/files")
-def list_files(viewer: Viewer = Depends(can_see("documents")), db: Session = Depends(get_db)):
+def list_files(viewer: Viewer = Depends(current_viewer), db: Session = Depends(get_db)):
     patient = db.get(Person, viewer.subject_id)
     files = db.scalars(
         select(VaultFile)
         .where(VaultFile.patient_id == viewer.subject_id)
         .order_by(VaultFile.uploaded_at)
     )
-    return [serialize.vault_file(f) for f in files if _visible(viewer, patient, f.release)]
+    return [
+        serialize.vault_file(f, viewer.is_self)
+        for f in files
+        if in_audience(viewer, f) and _visible(viewer, patient, f.release)
+    ]
 
 
 @router.post("/files")
@@ -101,26 +109,31 @@ async def upload_file(
         release=release,
         content_type=kind,
     )
+    # A coordinator adding a file for the owner can open it; nobody else can
+    # until the owner says so.
+    if viewer.member is not None:
+        f.audience, f.shared_with = "selected", [viewer.member.id]
     f.storage_key = f"{viewer.subject_id}/{f.id}"
     storage.save(f.storage_key, encrypt(data))
     db.add(f)
     journal.log(db, viewer.subject_id, viewer.name, "file_added", f.name)
     db.commit()
-    return serialize.vault_file(f)
+    return serialize.vault_file(f, viewer.is_self)
 
 
-def _file(db: Session, file_id: str, patient_id: str) -> VaultFile:
+def _file(db: Session, file_id: str, viewer: Viewer) -> VaultFile:
+    """A file outside the caller's audience does not exist for them."""
     f = db.get(VaultFile, file_id)
-    if f is None or f.patient_id != patient_id:
+    if f is None or f.patient_id != viewer.subject_id or not in_audience(viewer, f):
         raise HTTPException(404, "unknown_file")
     return f
 
 
 @router.get("/files/{file_id}/content")
 def download_file(
-    file_id: str, viewer: Viewer = Depends(can_see("documents")), db: Session = Depends(get_db)
+    file_id: str, viewer: Viewer = Depends(current_viewer), db: Session = Depends(get_db)
 ):
-    f = _file(db, file_id, viewer.subject_id)
+    f = _file(db, file_id, viewer)
     if not _visible(viewer, db.get(Person, viewer.subject_id), f.release):
         raise HTTPException(403, "not_released_yet")
     audit(db, viewer.account.id, "file_download", viewer.subject_id, f.id)
@@ -139,7 +152,7 @@ def download_file(
 def update_file(
     file_id: str, body: FilePatch, viewer: Viewer = Depends(manager), db: Session = Depends(get_db)
 ):
-    f = _file(db, file_id, viewer.subject_id)
+    f = _file(db, file_id, viewer)
     if body.category is not None:
         if body.category not in FILE_CATEGORIES:
             raise HTTPException(422, "unknown_category")
@@ -150,13 +163,38 @@ def update_file(
         f.release = body.release
     if body.note is not None:
         f.note = body.note.strip() or None
+    if body.audience is not None or body.shared_with is not None:
+        _set_audience(db, f, viewer, body)
     db.commit()
-    return serialize.vault_file(f)
+    return serialize.vault_file(f, viewer.is_self)
+
+
+def _set_audience(db: Session, f: VaultFile, viewer: Viewer, body: FilePatch) -> None:
+    if not viewer.is_self:
+        raise HTTPException(403, "owner_only")
+    audience = body.audience or f.audience
+    if audience not in AUDIENCES:
+        raise HTTPException(422, "unknown_audience")
+    chosen: list[str] = []
+    if audience == "selected":
+        chosen = sorted(set(body.shared_with if body.shared_with is not None else f.shared_with))
+        known = set(
+            db.scalars(
+                select(FamilyMember.id).where(
+                    FamilyMember.patient_id == f.patient_id, FamilyMember.id.in_(chosen)
+                )
+            )
+        )
+        if not chosen or known != set(chosen):
+            raise HTTPException(422, "choose_members")
+    if (audience, chosen) != (f.audience, sorted(f.shared_with)):
+        f.audience, f.shared_with = audience, chosen
+        audit(db, viewer.account.id, f"file_audience_{audience}", f.patient_id, f.id)
 
 
 @router.delete("/files/{file_id}", status_code=204)
 def delete_file(file_id: str, viewer: Viewer = Depends(manager), db: Session = Depends(get_db)):
-    f = _file(db, file_id, viewer.subject_id)
+    f = _file(db, file_id, viewer)
     storage.delete(f.storage_key)
     db.delete(f)
     db.commit()

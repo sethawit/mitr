@@ -172,7 +172,7 @@ def export(account: Account = Depends(current_account), db: Session = Depends(ge
             }
             for t in _rows(db, TherapyPlan, pid)
         ],
-        "files": [serialize.vault_file(f) for f in _rows(db, VaultFile, pid)],
+        "files": [serialize.vault_file(f, True) for f in _rows(db, VaultFile, pid)],
         "vault": [
             {
                 **serialize.vault_item(v, show_reference=False),

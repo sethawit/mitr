@@ -147,6 +147,11 @@ abstract class VaultRepository {
     String release = 'after_passing',
   });
   Future<List<int>> downloadFile(String fileId);
+  Future<VaultFile> shareFile(
+    String fileId,
+    String audience, {
+    List<String> sharedWith = const [],
+  });
   Future<void> deleteFile(String fileId);
   Future<List<VaultItem>> listItems();
 

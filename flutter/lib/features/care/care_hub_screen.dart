@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/care.dart';
+import '../../data/models/funeral.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
@@ -108,16 +109,17 @@ class _Links extends StatelessWidget {
 
 /// Places a family member may open, filtered by what the patient shared.
 class FamilyLinks extends StatelessWidget {
-  const FamilyLinks({super.key, required this.can});
+  const FamilyLinks({super.key, required this.view});
 
-  final bool Function(String category) can;
+  final FamilyView view;
 
   @override
   Widget build(BuildContext context) {
     final tr = context.l10n;
+    final can = view.can;
     return _Links(
       links: [
-        if (can('documents') || can('vault'))
+        if (view.openFiles > 0 || can('documents') || can('vault'))
           (Icons.lock_outline, tr.vaultTitle, '/care/vault'),
         if (can('plan'))
           (Icons.favorite_border, tr.wishesTitle, '/care/wishes'),

@@ -178,7 +178,9 @@ class _StepCard extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 18,
-              backgroundColor: isDone ? AppColors.accent : AppColors.surfaceSunken,
+              backgroundColor: isDone
+                  ? AppColors.accent
+                  : AppColors.surfaceSunken,
               child: isDone
                   ? const Icon(Icons.check, size: 20, color: AppColors.heroInk)
                   : Text(
@@ -193,10 +195,7 @@ class _StepCard extends StatelessWidget {
                 children: [
                   Text(title, style: t.titleMedium),
                   const SizedBox(height: 2),
-                  Text(
-                    isDone ? tr.stepDoneLabel : body,
-                    style: t.bodySmall,
-                  ),
+                  Text(isDone ? tr.stepDoneLabel : body, style: t.bodySmall),
                   const SizedBox(height: 12),
                   button,
                 ],

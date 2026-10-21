@@ -39,7 +39,7 @@ class FamilyHomeScreen extends ConsumerWidget {
                 _CaseCard(view: v),
                 const SizedBox(height: 14),
               ],
-              FamilyLinks(can: v.can),
+              FamilyLinks(view: v),
               const SizedBox(height: 4),
               if (v.can('funeral')) ...[
                 _VendorCard(

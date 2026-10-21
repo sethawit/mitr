@@ -1456,6 +1456,51 @@ class AppLocalizationsTh extends AppLocalizations {
   String get filesNotYet => 'ยังไม่มีอะไรเปิดให้คุณตอนนี้';
 
   @override
+  String get fileShare => 'ใครเปิดไฟล์นี้ได้';
+
+  @override
+  String get audiencePrivate => 'เฉพาะฉัน';
+
+  @override
+  String get audienceSelected => 'คนที่ฉันเลือก';
+
+  @override
+  String get audienceCircle => 'ทุกคนที่ได้สิทธิ์ดูเอกสาร';
+
+  @override
+  String audienceCount(int count) {
+    return 'แชร์กับ $count คน';
+  }
+
+  @override
+  String get fileShareImpactNone => 'เปิดได้เฉพาะคุณ';
+
+  @override
+  String fileShareImpactPeople(String names) {
+    return '$names จะเปิดไฟล์นี้ได้';
+  }
+
+  @override
+  String get fileShareImpactLater => 'จะเปิดได้เมื่อยืนยันการเสียชีวิตแล้ว';
+
+  @override
+  String fileShareImpactLoses(String names) {
+    return '$names จะเปิดไฟล์นี้ไม่ได้อีก';
+  }
+
+  @override
+  String get fileShareNoMembers => 'ยังไม่มีใครเข้าร่วมวงของคุณ';
+
+  @override
+  String get fileStartsPrivate =>
+      'ไฟล์ใหม่เป็นส่วนตัว คุณเลือกได้ว่าใครเปิดไฟล์ไหนได้';
+
+  @override
+  String fileShared(String name) {
+    return 'บันทึกแล้วว่าใครเปิด $name ได้';
+  }
+
+  @override
   String get fileCategory => 'ประเภทเอกสาร';
 
   @override

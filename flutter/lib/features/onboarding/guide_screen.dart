@@ -138,10 +138,7 @@ class _GuideCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(title, style: t.headlineMedium),
           const SizedBox(height: 12),
-          Text(
-            body,
-            style: t.bodyLarge?.copyWith(color: AppColors.inkMuted),
-          ),
+          Text(body, style: t.bodyLarge?.copyWith(color: AppColors.inkMuted)),
         ],
       ),
     );

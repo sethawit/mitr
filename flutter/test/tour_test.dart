@@ -100,9 +100,22 @@ void main() {
         name: 'alex-family$r',
         circle: false,
       ),
-    for (final r in ['/home', '/plan', '/funeral', '/care', '/care/therapy'])
+    for (final r in [
+      '/home',
+      '/plan',
+      '/funeral',
+      '/care',
+      '/care/therapy',
+      '/care/vault',
+    ])
       (who: mali, view: 'individual', route: r, name: 'mali$r', circle: false),
-    for (final r in ['/family', '/care/wishes', '/care/for-you', '/care/tasks'])
+    for (final r in [
+      '/family',
+      '/care/wishes',
+      '/care/for-you',
+      '/care/tasks',
+      '/care/vault',
+    ])
       (
         who: 'fah@example.com',
         view: 'family',

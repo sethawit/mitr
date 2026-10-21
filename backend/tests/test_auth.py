@@ -178,7 +178,7 @@ def test_family_joins_with_invitation_and_is_kept_out_of_patient_data(client, pa
     assert fam["account"]["role"] == "family"
     assert fam["account"]["patientName"] == "คุณน้อย ใจดี"
     assert client.get(f"{API}/me/plan", **as_(fam, patient)).status_code == 403
-    assert client.get(f"{API}/me/files", **as_(fam, patient)).status_code == 403
+    assert client.get(f"{API}/me/files", **as_(fam, patient)).json() == []
     members = client.get(f"{API}/me/family", headers=auth(patient)).json()
     assert members[0]["joined"] is True
     assert client.get(f"{API}/invites/{m['code']}").status_code == 404

@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
+import '../../core/providers.dart';
 import '../../core/queries.dart';
-import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/account.dart';
 import '../../data/models/care.dart';
@@ -88,18 +88,21 @@ class DocumentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
-    final isPatient = ref.watch(accountProvider)?.isPatient ?? false;
-    final view = isPatient ? null : ref.watch(familyViewProvider).value;
-    final canDocs = isPatient || (view?.can('documents') ?? false);
-    final canVault = isPatient || (view?.can('vault') ?? false);
-    final manages = isPatient || (view?.isCoordinator ?? false);
+    // Whose vault is open, not which role the account has: everyone owns
+    // their own, and may be helping in someone else's.
+    final own = ref.watch(subjectProvider) == null;
+    final view = own ? null : ref.watch(familyViewProvider).value;
+    final canDocs =
+        own || (view?.can('documents') ?? false) || (view?.openFiles ?? 0) > 0;
+    final canVault = own || (view?.can('vault') ?? false);
+    final manages = own || (view?.isCoordinator ?? false);
 
     return PageScaffold(
       title: tr.vaultTitle,
       children: [
-        if (canDocs) _Files(manages: manages, isPatient: isPatient),
-        if (canVault) _Items(isPatient: isPatient),
-        if (isPatient) const _Messages(),
+        if (canDocs) _Files(manages: manages, isPatient: own),
+        if (canVault) _Items(isPatient: own),
+        if (own) const _Messages(),
       ],
     );
   }
@@ -145,6 +148,12 @@ class _Files extends ConsumerWidget {
                 _ReleaseChoice(
                   value: release,
                   onChanged: (v) => set(() => release = v),
+                ),
+                const SizedBox(height: 8),
+                InfoBanner(
+                  tr.fileStartsPrivate,
+                  key: const Key('file-starts-private'),
+                  icon: Icons.lock_outline,
                 ),
               ],
             ],
@@ -207,9 +216,29 @@ class _Files extends ConsumerWidget {
                       contentPadding: EdgeInsets.zero,
                       leading: const IconTile(Icons.insert_drive_file_outlined),
                       title: Text(f.name),
-                      subtitle: Text(
-                        '${fileCategoryLabel(tr, f.category)} · ${fmtSize(f.sizeBytes)} · '
-                        '${isPatient ? releaseLabel(tr, f.release) : fmtDate(f.uploadedAt)}',
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${fileCategoryLabel(tr, f.category)} · ${fmtSize(f.sizeBytes)} · '
+                            '${isPatient ? releaseLabel(tr, f.release) : fmtDate(f.uploadedAt)}',
+                          ),
+                          if (f.audience != null)
+                            TextButton.icon(
+                              key: Key('file-share-${f.id}'),
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              onPressed: () => showModalBottomSheet<void>(
+                                context: context,
+                                isScrollControlled: true,
+                                builder: (_) => _ShareSheet(file: f),
+                              ),
+                              icon: const Icon(Icons.group_outlined, size: 18),
+                              label: Text(audienceLabel(tr, f)),
+                            ),
+                        ],
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -257,6 +286,155 @@ class _Files extends ConsumerWidget {
               ),
       ),
     );
+  }
+}
+
+String audienceLabel(AppLocalizations tr, VaultFile f) => switch (f.audience) {
+  'selected' => tr.audienceCount(f.sharedWith.length),
+  'circle' => tr.audienceCircle,
+  _ => tr.audiencePrivate,
+};
+
+/// The members who could open a file shared with [audience] and [chosen].
+List<FamilyMember> _readers(
+  List<FamilyMember> members,
+  String audience,
+  Set<String> chosen,
+) => [
+  for (final m in members)
+    if (m.joined &&
+        switch (audience) {
+          'selected' => chosen.contains(m.id),
+          'circle' => m.isCoordinator || m.permissions.contains('documents'),
+          _ => false,
+        })
+      m,
+];
+
+/// The owner chooses who may open one file, and sees who gains or loses it
+/// before saving.
+class _ShareSheet extends ConsumerStatefulWidget {
+  const _ShareSheet({required this.file});
+
+  final VaultFile file;
+
+  @override
+  ConsumerState<_ShareSheet> createState() => _ShareSheetState();
+}
+
+class _ShareSheetState extends ConsumerState<_ShareSheet> {
+  late var audience = widget.file.audience ?? 'private';
+  late final chosen = widget.file.sharedWith.toSet();
+
+  @override
+  Widget build(BuildContext context) {
+    final tr = context.l10n;
+    final f = widget.file;
+    final members = ref.watch(membersProvider).value ?? const [];
+    final joined = [
+      for (final m in members)
+        if (m.joined) m,
+    ];
+    final before = _readers(
+      members,
+      f.audience ?? 'private',
+      f.sharedWith.toSet(),
+    );
+    final after = _readers(members, audience, chosen);
+    final lost = [
+      for (final m in before)
+        if (!after.contains(m)) m.name,
+    ];
+    final names = [for (final m in after) m.name].join(', ');
+    final ready = audience != 'selected' || chosen.isNotEmpty;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          16,
+          20,
+          16 + MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(tr.fileShare, style: Theme.of(context).textTheme.titleLarge),
+            Text(f.name),
+            const SizedBox(height: 8),
+            RadioGroup<String>(
+              groupValue: audience,
+              onChanged: (v) => setState(() => audience = v ?? audience),
+              child: Column(
+                children: [
+                  for (final (value, label) in [
+                    ('private', tr.audiencePrivate),
+                    ('selected', tr.audienceSelected),
+                    ('circle', tr.audienceCircle),
+                  ])
+                    RadioListTile<String>(
+                      key: Key('audience-$value'),
+                      contentPadding: EdgeInsets.zero,
+                      value: value,
+                      title: Text(label),
+                    ),
+                ],
+              ),
+            ),
+            if (audience == 'selected')
+              if (joined.isEmpty)
+                Text(tr.fileShareNoMembers)
+              else
+                for (final m in joined)
+                  CheckboxListTile(
+                    key: Key('share-with-${m.id}'),
+                    contentPadding: const EdgeInsets.only(left: 24),
+                    value: chosen.contains(m.id),
+                    title: Text(m.name),
+                    subtitle: Text(m.relation),
+                    onChanged: (on) => setState(
+                      () => on == true ? chosen.add(m.id) : chosen.remove(m.id),
+                    ),
+                  ),
+            const SizedBox(height: 8),
+            InfoBanner(
+              [
+                if (after.isEmpty)
+                  tr.fileShareImpactNone
+                else ...[
+                  tr.fileShareImpactPeople(names),
+                  if (f.release != 'now') tr.fileShareImpactLater,
+                ],
+                if (lost.isNotEmpty) tr.fileShareImpactLoses(lost.join(', ')),
+              ].join(' '),
+              key: const Key('file-share-impact'),
+              icon: Icons.visibility_outlined,
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const Key('file-share-save'),
+              onPressed: ready ? _save : null,
+              child: Text(tr.save),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _save() async {
+    final ok = await runMutation(
+      context,
+      ref,
+      (r) => r.vault.shareFile(
+        widget.file.id,
+        audience,
+        sharedWith: audience == 'selected' ? chosen.toList() : const [],
+      ),
+      success: context.l10n.fileShared(widget.file.name),
+    );
+    if (ok != null && mounted) Navigator.pop(context);
   }
 }
 
