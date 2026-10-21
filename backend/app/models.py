@@ -52,6 +52,9 @@ class Person(Base):
     passing_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # The case after a verified passing: step key -> ISO time it was done.
     case_steps: Mapped[dict[str, str]] = mapped_column(Json, default=dict)
+    # When the person last went to the official e-Living Will site from Mitr.
+    # Mitr cannot see what they did there.
+    living_will_opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     care_manager_id: Mapped[str | None] = mapped_column(String(40))
     urgent: Mapped[bool] = mapped_column(Boolean, default=False)
     org_id: Mapped[str | None] = mapped_column(String(40), index=True)

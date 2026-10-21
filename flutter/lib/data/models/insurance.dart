@@ -187,7 +187,7 @@ class ProtectionSummary {
     this.lifeCover = 0,
     this.totalCover = 0,
     this.beneficiariesRecorded = 0,
-    this.livingWill = 'none',
+    this.livingWill = 'not_started',
     this.planUnfinished = 0,
     this.openRequests = false,
     this.nextSteps = const [],
@@ -198,7 +198,7 @@ class ProtectionSummary {
   final int totalCover;
   final int beneficiariesRecorded;
 
-  /// `none` (no plan yet), `to_do` or `made`.
+  /// `not_started`, `opened_official_site` or `user_reported_complete`.
   final String livingWill;
   final int planUnfinished;
   final bool openRequests;
@@ -210,7 +210,7 @@ class ProtectionSummary {
         lifeCover: j['lifeCover'] as int? ?? 0,
         totalCover: j['totalCover'] as int? ?? 0,
         beneficiariesRecorded: j['beneficiariesRecorded'] as int? ?? 0,
-        livingWill: j['livingWill'] as String? ?? 'none',
+        livingWill: j['livingWill'] as String? ?? 'not_started',
         planUnfinished: j['planUnfinished'] as int? ?? 0,
         openRequests: j['openRequests'] as bool? ?? false,
         nextSteps: [

@@ -592,6 +592,29 @@ class AppLocalizationsTh extends AppLocalizations {
   String get lwMarkDone => 'ฉันทำ e-Living Will แล้ว';
 
   @override
+  String get lwMarkDoneNote => 'มิตรเชื่อตามที่คุณแจ้ง และไม่ได้ตรวจสอบ';
+
+  @override
+  String get lwStatusTitle => 'สถานะตอนนี้';
+
+  @override
+  String lwOpenedOn(String date) {
+    return 'คุณเปิดเว็บไซต์ทางการเมื่อ $date มิตรไม่เห็นว่าคุณทำอะไรที่นั่น';
+  }
+
+  @override
+  String get lwReported =>
+      'คุณแจ้งว่าทำแล้ว มิตรไม่ได้ตรวจกับระบบทางการ จึงไม่ได้แสดงว่าเอกสารมีผลแล้ว';
+
+  @override
+  String get lwTellSomeone =>
+      'ถ้าต้องการ บอกคนที่คุณไว้ใจว่าคุณทำไว้แล้ว และหาได้ที่ไหน';
+
+  @override
+  String get lwNotAdvice =>
+      'มิตรให้ข้อมูลทั่วไป ไม่ใช่คำแนะนำทางการแพทย์หรือกฎหมาย';
+
+  @override
   String get funeralTitle => 'งานศพ';
 
   @override

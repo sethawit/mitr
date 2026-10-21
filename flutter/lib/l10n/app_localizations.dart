@@ -1196,6 +1196,42 @@ abstract class AppLocalizations {
   /// **'ฉันทำ e-Living Will แล้ว'**
   String get lwMarkDone;
 
+  /// No description provided for @lwMarkDoneNote.
+  ///
+  /// In th, this message translates to:
+  /// **'มิตรเชื่อตามที่คุณแจ้ง และไม่ได้ตรวจสอบ'**
+  String get lwMarkDoneNote;
+
+  /// No description provided for @lwStatusTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'สถานะตอนนี้'**
+  String get lwStatusTitle;
+
+  /// No description provided for @lwOpenedOn.
+  ///
+  /// In th, this message translates to:
+  /// **'คุณเปิดเว็บไซต์ทางการเมื่อ {date} มิตรไม่เห็นว่าคุณทำอะไรที่นั่น'**
+  String lwOpenedOn(String date);
+
+  /// No description provided for @lwReported.
+  ///
+  /// In th, this message translates to:
+  /// **'คุณแจ้งว่าทำแล้ว มิตรไม่ได้ตรวจกับระบบทางการ จึงไม่ได้แสดงว่าเอกสารมีผลแล้ว'**
+  String get lwReported;
+
+  /// No description provided for @lwTellSomeone.
+  ///
+  /// In th, this message translates to:
+  /// **'ถ้าต้องการ บอกคนที่คุณไว้ใจว่าคุณทำไว้แล้ว และหาได้ที่ไหน'**
+  String get lwTellSomeone;
+
+  /// No description provided for @lwNotAdvice.
+  ///
+  /// In th, this message translates to:
+  /// **'มิตรให้ข้อมูลทั่วไป ไม่ใช่คำแนะนำทางการแพทย์หรือกฎหมาย'**
+  String get lwNotAdvice;
+
   /// No description provided for @funeralTitle.
   ///
   /// In th, this message translates to:

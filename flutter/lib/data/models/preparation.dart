@@ -240,3 +240,18 @@ class CarePlan {
     'summary': summary,
   };
 }
+
+/// Where the person's Living Will stands, as far as Mitr can know.
+/// `not_started`, `opened_official_site` or `user_reported_complete`; Mitr
+/// cannot see the official record, so nothing here is verified.
+class LivingWillState {
+  const LivingWillState({this.status = 'not_started', this.openedAt});
+
+  final String status;
+  final DateTime? openedAt;
+
+  factory LivingWillState.fromJson(Map<String, dynamic> j) => LivingWillState(
+    status: j['status'] as String? ?? 'not_started',
+    openedAt: parseDate(j['openedAt']),
+  );
+}

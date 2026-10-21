@@ -175,6 +175,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           context.l10n.openLinkFailed(url),
         );
       }
+      if (ok && ref.read(accountProvider) != null) {
+        // Best effort: the chat goes on whether or not the visit is noted.
+        ref.read(reposProvider).plan.openedLivingWill().ignore();
+      }
       return;
     }
     final route = chatActionRoutes[action];

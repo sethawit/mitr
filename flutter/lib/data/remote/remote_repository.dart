@@ -221,6 +221,16 @@ class RemoteRepository
         ),
       );
 
+  @override
+  Future<LivingWillState> livingWill() async => LivingWillState.fromJson(
+    _obj(await _guard(() => api.get(ApiPaths.livingWill))),
+  );
+
+  @override
+  Future<LivingWillState> openedLivingWill() async => LivingWillState.fromJson(
+    _obj(await _guard(() => api.post(ApiPaths.livingWillOpened, {}))),
+  );
+
   // ----------------------------------------------------------------- funeral
 
   @override

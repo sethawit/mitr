@@ -72,6 +72,7 @@ class MockStore {
       ('POST', '/me/sign-out-everywhere') || ('DELETE', '/me') => (204, null),
       ('POST', '/me/join') => _readOnly(lang),
       ('POST', '/me/consents') => w.consent(b),
+      ('POST', '/me/living-will/opened') => w.openedLivingWill(),
       ('POST', '/me/notifications/read') => w.readNotifications(b),
       ('POST', '/chat/next') => (200, _chat(b, lang)),
       ('POST', '/assistant/ask') => (200, _ask(b['question'] as String, lang)),
@@ -781,7 +782,38 @@ class _Write {
       if (done) list.add(item);
       return {...plan, 'done': list};
     });
+    if (item == 'living_will') _setLivingWill(reported: done);
     return (200, _body('/me/plan'));
+  }
+
+  Reply openedLivingWill() {
+    _setLivingWill(openedAt: MockStore._now());
+    return (
+      200,
+      store._rows(who, lang, '-')?['GET $_p/me/living-will']['body'],
+    );
+  }
+
+  /// The Living Will is the caller's own; nobody else's view records it.
+  void _setLivingWill({bool? reported, String? openedAt}) {
+    for (final l in _langs) {
+      final rows = store._rows(who, l, '-');
+      if (rows == null) continue;
+      final old = (rows['GET $_p/me/living-will']?['body'] as Map?) ?? {};
+      final opened = openedAt ?? old['openedAt'];
+      final done = reported ?? old['status'] == 'user_reported_complete';
+      rows['GET $_p/me/living-will'] = {
+        'status': 200,
+        'body': {
+          'status': done
+              ? 'user_reported_complete'
+              : opened != null
+              ? 'opened_official_site'
+              : 'not_started',
+          'openedAt': opened,
+        },
+      };
+    }
   }
 
   Reply saveOrder(Json b) {

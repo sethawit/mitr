@@ -606,6 +606,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lwMarkDone => 'I have made my e-Living Will';
 
   @override
+  String get lwMarkDoneNote =>
+      'Mitr takes your word for it and does not check.';
+
+  @override
+  String get lwStatusTitle => 'Where it stands';
+
+  @override
+  String lwOpenedOn(String date) {
+    return 'You went to the official site on $date. Mitr cannot see what you did there.';
+  }
+
+  @override
+  String get lwReported =>
+      'You told us you have made it. Mitr has not checked the official record, so this does not show that it is valid.';
+
+  @override
+  String get lwTellSomeone =>
+      'If you want, tell someone you trust that you have made it and how to find it.';
+
+  @override
+  String get lwNotAdvice =>
+      'Mitr gives general information, not medical or legal advice.';
+
+  @override
   String get funeralTitle => 'Funeral';
 
   @override

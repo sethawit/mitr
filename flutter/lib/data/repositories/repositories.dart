@@ -75,6 +75,10 @@ abstract class PlanRepository {
   /// already does this; renewing calls it again).
   Future<CarePlan> savePlan(List<PrepAnswer> answers);
   Future<CarePlan> setItemDone(String itemId, bool done);
+  Future<LivingWillState> livingWill();
+
+  /// Records that the person went to the official e-Living Will site.
+  Future<LivingWillState> openedLivingWill();
 }
 
 abstract class FuneralRepository {

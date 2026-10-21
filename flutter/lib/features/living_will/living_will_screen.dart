@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/format.dart';
 import '../../core/providers.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
@@ -19,14 +19,18 @@ class LivingWillScreen extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final url = ref.watch(configProvider).livingWillUrl;
     final done = ref.watch(planProvider).value?.isDone('living_will') ?? false;
+    final state = ref.watch(livingWillProvider).value;
 
     Future<void> open() async {
-      final ok = await launchUrl(
-        Uri.parse(url),
-        mode: LaunchMode.externalApplication,
-      );
-      if (!ok && context.mounted) {
-        showMessage(ScaffoldMessenger.of(context), tr.openLinkFailed(url));
+      final ok = await ref.read(linkOpenerProvider)(Uri.parse(url));
+      if (!ok) {
+        if (context.mounted) {
+          showMessage(ScaffoldMessenger.of(context), tr.openLinkFailed(url));
+        }
+        return;
+      }
+      if (context.mounted) {
+        await runMutation(context, ref, (r) => r.plan.openedLivingWill());
       }
     }
 
@@ -69,6 +73,29 @@ class LivingWillScreen extends ConsumerWidget {
           ),
         ),
         InfoBanner(tr.lwNotLastWill),
+        InfoBanner(tr.lwNotAdvice),
+        if (state != null)
+          SectionCard(
+            key: const Key('lw-status'),
+            title: tr.lwStatusTitle,
+            icon: Icons.flag_outlined,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(switch (state.status) {
+                  'user_reported_complete' => tr.lwReported,
+                  'opened_official_site' => tr.lwOpenedOn(
+                    fmtDate(state.openedAt),
+                  ),
+                  _ => tr.lwNotStarted,
+                }, style: t.bodyMedium),
+                if (state.status == 'user_reported_complete') ...[
+                  const SizedBox(height: 8),
+                  Text(tr.lwTellSomeone, style: t.bodyMedium),
+                ],
+              ],
+            ),
+          ),
         SectionCard(
           title: tr.lwMakeTitle,
           icon: Icons.open_in_new,
@@ -119,6 +146,7 @@ class LivingWillScreen extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
           title: Text(tr.lwMarkDone),
+          subtitle: Text(tr.lwMarkDoneNote),
           onChanged: (v) => runMutation(
             context,
             ref,

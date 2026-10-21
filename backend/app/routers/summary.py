@@ -12,7 +12,7 @@ from ..access import current_owner
 from ..db import get_db
 from ..engine import preparation as prep
 from ..i18n import lang_of
-from ..models import Account, Plan, Policy, ServiceRequest, now
+from ..models import Account, Person, Plan, Policy, ServiceRequest, now
 from ..serialize import iso
 from ..services import _aware, plan_json
 
@@ -43,14 +43,31 @@ ROUTES = {
 }
 
 
-def living_will_status(plan: Plan | None) -> str:
-    """none (no plan yet), to_do, or made."""
-    if plan is None:
-        return "none"
-    answers = {a["questionId"]: a for a in plan.answers}
-    if "living_will" in plan.done or prep.has(answers.get("lw_status"), "made"):
-        return "made"
-    return "to_do"
+def living_will_status(person: Person, plan: Plan | None) -> str:
+    """not_started, opened_official_site or user_reported_complete. Mitr has
+    no way to check the official record, so there is no verified state."""
+    answers = {a["questionId"]: a for a in plan.answers} if plan else {}
+    if plan and ("living_will" in plan.done or prep.has(answers.get("lw_status"), "made")):
+        return "user_reported_complete"
+    if person.living_will_opened_at:
+        return "opened_official_site"
+    return "not_started"
+
+
+@router.get("/living-will")
+def living_will(account: Account = Depends(current_owner), db: Session = Depends(get_db)):
+    person = db.get(Person, account.person_id)
+    return {
+        "status": living_will_status(person, db.get(Plan, account.person_id)),
+        "openedAt": iso(person.living_will_opened_at),
+    }
+
+
+@router.post("/living-will/opened")
+def living_will_opened(account: Account = Depends(current_owner), db: Session = Depends(get_db)):
+    db.get(Person, account.person_id).living_will_opened_at = now()
+    db.commit()
+    return living_will(account, db)
 
 
 def _step(kind: str, lang: str, **params: Any) -> dict[str, Any]:
@@ -82,7 +99,7 @@ def summary(
         .where(ServiceRequest.patient_id == pid, ServiceRequest.status != "done")
         .limit(1)
     )
-    lw = living_will_status(plan)
+    lw = living_will_status(db.get(Person, pid), plan)
 
     steps: list[dict[str, Any]] = []
     for p in renewals:
@@ -99,7 +116,7 @@ def summary(
             )
     if plan is None:
         steps.append(_step("plan", lang))
-    elif lw == "to_do":
+    elif lw != "user_reported_complete":
         steps.append(_step("living_will", lang))
     if not any(p.kind == "life" for p in policies):
         steps.append(_step("explore", lang))

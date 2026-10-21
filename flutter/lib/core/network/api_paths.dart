@@ -27,6 +27,8 @@ class ApiPaths {
 
   static const plan = '$prefix/me/plan';
   static String planItem(String id) => '$prefix/me/plan/items/$id';
+  static const livingWill = '$prefix/me/living-will';
+  static const livingWillOpened = '$prefix/me/living-will/opened';
 
   static const funeralAreas = '$prefix/funeral/areas';
   static const funeralVendors = '$prefix/funeral/vendors';
