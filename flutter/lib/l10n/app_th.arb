@@ -648,6 +648,31 @@
       }
     }
   },
+  "actTaskClaimed": "รับทำ: {title}",
+  "@actTaskClaimed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actTaskReleased": "คืนงาน: {title}",
+  "@actTaskReleased": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actTaskCancelled": "ยกเลิก: {title}",
+  "@actTaskCancelled": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "changedMeanwhile": "มีคนอื่นรับเรื่องนี้ไปก่อนแล้ว รายการอัปเดตแล้ว",
   "actTaskDone": "ทำเสร็จ: {title}",
   "@actTaskDone": {
     "placeholders": {

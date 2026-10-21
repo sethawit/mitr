@@ -2126,6 +2126,30 @@ abstract class AppLocalizations {
   /// **'เพิ่มงาน: {title}'**
   String actTaskAdded(String title);
 
+  /// No description provided for @actTaskClaimed.
+  ///
+  /// In th, this message translates to:
+  /// **'รับทำ: {title}'**
+  String actTaskClaimed(String title);
+
+  /// No description provided for @actTaskReleased.
+  ///
+  /// In th, this message translates to:
+  /// **'คืนงาน: {title}'**
+  String actTaskReleased(String title);
+
+  /// No description provided for @actTaskCancelled.
+  ///
+  /// In th, this message translates to:
+  /// **'ยกเลิก: {title}'**
+  String actTaskCancelled(String title);
+
+  /// No description provided for @changedMeanwhile.
+  ///
+  /// In th, this message translates to:
+  /// **'มีคนอื่นรับเรื่องนี้ไปก่อนแล้ว รายการอัปเดตแล้ว'**
+  String get changedMeanwhile;
+
   /// No description provided for @actTaskDone.
   ///
   /// In th, this message translates to:

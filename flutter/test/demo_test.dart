@@ -53,6 +53,22 @@ void main() {
     expect(tasks, isNotEmpty);
   });
 
+  test('a task someone took on cannot be taken again', () async {
+    final mali = as('mali@example.com');
+    final t = await mali.care.addTask(title: 'Drive to the clinic');
+    final maliId = (await as(
+      'fah@example.com',
+    ).auth.me()).caringFor.single.personId;
+    final fah = as('fah@example.com', subject: maliId);
+    final taken = await fah.care.claimTask(t.id);
+    expect(taken.assignee, isNotNull);
+    expect(taken.assignee, isNot('patient'));
+    await expectLater(
+      mali.care.claimTask(t.id),
+      throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', 409)),
+    );
+  });
+
   test('ticking a task is kept and seen in every language', () async {
     // The claim is on her late mother's records, seen through the Family view.
     final mum = (await as(

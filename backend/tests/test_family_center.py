@@ -126,3 +126,58 @@ def test_vault_references_are_encrypted_and_released_after_passing(client, patie
         headers=admin,
     )
     assert len(client.get(f"{API}/me/vault", **as_(fam, patient)).json()) == 2
+
+
+def test_a_held_task_cannot_be_taken_by_someone_else(client, patient):
+    a, fa = join(client, patient, "a@example.com")
+    b, fb = join(client, patient, "b@example.com", name="มาลี")
+    t = client.post(f"{API}/me/tasks", json={"title": "พาไปหาหมอ"}, headers=auth(patient)).json()
+
+    first = client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fa, patient))
+    assert first.status_code == 200 and first.json()["assignee"] == a["id"]
+    second = client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fb, patient))
+    assert (second.status_code, second.json()["detail"]) == (409, "already_taken")
+    sneak = client.patch(
+        f"{API}/me/tasks/{t['id']}", json={"assignee": b["id"]}, **as_(fb, patient)
+    )
+    assert sneak.status_code == 409
+    assert client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fa, patient)).status_code == 200, (
+        "claiming again is a no-op for the holder"
+    )
+
+    assert client.post(f"{API}/me/tasks/{t['id']}/release", **as_(fb, patient)).status_code == 409
+    freed = client.post(f"{API}/me/tasks/{t['id']}/release", **as_(fa, patient)).json()
+    assert freed["assignee"] is None
+    assert (
+        client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fb, patient)).json()["assignee"]
+        == b["id"]
+    )
+
+    feed = [x["kind"] for x in client.get(f"{API}/me/activity", headers=auth(patient)).json()]
+    assert feed[:3] == ["task_claimed", "task_released", "task_claimed"]
+    notes = client.get(f"{API}/me/notifications", headers=auth(patient)).json()
+    assert any(n["kind"] == "task_claimed" for n in notes["items"])
+
+
+def test_stale_edits_and_closed_tasks_are_refused(client, patient):
+    _, fam = join(client, patient, "a@example.com")
+    t = client.post(f"{API}/me/tasks", json={"title": "x"}, headers=auth(patient)).json()
+    assert t["version"] == 0
+    moved = client.patch(
+        f"{API}/me/tasks/{t['id']}", json={"title": "y", "version": 0}, headers=auth(patient)
+    ).json()
+    assert moved["version"] == 1
+    stale = client.patch(
+        f"{API}/me/tasks/{t['id']}", json={"title": "z", "version": 0}, headers=auth(patient)
+    )
+    assert (stale.status_code, stale.json()["detail"]) == (409, "task_changed")
+
+    assert (
+        client.patch(
+            f"{API}/me/tasks/{t['id']}", json={"status": "cancelled"}, **as_(fam, patient)
+        ).status_code
+        == 403
+    )
+    client.patch(f"{API}/me/tasks/{t['id']}", json={"status": "cancelled"}, headers=auth(patient))
+    closed = client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fam, patient))
+    assert (closed.status_code, closed.json()["detail"]) == (409, "task_closed")

@@ -83,8 +83,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             final shown = tasks
                 .where(
                   (t) => switch (_filter) {
-                    _Filter.open => !t.isDone,
-                    _Filter.mine => !t.isDone && t.assignee == mine,
+                    _Filter.open => t.isOpen,
+                    _Filter.mine => t.isOpen && t.assignee == mine,
                     _Filter.done => t.isDone,
                   },
                 )
@@ -127,11 +127,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                           : t.assignee == 'patient'
                           ? tr.taskPatient
                           : names[t.assignee] ?? tr.taskUnassigned,
-                      canTake: !manages && me != null && t.assignee != me,
+                      canTake: !manages && me != null && t.assignee == null,
                       onTake: () => runMutation(
                         context,
                         ref,
-                        (r) => r.care.updateTask(t.id, assignee: me),
+                        (r) => r.care.claimTask(t.id),
                         success: tr.taskTaken,
                       ),
                       onEdit: manages
@@ -227,7 +227,7 @@ class _TaskTile extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (canTake && !task.isDone)
+              if (canTake && task.isOpen)
                 TextButton(
                   key: Key('task-take-${task.id}'),
                   onPressed: onTake,

@@ -367,10 +367,14 @@ class Task(Base):
     # A family member id, "patient", or None for unassigned.
     assignee: Mapped[str | None] = mapped_column(String(40))
     due_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    status: Mapped[str] = mapped_column(String(10), default="todo")  # todo | done
+    status: Mapped[str] = mapped_column(String(10), default="todo")  # todo | done | cancelled
+    # Bumped on every change, so an edit made from a stale copy is refused.
+    version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # The after-loss template it came from, so it is created once.
     template_key: Mapped[str | None] = mapped_column(String(60))
     created_by: Mapped[str] = mapped_column(String(200), default="")
+    # Who asked, so they hear when someone takes it on.
+    created_by_person: Mapped[str | None] = mapped_column(ForeignKey("patients.id"))
     done_by: Mapped[str | None] = mapped_column(String(200))
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

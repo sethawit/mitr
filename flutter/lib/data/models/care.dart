@@ -39,7 +39,7 @@ class CareTask {
   final String? assignee;
   final DateTime? dueOn;
 
-  /// `todo` or `done`.
+  /// `todo`, `done` or `cancelled`.
   final String status;
   final bool fromChecklist;
   final String createdBy;
@@ -47,9 +47,9 @@ class CareTask {
   final DateTime? doneAt;
 
   bool get isDone => status == 'done';
+  bool get isOpen => status == 'todo';
 
-  bool overdue(DateTime now) =>
-      !isDone && dueOn != null && dueOn!.isBefore(now);
+  bool overdue(DateTime now) => isOpen && dueOn != null && dueOn!.isBefore(now);
 
   factory CareTask.fromJson(Map<String, dynamic> j) => CareTask(
     id: j['id'] as String,

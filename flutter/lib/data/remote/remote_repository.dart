@@ -771,6 +771,11 @@ class RemoteRepository
   );
 
   @override
+  Future<CareTask> claimTask(String id) async => CareTask.fromJson(
+    _obj(await _guard(() => api.post('${ApiPaths.task(id)}/claim', {}))),
+  );
+
+  @override
   Future<void> deleteTask(String id) =>
       _guard(() => api.delete(ApiPaths.task(id)));
 

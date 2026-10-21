@@ -1124,6 +1124,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String actTaskClaimed(String title) {
+    return 'Took on: $title';
+  }
+
+  @override
+  String actTaskReleased(String title) {
+    return 'Handed back: $title';
+  }
+
+  @override
+  String actTaskCancelled(String title) {
+    return 'Cancelled: $title';
+  }
+
+  @override
+  String get changedMeanwhile =>
+      'Someone else got to this first. The list is up to date now.';
+
+  @override
   String actTaskDone(String title) {
     return 'Finished: $title';
   }

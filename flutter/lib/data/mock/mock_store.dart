@@ -173,6 +173,18 @@ class MockStore {
     if (collection == '/me/policies') {
       return _patch('/me/policies', id, _policy(b, id), lang);
     }
+    if (collection == '/me/tasks' && route.endsWith('/claim')) {
+      final me = w.subject == '-'
+          ? 'patient'
+          : (w._body('/me/family-view') as Map?)?['memberId'];
+      final task = _find(collection, id, lang);
+      if (task == null) return (404, {'detail': 'unknown_task'});
+      if (task['status'] != 'todo') return (409, {'detail': 'task_closed'});
+      if (task['assignee'] != null && task['assignee'] != me) {
+        return (409, {'detail': 'already_taken'});
+      }
+      return _patch(collection, id, {'assignee': me}, lang);
+    }
     if (collection == '/me/tasks' && b['status'] == 'done') {
       b = {...b, 'doneBy': w.name, 'doneAt': _now()};
     }

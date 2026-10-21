@@ -193,6 +193,9 @@ abstract class CareRepository {
   });
   Future<void> deleteTask(String id);
 
+  /// Takes on an open task; a 409 when someone else already has it.
+  Future<CareTask> claimTask(String id);
+
   /// Adds the after-loss checklist; returns how many tasks were new.
   Future<int> addAfterLossChecklist();
   Future<List<ActivityItem>> activity();

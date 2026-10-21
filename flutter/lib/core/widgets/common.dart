@@ -653,6 +653,12 @@ Future<T?> runMutation<T>(
   } on AuthException catch (e) {
     showMessage(messenger, authErrorText(l, e.code));
   } on ApiException catch (e) {
+    if (e.statusCode == 409) {
+      // Someone else changed it first; show them what is there now.
+      ref.read(refreshProvider.notifier).bump();
+      showMessage(messenger, l.changedMeanwhile);
+      return null;
+    }
     // The offline demo explains in its own words what it doesn't save.
     showMessage(
       messenger,

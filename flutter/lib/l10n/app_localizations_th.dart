@@ -1117,6 +1117,25 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String actTaskClaimed(String title) {
+    return 'รับทำ: $title';
+  }
+
+  @override
+  String actTaskReleased(String title) {
+    return 'คืนงาน: $title';
+  }
+
+  @override
+  String actTaskCancelled(String title) {
+    return 'ยกเลิก: $title';
+  }
+
+  @override
+  String get changedMeanwhile =>
+      'มีคนอื่นรับเรื่องนี้ไปก่อนแล้ว รายการอัปเดตแล้ว';
+
+  @override
   String actTaskDone(String title) {
     return 'ทำเสร็จ: $title';
   }

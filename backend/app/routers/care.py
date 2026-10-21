@@ -6,7 +6,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field
-from sqlalchemy import select
+from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 from .. import journal, serialize
@@ -49,6 +49,8 @@ class TaskPatch(CamelModel):
     clear_assignee: bool = False
     due_on: datetime | None = None
     status: str | None = None
+    # The version the edit was made from; a stale one is refused with 409.
+    version: int | None = None
 
 
 class Transcript(CamelModel):
@@ -119,6 +121,7 @@ def create_task(
         assignee=body.assignee,
         due_on=body.due_on,
         created_by=viewer.name,
+        created_by_person=viewer.person_id,
     )
     db.add(t)
     journal.log(db, viewer.subject_id, viewer.name, "task_added", t.title)
@@ -136,9 +139,13 @@ def update_task(
     lang=Depends(lang_of),
 ):
     t = _task(db, task_id, viewer.subject_id)
+    if body.version is not None and body.version != t.version:
+        raise HTTPException(409, "task_changed")
     # Members may tick off and take on work; the patient and the coordinator
-    # may also reword, reassign and reschedule.
-    edits = body.title or body.detail is not None or body.category or body.due_on
+    # may also reword, reassign, reschedule and cancel.
+    edits = (
+        body.title or body.detail is not None or body.category or body.due_on
+    ) or body.status == "cancelled"
     if edits and not viewer.manages:
         raise HTTPException(403, "patient_or_coordinator_only")
     if body.title:
@@ -158,12 +165,15 @@ def update_task(
         if not viewer.manages and not is_self:
             raise HTTPException(403, "may_only_take_on_yourself")
         _assignee_ok(db, viewer.subject_id, body.assignee)
+        # Only a manager may take a task away from someone who holds it.
+        if not viewer.manages and t.assignee not in (None, body.assignee):
+            raise HTTPException(409, "already_taken")
         changed = t.assignee != body.assignee
         t.assignee = body.assignee
         if changed:
             _tell_assignee(db, t, viewer)
     if body.status:
-        if body.status not in ("todo", "done"):
+        if body.status not in ("todo", "done", "cancelled"):
             raise HTTPException(422, "unknown_status")
         if body.status != t.status:
             t.status = body.status
@@ -171,6 +181,75 @@ def update_task(
             t.done_by = viewer.name if body.status == "done" else None
             title = serialize.task(t, lang)["title"]
             journal.log(db, viewer.subject_id, viewer.name, f"task_{body.status}", title)
+    t.version += 1
+    db.commit()
+    return serialize.task(t, lang)
+
+
+def _me(viewer: Viewer) -> str:
+    return viewer.member.id if viewer.member is not None else "patient"
+
+
+@router.post("/tasks/{task_id}/claim")
+def claim_task(
+    task_id: str,
+    viewer: Viewer = Depends(can_see("tasks")),
+    db: Session = Depends(get_db),
+    lang=Depends(lang_of),
+):
+    """Takes on an open task. One conditional update, so when two people tap
+    at once exactly one gets it and the other hears it is taken."""
+    me = _me(viewer)
+    t = _task(db, task_id, viewer.subject_id)
+    won = db.execute(
+        update(Task)
+        .where(
+            Task.id == t.id,
+            Task.status == "todo",
+            or_(Task.assignee.is_(None), Task.assignee == me),
+        )
+        .values(assignee=me, version=Task.version + 1)
+    ).rowcount
+    if not won:
+        db.rollback()
+        raise HTTPException(409, "task_closed" if t.status != "todo" else "already_taken")
+    db.refresh(t)
+    title = serialize.task(t, lang)["title"]
+    journal.log(db, viewer.subject_id, viewer.name, "task_claimed", title)
+    if t.created_by_person and t.created_by_person != viewer.person_id:
+        notify(
+            db,
+            t.created_by_person,
+            "task_claimed",
+            {"name": viewer.name, "title": title},
+            "/care/tasks",
+        )
+    db.commit()
+    return serialize.task(t, lang)
+
+
+@router.post("/tasks/{task_id}/release")
+def release_task(
+    task_id: str,
+    viewer: Viewer = Depends(can_see("tasks")),
+    db: Session = Depends(get_db),
+    lang=Depends(lang_of),
+):
+    """Gives back a task you took on, so someone else can."""
+    me = _me(viewer)
+    t = _task(db, task_id, viewer.subject_id)
+    freed = db.execute(
+        update(Task)
+        .where(Task.id == t.id, Task.status == "todo", Task.assignee == me)
+        .values(assignee=None, version=Task.version + 1)
+    ).rowcount
+    if not freed:
+        db.rollback()
+        raise HTTPException(409, "not_yours")
+    db.refresh(t)
+    journal.log(
+        db, viewer.subject_id, viewer.name, "task_released", serialize.task(t, lang)["title"]
+    )
     db.commit()
     return serialize.task(t, lang)
 

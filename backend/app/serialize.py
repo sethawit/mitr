@@ -190,6 +190,7 @@ def task(t: Task, lang: str) -> dict[str, Any]:
         "assignee": t.assignee,
         "dueOn": iso(t.due_on),
         "status": t.status,
+        "version": t.version,
         "fromChecklist": step is not None,
         "createdBy": t.created_by,
         "doneBy": t.done_by,
