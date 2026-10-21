@@ -84,6 +84,7 @@ void main() {
       '/care',
       '/care/members',
       '/care/vault',
+      '/care/tasks',
       '/care/therapy',
       '/care/therapy/t/$therapist',
       '/settings',
@@ -91,7 +92,7 @@ void main() {
       '/notifications',
     ])
       (who: alex, view: 'individual', route: r, name: 'alex$r', circle: false),
-    for (final r in ['/family', '/members'])
+    for (final r in ['/family', '/members', '/notifications'])
       (
         who: alex,
         view: 'family',
@@ -101,7 +102,7 @@ void main() {
       ),
     for (final r in ['/home', '/plan', '/funeral', '/care', '/care/therapy'])
       (who: mali, view: 'individual', route: r, name: 'mali$r', circle: false),
-    for (final r in ['/family', '/care/wishes', '/care/for-you'])
+    for (final r in ['/family', '/care/wishes', '/care/for-you', '/care/tasks'])
       (
         who: 'fah@example.com',
         view: 'family',

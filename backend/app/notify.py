@@ -12,6 +12,11 @@ TEXT: dict[str, dict[str, str]] = {
     "invite_joined": {"th": "{name} เข้าร่วมครอบครัวของคุณแล้ว", "en": "{name} joined your family"},
     "share_granted": {"th": "{owner} แบ่งปันข้อมูลกับคุณ", "en": "{owner} shared with you"},
     "task_assigned": {"th": "งานใหม่สำหรับคุณ: {title}", "en": "A task for you: {title}"},
+    "task_changed": {
+        "th": "มีการเปลี่ยนเวลาหรือสถานที่: {title}",
+        "en": "Time or place changed: {title}",
+    },
+    "task_cancelled": {"th": "ยกเลิกแล้ว: {title}", "en": "Cancelled: {title}"},
     "task_claimed": {"th": "{name} รับทำ: {title}", "en": "{name} is taking care of: {title}"},
     "passing_reported": {
         "th": "มีการแจ้งว่า{name}จากไป ทีมมิตรกำลังตรวจสอบ",

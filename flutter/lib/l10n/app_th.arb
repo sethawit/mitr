@@ -709,6 +709,17 @@
   },
   "taskTake": "รับงานนี้",
   "taskTaken": "รับงานแล้ว",
+  "helpTransport": "รับส่ง",
+  "helpMeals": "อาหาร",
+  "helpErrands": "ธุระ",
+  "helpVisiting": "ไปเยี่ยม",
+  "helpPaperwork": "เอกสาร",
+  "taskKind": "ต้องการความช่วยเหลือแบบไหน",
+  "taskPlaceLabel": "สถานที่ (ไม่บังคับ)",
+  "taskPlaceHidden": "จะเห็นสถานที่เมื่อมีคนรับงานนี้",
+  "taskWhoSees": "ทุกคนในวงนี้ที่ดูงานได้จะเห็นคำขอนี้ สถานที่จะเห็นเฉพาะคนที่รับงานและผู้ดูแลวง",
+  "taskGiveBack": "คืนงาน",
+  "taskGivenBack": "คืนงานแล้ว คนอื่นรับต่อได้",
   "checklistTitle": "รายการสิ่งที่ต้องทำหลังการจากไป",
   "checklistBody": "แจ้งตาย ประกัน ธนาคาร และบัญชีต่าง ๆ เพิ่มให้เมื่อยืนยันการเสียชีวิตแล้ว",
   "checklistAdd": "เพิ่มรายการ",
@@ -757,6 +768,14 @@
     }
   },
   "actTaskReopened": "เปิดงานอีกครั้ง: {title}",
+  "actTaskChanged": "เปลี่ยนเวลาหรือสถานที่: {title}",
+  "@actTaskChanged": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "@actTaskReopened": {
     "placeholders": {
       "title": {

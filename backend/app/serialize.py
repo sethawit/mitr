@@ -180,7 +180,7 @@ def vault_item(v: VaultItem, show_reference: bool) -> dict[str, Any]:
     }
 
 
-def task(t: Task, lang: str) -> dict[str, Any]:
+def task(t: Task, lang: str, show_place: bool = False) -> dict[str, Any]:
     step = _STEPS.get(t.template_key or "")
     return {
         "id": t.id,
@@ -188,6 +188,8 @@ def task(t: Task, lang: str) -> dict[str, Any]:
         "title": step.title.get(lang, step.title["th"]) if step else t.title,
         "detail": step.detail.get(lang, step.detail["th"]) if step else t.detail,
         "category": t.category,
+        "place": t.place if show_place else None,
+        "placeHidden": bool(t.place) and not show_place,
         "assignee": t.assignee,
         "dueOn": iso(t.due_on),
         "status": t.status,

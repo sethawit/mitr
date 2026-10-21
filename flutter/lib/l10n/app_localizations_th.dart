@@ -1308,6 +1308,40 @@ class AppLocalizationsTh extends AppLocalizations {
   String get taskTaken => 'รับงานแล้ว';
 
   @override
+  String get helpTransport => 'รับส่ง';
+
+  @override
+  String get helpMeals => 'อาหาร';
+
+  @override
+  String get helpErrands => 'ธุระ';
+
+  @override
+  String get helpVisiting => 'ไปเยี่ยม';
+
+  @override
+  String get helpPaperwork => 'เอกสาร';
+
+  @override
+  String get taskKind => 'ต้องการความช่วยเหลือแบบไหน';
+
+  @override
+  String get taskPlaceLabel => 'สถานที่ (ไม่บังคับ)';
+
+  @override
+  String get taskPlaceHidden => 'จะเห็นสถานที่เมื่อมีคนรับงานนี้';
+
+  @override
+  String get taskWhoSees =>
+      'ทุกคนในวงนี้ที่ดูงานได้จะเห็นคำขอนี้ สถานที่จะเห็นเฉพาะคนที่รับงานและผู้ดูแลวง';
+
+  @override
+  String get taskGiveBack => 'คืนงาน';
+
+  @override
+  String get taskGivenBack => 'คืนงานแล้ว คนอื่นรับต่อได้';
+
+  @override
   String get checklistTitle => 'รายการสิ่งที่ต้องทำหลังการจากไป';
 
   @override
@@ -1358,6 +1392,11 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String actTaskReopened(String title) {
     return 'เปิดงานอีกครั้ง: $title';
+  }
+
+  @override
+  String actTaskChanged(String title) {
+    return 'เปลี่ยนเวลาหรือสถานที่: $title';
   }
 
   @override

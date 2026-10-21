@@ -218,3 +218,75 @@ def test_invite_codes_expire_and_can_be_replaced(client, patient, db):
     again = client.post(f"{API}/me/family/{m['id']}/code", headers=auth(patient)).json()
     _ = sign_up(client, email="w@example.com", invite=again["code"], answers=[])
     assert client.post(f"{API}/me/family/{m['id']}/code", headers=auth(patient)).status_code == 409
+
+
+def test_a_help_request_place_is_for_the_helper_and_managers_only(client, patient):
+    _, fa = join(client, patient, "a@example.com", permissions=["tasks"])
+    _, fb = join(client, patient, "b@example.com", permissions=["tasks"], name="มาลี")
+    t = client.post(
+        f"{API}/me/tasks",
+        json={"title": "Drive to clinic", "category": "transport", "place": "12 Soi Ari"},
+        headers=auth(patient),
+    ).json()
+    assert t["place"] == "12 Soi Ari"
+    seen = client.get(f"{API}/me/tasks", **as_(fb, patient)).json()[0]
+    assert (seen["place"], seen["placeHidden"]) == (None, True), "others learn only that one exists"
+    taken = client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fa, patient)).json()
+    assert taken["place"] == "12 Soi Ari"
+    assert client.get(f"{API}/me/tasks", **as_(fb, patient)).json()[0]["place"] is None
+    assert (
+        client.post(
+            f"{API}/me/tasks", json={"title": "x", "category": "cars"}, headers=auth(patient)
+        ).status_code
+        == 422
+    )
+
+
+def test_a_helper_hears_when_the_time_or_place_changes_or_it_is_cancelled(client, patient):
+    _, fa = join(client, patient, "a@example.com", permissions=["tasks"])
+    t = client.post(
+        f"{API}/me/tasks",
+        json={"title": "Bring dinner", "category": "meals", "dueOn": "2026-11-01T11:00:00Z"},
+        headers=auth(patient),
+    ).json()
+    client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fa, patient))
+
+    def kinds():
+        return [
+            n["kind"]
+            for n in client.get(f"{API}/me/notifications", headers=auth(fa)).json()["items"]
+        ]
+
+    client.patch(
+        f"{API}/me/tasks/{t['id']}", json={"dueOn": "2026-11-01T11:00:00Z"}, headers=auth(patient)
+    )
+    assert "task_changed" not in kinds(), "the same time again is not a change"
+    client.patch(f"{API}/me/tasks/{t['id']}", json={"place": "Home"}, headers=auth(patient))
+    assert kinds().count("task_changed") == 1
+    note = client.get(f"{API}/me/notifications", headers=auth(fa)).json()["items"][0]
+    assert note["link"] == f"/care/tasks?for={t['patientId']}"
+    client.patch(f"{API}/me/tasks/{t['id']}", json={"status": "cancelled"}, headers=auth(patient))
+    assert "task_cancelled" in kinds()
+
+
+def test_a_helper_closes_only_their_own_or_open_requests(client, patient):
+    _, fa = join(client, patient, "a@example.com", permissions=["tasks"])
+    _, fb = join(client, patient, "b@example.com", permissions=["tasks"], name="มาลี")
+    t = client.post(f"{API}/me/tasks", json={"title": "Pharmacy"}, headers=auth(patient)).json()
+    client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fa, patient))
+    done = client.patch(f"{API}/me/tasks/{t['id']}", json={"status": "done"}, **as_(fb, patient))
+    assert (done.status_code, done.json()["detail"]) == (403, "not_yours")
+    assert (
+        client.patch(
+            f"{API}/me/tasks/{t['id']}", json={"place": "x"}, **as_(fa, patient)
+        ).status_code
+        == 403
+    )
+    assert (
+        client.patch(
+            f"{API}/me/tasks/{t['id']}", json={"status": "done"}, **as_(fa, patient)
+        ).json()["status"]
+        == "done"
+    )
+    again = client.patch(f"{API}/me/tasks/{t['id']}", json={"status": "todo"}, **as_(fa, patient))
+    assert again.json()["status"] == "todo", "the helper may reopen what they finished"

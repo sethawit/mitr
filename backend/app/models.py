@@ -364,8 +364,11 @@ class Task(Base):
     patient_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), index=True)
     title: Mapped[str] = mapped_column(String(300))
     detail: Mapped[str] = mapped_column(Text, default="")
-    # care | funeral | admin | legacy | other
+    # Help requests: transport | meals | errands | visiting | paperwork | other.
+    # Older tasks: care | funeral | admin | legacy | claim.
     category: Mapped[str] = mapped_column(String(20), default="other")
+    # Where, if anywhere. Shown only to whoever takes it on and to managers.
+    place: Mapped[str] = mapped_column(String(300), default="", server_default="")
     # A family member id, "patient", or None for unassigned.
     assignee: Mapped[str | None] = mapped_column(String(40))
     due_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

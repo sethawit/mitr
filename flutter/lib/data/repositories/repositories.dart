@@ -183,6 +183,7 @@ abstract class CareRepository {
     String category = 'other',
     String? assignee,
     DateTime? dueOn,
+    String place = '',
   });
   Future<CareTask> updateTask(
     String id, {
@@ -190,11 +191,15 @@ abstract class CareRepository {
     String? assignee,
     bool clearAssignee = false,
     DateTime? dueOn,
+    String? place,
   });
   Future<void> deleteTask(String id);
 
   /// Takes on an open task; a 409 when someone else already has it.
   Future<CareTask> claimTask(String id);
+
+  /// Gives back a task you took on.
+  Future<CareTask> releaseTask(String id);
 
   /// Adds the after-loss checklist; returns how many tasks were new.
   Future<int> addAfterLossChecklist();

@@ -44,6 +44,8 @@ class MockStore {
     String? subject,
     dynamic body,
   }) {
+    // As on the backend, a person's inbox is theirs whichever circle is open.
+    if (path.startsWith('$prefix/me/notifications')) subject = null;
     final subjectKey = subject ?? '-';
     if (method == 'GET') {
       if (path.startsWith('$prefix/assistant/articles/')) {
@@ -193,6 +195,17 @@ class MockStore {
         return (409, {'detail': 'already_taken'});
       }
       return _patch(collection, id, {'assignee': me}, lang);
+    }
+    if (collection == '/me/tasks' && route.endsWith('/release')) {
+      final me = w.subject == '-'
+          ? 'patient'
+          : (w._body('/me/family-view') as Map?)?['memberId'];
+      final task = _find(collection, id, lang);
+      if (task == null) return (404, {'detail': 'unknown_task'});
+      if (task['status'] != 'todo' || task['assignee'] != me) {
+        return (409, {'detail': 'not_yours'});
+      }
+      return _patch(collection, id, {'assignee': null}, lang);
     }
     if (collection == '/me/tasks' && b['status'] == 'done') {
       b = {...b, 'doneBy': w.name, 'doneAt': _now()};
@@ -858,6 +871,8 @@ class _Write {
     'category': 'other',
     'assignee': null,
     'dueOn': null,
+    'place': '',
+    'placeHidden': false,
     ...fields,
     'patientId': _owner,
     'status': 'todo',

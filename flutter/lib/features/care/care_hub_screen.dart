@@ -173,6 +173,7 @@ String activityText(AppLocalizations tr, ActivityItem a) {
     'task_claimed' => tr.actTaskClaimed(x),
     'task_released' => tr.actTaskReleased(x),
     'task_cancelled' => tr.actTaskCancelled(x),
+    'task_changed' => tr.actTaskChanged(x),
     'checklist_added' => tr.actChecklist,
     'member_invited' => tr.actInvited(x),
     'coordinator_named' => tr.actCoordinator(x),

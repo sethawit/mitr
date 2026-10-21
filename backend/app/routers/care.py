@@ -1,7 +1,7 @@
 """Family Command Center: shared tasks, the activity feed, the after-loss
 checklist, and the AI care coordinator's drafts."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -30,7 +30,8 @@ from ..services import create_after_loss_tasks, plan_json, vendors_by_id
 
 router = APIRouter(prefix="/me", tags=["family command center"])
 
-TASK_CATEGORIES = {"care", "funeral", "admin", "legacy", "claim", "other"}
+HELP_CATEGORIES = {"transport", "meals", "errands", "visiting", "paperwork", "other"}
+TASK_CATEGORIES = HELP_CATEGORIES | {"care", "funeral", "admin", "legacy", "claim"}
 
 
 class TaskBody(CamelModel):
@@ -39,6 +40,7 @@ class TaskBody(CamelModel):
     category: str = "other"
     assignee: str | None = None
     due_on: datetime | None = None
+    place: str = Field(default="", max_length=300)
 
 
 class TaskPatch(CamelModel):
@@ -48,6 +50,7 @@ class TaskPatch(CamelModel):
     assignee: str | None = None
     clear_assignee: bool = False
     due_on: datetime | None = None
+    place: str | None = Field(default=None, max_length=300)
     status: str | None = None
     # The version the edit was made from; a stale one is refused with 409.
     version: int | None = None
@@ -73,12 +76,32 @@ def _assignee_ok(db: Session, patient_id: str, assignee: str | None) -> None:
         raise HTTPException(422, "unknown_assignee")
 
 
-def _tell_assignee(db: Session, t: Task, viewer: Viewer) -> None:
-    if t.assignee in (None, "patient"):
+def _link(t: Task) -> str:
+    """Opens the task list in the circle the task belongs to."""
+    return f"/care/tasks?for={t.patient_id}"
+
+
+def _tell_assignee(db: Session, t: Task, viewer: Viewer, kind: str = "task_assigned") -> None:
+    if t.assignee is None:
         return
-    m = db.get(FamilyMember, t.assignee)
-    if m is not None and m.person_id and m.person_id != viewer.person_id:
-        notify(db, m.person_id, "task_assigned", {"title": t.title}, "/care/tasks")
+    if t.assignee == "patient":
+        person = t.patient_id
+    else:
+        m = db.get(FamilyMember, t.assignee)
+        person = m.person_id if m is not None else None
+    if person and person != viewer.person_id:
+        notify(db, person, kind, {"title": t.title}, _link(t))
+
+
+def _out(t: Task, viewer: Viewer, lang: str) -> dict[str, Any]:
+    return serialize.task(t, lang, show_place=viewer.manages or t.assignee == _me(viewer))
+
+
+def _utc(d: datetime | None) -> datetime | None:
+    """SQLite hands back naive times; Postgres aware ones. Both mean UTC."""
+    if d is None or d.tzinfo is None:
+        return d
+    return d.astimezone(UTC).replace(tzinfo=None)
 
 
 def _task(db: Session, task_id: str, patient_id: str) -> Task:
@@ -99,7 +122,7 @@ def list_tasks(
         .where(Task.patient_id == viewer.subject_id)
         .order_by(Task.status.desc(), Task.due_on.is_(None), Task.due_on, Task.created_at)
     )
-    return [serialize.task(t, lang) for t in rows]
+    return [_out(t, viewer, lang) for t in rows]
 
 
 @router.post("/tasks")
@@ -120,6 +143,7 @@ def create_task(
         category=body.category,
         assignee=body.assignee,
         due_on=body.due_on,
+        place=body.place.strip(),
         created_by=viewer.name,
         created_by_person=viewer.person_id,
     )
@@ -127,7 +151,7 @@ def create_task(
     journal.log(db, viewer.subject_id, viewer.name, "task_added", t.title)
     _tell_assignee(db, t, viewer)
     db.commit()
-    return serialize.task(t, lang)
+    return _out(t, viewer, lang)
 
 
 @router.patch("/tasks/{task_id}")
@@ -144,10 +168,20 @@ def update_task(
     # Members may tick off and take on work; the patient and the coordinator
     # may also reword, reassign, reschedule and cancel.
     edits = (
-        body.title or body.detail is not None or body.category or body.due_on
+        body.title
+        or body.detail is not None
+        or body.category
+        or body.due_on
+        or body.place is not None
     ) or body.status == "cancelled"
     if edits and not viewer.manages:
         raise HTTPException(403, "patient_or_coordinator_only")
+    # A helper finishes or reopens only what is theirs or nobody's.
+    if body.status and not viewer.manages and t.assignee not in (None, _me(viewer)):
+        raise HTTPException(403, "not_yours")
+    moved = (body.due_on is not None and _utc(body.due_on) != _utc(t.due_on)) or (
+        body.place is not None and body.place.strip() != t.place
+    )
     if body.title:
         t.title = body.title.strip()
     if body.detail is not None:
@@ -158,6 +192,11 @@ def update_task(
         t.category = body.category
     if body.due_on:
         t.due_on = body.due_on
+    if body.place is not None:
+        t.place = body.place.strip()
+    if moved:
+        journal.log(db, viewer.subject_id, viewer.name, "task_changed", t.title)
+        _tell_assignee(db, t, viewer, "task_changed")
     if body.clear_assignee:
         t.assignee = None
     elif body.assignee is not None:
@@ -181,9 +220,11 @@ def update_task(
             t.done_by = viewer.name if body.status == "done" else None
             title = serialize.task(t, lang)["title"]
             journal.log(db, viewer.subject_id, viewer.name, f"task_{body.status}", title)
+            if body.status == "cancelled":
+                _tell_assignee(db, t, viewer, "task_cancelled")
     t.version += 1
     db.commit()
-    return serialize.task(t, lang)
+    return _out(t, viewer, lang)
 
 
 def _me(viewer: Viewer) -> str:
@@ -222,10 +263,10 @@ def claim_task(
             t.created_by_person,
             "task_claimed",
             {"name": viewer.name, "title": title},
-            "/care/tasks",
+            _link(t),
         )
     db.commit()
-    return serialize.task(t, lang)
+    return _out(t, viewer, lang)
 
 
 @router.post("/tasks/{task_id}/release")
@@ -251,7 +292,7 @@ def release_task(
         db, viewer.subject_id, viewer.name, "task_released", serialize.task(t, lang)["title"]
     )
     db.commit()
-    return serialize.task(t, lang)
+    return _out(t, viewer, lang)
 
 
 @router.delete("/tasks/{task_id}", status_code=204)

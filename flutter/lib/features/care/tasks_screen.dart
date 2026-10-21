@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
+import '../../core/providers.dart';
 import '../../core/queries.dart';
 import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
@@ -10,19 +11,18 @@ import '../../data/models/care.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
-/// Who may reword, reassign and delete: the patient or the coordinator.
-/// Everyone with access may tick tasks off and take one on.
+/// Who may reword, reassign and delete: the circle's owner or its
+/// coordinator. Everyone with access may tick tasks off and take one on.
+/// Like the server, this follows the circle open, not the account's role.
 final _managesProvider = Provider<bool>((ref) {
-  final account = ref.watch(accountProvider);
-  if (account == null) return false;
-  if (account.isPatient) return true;
+  if (ref.watch(accountProvider) == null) return false;
+  if (ref.watch(subjectProvider) == null) return true;
   return ref.watch(familyViewProvider).value?.isCoordinator ?? false;
 });
 
-/// The signed-in family member's own id; null for the patient.
+/// The viewer's member id in the circle open; null in their own circle.
 final _myMemberIdProvider = Provider<String?>((ref) {
-  final account = ref.watch(accountProvider);
-  if (account == null || account.isPatient) return null;
+  if (ref.watch(subjectProvider) == null) return null;
   return ref.watch(familyViewProvider).value?.memberId;
 });
 
@@ -46,6 +46,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final me = ref.watch(_myMemberIdProvider);
     final members = ref.watch(membersProvider).value ?? const <FamilyMember>[];
     final names = {for (final m in members) m.id: m.name};
+    // In someone else's circle, "patient" is them, not you.
+    final owner = ref.watch(subjectProvider) == null
+        ? tr.taskPatient
+        : ref.watch(familyViewProvider).value?.patientName ?? tr.taskPatient;
 
     return PageScaffold(
       title: tr.tasksTitle,
@@ -63,7 +67,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             for (final f in _Filter.values)
               if (f != _Filter.mine ||
                   me != null ||
-                  ref.watch(accountProvider)?.isPatient == true)
+                  ref.watch(subjectProvider) == null)
                 ChoiceChip(
                   key: Key('tasks-${f.name}'),
                   label: Text(switch (f) {
@@ -125,15 +129,25 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                       who: t.assignee == null
                           ? tr.taskUnassigned
                           : t.assignee == 'patient'
-                          ? tr.taskPatient
+                          ? owner
                           : names[t.assignee] ?? tr.taskUnassigned,
                       canTake: !manages && me != null && t.assignee == null,
+                      canTick:
+                          manages || t.assignee == null || t.assignee == mine,
                       onTake: () => runMutation(
                         context,
                         ref,
                         (r) => r.care.claimTask(t.id),
                         success: tr.taskTaken,
                       ),
+                      onGiveBack: me != null && t.isOpen && t.assignee == me
+                          ? () => runMutation(
+                              context,
+                              ref,
+                              (r) => r.care.releaseTask(t.id),
+                              success: tr.taskGivenBack,
+                            )
+                          : null,
                       onEdit: manages
                           ? () => _editTask(context, ref, members, t)
                           : null,
@@ -154,14 +168,18 @@ class _TaskTile extends ConsumerWidget {
     required this.task,
     required this.who,
     required this.canTake,
+    required this.canTick,
     required this.onTake,
+    this.onGiveBack,
     this.onEdit,
   });
 
   final CareTask task;
   final String who;
   final bool canTake;
+  final bool canTick;
   final VoidCallback onTake;
+  final VoidCallback? onGiveBack;
   final VoidCallback? onEdit;
 
   @override
@@ -184,14 +202,16 @@ class _TaskTile extends ConsumerWidget {
               Checkbox(
                 key: Key('task-done-${task.id}'),
                 value: task.isDone,
-                onChanged: (v) => runMutation(
-                  context,
-                  ref,
-                  (r) => r.care.updateTask(
-                    task.id,
-                    status: v == true ? 'done' : 'todo',
-                  ),
-                ),
+                onChanged: !canTick
+                    ? null
+                    : (v) => runMutation(
+                        context,
+                        ref,
+                        (r) => r.care.updateTask(
+                          task.id,
+                          status: v == true ? 'done' : 'todo',
+                        ),
+                      ),
               ),
               Expanded(
                 child: Column(
@@ -212,6 +232,8 @@ class _TaskTile extends ConsumerWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
+                        if (helpLabel(tr, task.category) case final kind?)
+                          Text(kind, style: t.labelMedium),
                         Text(who, style: t.bodySmall),
                         if (task.dueOn != null)
                           Text(
@@ -233,6 +255,12 @@ class _TaskTile extends ConsumerWidget {
                   onPressed: onTake,
                   child: Text(tr.taskTake),
                 ),
+              if (onGiveBack != null)
+                TextButton(
+                  key: Key('task-release-${task.id}'),
+                  onPressed: onGiveBack,
+                  child: Text(tr.taskGiveBack),
+                ),
               if (onEdit != null)
                 IconButton(
                   tooltip: tr.edit,
@@ -247,7 +275,18 @@ class _TaskTile extends ConsumerWidget {
   }
 }
 
+/// The name of a help-request kind; null for older task categories.
+String? helpLabel(AppLocalizations tr, String category) => switch (category) {
+  'transport' => tr.helpTransport,
+  'meals' => tr.helpMeals,
+  'errands' => tr.helpErrands,
+  'visiting' => tr.helpVisiting,
+  'paperwork' => tr.helpPaperwork,
+  _ => null,
+};
+
 void _showTask(BuildContext context, CareTask task, String who) {
+  final tr = context.l10n;
   final t = Theme.of(context).textTheme;
   showModalBottomSheet<void>(
     context: context,
@@ -265,6 +304,19 @@ void _showTask(BuildContext context, CareTask task, String who) {
             const SizedBox(height: 12),
             Text(task.detail, style: t.bodyMedium),
           ],
+          if (task.place?.isNotEmpty ?? false) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Icon(Icons.place_outlined, size: 18),
+                const SizedBox(width: 6),
+                Expanded(child: Text(task.place!, style: t.bodyMedium)),
+              ],
+            ),
+          ] else if (task.placeHidden) ...[
+            const SizedBox(height: 12),
+            Text(tr.taskPlaceHidden, style: t.bodySmall),
+          ],
         ],
       ),
     ),
@@ -281,11 +333,17 @@ Future<void> _editTask(
   final tr = context.l10n;
   final title = TextEditingController(text: existing?.title);
   final detail = TextEditingController(text: existing?.detail);
+  final place = TextEditingController(text: existing?.place);
   String? assignee = existing?.assignee;
   DateTime? due = existing?.dueOn;
+  var category = helpCategories.contains(existing?.category)
+      ? existing!.category
+      : 'other';
   final form = GlobalKey<FormState>();
   final joined = members.where((m) => m.joined).toList();
-  final isPatient = ref.read(accountProvider)?.isPatient ?? false;
+  final owner = ref.read(subjectProvider) == null
+      ? tr.taskPatient
+      : ref.read(familyViewProvider).value?.patientName ?? tr.taskPatient;
 
   final action = await showModalBottomSheet<String>(
     context: context,
@@ -301,99 +359,142 @@ Future<void> _editTask(
         ),
         child: Form(
           key: form,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                existing == null ? tr.taskAdd : tr.taskEdit,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 14),
-              if (existing == null || !existing.fromChecklist) ...[
-                TextFormField(
-                  key: const Key('task-title'),
-                  controller: title,
-                  enabled: existing == null,
-                  decoration: InputDecoration(labelText: tr.taskTitleLabel),
-                  validator: (v) =>
-                      (v?.trim().isEmpty ?? true) ? tr.errRequired : null,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  existing == null ? tr.taskAdd : tr.taskEdit,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const SizedBox(height: 12),
-                if (existing == null)
+                const SizedBox(height: 14),
+                if (existing == null || !existing.fromChecklist) ...[
                   TextFormField(
-                    key: const Key('task-detail'),
-                    controller: detail,
-                    minLines: 2,
-                    maxLines: 5,
-                    decoration: InputDecoration(labelText: tr.taskDetailLabel),
+                    key: const Key('task-title'),
+                    controller: title,
+                    enabled: existing == null,
+                    decoration: InputDecoration(labelText: tr.taskTitleLabel),
+                    validator: (v) =>
+                        (v?.trim().isEmpty ?? true) ? tr.errRequired : null,
                   ),
-                const SizedBox(height: 12),
-              ],
-              DropdownButtonFormField<String?>(
-                isExpanded: true,
-                key: const Key('task-assignee'),
-                initialValue: assignee,
-                decoration: InputDecoration(labelText: tr.taskAssignee),
-                items: [
-                  DropdownMenuItem(value: null, child: Text(tr.taskUnassigned)),
-                  if (isPatient)
-                    DropdownMenuItem(
-                      value: 'patient',
-                      child: Text(tr.taskPatient),
+                  const SizedBox(height: 12),
+                  if (existing == null)
+                    TextFormField(
+                      key: const Key('task-detail'),
+                      controller: detail,
+                      minLines: 2,
+                      maxLines: 5,
+                      decoration: InputDecoration(
+                        labelText: tr.taskDetailLabel,
+                      ),
                     ),
-                  for (final m in joined)
-                    DropdownMenuItem(value: m.id, child: Text(m.name)),
+                  const SizedBox(height: 12),
                 ],
-                onChanged: (v) => setSheet(() => assignee = v),
-              ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  key: const Key('task-due'),
-                  onPressed: () async {
-                    final now = DateTime.now();
-                    final d = await showDatePicker(
-                      context: context,
-                      firstDate: now.subtract(const Duration(days: 365)),
-                      lastDate: now.add(const Duration(days: 730)),
-                      initialDate: due ?? now.add(const Duration(days: 7)),
-                    );
-                    if (d != null) {
-                      setSheet(
-                        () => due = DateTime(d.year, d.month, d.day, 12),
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.event, size: 18),
-                  label: Text(
-                    due == null ? tr.taskPickDue : tr.taskDue(fmtDate(due)),
+                if (existing == null) ...[
+                  Text(
+                    tr.taskKind,
+                    style: Theme.of(context).textTheme.labelLarge,
                   ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final c in helpCategories)
+                        ChoiceChip(
+                          key: Key('task-kind-$c'),
+                          label: Text(helpLabel(tr, c) ?? tr.catOther),
+                          selected: category == c,
+                          onSelected: (_) => setSheet(() => category = c),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (existing == null || !existing.fromChecklist) ...[
+                  TextFormField(
+                    key: const Key('task-place'),
+                    controller: place,
+                    maxLength: 300,
+                    decoration: InputDecoration(
+                      labelText: tr.taskPlaceLabel,
+                      prefixIcon: const Icon(Icons.place_outlined),
+                      counterText: '',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                DropdownButtonFormField<String?>(
+                  isExpanded: true,
+                  key: const Key('task-assignee'),
+                  initialValue: assignee,
+                  decoration: InputDecoration(labelText: tr.taskAssignee),
+                  items: [
+                    DropdownMenuItem(
+                      value: null,
+                      child: Text(tr.taskUnassigned),
+                    ),
+                    DropdownMenuItem(value: 'patient', child: Text(owner)),
+                    for (final m in joined)
+                      DropdownMenuItem(value: m.id, child: Text(m.name)),
+                  ],
+                  onChanged: (v) => setSheet(() => assignee = v),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                children: [
-                  FilledButton(
-                    key: const Key('task-save'),
-                    onPressed: () {
-                      if (form.currentState?.validate() ?? true) {
-                        Navigator.pop(context, 'save');
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    key: const Key('task-due'),
+                    onPressed: () async {
+                      final now = DateTime.now();
+                      final d = await showDatePicker(
+                        context: context,
+                        firstDate: now.subtract(const Duration(days: 365)),
+                        lastDate: now.add(const Duration(days: 730)),
+                        initialDate: due ?? now.add(const Duration(days: 7)),
+                      );
+                      if (d != null) {
+                        setSheet(
+                          () => due = DateTime(d.year, d.month, d.day, 12),
+                        );
                       }
                     },
-                    child: Text(tr.save),
-                  ),
-                  if (existing != null)
-                    TextButton(
-                      key: const Key('task-delete'),
-                      onPressed: () => Navigator.pop(context, 'delete'),
-                      child: Text(tr.delete),
+                    icon: const Icon(Icons.event, size: 18),
+                    label: Text(
+                      due == null ? tr.taskPickDue : tr.taskDue(fmtDate(due)),
                     ),
-                ],
-              ),
-            ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                InfoBanner(
+                  tr.taskWhoSees,
+                  key: const Key('task-who-sees'),
+                  icon: Icons.visibility_outlined,
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    FilledButton(
+                      key: const Key('task-save'),
+                      onPressed: () {
+                        if (form.currentState?.validate() ?? true) {
+                          Navigator.pop(context, 'save');
+                        }
+                      },
+                      child: Text(tr.save),
+                    ),
+                    if (existing != null)
+                      TextButton(
+                        key: const Key('task-delete'),
+                        onPressed: () => Navigator.pop(context, 'delete'),
+                        child: Text(tr.delete),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -408,14 +509,19 @@ Future<void> _editTask(
           ? r.care.addTask(
               title: title.text.trim(),
               detail: detail.text.trim(),
+              category: category,
               assignee: assignee,
               dueOn: due,
+              place: place.text.trim(),
             )
           : r.care.updateTask(
               existing.id,
               assignee: assignee,
               clearAssignee: assignee == null,
               dueOn: due,
+              place: place.text.trim() == (existing.place ?? '')
+                  ? null
+                  : place.text.trim(),
             ),
       success: tr.saved,
     );

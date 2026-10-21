@@ -2492,6 +2492,72 @@ abstract class AppLocalizations {
   /// **'รับงานแล้ว'**
   String get taskTaken;
 
+  /// No description provided for @helpTransport.
+  ///
+  /// In th, this message translates to:
+  /// **'รับส่ง'**
+  String get helpTransport;
+
+  /// No description provided for @helpMeals.
+  ///
+  /// In th, this message translates to:
+  /// **'อาหาร'**
+  String get helpMeals;
+
+  /// No description provided for @helpErrands.
+  ///
+  /// In th, this message translates to:
+  /// **'ธุระ'**
+  String get helpErrands;
+
+  /// No description provided for @helpVisiting.
+  ///
+  /// In th, this message translates to:
+  /// **'ไปเยี่ยม'**
+  String get helpVisiting;
+
+  /// No description provided for @helpPaperwork.
+  ///
+  /// In th, this message translates to:
+  /// **'เอกสาร'**
+  String get helpPaperwork;
+
+  /// No description provided for @taskKind.
+  ///
+  /// In th, this message translates to:
+  /// **'ต้องการความช่วยเหลือแบบไหน'**
+  String get taskKind;
+
+  /// No description provided for @taskPlaceLabel.
+  ///
+  /// In th, this message translates to:
+  /// **'สถานที่ (ไม่บังคับ)'**
+  String get taskPlaceLabel;
+
+  /// No description provided for @taskPlaceHidden.
+  ///
+  /// In th, this message translates to:
+  /// **'จะเห็นสถานที่เมื่อมีคนรับงานนี้'**
+  String get taskPlaceHidden;
+
+  /// No description provided for @taskWhoSees.
+  ///
+  /// In th, this message translates to:
+  /// **'ทุกคนในวงนี้ที่ดูงานได้จะเห็นคำขอนี้ สถานที่จะเห็นเฉพาะคนที่รับงานและผู้ดูแลวง'**
+  String get taskWhoSees;
+
+  /// No description provided for @taskGiveBack.
+  ///
+  /// In th, this message translates to:
+  /// **'คืนงาน'**
+  String get taskGiveBack;
+
+  /// No description provided for @taskGivenBack.
+  ///
+  /// In th, this message translates to:
+  /// **'คืนงานแล้ว คนอื่นรับต่อได้'**
+  String get taskGivenBack;
+
   /// No description provided for @checklistTitle.
   ///
   /// In th, this message translates to:
@@ -2569,6 +2635,12 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'เปิดงานอีกครั้ง: {title}'**
   String actTaskReopened(String title);
+
+  /// No description provided for @actTaskChanged.
+  ///
+  /// In th, this message translates to:
+  /// **'เปลี่ยนเวลาหรือสถานที่: {title}'**
+  String actTaskChanged(String title);
 
   /// No description provided for @actChecklist.
   ///

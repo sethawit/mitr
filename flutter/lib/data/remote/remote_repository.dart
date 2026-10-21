@@ -741,6 +741,7 @@ class RemoteRepository
     String category = 'other',
     String? assignee,
     DateTime? dueOn,
+    String place = '',
   }) async => CareTask.fromJson(
     _obj(
       await _guard(
@@ -750,6 +751,7 @@ class RemoteRepository
           'category': category,
           'assignee': ?assignee,
           'dueOn': ?dueOn?.toUtc().toIso8601String(),
+          'place': place,
         }),
       ),
     ),
@@ -762,6 +764,7 @@ class RemoteRepository
     String? assignee,
     bool clearAssignee = false,
     DateTime? dueOn,
+    String? place,
   }) async => CareTask.fromJson(
     _obj(
       await _guard(
@@ -770,6 +773,7 @@ class RemoteRepository
           'assignee': ?assignee,
           'clearAssignee': clearAssignee,
           'dueOn': ?dueOn?.toUtc().toIso8601String(),
+          'place': ?place,
         }),
       ),
     ),
@@ -778,6 +782,11 @@ class RemoteRepository
   @override
   Future<CareTask> claimTask(String id) async => CareTask.fromJson(
     _obj(await _guard(() => api.post('${ApiPaths.task(id)}/claim', {}))),
+  );
+
+  @override
+  Future<CareTask> releaseTask(String id) async => CareTask.fromJson(
+    _obj(await _guard(() => api.post('${ApiPaths.task(id)}/release', {}))),
   );
 
   @override

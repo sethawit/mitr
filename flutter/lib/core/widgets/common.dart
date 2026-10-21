@@ -597,11 +597,13 @@ class ErrorPanel extends ConsumerWidget {
             children: [
               const Icon(Icons.cloud_off, color: AppColors.danger, size: 20),
               const SizedBox(width: 8),
-              Text(
-                context.l10n.loadFailed,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleSmall?.copyWith(color: AppColors.danger),
+              Expanded(
+                child: Text(
+                  context.l10n.loadFailed,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(color: AppColors.danger),
+                ),
               ),
             ],
           ),

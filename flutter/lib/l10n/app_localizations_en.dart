@@ -1324,6 +1324,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskTaken => 'It\'s yours';
 
   @override
+  String get helpTransport => 'A ride';
+
+  @override
+  String get helpMeals => 'Meals';
+
+  @override
+  String get helpErrands => 'Errands';
+
+  @override
+  String get helpVisiting => 'A visit';
+
+  @override
+  String get helpPaperwork => 'Paperwork';
+
+  @override
+  String get taskKind => 'What kind of help';
+
+  @override
+  String get taskPlaceLabel => 'Where (optional)';
+
+  @override
+  String get taskPlaceHidden => 'Place shared once someone takes it on';
+
+  @override
+  String get taskWhoSees =>
+      'Everyone in this circle who can see tasks will see this request. Only the person who takes it on, and whoever runs the circle, sees the place.';
+
+  @override
+  String get taskGiveBack => 'Give back';
+
+  @override
+  String get taskGivenBack => 'Given back, so someone else can take it';
+
+  @override
   String get checklistTitle => 'After-loss checklist';
 
   @override
@@ -1374,6 +1408,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String actTaskReopened(String title) {
     return 'Reopened: $title';
+  }
+
+  @override
+  String actTaskChanged(String title) {
+    return 'Time or place changed: $title';
   }
 
   @override

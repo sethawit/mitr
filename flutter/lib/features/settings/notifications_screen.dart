@@ -91,7 +91,7 @@ class NotificationsScreen extends ConsumerWidget {
                             (r) => r.care.markNotificationsRead([n.id]),
                           );
                           if (n.link != null && context.mounted) {
-                            context.go(n.link!);
+                            context.go(_openCircle(ref, n.link!));
                           }
                         },
                       ),
@@ -101,4 +101,21 @@ class NotificationsScreen extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// A link with `?for=` belongs to one circle: switch to it, then go.
+String _openCircle(WidgetRef ref, String link) {
+  final uri = Uri.parse(link);
+  final whose = uri.queryParameters['for'];
+  if (whose == null) return link;
+  final mine = whose == ref.read(accountProvider)?.personId;
+  ref.read(selectedPersonProvider.notifier).select(mine ? null : whose);
+  ref
+      .read(viewProvider.notifier)
+      .set(mine ? AppView.individual : AppView.family);
+  final rest = {...uri.queryParameters}..remove('for');
+  return Uri(
+    path: uri.path,
+    queryParameters: rest.isEmpty ? null : rest,
+  ).toString();
 }

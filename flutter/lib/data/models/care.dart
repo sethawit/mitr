@@ -13,6 +13,16 @@ const shareCategories = [
 ];
 
 /// Work the family shares: from the after-loss checklist or added by hand.
+/// What someone can ask the circle for.
+const helpCategories = [
+  'transport',
+  'meals',
+  'errands',
+  'visiting',
+  'paperwork',
+  'other',
+];
+
 class CareTask {
   const CareTask({
     required this.id,
@@ -23,6 +33,8 @@ class CareTask {
     required this.fromChecklist,
     this.assignee,
     this.dueOn,
+    this.place,
+    this.placeHidden = false,
     this.doneBy,
     this.doneAt,
     this.createdBy = '',
@@ -32,8 +44,15 @@ class CareTask {
   final String title;
   final String detail;
 
-  /// `care`, `funeral`, `admin`, `legacy`, `other`.
+  /// One of [helpCategories] for help requests; older tasks may also be
+  /// `care`, `funeral`, `admin`, `legacy` or `claim`.
   final String category;
+
+  /// Where, when the viewer may know: managers and whoever has it.
+  final String? place;
+
+  /// There is a place, kept from this viewer until they take it on.
+  final bool placeHidden;
 
   /// A family member id, `patient`, or null when nobody has it yet.
   final String? assignee;
@@ -58,6 +77,8 @@ class CareTask {
     category: j['category'] as String? ?? 'other',
     assignee: j['assignee'] as String?,
     dueOn: parseDate(j['dueOn']),
+    place: j['place'] as String?,
+    placeHidden: j['placeHidden'] as bool? ?? false,
     status: j['status'] as String? ?? 'todo',
     fromChecklist: j['fromChecklist'] as bool? ?? false,
     createdBy: j['createdBy'] as String? ?? '',
