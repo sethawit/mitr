@@ -70,6 +70,17 @@
   "inviteCodeTitle": "รหัสเชิญ",
   "inviteCodeHelp": "ผู้ป่วยสร้างรหัสได้ที่ ตั้งค่า > ครอบครัว",
   "inviteCheck": "ตรวจสอบรหัส",
+  "inviteExpires": "ใช้ได้ถึง {date}",
+  "@inviteExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteExpired": "รหัสนี้หมดอายุแล้ว",
+  "inviteNewCode": "ขอรหัสใหม่",
+  "inviteNewCodeDone": "ได้รหัสใหม่แล้ว รหัสเดิมใช้ไม่ได้อีก",
   "inviteCodeLabel": "รหัสเชิญ",
   "inviteJoining": "คุณกำลังเข้าร่วมแผนของ {patient} ในฐานะ{relation}",
   "@inviteJoining": {

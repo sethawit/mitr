@@ -99,6 +99,8 @@ class FamilyMember(Base):
     name: Mapped[str] = mapped_column(String(200))
     relation: Mapped[str] = mapped_column(String(100))
     code: Mapped[str] = mapped_column(String(20), unique=True, index=True)
+    # A code stops working after this; the owner can issue a new one.
+    code_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     account_id: Mapped[str | None] = mapped_column(ForeignKey("accounts.id"))
     person_id: Mapped[str | None] = mapped_column(ForeignKey("patients.id"), index=True)
     # coordinator | member. One coordinator leads the family's work.

@@ -181,3 +181,40 @@ def test_stale_edits_and_closed_tasks_are_refused(client, patient):
     client.patch(f"{API}/me/tasks/{t['id']}", json={"status": "cancelled"}, headers=auth(patient))
     closed = client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fam, patient))
     assert (closed.status_code, closed.json()["detail"]) == (409, "task_closed")
+
+
+def test_invite_codes_expire_and_can_be_replaced(client, patient, db):
+    from datetime import timedelta
+
+    from app.models import FamilyMember, now
+
+    m = client.post(
+        f"{API}/me/family", json={"name": "วิทยา", "relation": "ลูกชาย"}, headers=auth(patient)
+    ).json()
+    assert m["codeExpiresAt"]
+    preview = client.get(f"{API}/invites/{m['code']}").json()
+    assert "name" not in preview and preview["relation"] == "ลูกชาย"
+
+    fresh = client.post(f"{API}/me/family/{m['id']}/code", headers=auth(patient)).json()
+    assert fresh["code"] != m["code"]
+    assert client.get(f"{API}/invites/{m['code']}").status_code == 404, "the old code is dead"
+
+    row = db.get(FamilyMember, m["id"])
+    row.code_expires_at = now() - timedelta(minutes=1)
+    db.commit()
+    assert client.get(f"{API}/invites/{fresh['code']}").status_code == 404
+    late = client.post(
+        f"{API}/auth/signup",
+        json={
+            "email": "late@example.com",
+            "password": "correct horse",
+            "name": "x",
+            "consents": ["terms", "privacy"],
+            "inviteCode": fresh["code"],
+        },
+    )
+    assert (late.status_code, late.json()["detail"]) == (400, "invalid_invite")
+
+    again = client.post(f"{API}/me/family/{m['id']}/code", headers=auth(patient)).json()
+    _ = sign_up(client, email="w@example.com", invite=again["code"], answers=[])
+    assert client.post(f"{API}/me/family/{m['id']}/code", headers=auth(patient)).status_code == 409

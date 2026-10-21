@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/queries.dart';
+import '../../core/format.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/account.dart';
 import '../../data/models/care.dart';
@@ -213,6 +214,23 @@ class _MemberCard extends ConsumerWidget {
                     Clipboard.setData(ClipboardData(text: member.code));
                     showMessage(ScaffoldMessenger.of(context), tr.copied);
                   },
+                ),
+                if (member.codeExpiresAt case final until?)
+                  Text(
+                    until.isBefore(DateTime.now())
+                        ? tr.inviteExpired
+                        : tr.inviteExpires(fmtDate(until)),
+                    style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
+                  ),
+                TextButton(
+                  key: Key('member-new-code-${member.id}'),
+                  onPressed: () => runMutation(
+                    context,
+                    ref,
+                    (r) => r.family.newInviteCode(member.id),
+                    success: tr.inviteNewCodeDone,
+                  ),
+                  child: Text(tr.inviteNewCode),
                 ),
               ],
             ),

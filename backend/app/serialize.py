@@ -145,6 +145,7 @@ def member(m: FamilyMember, with_code: bool = True) -> dict[str, Any]:
         "relation": m.relation,
         # Only the patient sees invitation codes.
         "code": m.code if with_code else "",
+        "codeExpiresAt": iso(m.code_expires_at) if with_code and not m.joined else None,
         # Who joined, for the owner (e.g. to ask an insurer for them).
         "personId": m.person_id if with_code else None,
         "joined": m.joined,

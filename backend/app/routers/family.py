@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field
 from sqlalchemy import select
@@ -23,7 +25,7 @@ from ..models import (
 )
 from ..notify import notify, notify_circle
 from ..schemas import CamelModel
-from ..security import invite_code
+from ..security import INVITE_DAYS, invite_code
 from ..serialize import iso
 from ..services import CASE_STEPS, _aware, vendors_by_id
 from .auth import caring_for
@@ -144,6 +146,7 @@ def invite(body: Invite, me: Account = Depends(current_owner), db: Session = Dep
             name=body.name.strip(),
             relation=body.relation.strip(),
             code=invite_code(),
+            code_expires_at=now() + timedelta(days=INVITE_DAYS),
             role=body.role,
             permissions=sorted(set(body.permissions))
             if body.permissions is not None
@@ -159,6 +162,29 @@ def invite(body: Invite, me: Account = Depends(current_owner), db: Session = Dep
             _one_coordinator(db, me.patient_id, m.id)
         journal.log(db, me.patient_id, me.name, "member_invited", m.name)
         db.commit()
+        return serialize.member(m)
+    raise HTTPException(500, "could_not_issue_code")
+
+
+@router.post("/family/{member_id}/code")
+def new_invite_code(
+    member_id: str, me: Account = Depends(current_owner), db: Session = Depends(get_db)
+):
+    """A fresh code for someone who has not joined yet; the old one stops working."""
+    m = db.get(FamilyMember, member_id)
+    if m is None or m.patient_id != me.patient_id:
+        raise HTTPException(404, "unknown_member")
+    if m.joined:
+        raise HTTPException(409, "already_joined")
+    for _ in range(5):
+        m.code = invite_code()
+        m.code_expires_at = now() + timedelta(days=INVITE_DAYS)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            m = db.get(FamilyMember, member_id)
+            continue
         return serialize.member(m)
     raise HTTPException(500, "could_not_issue_code")
 

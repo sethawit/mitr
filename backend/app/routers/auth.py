@@ -32,7 +32,8 @@ from ..security import (
     new_code,
     verify_secret,
 )
-from ..services import store_plan
+from ..serialize import iso
+from ..services import _aware, store_plan
 
 router = APIRouter(tags=["auth"])
 
@@ -69,7 +70,13 @@ def _by_email(db: Session, email: str) -> Account | None:
 
 
 def _invite(db: Session, code: str) -> FamilyMember | None:
-    return db.scalar(select(FamilyMember).where(FamilyMember.code == code.strip().upper()))
+    """An invitation that can still be used: not joined and not expired."""
+    m = db.scalar(select(FamilyMember).where(FamilyMember.code == code.strip().upper()))
+    if m is None or m.joined:
+        return None
+    if m.code_expires_at is not None and _aware(m.code_expires_at) < now():
+        return None
+    return m
 
 
 def _patient_name(db: Session, patient_id: str) -> str:
@@ -128,7 +135,7 @@ def join_with_code(
 ):
     """Someone who already has an account joins another family's circle."""
     invite = _invite(db, body.code)
-    if invite is None or invite.joined:
+    if invite is None:
         raise HTTPException(400, "invalid_invite")
     if invite.patient_id == account.person_id:
         raise HTTPException(400, "own_circle")
@@ -166,7 +173,7 @@ def sign_up(body: SignUp, db: Session = Depends(get_db)):
     invite = None
     if body.invite_code:
         invite = _invite(db, body.invite_code)
-        if invite is None or invite.joined:
+        if invite is None:
             raise HTTPException(400, "invalid_invite")
     org_id, enrollment = _org_for(db, body.org_code) if body.org_code else (None, None)
     # Everyone gets their own person; joining a family adds a link and shares.
@@ -285,11 +292,13 @@ def forgot_reset(body: ResetWithCode, db: Session = Depends(get_db)):
 @router.get("/invites/{code}", dependencies=[Depends(limit("invite"))])
 def check_invite(code: str, db: Session = Depends(get_db)):
     m = _invite(db, code)
-    if m is None or m.joined:
+    if m is None:
         raise HTTPException(404, "invalid_invite")
+    # Enough for the invitee to recognise the family; the name the owner
+    # typed for them stays private.
     return {
         "code": m.code,
         "patientName": _patient_name(db, m.patient_id),
-        "name": m.name,
         "relation": m.relation,
+        "expiresAt": iso(m.code_expires_at),
     }

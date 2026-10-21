@@ -53,7 +53,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     });
     try {
       final info = await ref.read(reposProvider).auth.checkInvite(_code.text);
-      _name.text = info.name;
       setState(() => _invite = info);
     } on AuthException catch (e) {
       setState(() => _codeError = authErrorText(tr, e.code));

@@ -173,6 +173,15 @@ class MockStore {
     if (collection == '/me/policies') {
       return _patch('/me/policies', id, _policy(b, id), lang);
     }
+    if (collection == '/me/family' && route.endsWith('/code')) {
+      return _patch(collection, id, {
+        'code': _code(),
+        'codeExpiresAt': DateTime.now()
+            .toUtc()
+            .add(const Duration(days: 14))
+            .toIso8601String(),
+      }, lang);
+    }
     if (collection == '/me/tasks' && route.endsWith('/claim')) {
       final me = w.subject == '-'
           ? 'patient'
@@ -245,8 +254,8 @@ class MockStore {
             {
               'code': code,
               'patientName': _nameOf(m['patientId'] as String?) ?? '',
-              'name': m['name'],
               'relation': m['relation'],
+              'expiresAt': m['codeExpiresAt'],
             },
           );
         }
@@ -831,6 +840,10 @@ class _Write {
         'id': id,
         'patientId': _owner,
         'code': code,
+        'codeExpiresAt': DateTime.now()
+            .toUtc()
+            .add(const Duration(days: 14))
+            .toIso8601String(),
         'personId': null,
         'joined': false,
         'createdAt': MockStore._now(),

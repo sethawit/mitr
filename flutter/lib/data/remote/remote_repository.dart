@@ -676,6 +676,11 @@ class RemoteRepository
   );
 
   @override
+  Future<FamilyMember> newInviteCode(String id) async => FamilyMember.fromJson(
+    _obj(await _guard(() => api.own.post('${ApiPaths.member(id)}/code', {}))),
+  );
+
+  @override
   Future<FamilyMember> updateMember(
     String id, {
     String? role,

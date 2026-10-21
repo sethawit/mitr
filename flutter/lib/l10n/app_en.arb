@@ -49,6 +49,17 @@
   "inviteCodeTitle": "Invitation code",
   "inviteCodeHelp": "The patient creates it in Settings > Family.",
   "inviteCheck": "Check code",
+  "inviteExpires": "Works until {date}",
+  "@inviteExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteExpired": "This code has expired",
+  "inviteNewCode": "New code",
+  "inviteNewCodeDone": "New code ready. The old one no longer works.",
   "inviteCodeLabel": "Invitation code",
   "inviteJoining": "You are joining the plan of {patient} as their {relation}.",
   "fieldName": "Name",

@@ -165,6 +165,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteCheck => 'Check code';
 
   @override
+  String inviteExpires(String date) {
+    return 'Works until $date';
+  }
+
+  @override
+  String get inviteExpired => 'This code has expired';
+
+  @override
+  String get inviteNewCode => 'New code';
+
+  @override
+  String get inviteNewCodeDone =>
+      'New code ready. The old one no longer works.';
+
+  @override
   String get inviteCodeLabel => 'Invitation code';
 
   @override

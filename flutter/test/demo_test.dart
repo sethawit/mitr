@@ -258,7 +258,12 @@ void main() {
         permissions: {'tasks', 'policies'},
       );
       expect(updated.permissions, containsAll(['tasks', 'policies']));
-      expect((await alex.auth.checkInvite(m.code)).name, 'Kao');
+      expect((await alex.auth.checkInvite(m.code)).relation, isNotEmpty);
+      final fresh = await alex.family.newInviteCode(m.id);
+      expect(fresh.code, isNot(m.code));
+      expect(fresh.codeExpiresAt, isNotNull);
+      await expectLater(alex.auth.checkInvite(m.code), throwsA(anything));
+      expect((await alex.auth.checkInvite(fresh.code)).code, fresh.code);
     });
 
     test('LifeVault documents, items and last messages', () async {

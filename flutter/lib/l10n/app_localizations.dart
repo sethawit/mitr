@@ -392,6 +392,30 @@ abstract class AppLocalizations {
   /// **'ตรวจสอบรหัส'**
   String get inviteCheck;
 
+  /// No description provided for @inviteExpires.
+  ///
+  /// In th, this message translates to:
+  /// **'ใช้ได้ถึง {date}'**
+  String inviteExpires(String date);
+
+  /// No description provided for @inviteExpired.
+  ///
+  /// In th, this message translates to:
+  /// **'รหัสนี้หมดอายุแล้ว'**
+  String get inviteExpired;
+
+  /// No description provided for @inviteNewCode.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอรหัสใหม่'**
+  String get inviteNewCode;
+
+  /// No description provided for @inviteNewCodeDone.
+  ///
+  /// In th, this message translates to:
+  /// **'ได้รหัสใหม่แล้ว รหัสเดิมใช้ไม่ได้อีก'**
+  String get inviteNewCodeDone;
+
   /// No description provided for @inviteCodeLabel.
   ///
   /// In th, this message translates to:

@@ -165,6 +165,7 @@ class FamilyMember {
     this.permissions = const {},
     this.sharesWithMe = const {},
     this.personId,
+    this.codeExpiresAt,
   });
 
   final String id;
@@ -174,6 +175,9 @@ class FamilyMember {
 
   /// Empty for family members; only the patient sees invitation codes.
   final String code;
+
+  /// When [code] stops working; null once they joined.
+  final DateTime? codeExpiresAt;
   final bool joined;
   final DateTime createdAt;
 
@@ -203,6 +207,7 @@ class FamilyMember {
     permissions: stringList(j['permissions']).toSet(),
     sharesWithMe: stringList(j['sharesWithMe']).toSet(),
     personId: j['personId'] as String?,
+    codeExpiresAt: parseDate(j['codeExpiresAt']),
   );
 }
 
@@ -212,19 +217,16 @@ class InviteInfo {
   const InviteInfo({
     required this.code,
     required this.patientName,
-    required this.name,
     required this.relation,
   });
 
   final String code;
   final String patientName;
-  final String name;
   final String relation;
 
   factory InviteInfo.fromJson(Map<String, dynamic> j) => InviteInfo(
     code: j['code'] as String,
     patientName: j['patientName'] as String? ?? '',
-    name: j['name'] as String? ?? '',
     relation: j['relation'] as String? ?? '',
   );
 }

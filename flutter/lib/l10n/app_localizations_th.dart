@@ -163,6 +163,20 @@ class AppLocalizationsTh extends AppLocalizations {
   String get inviteCheck => 'ตรวจสอบรหัส';
 
   @override
+  String inviteExpires(String date) {
+    return 'ใช้ได้ถึง $date';
+  }
+
+  @override
+  String get inviteExpired => 'รหัสนี้หมดอายุแล้ว';
+
+  @override
+  String get inviteNewCode => 'ขอรหัสใหม่';
+
+  @override
+  String get inviteNewCodeDone => 'ได้รหัสใหม่แล้ว รหัสเดิมใช้ไม่ได้อีก';
+
+  @override
   String get inviteCodeLabel => 'รหัสเชิญ';
 
   @override

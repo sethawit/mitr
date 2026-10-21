@@ -95,6 +95,9 @@ def current_admin(
 _CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
 
+INVITE_DAYS = 14
+
+
 def invite_code() -> str:
     return "MITR-" + "".join(secrets.choice(_CODE_ALPHABET) for _ in range(6))
 
