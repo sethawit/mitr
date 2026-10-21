@@ -416,6 +416,24 @@ abstract class AppLocalizations {
   /// **'ได้รหัสใหม่แล้ว รหัสเดิมใช้ไม่ได้อีก'**
   String get inviteNewCodeDone;
 
+  /// No description provided for @fileTypeUnsupported.
+  ///
+  /// In th, this message translates to:
+  /// **'เก็บได้เฉพาะไฟล์ PDF และรูปภาพ (JPG, PNG, HEIC)'**
+  String get fileTypeUnsupported;
+
+  /// No description provided for @fileTooLarge.
+  ///
+  /// In th, this message translates to:
+  /// **'ไฟล์ใหญ่เกินไป ลองใช้ไฟล์ที่เล็กลง'**
+  String get fileTooLarge;
+
+  /// No description provided for @storageFull.
+  ///
+  /// In th, this message translates to:
+  /// **'พื้นที่เก็บเอกสารเต็มแล้ว ลบไฟล์เดิมก่อนเพิ่มไฟล์ใหม่'**
+  String get storageFull;
+
   /// No description provided for @inviteCodeLabel.
   ///
   /// In th, this message translates to:

@@ -31,6 +31,33 @@ def test_files_over_the_limit_are_refused(client, patient, monkeypatch):
     assert r.status_code == 413
 
 
+def test_only_documents_and_photos_are_accepted_whatever_they_claim(client, patient):
+    def up(name, data, kind):
+        return client.post(
+            f"{API}/me/files", files={"file": (name, data, kind)}, headers=auth(patient)
+        )
+
+    script = up("deed.pdf", b"<script>alert(1)</script>", "application/pdf")
+    assert (script.status_code, script.json()["detail"]) == (415, "unsupported_file_type")
+    assert up("run.exe", b"MZ\x90\x00", "application/octet-stream").status_code == 415
+
+    photo = up("id.txt", b"\x89PNG\r\n\x1a\n....", "text/html").json()
+    got = client.get(f"{API}/me/files/{photo['id']}/content", headers=auth(patient))
+    assert got.headers["content-type"] == "image/png"
+    assert got.headers["x-content-type-options"] == "nosniff"
+    for name, data in [("a.jpg", b"\xff\xd8\xff\xe0"), ("b.heic", b"\x00\x00\x00\x18ftypheic")]:
+        assert up(name, data, "").status_code == 200
+
+
+def test_the_vault_has_a_quota_per_person(client, patient, monkeypatch):
+    monkeypatch.setattr(get_settings(), "max_storage_mb", 1)
+    half = b"%PDF-" + b"x" * (600 * 1024)
+    ok = client.post(f"{API}/me/files", files={"file": ("a.pdf", half)}, headers=auth(patient))
+    assert ok.status_code == 200
+    full = client.post(f"{API}/me/files", files={"file": ("b.pdf", half)}, headers=auth(patient))
+    assert (full.status_code, full.json()["detail"]) == (413, "storage_full")
+
+
 def test_messages(client, patient):
     m = client.post(
         f"{API}/me/messages", json={"recipients": "ฟ้า", "body": " รักนะ "}, headers=auth(patient)

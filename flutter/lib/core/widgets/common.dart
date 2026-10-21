@@ -659,6 +659,16 @@ Future<T?> runMutation<T>(
       showMessage(messenger, l.changedMeanwhile);
       return null;
     }
+    final upload = switch (e.message) {
+      'unsupported_file_type' => l.fileTypeUnsupported,
+      'file_too_large' => l.fileTooLarge,
+      'storage_full' => l.storageFull,
+      _ => null,
+    };
+    if (upload != null) {
+      showMessage(messenger, upload);
+      return null;
+    }
     // The offline demo explains in its own words what it doesn't save.
     showMessage(
       messenger,

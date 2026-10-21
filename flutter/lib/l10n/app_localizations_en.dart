@@ -180,6 +180,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'New code ready. The old one no longer works.';
 
   @override
+  String get fileTypeUnsupported =>
+      'Only PDF files and photos (JPG, PNG, HEIC) can be kept here.';
+
+  @override
+  String get fileTooLarge => 'This file is too large. Try a smaller copy.';
+
+  @override
+  String get storageFull =>
+      'Your document space is full. Remove a file to add another.';
+
+  @override
   String get inviteCodeLabel => 'Invitation code';
 
   @override

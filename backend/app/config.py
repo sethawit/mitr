@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     # Fernet key for files and vault references; required in production.
     file_key: str | None = None
     max_upload_mb: int = 20
+    # Everything one person keeps in the vault, together.
+    max_storage_mb: int = 500
 
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-haiku-5-5"

@@ -138,7 +138,7 @@ def test_export_and_delete_my_account(client, patient, db):
         json={"kind": "bank", "title": "Savings", "reference": "123-4"},
         headers=h,
     )
-    client.post(f"{API}/me/files", files={"file": ("id.txt", b"hello")}, headers=h)
+    client.post(f"{API}/me/files", files={"file": ("id.pdf", b"%PDF-1.7 hello")}, headers=h)
     data = client.get(f"{API}/me/export", headers=h).json()
     assert data["account"]["email"] == "noi@example.com"
     assert data["vault"][0]["reference"] == "123-4"

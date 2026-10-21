@@ -6,7 +6,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 from fastapi.responses import Response
 from pydantic import Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import journal, serialize, storage
@@ -81,6 +81,16 @@ async def upload_file(
     data = await file.read(limit + 1)
     if len(data) > limit:
         raise HTTPException(413, "file_too_large")
+    kind = storage.sniff(data)
+    if kind is None:
+        raise HTTPException(415, "unsupported_file_type")
+    used = db.scalar(
+        select(func.coalesce(func.sum(VaultFile.size_bytes), 0)).where(
+            VaultFile.patient_id == viewer.subject_id
+        )
+    )
+    if used + len(data) > get_settings().max_storage_mb * 1024 * 1024:
+        raise HTTPException(413, "storage_full")
     f = VaultFile(
         id=new_id("file"),
         patient_id=viewer.subject_id,
@@ -89,7 +99,7 @@ async def upload_file(
         storage_key="",
         category=category,
         release=release,
-        content_type=(file.content_type or "application/octet-stream")[:120],
+        content_type=kind,
     )
     f.storage_key = f"{viewer.subject_id}/{f.id}"
     storage.save(f.storage_key, encrypt(data))
@@ -118,7 +128,10 @@ def download_file(
     return Response(
         decrypt(storage.load(f.storage_key)),
         media_type=f.content_type,
-        headers={"Content-Disposition": f'attachment; filename="{f.id}"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="{f.id}"',
+            "X-Content-Type-Options": "nosniff",
+        },
     )
 
 

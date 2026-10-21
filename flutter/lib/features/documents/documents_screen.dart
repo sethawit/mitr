@@ -18,7 +18,11 @@ typedef PickedFile = ({String name, List<int> bytes});
 
 final filePickerProvider = Provider<Future<PickedFile?> Function()>(
   (ref) => () async {
-    final f = await FilePicker.pickFile();
+    // The same types the server accepts (it checks the bytes, too).
+    final f = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'heic'],
+    );
     if (f == null) return null;
     return (name: f.name, bytes: await f.readAsBytes());
   },

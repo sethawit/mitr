@@ -81,6 +81,9 @@
   "inviteExpired": "รหัสนี้หมดอายุแล้ว",
   "inviteNewCode": "ขอรหัสใหม่",
   "inviteNewCodeDone": "ได้รหัสใหม่แล้ว รหัสเดิมใช้ไม่ได้อีก",
+  "fileTypeUnsupported": "เก็บได้เฉพาะไฟล์ PDF และรูปภาพ (JPG, PNG, HEIC)",
+  "fileTooLarge": "ไฟล์ใหญ่เกินไป ลองใช้ไฟล์ที่เล็กลง",
+  "storageFull": "พื้นที่เก็บเอกสารเต็มแล้ว ลบไฟล์เดิมก่อนเพิ่มไฟล์ใหม่",
   "inviteCodeLabel": "รหัสเชิญ",
   "inviteJoining": "คุณกำลังเข้าร่วมแผนของ {patient} ในฐานะ{relation}",
   "@inviteJoining": {

@@ -177,6 +177,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get inviteNewCodeDone => 'ได้รหัสใหม่แล้ว รหัสเดิมใช้ไม่ได้อีก';
 
   @override
+  String get fileTypeUnsupported =>
+      'เก็บได้เฉพาะไฟล์ PDF และรูปภาพ (JPG, PNG, HEIC)';
+
+  @override
+  String get fileTooLarge => 'ไฟล์ใหญ่เกินไป ลองใช้ไฟล์ที่เล็กลง';
+
+  @override
+  String get storageFull =>
+      'พื้นที่เก็บเอกสารเต็มแล้ว ลบไฟล์เดิมก่อนเพิ่มไฟล์ใหม่';
+
+  @override
   String get inviteCodeLabel => 'รหัสเชิญ';
 
   @override
