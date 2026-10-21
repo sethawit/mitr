@@ -9,6 +9,7 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'data/mock/mock_store.dart';
 import 'core/providers.dart';
+import 'core/session/session.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +21,7 @@ Future<void> main() async {
     return;
   }
   final prefs = await SharedPreferences.getInstance();
+  final tokens = await SecureTokenStore.open();
   // Only demo builds read the recorded snapshot; the others need the API.
   final mock = config.useMock
       ? MockStore(
@@ -32,6 +34,7 @@ Future<void> main() async {
       retry: (_, _) => null,
       overrides: [
         prefsProvider.overrideWithValue(prefs),
+        tokenStoreProvider.overrideWithValue(tokens),
         configProvider.overrideWithValue(config),
         mockStoreProvider.overrideWithValue(mock),
       ],

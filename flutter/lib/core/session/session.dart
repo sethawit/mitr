@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../data/models/account.dart';
 import '../../data/models/chat.dart';
@@ -8,18 +10,68 @@ import '../../data/models/preparation.dart';
 import '../../data/mock/mock_store.dart';
 import '../providers.dart';
 
-/// The signed-in account and its token, remembered across restarts.
+/// Holds the session token. The app keeps it in the platform keychain or
+/// keystore ([SecureTokenStore]); tests keep it in memory.
+class TokenStore {
+  TokenStore([this._token]);
+
+  String? _token;
+  String? get token => _token;
+
+  void write(String? token) => _token = token;
+}
+
+class SecureTokenStore extends TokenStore {
+  SecureTokenStore._(super.token);
+
+  static const _storage = FlutterSecureStorage();
+  static const _key = 'mitr_token';
+
+  /// Reads the stored token once, so the session can be built synchronously.
+  static Future<SecureTokenStore> open() async {
+    try {
+      return SecureTokenStore._(await _storage.read(key: _key));
+    } catch (_) {
+      return SecureTokenStore._(null);
+    }
+  }
+
+  @override
+  void write(String? token) {
+    super.write(token);
+    final saved = token == null
+        ? _storage.delete(key: _key)
+        : _storage.write(key: _key, value: token);
+    // A failed write only means signing in again after a restart.
+    unawaited(saved.catchError((_) {}));
+  }
+}
+
+final tokenStoreProvider = Provider<TokenStore>((ref) => TokenStore());
+
+/// The signed-in account and its token, remembered across restarts. The
+/// account sits in preferences; the token only in [TokenStore].
 class SessionNotifier extends Notifier<AuthSession?> {
   static const _key = 'mitr_session';
 
   @override
   AuthSession? build() {
     final prefs = ref.watch(prefsProvider);
+    final tokens = ref.watch(tokenStoreProvider);
     final raw = prefs.getString(_key);
     if (raw == null) return null;
     try {
-      final session = AuthSession.fromJson(
-        jsonDecode(raw) as Map<String, dynamic>,
+      final saved = jsonDecode(raw) as Map<String, dynamic>;
+      // Sessions saved by earlier versions kept the token here; move it once.
+      if (saved['token'] case final String old) {
+        tokens.write(old);
+        prefs.setString(_key, jsonEncode({'account': saved['account']}));
+      }
+      final token = tokens.token;
+      if (token == null) return null;
+      final session = AuthSession(
+        account: Account.fromJson(saved['account'] as Map<String, dynamic>),
+        token: token,
       );
       // A sign-in from the other mode (a real account in a mock build, or a
       // demo person in a live one) has nothing to read: start signed out.
@@ -35,7 +87,10 @@ class SessionNotifier extends Notifier<AuthSession?> {
   }
 
   void signIn(AuthSession session) {
-    ref.read(prefsProvider).setString(_key, jsonEncode(session.toJson()));
+    ref.read(tokenStoreProvider).write(session.token);
+    ref
+        .read(prefsProvider)
+        .setString(_key, jsonEncode({'account': session.account.toJson()}));
     state = session;
   }
 
@@ -48,6 +103,7 @@ class SessionNotifier extends Notifier<AuthSession?> {
   }
 
   void signOut() {
+    ref.read(tokenStoreProvider).write(null);
     ref.read(prefsProvider).remove(_key);
     state = null;
   }
