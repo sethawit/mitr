@@ -165,3 +165,32 @@ def test_only_the_owner_chooses_and_only_from_their_circle(client, patient):
     assert owner_view[theirs["id"]]["sharedWith"] == [c["id"]]
     r = share(theirs["id"], who=coord, audience="circle")
     assert (r.status_code, r.json()["detail"]) == (403, "owner_only")
+
+
+def test_people_who_gain_a_file_are_told_without_its_name(client, patient):
+    a, fam_a = join(client, patient, "a@example.com", permissions=["documents"], name="A")
+    b, fam_b = join(client, patient, "b@example.com", permissions=[], name="B")
+    now_file = _upload(client, patient)
+    later = _upload(client, patient, release="after_passing")
+
+    def share(f, **body):
+        client.patch(f"{API}/me/files/{f['id']}", json=body, headers=auth(patient))
+
+    def notices(fam):
+        en = {**auth(fam), "Accept-Language": "en"}
+        items = client.get(f"{API}/me/notifications", headers=en).json()["items"]
+        return [(n["text"], n["link"]) for n in items if n["kind"] == "file_shared"]
+
+    told = (
+        "คุณน้อย ใจดี shared a document with you",
+        f"/care/vault?for={patient['account']['personId']}",
+    )
+    share(now_file, audience="selected", sharedWith=[b["id"]])
+    assert (notices(fam_a), notices(fam_b)) == ([], [told])
+    share(now_file, audience="selected", sharedWith=[a["id"], b["id"]])
+    assert (notices(fam_a), notices(fam_b)) == ([told], [told]), "only the newly added are told"
+    share(now_file, audience="circle")
+    assert notices(fam_a) == [told], "A could already open it"
+
+    share(later, audience="selected", sharedWith=[b["id"]])
+    assert notices(fam_b) == [told], "nothing to open until the passing is verified"

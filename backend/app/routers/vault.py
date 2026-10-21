@@ -10,12 +10,21 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import journal, serialize, storage
-from ..access import Viewer, can_see, current_owner, current_viewer, in_audience, manager
+from ..access import (
+    Viewer,
+    audience_of,
+    can_see,
+    current_owner,
+    current_viewer,
+    in_audience,
+    manager,
+)
 from ..config import get_settings
 from ..crypto import decrypt, encrypt, encrypt_text
 from ..db import get_db
 from ..journal import audit
 from ..models import Account, FamilyMember, LastMessage, Person, VaultFile, VaultItem, new_id, now
+from ..notify import notify
 from ..schemas import CamelModel
 from ..services import released
 
@@ -188,8 +197,19 @@ def _set_audience(db: Session, f: VaultFile, viewer: Viewer, body: FilePatch) ->
         if not chosen or known != set(chosen):
             raise HTTPException(422, "choose_members")
     if (audience, chosen) != (f.audience, sorted(f.shared_with)):
+        before = audience_of(db, f)
         f.audience, f.shared_with = audience, chosen
         audit(db, viewer.account.id, f"file_audience_{audience}", f.patient_id, f.id)
+        # The notice names the owner, not the file: its title may be private.
+        if released(db.get(Person, f.patient_id), f.release):
+            for person in audience_of(db, f) - before:
+                notify(
+                    db,
+                    person,
+                    "file_shared",
+                    {"owner": viewer.name},
+                    f"/care/vault?for={f.patient_id}",
+                )
 
 
 @router.delete("/files/{file_id}", status_code=204)

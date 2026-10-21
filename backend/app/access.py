@@ -65,6 +65,24 @@ def in_audience(viewer: Viewer, f: VaultFile) -> bool:
     return False
 
 
+def audience_of(db: Session, f: VaultFile) -> set[str]:
+    """The people besides the owner that in_audience lets open [f]."""
+    joined = db.scalars(
+        select(FamilyMember).where(
+            FamilyMember.patient_id == f.patient_id, FamilyMember.person_id.is_not(None)
+        )
+    )
+    if f.audience == "selected":
+        return {m.person_id for m in joined if m.id in f.shared_with}
+    if f.audience == "circle":
+        return {
+            m.person_id
+            for m in joined
+            if "documents" in shares_between(db, f.patient_id, m.person_id)
+        }
+    return set()
+
+
 def shares_between(db: Session, owner_id: str, viewer_id: str) -> set[str]:
     return set(
         db.scalars(
