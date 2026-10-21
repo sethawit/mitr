@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/motion.dart';
+import '../home/home_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
@@ -281,6 +282,7 @@ class CircleHomeScreen extends ConsumerWidget {
       title: tr.navHome,
       children: [
         Text(tr.homeGreeting(account.name), style: t.headlineSmall),
+        const PassingReportBanner(),
         if (situations[situation] case final c?) ...[
           Text(
             c.lead(tr),

@@ -58,6 +58,8 @@ class ApiPaths {
   static const familyView = '$prefix/me/family-view';
 
   static const serviceRequests = '$prefix/me/service-requests';
+  static const passingReport = '$prefix/me/passing-report';
+  static const passingReportWithdraw = '$prefix/me/passing-report/withdraw';
 
   static String member(String id) => '$prefix/me/family/$id';
   static String fileContent(String id) => '$prefix/me/files/$id/content';

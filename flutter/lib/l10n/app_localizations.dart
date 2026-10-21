@@ -5299,6 +5299,30 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ขั้นที่ {n}'**
   String guideStep(String n);
+
+  /// No description provided for @passingReportTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'มีคนแจ้งว่าคุณจากไปแล้ว'**
+  String get passingReportTitle;
+
+  /// No description provided for @passingReportBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตรยังไม่ได้ยืนยัน และยังไม่มีการส่งสิ่งใดออกไป หากคุณกำลังอ่านข้อความนี้ แปลว่าแจ้งผิด บอกเราได้เลย แล้วครอบครัวจะทราบ'**
+  String get passingReportBody;
+
+  /// No description provided for @passingReportWithdraw.
+  ///
+  /// In th, this message translates to:
+  /// **'ฉันยังอยู่ แจ้งผิด'**
+  String get passingReportWithdraw;
+
+  /// No description provided for @passingReportWithdrawn.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอบคุณค่ะ เราแจ้งครอบครัวแล้วว่าเป็นความผิดพลาด'**
+  String get passingReportWithdrawn;
 }
 
 class _AppLocalizationsDelegate

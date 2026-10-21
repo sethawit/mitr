@@ -317,6 +317,19 @@ class PaymentSession {
 
 /// The little a family member sees: where the funeral is and which company
 /// takes care of the body.
+/// Whether someone reported the signed-in person's passing.
+class PassingReport {
+  const PassingReport({this.status = 'none', this.reportedAt});
+
+  final String status;
+  final DateTime? reportedAt;
+
+  factory PassingReport.fromJson(Map<String, dynamic> j) => PassingReport(
+    status: j['status'] as String? ?? 'none',
+    reportedAt: parseDate(j['reportedAt']),
+  );
+}
+
 class FamilyView {
   const FamilyView({
     required this.patientName,

@@ -73,6 +73,7 @@ class MockStore {
       ('POST', '/me/join') => _readOnly(lang),
       ('POST', '/me/consents') => w.consent(b),
       ('POST', '/me/living-will/opened') => w.openedLivingWill(),
+      ('POST', '/me/passing-report/withdraw') => w.withdrawPassingReport(),
       ('POST', '/me/notifications/read') => w.readNotifications(b),
       ('POST', '/chat/next') => (200, _chat(b, lang)),
       ('POST', '/assistant/ask') => (200, _ask(b['question'] as String, lang)),
@@ -792,6 +793,28 @@ class _Write {
       200,
       store._rows(who, lang, '-')?['GET $_p/me/living-will']['body'],
     );
+  }
+
+  Reply withdrawPassingReport() {
+    final now = store._rows(who, lang, '-')?['GET $_p/me/passing-report'];
+    final status = (now?['body'] as Map?)?['status'];
+    if (status != 'reported') {
+      return (
+        409,
+        {
+          'detail': status == 'verified'
+              ? 'already_verified'
+              : 'nothing_reported',
+        },
+      );
+    }
+    for (final l in _langs) {
+      store._rows(who, l, '-')?['GET $_p/me/passing-report'] = {
+        'status': 200,
+        'body': {'status': 'none', 'reportedAt': null},
+      };
+    }
+    return (200, {'status': 'none', 'reportedAt': null});
   }
 
   /// The Living Will is the caller's own; nobody else's view records it.

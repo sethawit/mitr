@@ -2865,4 +2865,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String guideStep(String n) {
     return 'Step $n';
   }
+
+  @override
+  String get passingReportTitle => 'Someone reported that you passed away';
+
+  @override
+  String get passingReportBody =>
+      'The Mitr team has not confirmed it yet, and nothing has been sent. If you are reading this, it was a mistake. Tell us and your family will know.';
+
+  @override
+  String get passingReportWithdraw => 'I\'m here, it was a mistake';
+
+  @override
+  String get passingReportWithdrawn =>
+      'Thank you. Your family has been told it was a mistake.';
 }

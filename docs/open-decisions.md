@@ -6,7 +6,7 @@ Decisions the code cannot make, from `MITR_PRODUCTION_IMPROVEMENT_SPEC.md` secti
 |---|---|---|
 | Does the product move from "plan ahead with care" to "show up for each other" (the spec's section 0)? | Turning `CIRCLE_NAV` on by default | Asked to follow the spec, so the new welcome and tabs are built, behind `CIRCLE_NAV` (off). The copy needs a native Thai review before it ships. |
 | Who may invite or remove members, and who takes over a circle when its owner is incapacitated? | Role transfer, coordinator powers | The owner and the coordinator manage; there is no transfer. |
-| What proves a death, who decides, and how is a mistaken or malicious report disputed or reversed? | Release of held messages, vault items, therapy | Staff verify by hand in the console. No dispute or reversal. |
+| What proves a death, who decides, and how is a mistaken or malicious report disputed or reversed? | Release of held messages, vault items, therapy | Staff verify by hand in the console. Before verification, the person reported can withdraw the report themself. After verification there is no reversal. |
 | Is there a staffed support team, during what hours? | Support contact rows, "talk to a person" | `TEAM_PHONE` and `TEAM_LINE` are empty, so the rows are hidden. |
 | Which sign-in and recovery methods replace or add to email codes (phone OTP, passkeys)? | Auth hardening | Email and password with email codes. The security question in older docs was never built. |
 | Which email provider sends the outbox? | Verification, reset, notices by email | Everything stays in the `outbox` table. |

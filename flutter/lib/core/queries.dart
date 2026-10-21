@@ -27,6 +27,10 @@ final livingWillProvider = FutureProvider<LivingWillState>(
   (ref) => _repos(ref).plan.livingWill(),
 );
 
+final passingReportProvider = FutureProvider<PassingReport>(
+  (ref) => _repos(ref).services.passingReport(),
+);
+
 final areasProvider = FutureProvider<List<ServiceArea>>(
   (ref) => _repos(ref).funeral.listAreas(),
 );

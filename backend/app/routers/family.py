@@ -18,6 +18,7 @@ from ..access import (
 )
 from ..db import get_db
 from ..i18n import lang_of
+from ..journal import audit
 from ..models import (
     Account,
     Area,
@@ -316,7 +317,36 @@ def create_request(
             patient.urgent = patient.urgent or body.urgent
         journal.log(db, viewer.subject_id, viewer.name, "passing_reported", body.note or "")
         notify_circle(db, viewer.subject_id, "passing_reported", {"name": patient.name}, "/family")
+        # If they are alive, they are the quickest to say so.
+        if not viewer.is_self:
+            notify(db, patient.id, "passing_reported_to_you", {}, "/home")
     else:
         journal.log(db, viewer.subject_id, viewer.name, f"request_{body.kind}", body.note or "")
     db.commit()
     return serialize.service_request(r)
+
+
+@router.get("/passing-report")
+def passing_report(account: Account = Depends(current_owner), db: Session = Depends(get_db)):
+    p = db.get(Person, account.person_id)
+    return {"status": p.passing_status, "reportedAt": iso(p.passing_reported_at)}
+
+
+@router.post("/passing-report/withdraw")
+def withdraw_passing_report(
+    account: Account = Depends(current_owner), db: Session = Depends(get_db)
+):
+    """The person said to have passed away says they have not. Only while staff
+    have not verified it: after that, messages and documents are already out."""
+    p = db.get(Person, account.person_id)
+    if p.passing_status == "none":
+        raise HTTPException(409, "nothing_reported")
+    if p.passing_status == "verified":
+        raise HTTPException(409, "already_verified")
+    p.passing_status = "none"
+    p.passing_reported_at = None
+    journal.log(db, p.id, account.name, "passing_report_withdrawn", "")
+    audit(db, account.id, "withdraw_passing_report", p.id)
+    notify_circle(db, p.id, "passing_withdrawn", {"name": p.name}, "/family")
+    db.commit()
+    return passing_report(account, db)

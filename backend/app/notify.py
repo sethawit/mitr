@@ -27,6 +27,14 @@ TEXT: dict[str, dict[str, str]] = {
         "th": "ทีมมิตรยืนยันการจากไปของ{name}แล้ว รายการสิ่งที่ต้องทำพร้อมแล้ว",
         "en": "The Mitr team verified {name}'s passing; the checklist is ready",
     },
+    "passing_reported_to_you": {
+        "th": "มีคนในครอบครัวแจ้งว่าคุณจากไปแล้ว หากไม่ใช่ความจริง แตะเพื่อแจ้งทีมมิตร",
+        "en": "Someone in your family reported that you passed away. If that is a mistake, tap to tell the Mitr team",
+    },
+    "passing_withdrawn": {
+        "th": "{name}แจ้งว่ารายงานการจากไปเป็นความผิดพลาด",
+        "en": "{name} says the report of their passing was a mistake",
+    },
     "case_step": {"th": "ความคืบหน้า: {step}", "en": "Progress: {step}"},
     "message_released": {"th": "{name} ฝากข้อความไว้ถึงคุณ", "en": "{name} left a message for you"},
     "renewal_due": {
@@ -57,7 +65,7 @@ TEXT: dict[str, dict[str, str]] = {
 }
 
 # These also go by email (to the outbox until a provider is chosen).
-EMAILED = {"passing_verified", "message_released", "consent_needed"}
+EMAILED = {"passing_verified", "message_released", "consent_needed", "passing_reported_to_you"}
 
 
 STEPS = {

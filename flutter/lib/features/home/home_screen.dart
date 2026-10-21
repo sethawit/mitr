@@ -92,6 +92,7 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
         ),
+        const PassingReportBanner(),
         if (plan != null && plan.renewDue(DateTime.now()))
           RenewBanner(plan: plan),
         for (final (i, s) in steps.indexed)
@@ -229,6 +230,39 @@ class RenewBanner extends StatelessWidget {
           key: const Key('renew-start'),
           onPressed: () => context.go('/plan/talk'),
           child: Text(tr.renewStart),
+        ),
+      ),
+    );
+  }
+}
+
+/// Someone in the family reported that this person passed away. They are
+/// reading it, so they can say it was a mistake before staff act on it.
+class PassingReportBanner extends ConsumerWidget {
+  const PassingReportBanner({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
+    final report = ref.watch(passingReportProvider).value;
+    if (report?.status != 'reported') return const SizedBox.shrink();
+    return SectionCard(
+      key: const Key('passing-report'),
+      title: tr.passingReportTitle,
+      icon: Icons.report_outlined,
+      color: AppColors.dangerSoft,
+      subtitle: tr.passingReportBody,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: FilledButton(
+          key: const Key('passing-withdraw'),
+          onPressed: () => runMutation(
+            context,
+            ref,
+            (r) => r.services.withdrawPassingReport(),
+            success: tr.passingReportWithdrawn,
+          ),
+          child: Text(tr.passingReportWithdraw),
         ),
       ),
     );

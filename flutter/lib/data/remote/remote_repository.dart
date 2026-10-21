@@ -754,6 +754,16 @@ class RemoteRepository
     ),
   );
 
+  @override
+  Future<PassingReport> passingReport() async => PassingReport.fromJson(
+    _obj(await _guard(() => api.get(ApiPaths.passingReport))),
+  );
+
+  @override
+  Future<PassingReport> withdrawPassingReport() async => PassingReport.fromJson(
+    _obj(await _guard(() => api.post(ApiPaths.passingReportWithdraw, {}))),
+  );
+
   // -------------------------------------------------------------------- care
 
   @override

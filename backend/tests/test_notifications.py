@@ -83,3 +83,40 @@ def test_jobs_release_dated_messages_once(client, patient, admin):
     )
     assert jobs.run()["messages_released"] == 0, "already released on verification"
     assert [n["kind"] for n in inbox(client, fah)["items"]].count("message_released") == 1
+
+
+def test_someone_reported_as_passed_away_can_say_it_was_a_mistake(client, patient, admin, db):
+    _, fah = join(client, patient)
+    pid = patient["account"]["personId"]
+
+    def report():
+        return client.get(f"{API}/me/passing-report", headers=auth(patient)).json()
+
+    def withdraw():
+        return client.post(f"{API}/me/passing-report/withdraw", headers=auth(patient))
+
+    assert withdraw().json()["detail"] == "nothing_reported"
+    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, **as_(fah, patient))
+    assert report()["status"] == "reported"
+    told = inbox(client, patient)["items"][0]
+    assert (told["kind"], told["link"]) == ("passing_reported_to_you", "/home")
+    mails = [m.to for m in db.query(OutboxEmail).filter_by(to="noi@example.com")]
+    assert mails, "told by email too, in case they do not open the app"
+    assert client.get(f"{API}/me/passing-report", **as_(fah, patient)).status_code == 403
+    assert (
+        client.post(f"{API}/me/passing-report/withdraw", **as_(fah, patient)).status_code == 403
+    ), "only the person themself can withdraw it"
+
+    assert withdraw().json() == {"status": "none", "reportedAt": None}
+    assert [n["kind"] for n in inbox(client, fah)["items"]][:1] == ["passing_withdrawn"]
+    r = client.post(
+        f"{API}/admin/patients/{pid}/verify-passing", json={"verified": True}, headers=admin
+    )
+    assert r.json()["detail"] == "nothing_reported", "staff cannot verify a withdrawn report"
+
+    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, **as_(fah, patient))
+    client.post(
+        f"{API}/admin/patients/{pid}/verify-passing", json={"verified": True}, headers=admin
+    )
+    assert withdraw().json()["detail"] == "already_verified"
+    assert report()["status"] == "verified"

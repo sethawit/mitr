@@ -265,6 +265,12 @@ abstract class ServiceRepository {
     String? note,
     bool urgent = false,
   });
+
+  /// Owner only: whether someone reported the caller's passing.
+  Future<PassingReport> passingReport();
+
+  /// Owner only: says a report not yet verified was a mistake.
+  Future<PassingReport> withdrawPassingReport();
 }
 
 /// The insurance vault: the person's policies and beneficiaries.

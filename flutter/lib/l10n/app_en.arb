@@ -888,5 +888,9 @@
   "familyNone": "No one invited yet.",
   "familySecWishes": "Their wishes",
   "startProgress": "{done} of {total} done",
-  "guideStep": "Step {n}"
+  "guideStep": "Step {n}",
+  "passingReportTitle": "Someone reported that you passed away",
+  "passingReportBody": "The Mitr team has not confirmed it yet, and nothing has been sent. If you are reading this, it was a mistake. Tell us and your family will know.",
+  "passingReportWithdraw": "I'm here, it was a mistake",
+  "passingReportWithdrawn": "Thank you. Your family has been told it was a mistake."
 }

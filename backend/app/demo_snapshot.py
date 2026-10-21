@@ -33,7 +33,7 @@ SUBJECT_PATHS = [
 # Reads that are always the caller's own.
 OWN_PATHS = [
     "/me", "/me/export", "/me/summary", "/me/analysis", "/me/family/protection", "/me/inquiries", "/me/notifications",
-    "/me/consents", "/me/living-will",
+    "/me/consents", "/me/living-will", "/me/passing-report",
 ]
 PUBLIC_PATHS = ["/config", "/insurers", "/products", "/funeral/areas", "/hospitals"]
 AGES = (9, 16, 40, 70)

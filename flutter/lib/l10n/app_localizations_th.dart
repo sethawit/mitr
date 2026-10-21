@@ -2828,4 +2828,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String guideStep(String n) {
     return 'ขั้นที่ $n';
   }
+
+  @override
+  String get passingReportTitle => 'มีคนแจ้งว่าคุณจากไปแล้ว';
+
+  @override
+  String get passingReportBody =>
+      'ทีมมิตรยังไม่ได้ยืนยัน และยังไม่มีการส่งสิ่งใดออกไป หากคุณกำลังอ่านข้อความนี้ แปลว่าแจ้งผิด บอกเราได้เลย แล้วครอบครัวจะทราบ';
+
+  @override
+  String get passingReportWithdraw => 'ฉันยังอยู่ แจ้งผิด';
+
+  @override
+  String get passingReportWithdrawn =>
+      'ขอบคุณค่ะ เราแจ้งครอบครัวแล้วว่าเป็นความผิดพลาด';
 }
