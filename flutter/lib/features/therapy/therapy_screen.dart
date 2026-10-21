@@ -52,7 +52,7 @@ class TherapyScreen extends ConsumerWidget {
                         plan: p,
                         onTap: p.isConfirmed
                             ? null
-                            : () => context.go('/plan/therapy/pay/${p.id}'),
+                            : () => context.go('/care/therapy/pay/${p.id}'),
                       ),
                       const SizedBox(height: 10),
                     ],
@@ -277,7 +277,7 @@ class _Results extends ConsumerWidget {
                 for (final th in list) ...[
                   TherapistTile(
                     therapist: th,
-                    onTap: () => context.go('/plan/therapy/t/${th.id}'),
+                    onTap: () => context.go('/care/therapy/t/${th.id}'),
                   ),
                   const SizedBox(height: 8),
                 ],

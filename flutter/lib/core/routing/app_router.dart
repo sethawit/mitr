@@ -22,6 +22,7 @@ import '../../features/funeral/payment_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/living_will/living_will_screen.dart';
 import '../../features/rights/rights_screen.dart';
+import '../../features/onboarding/guide_screen.dart';
 import '../../features/onboarding/welcome_screen.dart';
 import '../../features/plan/plan_screen.dart';
 import '../../features/settings/family_screen.dart';
@@ -35,29 +36,30 @@ import '../providers.dart';
 import '../session/session.dart';
 import '../widgets/common.dart';
 
+/// The three things Mitr helps with, after the "start here" page.
 final _individualNav = [
   ShellDestination((l) => l.navHome, Icons.home_outlined, '/home'),
+  ShellDestination((l) => l.navWishes, Icons.favorite_border, '/plan'),
   ShellDestination(
-    (l) => l.navProtection,
-    Icons.shield_outlined,
-    '/protection',
+    (l) => l.navFuneral,
+    Icons.local_florist_outlined,
+    '/funeral',
   ),
-  ShellDestination((l) => l.navMarket, Icons.storefront_outlined, '/market'),
-  ShellDestination((l) => l.navLifePlanning, Icons.checklist, '/plan'),
-  ShellDestination((l) => l.navSupport, Icons.support_agent, '/support'),
+  ShellDestination((l) => l.navFamily, Icons.family_restroom, '/care'),
 ];
 
 final _familyNav = [
-  ShellDestination((l) => l.navDashboard, Icons.dashboard_outlined, '/family'),
-  ShellDestination((l) => l.navMembers, Icons.family_restroom, '/members'),
-  ShellDestination(
-    (l) => l.navFamilyInsurance,
-    Icons.shield_outlined,
-    '/family-insurance',
-  ),
-  ShellDestination((l) => l.navPlanning, Icons.task_alt, '/care'),
-  ShellDestination((l) => l.navSupport, Icons.support_agent, '/support'),
+  ShellDestination((l) => l.navHome, Icons.home_outlined, '/family'),
+  ShellDestination((l) => l.navFamily, Icons.family_restroom, '/members'),
 ];
+
+/// Paths from before the three tabs, still found in links and notices.
+const _moved = {
+  '/plan/funeral': '/funeral',
+  '/plan/therapy': '/care/therapy',
+  '/plan/documents': '/care/vault',
+  '/settings/family': '/care/members',
+};
 
 /// Reachable before sign-in.
 const _publicPaths = {
@@ -123,6 +125,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ? '/family'
           : '/home';
       if (path == '/' || _publicPaths.contains(path)) return home;
+      for (final MapEntry(key: from, value: to) in _moved.entries) {
+        if (path == from || path.startsWith('$from/')) {
+          return to + path.substring(from.length);
+        }
+      }
+      if (path == '/home' && !ref.read(guideSeenProvider)) return '/guide';
       return null;
     },
     routes: [
@@ -136,6 +144,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _r('/consent', (_) => const ConsentGateScreen()),
       _r('/notifications', (_) => const NotificationsScreen()),
       _r('/assistant', (_) => const AssistantScreen()),
+      _r('/guide', (_) => const GuideScreen()),
       ShellRoute(
         builder: (context, state, child) => Consumer(
           builder: (context, wref, _) {
@@ -159,20 +168,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             _r('talk', (_) => const ChatScreen()),
             _r('living-will', (_) => const LivingWillScreen()),
             _r('rights', (_) => const RightsScreen()),
-            _r('funeral', (_) => const FuneralScreen(), [
-              _r('pay', (_) => const PaymentScreen()),
-            ]),
-            _r('documents', (_) => const DocumentsScreen()),
-            _r('therapy', (_) => const TherapyScreen(), [
-              _r(
-                't/:id',
-                (s) => TherapyBookScreen(therapistId: s.pathParameters['id']!),
-              ),
-              _r(
-                'pay/:planId',
-                (s) => TherapyPayScreen(planId: s.pathParameters['planId']!),
-              ),
-            ]),
+            _r('wishes', (_) => const WishesScreen()),
+          ]),
+          _tab('/funeral', (_) => const FuneralScreen(), [
+            _r('pay', (_) => const PaymentScreen()),
           ]),
           _tab('/family', (_) => const FamilyDashboardScreen()),
           _tab('/members', (_) => const FamilyScreen()),
@@ -193,6 +192,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           _tab('/claims', (_) => const ClaimsScreen()),
           _tab('/goal', (_) => const GoalScreen()),
           _tab('/care', (_) => const CareHubScreen(), [
+            _r('members', (_) => const FamilyScreen()),
+            _r('therapy', (_) => const TherapyScreen(), [
+              _r(
+                't/:id',
+                (s) => TherapyBookScreen(therapistId: s.pathParameters['id']!),
+              ),
+              _r(
+                'pay/:planId',
+                (s) => TherapyPayScreen(planId: s.pathParameters['planId']!),
+              ),
+            ]),
             _r('tasks', (_) => const TasksScreen()),
             _r('activity', (_) => const ActivityScreen()),
             _r('vault', (_) => const DocumentsScreen()),

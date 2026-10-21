@@ -68,14 +68,13 @@ class SettingsScreen extends ConsumerWidget {
               trailing: const LanguageSwitch(),
             ),
             const ViewSwitch(),
-            if (account.isPatient)
-              ListTile(
-                key: const Key('settings-family'),
-                leading: const IconTile(Icons.family_restroom),
-                title: Text(tr.manageFamily),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/members'),
-              ),
+            ListTile(
+              key: const Key('settings-guide'),
+              leading: const IconTile(Icons.help_outline),
+              title: Text(tr.guideOpen),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go('/guide'),
+            ),
             ListTile(
               key: const Key('settings-privacy'),
               leading: const IconTile(Icons.shield_outlined),

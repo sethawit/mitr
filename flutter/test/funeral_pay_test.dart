@@ -41,7 +41,7 @@ void main() {
       UncontrolledProviderScope(container: container, child: const MitrApp()),
     );
     final router = container.read(routerProvider);
-    router.go('/plan/funeral/pay');
+    router.go('/funeral/pay');
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
@@ -54,6 +54,6 @@ void main() {
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
-    expect(router.state.matchedLocation, '/plan/funeral');
+    expect(router.state.matchedLocation, '/funeral');
   });
 }

@@ -1255,5 +1255,55 @@
   "therapyChangeSearch": "เปลี่ยนการค้นหา",
   "therapyAboutThem": "เขาชื่ออะไร อายุเท่าไร",
   "planGroupAhead": "วางแผนล่วงหน้า",
-  "planGroupAfter": "สำหรับวันข้างหน้า"
+  "planGroupAfter": "สำหรับวันข้างหน้า",
+  "navWishes": "ความต้องการ",
+  "navFuneral": "งานศพ",
+  "navFamily": "ครอบครัว",
+  "backToStart": "กลับหน้าแรก",
+  "startTitle": "เริ่มที่นี่",
+  "startIntro": "ทำทีละขั้น ไม่ต้องรีบ",
+  "step1Title": "บอกความต้องการของคุณ",
+  "step1Body": "คุยกับมิตร แล้วทำหนังสือแสดงเจตนา",
+  "step2Title": "วางแผนงานศพ",
+  "step2Body": "เลือกสถานที่และบริการ เห็นราคาก่อนจ่าย",
+  "step3Title": "ชวนครอบครัว",
+  "step3Body": "เชิญครอบครัวและแบ่งปันสิ่งที่จำเป็น",
+  "stepStart": "เริ่ม",
+  "stepContinue": "ทำต่อ",
+  "stepReview": "ดูอีกครั้ง",
+  "stepDoneLabel": "เสร็จแล้ว",
+  "guideOpen": "วิธีใช้มิตร",
+  "guide1Title": "ความต้องการของคุณ",
+  "guide1Body": "เล่าให้มิตรฟังว่าคุณกังวลเรื่องอะไร มิตรจะช่วยทำหนังสือแสดงเจตนา ให้หมอรู้ว่าคุณเลือกอะไร",
+  "guide2Title": "งานศพ",
+  "guide2Body": "เลือกวัด โลงศพ ดอกไม้ และอาหาร เห็นราคารวมก่อนจ่าย",
+  "guide3Title": "ครอบครัว",
+  "guide3Body": "เชิญครอบครัว แบ่งปันเอกสาร และจัดคนดูแลใจให้คนที่คุณรัก",
+  "guideDone": "เริ่มใช้งาน",
+  "guideSkip": "ข้าม",
+  "wishesIntro": "เล่าให้มิตรฟังว่าอะไรสำคัญกับคุณ",
+  "wishesCare": "ความต้องการด้านการดูแล",
+  "familyIntro": "ให้ครอบครัวรู้แผนของคุณ",
+  "familyInviteButton": "เชิญครอบครัว",
+  "familyNone": "ยังไม่ได้เชิญใคร",
+  "familySecWishes": "ความต้องการ",
+  "startProgress": "เสร็จแล้ว {done} จาก {total}",
+  "@startProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "guideStep": "ขั้นที่ {n}",
+  "@guideStep": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -4489,6 +4489,204 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'สำหรับวันข้างหน้า'**
   String get planGroupAfter;
+
+  /// No description provided for @navWishes.
+  ///
+  /// In th, this message translates to:
+  /// **'ความต้องการ'**
+  String get navWishes;
+
+  /// No description provided for @navFuneral.
+  ///
+  /// In th, this message translates to:
+  /// **'งานศพ'**
+  String get navFuneral;
+
+  /// No description provided for @navFamily.
+  ///
+  /// In th, this message translates to:
+  /// **'ครอบครัว'**
+  String get navFamily;
+
+  /// No description provided for @backToStart.
+  ///
+  /// In th, this message translates to:
+  /// **'กลับหน้าแรก'**
+  String get backToStart;
+
+  /// No description provided for @startTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เริ่มที่นี่'**
+  String get startTitle;
+
+  /// No description provided for @startIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'ทำทีละขั้น ไม่ต้องรีบ'**
+  String get startIntro;
+
+  /// No description provided for @step1Title.
+  ///
+  /// In th, this message translates to:
+  /// **'บอกความต้องการของคุณ'**
+  String get step1Title;
+
+  /// No description provided for @step1Body.
+  ///
+  /// In th, this message translates to:
+  /// **'คุยกับมิตร แล้วทำหนังสือแสดงเจตนา'**
+  String get step1Body;
+
+  /// No description provided for @step2Title.
+  ///
+  /// In th, this message translates to:
+  /// **'วางแผนงานศพ'**
+  String get step2Title;
+
+  /// No description provided for @step2Body.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกสถานที่และบริการ เห็นราคาก่อนจ่าย'**
+  String get step2Body;
+
+  /// No description provided for @step3Title.
+  ///
+  /// In th, this message translates to:
+  /// **'ชวนครอบครัว'**
+  String get step3Title;
+
+  /// No description provided for @step3Body.
+  ///
+  /// In th, this message translates to:
+  /// **'เชิญครอบครัวและแบ่งปันสิ่งที่จำเป็น'**
+  String get step3Body;
+
+  /// No description provided for @stepStart.
+  ///
+  /// In th, this message translates to:
+  /// **'เริ่ม'**
+  String get stepStart;
+
+  /// No description provided for @stepContinue.
+  ///
+  /// In th, this message translates to:
+  /// **'ทำต่อ'**
+  String get stepContinue;
+
+  /// No description provided for @stepReview.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูอีกครั้ง'**
+  String get stepReview;
+
+  /// No description provided for @stepDoneLabel.
+  ///
+  /// In th, this message translates to:
+  /// **'เสร็จแล้ว'**
+  String get stepDoneLabel;
+
+  /// No description provided for @guideOpen.
+  ///
+  /// In th, this message translates to:
+  /// **'วิธีใช้มิตร'**
+  String get guideOpen;
+
+  /// No description provided for @guide1Title.
+  ///
+  /// In th, this message translates to:
+  /// **'ความต้องการของคุณ'**
+  String get guide1Title;
+
+  /// No description provided for @guide1Body.
+  ///
+  /// In th, this message translates to:
+  /// **'เล่าให้มิตรฟังว่าคุณกังวลเรื่องอะไร มิตรจะช่วยทำหนังสือแสดงเจตนา ให้หมอรู้ว่าคุณเลือกอะไร'**
+  String get guide1Body;
+
+  /// No description provided for @guide2Title.
+  ///
+  /// In th, this message translates to:
+  /// **'งานศพ'**
+  String get guide2Title;
+
+  /// No description provided for @guide2Body.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกวัด โลงศพ ดอกไม้ และอาหาร เห็นราคารวมก่อนจ่าย'**
+  String get guide2Body;
+
+  /// No description provided for @guide3Title.
+  ///
+  /// In th, this message translates to:
+  /// **'ครอบครัว'**
+  String get guide3Title;
+
+  /// No description provided for @guide3Body.
+  ///
+  /// In th, this message translates to:
+  /// **'เชิญครอบครัว แบ่งปันเอกสาร และจัดคนดูแลใจให้คนที่คุณรัก'**
+  String get guide3Body;
+
+  /// No description provided for @guideDone.
+  ///
+  /// In th, this message translates to:
+  /// **'เริ่มใช้งาน'**
+  String get guideDone;
+
+  /// No description provided for @guideSkip.
+  ///
+  /// In th, this message translates to:
+  /// **'ข้าม'**
+  String get guideSkip;
+
+  /// No description provided for @wishesIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'เล่าให้มิตรฟังว่าอะไรสำคัญกับคุณ'**
+  String get wishesIntro;
+
+  /// No description provided for @wishesCare.
+  ///
+  /// In th, this message translates to:
+  /// **'ความต้องการด้านการดูแล'**
+  String get wishesCare;
+
+  /// No description provided for @familyIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'ให้ครอบครัวรู้แผนของคุณ'**
+  String get familyIntro;
+
+  /// No description provided for @familyInviteButton.
+  ///
+  /// In th, this message translates to:
+  /// **'เชิญครอบครัว'**
+  String get familyInviteButton;
+
+  /// No description provided for @familyNone.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่ได้เชิญใคร'**
+  String get familyNone;
+
+  /// No description provided for @familySecWishes.
+  ///
+  /// In th, this message translates to:
+  /// **'ความต้องการ'**
+  String get familySecWishes;
+
+  /// No description provided for @startProgress.
+  ///
+  /// In th, this message translates to:
+  /// **'เสร็จแล้ว {done} จาก {total}'**
+  String startProgress(String done, String total);
+
+  /// No description provided for @guideStep.
+  ///
+  /// In th, this message translates to:
+  /// **'ขั้นที่ {n}'**
+  String guideStep(String n);
 }
 
 class _AppLocalizationsDelegate

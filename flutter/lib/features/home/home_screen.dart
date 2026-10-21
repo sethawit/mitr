@@ -7,237 +7,200 @@ import '../../core/queries.dart';
 import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/motion.dart';
-import '../../data/models/insurance.dart';
 import '../../data/models/preparation.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
-import '../plan/plan_widgets.dart';
 
-/// The current plan at the top, then what is still left to do.
+enum _Stage { todo, started, done }
+
+/// "Start here": the three things Mitr helps with, in order, each with one
+/// button. The first one not done is the one to do next.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
+    final t = Theme.of(context).textTheme;
     final account = ref.watch(accountProvider)!;
+    final plan = ref.watch(planProvider).value;
+    final order = ref.watch(orderProvider).value;
+    final members = ref.watch(membersProvider).value;
+
+    final lwItems = plan?.items.where((i) => i.action == 'living_will');
+    final steps = [
+      (
+        key: 'wishes',
+        title: tr.step1Title,
+        body: tr.step1Body,
+        route: plan == null ? '/plan/talk' : '/plan',
+        stage: plan == null
+            ? _Stage.todo
+            : lwItems!.every((i) => plan.isDone(i.id))
+            ? _Stage.done
+            : _Stage.started,
+      ),
+      (
+        key: 'funeral',
+        title: tr.step2Title,
+        body: tr.step2Body,
+        route: '/funeral',
+        stage: order == null || order.picks.isEmpty
+            ? _Stage.todo
+            : order.isConfirmed
+            ? _Stage.done
+            : _Stage.started,
+      ),
+      (
+        key: 'family',
+        title: tr.step3Title,
+        body: tr.step3Body,
+        route: '/care',
+        stage: members == null || members.isEmpty ? _Stage.todo : _Stage.done,
+      ),
+    ];
+    final done = steps.where((s) => s.stage == _Stage.done).length;
+    final next = steps.indexWhere((s) => s.stage != _Stage.done);
+
     return PageScaffold(
-      title: tr.navHome,
+      title: tr.startTitle,
       children: [
-        Text(
-          tr.homeGreeting(account.name),
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        AsyncBody(
-          value: ref.watch(summaryProvider),
-          builder: (s) => _Protection(summary: s),
-        ),
-        SectionCard(
-          key: const Key('home-talk'),
-          title: tr.homeTalkTitle,
-          icon: Icons.chat_bubble_outline,
-          color: AppColors.accentSoft,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
-              key: const Key('home-talk-open'),
-              onPressed: () => context.go('/plan/talk'),
-              icon: const Icon(Icons.mic_none),
-              label: Text(tr.homeTalkButton),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tr.homeGreeting(account.name), style: t.headlineSmall),
+            const SizedBox(height: 4),
+            Text(
+              tr.startIntro,
+              style: t.bodyLarge?.copyWith(color: AppColors.inkMuted),
             ),
-          ),
-        ),
-        AsyncBody(
-          value: ref.watch(planProvider),
-          builder: (plan) => plan == null
-              ? EmptyState(tr.noPlan, icon: Icons.checklist)
-              : _HomeBody(plan: plan),
-        ),
-      ],
-    );
-  }
-}
-
-/// Where protection stands, and the next few things to do.
-class _Protection extends StatelessWidget {
-  const _Protection({required this.summary});
-
-  final ProtectionSummary summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final tr = context.l10n;
-    final lw = switch (summary.livingWill) {
-      'made' => tr.lwMade,
-      'to_do' => tr.lwToDo,
-      _ => tr.lwNotStarted,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionCard(
-          key: const Key('home-protection'),
-          title: tr.protectionSummary,
-          icon: Icons.shield_outlined,
-          child: Column(
-            children: [
-              KeyValueRow(tr.policiesRecorded, '${summary.policyCount}'),
-              KeyValueRow(tr.lifeCover, fmtBaht(summary.lifeCover.toDouble())),
-              KeyValueRow(
-                tr.beneficiariesRecorded,
-                '${summary.beneficiariesRecorded}/${summary.policyCount}',
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: done / steps.length,
+                minHeight: 6,
+                backgroundColor: AppColors.border,
+                color: AppColors.accent,
               ),
-              KeyValueRow(tr.livingWillTitle, lw),
-            ],
-          ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              tr.startProgress('$done', '${steps.length}'),
+              key: const Key('start-progress'),
+              style: monoStyle(size: 13, color: AppColors.inkMuted),
+            ),
+          ],
         ),
-        if (summary.nextSteps.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          SectionCard(
-            key: const Key('home-next'),
-            title: tr.nextStepsTitle,
-            icon: Icons.flag_outlined,
-            color: AppColors.peachSoft,
-            child: Column(
-              children: [
-                for (final s in summary.nextSteps)
-                  ListTile(
-                    key: Key('next-${s.kind}'),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(s.text),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.go(s.link),
-                  ),
-              ],
+        if (plan != null && plan.renewDue(DateTime.now()))
+          RenewBanner(plan: plan),
+        for (final (i, s) in steps.indexed)
+          Reveal(
+            index: i,
+            child: _StepCard(
+              key: Key('step-${s.key}'),
+              number: i + 1,
+              title: s.title,
+              body: s.body,
+              stage: s.stage,
+              isNext: i == next,
+              onTap: () => context.go(s.route),
             ),
           ),
-        ],
-      ],
-    );
-  }
-}
-
-class _HomeBody extends ConsumerWidget {
-  const _HomeBody({required this.plan});
-
-  final CarePlan plan;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tr = context.l10n;
-    final remaining = plan.remaining;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (plan.renewDue(DateTime.now())) ...[
-          RenewBanner(plan: plan),
-          const SizedBox(height: 14),
-        ],
-        _PlanHero(plan: plan),
-        const SizedBox(height: 14),
-        SectionCard(
-          key: const Key('home-todo'),
-          title: tr.homeTodoTitle,
-          icon: Icons.task_alt,
-          subtitle: remaining.isEmpty
-              ? null
-              : tr.homeTodoCount('${remaining.length}'),
-          child: remaining.isEmpty
-              ? EmptyState(tr.homeAllDone, icon: Icons.celebration_outlined)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // The rest are one tap away on the plan.
-                    for (final item in remaining.take(3))
-                      PlanItemTile(
-                        item: item,
-                        onToggle: (v) => runMutation(
-                          context,
-                          ref,
-                          (r) => r.plan.setItemDone(item.id, v),
-                        ),
-                        onOpen: () => openPlanItem(context, ref, item),
-                      ),
-                  ],
-                ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const Key('open-guide'),
+            onPressed: () => context.go('/guide'),
+            icon: const Icon(Icons.help_outline),
+            label: Text(tr.guideOpen),
+          ),
         ),
       ],
     );
   }
 }
 
-/// Dark card summarizing the plan; opens the Plan tab.
-class _PlanHero extends StatelessWidget {
-  const _PlanHero({required this.plan});
+class _StepCard extends StatelessWidget {
+  const _StepCard({
+    super.key,
+    required this.number,
+    required this.title,
+    required this.body,
+    required this.stage,
+    required this.isNext,
+    required this.onTap,
+  });
 
-  final CarePlan plan;
+  final int number;
+  final String title;
+  final String body;
+  final _Stage stage;
+  final bool isNext;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    final total = plan.items.length;
-    final done = total - plan.remaining.length;
+    final isDone = stage == _Stage.done;
+    final label = switch (stage) {
+      _Stage.todo => tr.stepStart,
+      _Stage.started => tr.stepContinue,
+      _Stage.done => tr.stepReview,
+    };
+    final button = isNext
+        ? FilledButton(
+            key: const Key('step-go'),
+            onPressed: onTap,
+            child: Text(label),
+          )
+        : OutlinedButton(
+            key: const Key('step-go'),
+            onPressed: onTap,
+            child: Text(label),
+          );
     return Pressable(
-      key: const Key('home-plan'),
-      borderRadius: 24,
-      onTap: () => context.go('/plan'),
+      borderRadius: 20,
+      onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: AppColors.hero,
-          borderRadius: BorderRadius.circular(24),
+          color: isNext ? AppColors.accentSoft : AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isNext ? AppColors.accent : AppColors.border,
+            width: isNext ? 1.5 : 1,
+          ),
         ),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Eyebrow(tr.homePlanEyebrow, color: AppColors.peach),
-            const SizedBox(height: 8),
-            Text(
-              tr.planTitle,
-              style: t.headlineSmall?.copyWith(color: AppColors.heroInk),
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: isDone ? AppColors.accent : AppColors.surfaceSunken,
+              child: isDone
+                  ? const Icon(Icons.check, size: 20, color: AppColors.heroInk)
+                  : Text(
+                      '$number',
+                      style: monoStyle(size: 15, color: AppColors.accent),
+                    ),
             ),
-            const SizedBox(height: 18),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: LinearProgressIndicator(
-                value: total == 0 ? 0 : done / total,
-                minHeight: 6,
-                backgroundColor: const Color(0x33FAF7F2),
-                color: AppColors.peach,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: t.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(
+                    isDone ? tr.stepDoneLabel : body,
+                    style: t.bodySmall,
+                  ),
+                  const SizedBox(height: 12),
+                  button,
+                ],
               ),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 16,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  tr.planProgress('$done', '$total'),
-                  style: monoStyle(size: 13, color: AppColors.heroInk),
-                ),
-                Text(
-                  tr.planRenewOn(fmtDate(plan.renewAt)),
-                  style: t.bodySmall?.copyWith(color: AppColors.heroMuted),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  tr.homeSeePlan,
-                  style: t.labelLarge?.copyWith(color: AppColors.heroInk),
-                ),
-                const SizedBox(width: 6),
-                const Icon(
-                  Icons.arrow_forward,
-                  size: 18,
-                  color: AppColors.heroInk,
-                ),
-              ],
             ),
           ],
         ),

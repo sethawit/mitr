@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/queries.dart';
@@ -40,23 +39,8 @@ class FamilyHomeScreen extends ConsumerWidget {
                 _CaseCard(view: v),
                 const SizedBox(height: 14),
               ],
-              if (v.can('tasks')) ...[
-                SectionCard(
-                  key: const Key('family-tasks'),
-                  title: tr.tasksTitle,
-                  icon: Icons.task_alt,
-                  subtitle: v.myOpenTasks == 0
-                      ? tr.familyNoTasks
-                      : tr.familyMyTasks('${v.myOpenTasks}'),
-                  trailing: FilledButton.tonal(
-                    key: const Key('family-open-tasks'),
-                    onPressed: () => context.go('/care/tasks'),
-                    child: Text(tr.open),
-                  ),
-                  child: const SizedBox.shrink(),
-                ),
-                const SizedBox(height: 14),
-              ],
+              FamilyLinks(can: v.can),
+              const SizedBox(height: 4),
               if (v.can('funeral')) ...[
                 _VendorCard(
                   key: const Key('family-temple'),
@@ -93,8 +77,6 @@ class FamilyHomeScreen extends ConsumerWidget {
                 ],
                 const SizedBox(height: 4),
               ],
-              FamilyLinks(can: v.can),
-              const SizedBox(height: 4),
               if (v.passingStatus == 'none') _PassingCard(),
               if (v.passingStatus == 'verified') ...[
                 const SizedBox(height: 4),

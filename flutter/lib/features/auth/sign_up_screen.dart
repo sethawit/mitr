@@ -89,7 +89,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     setState(() => _busy = false);
     if (session == null) return;
     ref.read(sessionProvider.notifier).signIn(session);
-    if (mounted) context.go(widget.family ? '/family' : '/goal');
+    if (mounted) context.go(widget.family ? '/family' : '/home');
   }
 
   @override

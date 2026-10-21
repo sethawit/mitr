@@ -42,15 +42,7 @@ void main() {
   final people = data['people'] as Map<String, dynamic>;
   String personId(String email) =>
       (people[email]['account'] as Map)['personId'] as String;
-  List rows(String email, String path, {String subject = '-'}) =>
-      ((((data['responses'][email]['en'] as Map)[subject]
-                  as Map)['GET /api/v1$path']
-              as Map)['body']
-          as List?) ??
-      const [];
 
-  final alexPolicy =
-      (rows('alex@example.com', '/me/policies').first as Map)['id'];
   final therapist =
       (((data['responses']['_']['en'] as Map).entries.firstWhere(
                 (e) =>
@@ -74,59 +66,38 @@ void main() {
       (who: null, view: 'individual', route: r, name: 'out$r'),
     for (final r in [
       '/home',
-      '/goal',
-      '/protection',
-      '/protection/new',
-      '/protection/$alexPolicy',
-      '/protection/analysis',
-      '/market',
-      '/market/requests',
+      '/guide',
       '/plan',
       '/plan/talk',
       '/plan/living-will',
       '/plan/rights',
-      '/plan/funeral',
-      '/plan/funeral/pay',
-      '/plan/documents',
-      '/plan/therapy',
-      '/plan/therapy/t/$therapist',
-      '/support',
-      '/claims',
+      '/plan/wishes',
+      '/funeral',
+      '/funeral/pay',
+      '/care',
+      '/care/members',
+      '/care/vault',
+      '/care/therapy',
+      '/care/therapy/t/$therapist',
       '/settings',
       '/settings/privacy',
       '/notifications',
-      '/assistant',
-      '/care',
-      '/care/tasks',
-      '/care/activity',
-      '/care/vault',
-      '/care/wishes',
-      '/care/memorial',
     ])
       (who: alex, view: 'individual', route: r, name: 'alex$r'),
-    for (final r in ['/family', '/members', '/family-insurance', '/care'])
+    for (final r in ['/family', '/members'])
       (who: alex, view: 'family', route: r, name: 'alex-family$r'),
     for (final r in [
       '/home',
       '/plan',
-      '/plan/funeral',
-      '/plan/therapy',
+      '/funeral',
       '/care',
-      '/care/vault',
-      '/care/wishes',
-      '/care/memorial',
+      '/care/therapy',
     ])
       (who: mali, view: 'individual', route: r, name: 'mali$r'),
-    for (final r in ['/family', '/care/tasks', '/care/for-you', '/claims'])
+    for (final r in ['/family', '/care/wishes', '/care/for-you'])
       (who: 'fah@example.com', view: 'family', route: r, name: 'fah$r'),
-    for (final r in ['/family', '/claims', '/care/memorial'])
+    for (final r in ['/family', '/care/vault'])
       (who: 'namsai@example.com', view: 'family', route: r, name: 'namsai$r'),
-    (
-      who: 'prasert@example.com',
-      view: 'individual',
-      route: '/market/requests',
-      name: 'prasert/market/requests',
-    ),
   ];
 
   setUpAll(() async {
@@ -159,6 +130,7 @@ void main() {
           SharedPreferences.setMockInitialValues({
             'mitr_locale': lang,
             'mitr_view': stop.view,
+            'mitr_guide_seen': stop.route != '/guide',
             if (who != null) ...{
               'mitr_session': jsonEncode({
                 'account': people[who]['account'],

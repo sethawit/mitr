@@ -2407,4 +2407,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planGroupAfter => 'For afterwards';
+
+  @override
+  String get navWishes => 'My wishes';
+
+  @override
+  String get navFuneral => 'Funeral';
+
+  @override
+  String get navFamily => 'Family';
+
+  @override
+  String get backToStart => 'Back to start';
+
+  @override
+  String get startTitle => 'Start here';
+
+  @override
+  String get startIntro => 'One step at a time. No rush.';
+
+  @override
+  String get step1Title => 'Say what you want';
+
+  @override
+  String get step1Body => 'Talk with Mitr, then make your Living Will.';
+
+  @override
+  String get step2Title => 'Plan your funeral';
+
+  @override
+  String get step2Body => 'Pick the place and services. See the price first.';
+
+  @override
+  String get step3Title => 'Bring in your family';
+
+  @override
+  String get step3Body => 'Invite them and share what they need.';
+
+  @override
+  String get stepStart => 'Start';
+
+  @override
+  String get stepContinue => 'Continue';
+
+  @override
+  String get stepReview => 'Review';
+
+  @override
+  String get stepDoneLabel => 'Done';
+
+  @override
+  String get guideOpen => 'How Mitr works';
+
+  @override
+  String get guide1Title => 'Your wishes';
+
+  @override
+  String get guide1Body =>
+      'Tell Mitr what worries you. Mitr helps you make a Living Will so doctors know your choices.';
+
+  @override
+  String get guide2Title => 'Your funeral';
+
+  @override
+  String get guide2Body =>
+      'Choose the place, coffin, flowers and food. See the total before you pay.';
+
+  @override
+  String get guide3Title => 'Your family';
+
+  @override
+  String get guide3Body =>
+      'Invite your family, share documents, and arrange support for the people you love.';
+
+  @override
+  String get guideDone => 'Get started';
+
+  @override
+  String get guideSkip => 'Skip';
+
+  @override
+  String get wishesIntro => 'Tell Mitr what matters to you.';
+
+  @override
+  String get wishesCare => 'Care and comfort';
+
+  @override
+  String get familyIntro => 'Let your family know your plan.';
+
+  @override
+  String get familyInviteButton => 'Invite family';
+
+  @override
+  String get familyNone => 'No one invited yet.';
+
+  @override
+  String get familySecWishes => 'Their wishes';
+
+  @override
+  String startProgress(String done, String total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String guideStep(String n) {
+    return 'Step $n';
+  }
 }

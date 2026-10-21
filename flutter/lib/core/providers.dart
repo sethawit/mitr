@@ -77,6 +77,23 @@ class ViewNotifier extends Notifier<AppView> {
 
 final viewProvider = NotifierProvider<ViewNotifier, AppView>(ViewNotifier.new);
 
+/// Whether the three-card guide has been seen on this device.
+class GuideSeenNotifier extends Notifier<bool> {
+  static const _key = 'mitr_guide_seen';
+
+  @override
+  bool build() => ref.watch(prefsProvider).getBool(_key) ?? false;
+
+  void markSeen() {
+    ref.read(prefsProvider).setBool(_key, true);
+    state = true;
+  }
+}
+
+final guideSeenProvider = NotifierProvider<GuideSeenNotifier, bool>(
+  GuideSeenNotifier.new,
+);
+
 /// In the Family view: whose records you are looking at (null = your own
 /// family). Defaults to the first person who shares with you.
 class SelectedPersonNotifier extends Notifier<String?> {

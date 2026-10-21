@@ -59,7 +59,7 @@ class SupportScreen extends ConsumerWidget {
               key: const Key('support-emotional'),
               icon: Icons.spa_outlined,
               title: tr.supportEmotional,
-              onTap: () => context.go('/plan/therapy'),
+              onTap: () => context.go('/care/therapy'),
             ),
             LinkTile(
               key: const Key('support-after-loss'),
@@ -139,48 +139,9 @@ class FamilyDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(accountProvider)!;
     final selected = ref.watch(selectedPersonProvider);
-    final header = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PersonPicker(account: account, selected: selected),
-        const SizedBox(height: 12),
-        const _QuickActions(),
-      ],
-    );
+    final header = PersonPicker(account: account, selected: selected);
     if (selected == null) return CareHubScreen(header: header);
     return FamilyHomeScreen(header: header);
-  }
-}
-
-class _QuickActions extends StatelessWidget {
-  const _QuickActions();
-
-  @override
-  Widget build(BuildContext context) {
-    final tr = context.l10n;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final (key, icon, label, route) in [
-          ('qa-protect', Icons.shield_outlined, tr.qaProtect, '/market'),
-          ('qa-invite', Icons.person_add_alt, tr.qaInvite, '/members'),
-          (
-            'qa-policies',
-            Icons.policy_outlined,
-            tr.qaPolicies,
-            '/family-insurance',
-          ),
-          ('qa-help', Icons.support_agent, tr.qaHelp, '/support'),
-        ])
-          ActionChip(
-            key: Key(key),
-            avatar: Icon(icon, size: 18),
-            label: Text(label),
-            onPressed: () => context.go(route),
-          ),
-      ],
-    );
   }
 }
 

@@ -9,8 +9,8 @@ import '../../data/models/care.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
-/// The patient's Family Command Center: who coordinates, what is open, what
-/// happened, and the shared places (LifeVault, wishes, remembrance).
+/// The Family tab: invite the family first, then what to share with them
+/// and the support arranged for them.
 class CareHubScreen extends ConsumerWidget {
   const CareHubScreen({super.key, this.header});
 
@@ -22,70 +22,50 @@ class CareHubScreen extends ConsumerWidget {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
     return PageScaffold(
-      title: tr.careTitle,
+      title: tr.navFamily,
       children: [
         ?header,
         AsyncBody(
           value: ref.watch(membersProvider),
-          builder: (members) {
-            final coordinator = members
-                .where((m) => m.isCoordinator)
-                .firstOrNull;
-            return SectionCard(
-              key: const Key('care-family'),
-              title: tr.careFamily,
-              icon: Icons.family_restroom,
-              subtitle: coordinator == null
-                  ? tr.careNoCoordinator
-                  : tr.careCoordinator(coordinator.name),
-              trailing: OutlinedButton(
-                key: const Key('care-manage-family'),
-                onPressed: () => context.go('/members'),
-                child: Text(tr.manageFamily),
-              ),
-              child: Text(
-                tr.careMembers(
-                  '${members.where((m) => m.joined).length}',
-                  '${members.length}',
-                ),
-                style: t.bodySmall,
-              ),
-            );
-          },
-        ),
-        AsyncBody(
-          value: ref.watch(tasksProvider),
-          builder: (tasks) {
-            final open = tasks.where((x) => !x.isDone).toList();
-            return SectionCard(
-              key: const Key('care-tasks'),
-              title: tr.tasksTitle,
-              icon: Icons.task_alt,
-              subtitle: tr.careTasksOpen('${open.length}'),
-              trailing: FilledButton.tonal(
-                key: const Key('care-open-tasks'),
-                onPressed: () => context.go('/care/tasks'),
-                child: Text(tr.open),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final x in open.take(3))
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text('•  ${x.title}', style: t.bodyMedium),
+          builder: (members) => SectionCard(
+            key: const Key('care-family'),
+            title: tr.familyIntro,
+            icon: Icons.family_restroom,
+            color: AppColors.accentSoft,
+            subtitle: members.isEmpty
+                ? tr.familyNone
+                : tr.careMembers(
+                    '${members.where((m) => m.joined).length}',
+                    '${members.length}',
+                  ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final m in members.take(4))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      '${m.name} · ${m.relation}',
+                      style: t.bodyMedium,
                     ),
-                ],
-              ),
-            );
-          },
+                  ),
+                const SizedBox(height: 6),
+                FilledButton.icon(
+                  key: const Key('care-manage-family'),
+                  onPressed: () => context.go('/care/members'),
+                  icon: const Icon(Icons.person_add_alt),
+                  label: Text(
+                    members.isEmpty ? tr.familyInviteButton : tr.manageFamily,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
         _Links(
           links: [
-            (Icons.lock_outline, tr.vaultTitle, '/care/vault'),
-            (Icons.favorite_border, tr.wishesTitle, '/care/wishes'),
-            (Icons.local_florist_outlined, tr.memorialTitle, '/care/memorial'),
-            (Icons.history, tr.activityTitle, '/care/activity'),
+            (Icons.folder_outlined, tr.documentsTitle, '/care/vault'),
+            (Icons.spa_outlined, tr.lpTherapy, '/care/therapy'),
           ],
         ),
       ],
@@ -143,9 +123,6 @@ class FamilyLinks extends StatelessWidget {
           (Icons.favorite_border, tr.wishesTitle, '/care/wishes'),
         if (can('legacy'))
           (Icons.mail_outline, tr.forYouTitle, '/care/for-you'),
-        if (can('legacy'))
-          (Icons.local_florist_outlined, tr.memorialTitle, '/care/memorial'),
-        (Icons.history, tr.activityTitle, '/care/activity'),
       ],
     );
   }

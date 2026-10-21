@@ -2382,4 +2382,109 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get planGroupAfter => 'สำหรับวันข้างหน้า';
+
+  @override
+  String get navWishes => 'ความต้องการ';
+
+  @override
+  String get navFuneral => 'งานศพ';
+
+  @override
+  String get navFamily => 'ครอบครัว';
+
+  @override
+  String get backToStart => 'กลับหน้าแรก';
+
+  @override
+  String get startTitle => 'เริ่มที่นี่';
+
+  @override
+  String get startIntro => 'ทำทีละขั้น ไม่ต้องรีบ';
+
+  @override
+  String get step1Title => 'บอกความต้องการของคุณ';
+
+  @override
+  String get step1Body => 'คุยกับมิตร แล้วทำหนังสือแสดงเจตนา';
+
+  @override
+  String get step2Title => 'วางแผนงานศพ';
+
+  @override
+  String get step2Body => 'เลือกสถานที่และบริการ เห็นราคาก่อนจ่าย';
+
+  @override
+  String get step3Title => 'ชวนครอบครัว';
+
+  @override
+  String get step3Body => 'เชิญครอบครัวและแบ่งปันสิ่งที่จำเป็น';
+
+  @override
+  String get stepStart => 'เริ่ม';
+
+  @override
+  String get stepContinue => 'ทำต่อ';
+
+  @override
+  String get stepReview => 'ดูอีกครั้ง';
+
+  @override
+  String get stepDoneLabel => 'เสร็จแล้ว';
+
+  @override
+  String get guideOpen => 'วิธีใช้มิตร';
+
+  @override
+  String get guide1Title => 'ความต้องการของคุณ';
+
+  @override
+  String get guide1Body =>
+      'เล่าให้มิตรฟังว่าคุณกังวลเรื่องอะไร มิตรจะช่วยทำหนังสือแสดงเจตนา ให้หมอรู้ว่าคุณเลือกอะไร';
+
+  @override
+  String get guide2Title => 'งานศพ';
+
+  @override
+  String get guide2Body => 'เลือกวัด โลงศพ ดอกไม้ และอาหาร เห็นราคารวมก่อนจ่าย';
+
+  @override
+  String get guide3Title => 'ครอบครัว';
+
+  @override
+  String get guide3Body =>
+      'เชิญครอบครัว แบ่งปันเอกสาร และจัดคนดูแลใจให้คนที่คุณรัก';
+
+  @override
+  String get guideDone => 'เริ่มใช้งาน';
+
+  @override
+  String get guideSkip => 'ข้าม';
+
+  @override
+  String get wishesIntro => 'เล่าให้มิตรฟังว่าอะไรสำคัญกับคุณ';
+
+  @override
+  String get wishesCare => 'ความต้องการด้านการดูแล';
+
+  @override
+  String get familyIntro => 'ให้ครอบครัวรู้แผนของคุณ';
+
+  @override
+  String get familyInviteButton => 'เชิญครอบครัว';
+
+  @override
+  String get familyNone => 'ยังไม่ได้เชิญใคร';
+
+  @override
+  String get familySecWishes => 'ความต้องการ';
+
+  @override
+  String startProgress(String done, String total) {
+    return 'เสร็จแล้ว $done จาก $total';
+  }
+
+  @override
+  String guideStep(String n) {
+    return 'ขั้นที่ $n';
+  }
 }

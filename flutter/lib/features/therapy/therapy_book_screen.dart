@@ -62,7 +62,7 @@ class _TherapyBookScreenState extends ConsumerState<TherapyBookScreen> {
       ),
     );
     if (mounted) setState(() => _busy = false);
-    if (plan != null) router.go('/plan/therapy/pay/${plan.id}');
+    if (plan != null) router.go('/care/therapy/pay/${plan.id}');
   }
 
   @override
@@ -91,7 +91,7 @@ class _TherapyBookScreenState extends ConsumerState<TherapyBookScreen> {
                     alignment: Alignment.centerLeft,
                     child: FilledButton.icon(
                       key: const Key('therapy-who-first'),
-                      onPressed: () => context.go('/plan/therapy'),
+                      onPressed: () => context.go('/care/therapy'),
                       icon: const Icon(Icons.person_search),
                       label: Text(tr.therapyWhoFirst),
                     ),
@@ -219,7 +219,7 @@ class TherapyPayScreen extends ConsumerWidget {
                     alignment: Alignment.centerLeft,
                     child: FilledButton(
                       key: const Key('therapy-done'),
-                      onPressed: () => context.go('/plan/therapy'),
+                      onPressed: () => context.go('/care/therapy'),
                       child: Text(tr.therapyPaid),
                     ),
                   ),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/format.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../l10n/l10n.dart';
@@ -11,125 +10,101 @@ import '../home/home_screen.dart';
 import 'plan_widgets.dart';
 import '../hub/hubs.dart';
 
-/// The whole plan in priority order, with shortcuts to Living Will,
-/// Funeral and Documents.
+/// My wishes: talk to Mitr first, then the Living Will and care wishes.
+/// The plan the talk made stays folded away until asked for.
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
-    Widget link(String key, IconData icon, String title, String route) =>
-        LinkTile(
-          key: Key(key),
-          icon: icon,
-          title: title,
-          onTap: () => context.go(route),
-        );
+    final plan = ref.watch(planProvider).value;
+    final lw = plan?.items.where((i) => i.action == 'living_will').toList();
+    final lwDone = lw != null && lw.every((i) => plan!.isDone(i.id));
     return PageScaffold(
-      title: tr.navLifePlanning,
+      title: tr.navWishes,
       children: [
-        AsyncBody(
-          value: ref.watch(planProvider),
-          builder: (plan) {
-            if (plan == null) {
-              return EmptyState(tr.noPlan, icon: Icons.checklist);
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (plan.renewDue(DateTime.now())) ...[
-                  RenewBanner(plan: plan),
-                  const SizedBox(height: 14),
-                ],
-                SectionCard(
-                  key: const Key('plan-list'),
-                  title: tr.planTitle,
-                  icon: Icons.checklist,
-                  color: AppColors.accentSoft,
-                  subtitle: tr.renewCardBody(
-                    fmtDate(plan.createdAt),
-                    fmtDate(plan.renewAt),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final item in plan.items)
-                        PlanItemTile(
-                          item: item,
-                          done: plan.isDone(item.id),
-                          onToggle: (v) => runMutation(
-                            context,
-                            ref,
-                            (r) => r.plan.setItemDone(item.id, v),
-                          ),
-                          onOpen: () => openPlanItem(context, ref, item),
-                        ),
-                    ],
-                  ),
+        if (plan != null && plan.renewDue(DateTime.now()))
+          RenewBanner(plan: plan),
+        SectionCard(
+          key: const Key('wishes-talk'),
+          title: tr.homeTalkTitle,
+          subtitle: tr.wishesIntro,
+          icon: Icons.chat_bubble_outline,
+          color: AppColors.accentSoft,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              key: const Key('wishes-talk-open'),
+              onPressed: () => context.go('/plan/talk'),
+              icon: const Icon(Icons.mic_none),
+              label: Text(plan == null ? tr.homeTalkButton : tr.stepContinue),
+            ),
+          ),
+        ),
+        TileGroup(
+          children: [
+            LinkTile(
+              key: const Key('lp-lw'),
+              icon: Icons.description_outlined,
+              title: tr.livingWillTitle,
+              subtitle: plan == null
+                  ? null
+                  : lwDone
+                  ? tr.lwMade
+                  : tr.lwToDo,
+              onTap: () => context.go('/plan/living-will'),
+            ),
+            LinkTile(
+              key: const Key('lp-wishes'),
+              icon: Icons.favorite_border,
+              title: tr.wishesCare,
+              onTap: () => context.go('/plan/wishes'),
+            ),
+            LinkTile(
+              key: const Key('lp-rights'),
+              icon: Icons.health_and_safety_outlined,
+              title: tr.rightsTitle,
+              onTap: () => context.go('/plan/rights'),
+            ),
+          ],
+        ),
+        if (plan != null)
+          Material(
+            color: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: const BorderSide(color: AppColors.border),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: ExpansionTile(
+              key: const Key('plan-list'),
+              leading: const IconTile(Icons.checklist),
+              title: Text(tr.planTitle),
+              subtitle: Text(
+                tr.planProgress(
+                  '${plan.items.length - plan.remaining.length}',
+                  '${plan.items.length}',
                 ),
+              ),
+              shape: const Border(),
+              collapsedShape: const Border(),
+              childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              children: [
+                for (final item in plan.items)
+                  PlanItemTile(
+                    item: item,
+                    done: plan.isDone(item.id),
+                    onToggle: (v) => runMutation(
+                      context,
+                      ref,
+                      (r) => r.plan.setItemDone(item.id, v),
+                    ),
+                    onOpen: () => openPlanItem(context, ref, item),
+                  ),
               ],
-            );
-          },
-        ),
-        TileGroup(
-          title: tr.planGroupAhead,
-          children: [
-            link(
-              'lp-future',
-              Icons.forum_outlined,
-              tr.prepareFuture,
-              '/plan/talk',
             ),
-            link(
-              'lp-lw',
-              Icons.description_outlined,
-              tr.livingWillTitle,
-              '/plan/living-will',
-            ),
-            link(
-              'lp-rights',
-              Icons.health_and_safety_outlined,
-              tr.rightsTitle,
-              '/plan/rights',
-            ),
-            link(
-              'lp-wishes',
-              Icons.favorite_border,
-              tr.wishesTitle,
-              '/care/wishes',
-            ),
-          ],
-        ),
-        TileGroup(
-          title: tr.planGroupAfter,
-          children: [
-            link(
-              'lp-funeral',
-              Icons.local_florist_outlined,
-              tr.funeralTitle,
-              '/plan/funeral',
-            ),
-            link(
-              'lp-therapy',
-              Icons.spa_outlined,
-              tr.lpTherapy,
-              '/plan/therapy',
-            ),
-            link(
-              'lp-docs',
-              Icons.folder_outlined,
-              tr.documentsTitle,
-              '/plan/documents',
-            ),
-            link(
-              'lp-memorial',
-              Icons.auto_stories_outlined,
-              tr.memorialTitle,
-              '/care/memorial',
-            ),
-          ],
-        ),
+          ),
       ],
     );
   }

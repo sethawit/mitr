@@ -47,13 +47,6 @@ class PageScaffold extends ConsumerWidget {
           if (!showLanguage &&
               !(ModalRoute.of(context)?.impliesAppBarDismissal ?? false) &&
               ref.watch(accountProvider) != null) ...[
-            IconButton(
-              key: const Key('ask-mitr'),
-              tooltip: context.l10n.assistantTitle,
-              visualDensity: VisualDensity.compact,
-              onPressed: () => context.push('/assistant'),
-              icon: const Icon(Icons.auto_awesome_outlined),
-            ),
             const NotificationBell(),
             IconButton(
               key: const Key('profile'),

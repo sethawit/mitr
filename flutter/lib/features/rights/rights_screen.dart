@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/widgets/common.dart';
 import '../../core/widgets/motion.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
-import '../hub/hubs.dart';
 
 /// Healthcare rights in short: which scheme covers you, the Gold Card,
 /// palliative care under it, and what people aged 60 or over can claim.
@@ -181,15 +179,6 @@ class RightsScreen extends StatelessWidget {
           ),
         ),
         Reveal(index: 2, child: InfoBanner(tr.rightsCheckNote)),
-        Reveal(
-          index: 3,
-          child: LinkTile(
-            key: const Key('rights-ask'),
-            icon: Icons.chat_bubble_outline,
-            title: tr.rightsAsk,
-            onTap: () => context.go('/assistant'),
-          ),
-        ),
       ],
     );
   }

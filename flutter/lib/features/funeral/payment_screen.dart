@@ -31,8 +31,8 @@ class PaymentScreen extends ConsumerWidget {
                     alignment: Alignment.centerLeft,
                     child: FilledButton(
                       key: const Key('pay-done'),
-                      onPressed: () => context.go('/plan'),
-                      child: Text(tr.backToPlan),
+                      onPressed: () => context.go('/home'),
+                      child: Text(tr.backToStart),
                     ),
                   ),
                 ],
@@ -48,7 +48,7 @@ class PaymentScreen extends ConsumerWidget {
                     alignment: Alignment.centerLeft,
                     child: FilledButton(
                       key: const Key('pay-pick'),
-                      onPressed: () => context.go('/plan/funeral'),
+                      onPressed: () => context.go('/funeral'),
                       child: Text(tr.funeralPickNow),
                     ),
                   ),

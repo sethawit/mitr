@@ -16,9 +16,9 @@ import '../plan/plan_widgets.dart';
 /// Screens a chat card opens once the patient has an account.
 const chatActionRoutes = {
   'living_will': '/plan/living-will',
-  'therapist': '/plan/therapy',
-  'funeral': '/plan/funeral',
-  'documents': '/plan/documents',
+  'therapist': '/care/therapy',
+  'funeral': '/funeral',
+  'documents': '/care/vault',
   'family': '/members',
 };
 
