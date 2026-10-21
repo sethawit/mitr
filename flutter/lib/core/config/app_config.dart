@@ -26,6 +26,7 @@ class AppConfig {
     this.teamPhone = '',
     this.teamLine = '',
     this.memorialBaseUrl = defaultMemorialBaseUrl,
+    this.circleNav = false,
   });
 
   /// Official Thai e-Living Will service (National Health Commission Office).
@@ -50,6 +51,10 @@ class AppConfig {
   /// Where published memorial pages live; the slug is appended.
   final String memorialBaseUrl;
 
+  /// The situation-first welcome and the Home, My Circle and My Space tabs,
+  /// in place of the three planning steps. `--dart-define=CIRCLE_NAV=true`.
+  final bool circleNav;
+
   bool get useMock => environment == AppEnvironment.demo;
 
   factory AppConfig.fromEnvironment() => AppConfig.parse(
@@ -71,6 +76,7 @@ class AppConfig {
       'MEMORIAL_BASE_URL',
       defaultValue: defaultMemorialBaseUrl,
     ),
+    circleNav: const bool.fromEnvironment('CIRCLE_NAV'),
   );
 
   /// Resolves the build's defines. Without `APP_ENV`, older builds keep
@@ -85,6 +91,7 @@ class AppConfig {
     String teamPhone = '',
     String teamLine = '',
     String memorialBaseUrl = defaultMemorialBaseUrl,
+    bool circleNav = false,
   }) {
     final environment = switch (appEnv) {
       '' when mock ?? apiBaseUrl == null => AppEnvironment.demo,
@@ -115,6 +122,7 @@ class AppConfig {
       teamPhone: teamPhone,
       teamLine: teamLine,
       memorialBaseUrl: memorialBaseUrl,
+      circleNav: circleNav,
     );
   }
 }

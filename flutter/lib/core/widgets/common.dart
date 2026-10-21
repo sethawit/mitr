@@ -861,3 +861,57 @@ class AppShell extends StatelessWidget {
     );
   }
 }
+
+/// A whole-card choice: icon, title, one line, and an arrow.
+class ChoiceCard extends StatelessWidget {
+  const ChoiceCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.onTap,
+    this.tint = AppColors.accentSoft,
+    this.iconColor = AppColors.accent,
+  });
+
+  final IconData icon;
+  final Color tint;
+  final Color iconColor;
+  final String title;
+  final String body;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Pressable(
+      borderRadius: 20,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            IconTile(icon, size: 44, color: iconColor, background: tint),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: t.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(body, style: t.bodySmall),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward, color: AppColors.inkMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}

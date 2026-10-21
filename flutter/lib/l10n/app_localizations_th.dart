@@ -188,6 +188,196 @@ class AppLocalizationsTh extends AppLocalizations {
       'พื้นที่เก็บเอกสารเต็มแล้ว ลบไฟล์เดิมก่อนเพิ่มไฟล์ใหม่';
 
   @override
+  String get navCircle => 'วงของฉัน';
+
+  @override
+  String get navSpace => 'พื้นที่ของฉัน';
+
+  @override
+  String get welcomeHowTitle => 'วันนี้ให้มิตรช่วยอะไรดี';
+
+  @override
+  String get welcomeHowBody => 'เลือกสิ่งที่ตรงกับตอนนี้ เปลี่ยนได้ทุกเมื่อ';
+
+  @override
+  String get sitNeedSupport => 'ฉันอยากมีคนช่วย';
+
+  @override
+  String get sitNeedSupportBody =>
+      'คุณกำลังได้รับการดูแล หรือกำลังผ่านช่วงที่ไม่ง่าย';
+
+  @override
+  String get sitNeedSupportLead =>
+      'คนที่คุณไว้ใจช่วยเรื่องในชีวิตประจำวันได้ และคุณเลือกเองว่าเขาจะเห็นอะไร';
+
+  @override
+  String get sitNeedSupportStep1 => 'นึกถึงคนหนึ่งหรือสองคนที่อยากให้อยู่ใกล้ๆ';
+
+  @override
+  String get sitNeedSupportStep2 =>
+      'จดเรื่องเล็กๆ ที่จะช่วยได้ เช่น ไปส่ง หรือทำอาหารให้';
+
+  @override
+  String get sitNeedSupportStep3 => 'แบ่งปันเฉพาะสิ่งที่คุณสบายใจ';
+
+  @override
+  String get sitSupporting => 'ฉันอยู่ข้างใครบางคน';
+
+  @override
+  String get sitSupportingBody => 'คุณกำลังดูแลหรือช่วยเหลือใครสักคน';
+
+  @override
+  String get sitSupportingLead => 'คนที่ไว้ใจกัน ช่วยกันในเรื่องที่ทำได้จริง';
+
+  @override
+  String get sitSupportingStep1 => 'ถามเขาว่าอะไรจะช่วยได้ แทนการเดาเอง';
+
+  @override
+  String get sitSupportingStep2 =>
+      'แบ่งงานกับคนอื่น จะได้ไม่มีใครแบกไว้คนเดียว';
+
+  @override
+  String get sitSupportingStep3 => 'ดูแลตัวเองด้วย';
+
+  @override
+  String get sitPreparing => 'ฉันอยากเตรียมตัวไว้';
+
+  @override
+  String get sitPreparingBody => 'จัดเก็บความต้องการ เอกสาร และคนที่ติดต่อได้';
+
+  @override
+  String get sitPreparingLead => 'เตรียมสิ่งสำคัญไว้ ตามจังหวะของคุณ';
+
+  @override
+  String get sitPreparingStep1 => 'เลือกคนที่ติดต่อได้เมื่อมีเหตุฉุกเฉิน';
+
+  @override
+  String get sitPreparingStep2 => 'เก็บเอกสารสำคัญสักฉบับไว้ในที่ที่หาเจอ';
+
+  @override
+  String get sitPreparingStep3 => 'จดสิ่งที่สำคัญกับคุณเรื่องการดูแล';
+
+  @override
+  String get sitBereaved => 'เราเพิ่งสูญเสียคนสำคัญ';
+
+  @override
+  String get sitBereavedBody =>
+      'ช่วยเรื่องที่ต้องจัดการ และเป็นกำลังใจหลังการสูญเสีย';
+
+  @override
+  String get sitBereavedLead => 'คุณไม่ต้องจัดการทุกอย่างคนเดียว';
+
+  @override
+  String get sitBereavedStep1 => 'มีไม่กี่เรื่องที่เร่งด่วน เรื่องอื่นรอได้';
+
+  @override
+  String get sitBereavedStep2 => 'ให้คนที่ไว้ใจช่วยรับไปทำสักเรื่อง';
+
+  @override
+  String get sitBereavedStep3 => 'ได้คุยกับใครสักคนก็ช่วยได้ เมื่อคุณพร้อม';
+
+  @override
+  String get startFirstSteps => 'เริ่มจากตรงนี้';
+
+  @override
+  String get startNotSaved =>
+      'หน้านี้ยังไม่บันทึกอะไร เมื่อมีบัญชีแล้ว เฉพาะคนที่คุณเลือกเท่านั้นที่เห็นสิ่งที่คุณเพิ่ม';
+
+  @override
+  String get startSave => 'สร้างบัญชีเพื่อบันทึกและแบ่งปัน';
+
+  @override
+  String get startOtherSituation => 'เรื่องอื่น';
+
+  @override
+  String get nextCircle => 'วงของคุณ';
+
+  @override
+  String get nextCircleBody => 'ดูว่าใครอยู่ข้างคุณ และชวนคนที่ไว้ใจ';
+
+  @override
+  String get nextAsk => 'ตอนนี้อะไรจะช่วยได้';
+
+  @override
+  String get nextAskBody => 'เพิ่มเรื่องเล็กๆ ที่มีคนรับไปช่วยได้';
+
+  @override
+  String get nextPrivacy => 'ใครเห็นอะไร';
+
+  @override
+  String get nextPrivacyBody => 'เลือกว่าแต่ละคนเห็นอะไรได้บ้าง';
+
+  @override
+  String get nextHelping => 'คนที่คุณช่วยอยู่';
+
+  @override
+  String get nextHelpingBody => 'ดูวงของเขา และเรื่องที่เขาขอให้ช่วย';
+
+  @override
+  String get nextGuidance => 'แนวทางที่ช่วยได้';
+
+  @override
+  String get nextGuidanceBody => 'วิธีง่ายๆ ในการอยู่ข้างใครสักคน';
+
+  @override
+  String get nextOwnCircle => 'คนที่ช่วยคุณได้';
+
+  @override
+  String get nextOwnCircleBody => 'การดูแลง่ายขึ้นเมื่อมีคนช่วยกัน';
+
+  @override
+  String get nextContact => 'เพิ่มคนที่ติดต่อได้';
+
+  @override
+  String get nextContactBody => 'คนที่โทรหาได้เมื่อมีอะไรเกิดขึ้น';
+
+  @override
+  String get nextDocument => 'เก็บเอกสารสำคัญ';
+
+  @override
+  String get nextDocumentBody => 'มีแค่คุณที่เห็น จนกว่าคุณจะแบ่งปัน';
+
+  @override
+  String get nextWishes => 'จดสิ่งที่สำคัญกับคุณ';
+
+  @override
+  String get nextWishesBody => 'ความต้องการเรื่องการดูแล ตามจังหวะของคุณ';
+
+  @override
+  String get nextAttention => 'เรื่องที่ต้องดูตอนนี้';
+
+  @override
+  String get nextAttentionBody => 'อะไรเร่งด่วน และอะไรรอได้';
+
+  @override
+  String get nextAskSomeone => 'ขอให้ใครสักคนช่วย';
+
+  @override
+  String get nextAskSomeoneBody => 'ให้คนที่ไว้ใจช่วยรับไปทำสักเรื่อง';
+
+  @override
+  String get nextSupport => 'กำลังใจสำหรับคุณ';
+
+  @override
+  String get nextSupportBody => 'คุยกับใครสักคน เมื่อคุณพร้อม';
+
+  @override
+  String get homeWhoSees =>
+      'สิ่งที่คุณเพิ่มเป็นของคุณคนเดียว จนกว่าคุณจะแบ่งปันกับใคร';
+
+  @override
+  String get homeChangeSituation => 'ฉันมาด้วยเรื่องอื่น';
+
+  @override
+  String get spaceWhoSees => 'เฉพาะคนที่คุณเลือกเท่านั้นที่เห็นส่วนนี้';
+
+  @override
+  String get spaceContacts => 'คนที่ไว้ใจ และสิ่งที่แบ่งปัน';
+
+  @override
+  String get spaceLater => 'เมื่อคุณพร้อม';
+
+  @override
   String get inviteCodeLabel => 'รหัสเชิญ';
 
   @override

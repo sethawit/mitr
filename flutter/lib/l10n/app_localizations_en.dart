@@ -191,6 +191,204 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your document space is full. Remove a file to add another.';
 
   @override
+  String get navCircle => 'My Circle';
+
+  @override
+  String get navSpace => 'My Space';
+
+  @override
+  String get welcomeHowTitle => 'How can Mitr help today?';
+
+  @override
+  String get welcomeHowBody =>
+      'Pick what fits right now. You can change it any time.';
+
+  @override
+  String get sitNeedSupport => 'I need support';
+
+  @override
+  String get sitNeedSupportBody =>
+      'You\'re receiving care or going through a hard time.';
+
+  @override
+  String get sitNeedSupportLead =>
+      'People you trust can help with everyday things, and you decide what they see.';
+
+  @override
+  String get sitNeedSupportStep1 =>
+      'Think of one or two people you\'d like close by.';
+
+  @override
+  String get sitNeedSupportStep2 =>
+      'Note small things that would help, like a lift or a meal.';
+
+  @override
+  String get sitNeedSupportStep3 =>
+      'Share only what you\'re comfortable sharing.';
+
+  @override
+  String get sitSupporting => 'I\'m here for someone';
+
+  @override
+  String get sitSupportingBody => 'You\'re caring for or helping somebody.';
+
+  @override
+  String get sitSupportingLead =>
+      'People you trust, helping in practical ways.';
+
+  @override
+  String get sitSupportingStep1 => 'Ask what would help, rather than guessing.';
+
+  @override
+  String get sitSupportingStep2 =>
+      'Share tasks with others so no one carries it all.';
+
+  @override
+  String get sitSupportingStep3 => 'Look after yourself too.';
+
+  @override
+  String get sitPreparing => 'I want to prepare';
+
+  @override
+  String get sitPreparingBody => 'Organise wishes, documents and contacts.';
+
+  @override
+  String get sitPreparingLead => 'Prepare what matters, at your own pace.';
+
+  @override
+  String get sitPreparingStep1 => 'Choose someone to contact in an emergency.';
+
+  @override
+  String get sitPreparingStep2 =>
+      'Keep one essential document where it can be found.';
+
+  @override
+  String get sitPreparingStep3 =>
+      'Write down what matters to you about your care.';
+
+  @override
+  String get sitBereaved => 'We\'ve lost someone';
+
+  @override
+  String get sitBereavedBody => 'Practical help and support after a loss.';
+
+  @override
+  String get sitBereavedLead => 'You don\'t have to organise everything alone.';
+
+  @override
+  String get sitBereavedStep1 =>
+      'Only a few things are urgent. The rest can wait.';
+
+  @override
+  String get sitBereavedStep2 => 'Let someone you trust take on a task.';
+
+  @override
+  String get sitBereavedStep3 =>
+      'Talking to someone can help, when you\'re ready.';
+
+  @override
+  String get startFirstSteps => 'First steps';
+
+  @override
+  String get startNotSaved =>
+      'Nothing here is saved. Once you have an account, only the people you choose see what you add.';
+
+  @override
+  String get startSave => 'Create an account to save and share';
+
+  @override
+  String get startOtherSituation => 'Something else';
+
+  @override
+  String get nextCircle => 'Your Circle';
+
+  @override
+  String get nextCircleBody =>
+      'See who\'s with you, and invite someone you trust.';
+
+  @override
+  String get nextAsk => 'What would help right now?';
+
+  @override
+  String get nextAskBody => 'Add a small request that someone can take on.';
+
+  @override
+  String get nextPrivacy => 'Who sees what';
+
+  @override
+  String get nextPrivacyBody => 'Choose what each person can see.';
+
+  @override
+  String get nextHelping => 'People you\'re helping';
+
+  @override
+  String get nextHelpingBody => 'See their Circle and what they\'ve asked for.';
+
+  @override
+  String get nextGuidance => 'Helpful guidance';
+
+  @override
+  String get nextGuidanceBody => 'Simple ways to support someone.';
+
+  @override
+  String get nextOwnCircle => 'People who can help you';
+
+  @override
+  String get nextOwnCircleBody => 'Caring is easier when it\'s shared.';
+
+  @override
+  String get nextContact => 'Add a trusted contact';
+
+  @override
+  String get nextContactBody => 'Someone to call if something happens.';
+
+  @override
+  String get nextDocument => 'Save an essential document';
+
+  @override
+  String get nextDocumentBody => 'Only you can see it until you share it.';
+
+  @override
+  String get nextWishes => 'Write down what matters';
+
+  @override
+  String get nextWishesBody => 'Your care wishes, at your own pace.';
+
+  @override
+  String get nextAttention => 'What needs attention now';
+
+  @override
+  String get nextAttentionBody => 'What\'s urgent, and what can wait.';
+
+  @override
+  String get nextAskSomeone => 'Ask someone for help';
+
+  @override
+  String get nextAskSomeoneBody => 'Let someone you trust take on a task.';
+
+  @override
+  String get nextSupport => 'Support for you';
+
+  @override
+  String get nextSupportBody => 'Talk to someone, when you\'re ready.';
+
+  @override
+  String get homeWhoSees =>
+      'What you add is private until you share it with someone.';
+
+  @override
+  String get homeChangeSituation => 'Something else brings me here';
+
+  @override
+  String get spaceWhoSees => 'Only the people you choose can see this.';
+
+  @override
+  String get spaceContacts => 'Trusted people and sharing';
+
+  @override
+  String get spaceLater => 'When you\'re ready';
+
+  @override
   String get inviteCodeLabel => 'Invitation code';
 
   @override

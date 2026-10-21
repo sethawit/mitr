@@ -91,3 +91,17 @@ TestFlight builds without defines remain demo builds, as before.
 | PR-06 | Situation-based welcome and three destinations behind a flag, keeping every route in `app_router.dart`. Needs the copy and product decisions in `open-decisions.md`. | `flutter/lib/features/onboarding/`, `flutter/lib/core/routing/app_router.dart`, ARB files |
 
 Death-report disputes, payment reconciliation and the post-loss navigator wait on the decisions in `docs/open-decisions.md`.
+
+## Done since the audit
+
+The spec's P0 safety items went first, then its welcome and navigation PR. Commit numbering here follows the table above, not the spec's section 13.
+
+| Change | Commit | What changed |
+|---|---|---|
+| Atomic task claim | `95591f2` | `POST /tasks/{id}/claim` and `/release`. A conditional update makes sure only one claim wins. Eight concurrent claims against Postgres gave one 200 and seven 409s, ten times over. `PATCH` takes a `version` and no longer overwrites someone else's claim. Tasks can be `cancelled`. |
+| Invitation expiry | `7e6af11` | Codes expire after 14 days. The owner can issue a new one. The preview no longer shows the invitee's name. |
+| Keychain session | `ef9a2b8` | The token moved to `flutter_secure_storage`. A token found in preferences is moved once, then removed. |
+| Upload validation | `4354ef9` | Only PDF, JPEG, PNG and HEIC are accepted, recognised from the file's bytes, and anything else gets a 415. There is a per-person quota (`MAX_STORAGE_MB`) and downloads are sent with `nosniff`. |
+| Welcome and three tabs | this commit | Behind `CIRCLE_NAV`. The welcome offers four situations, and each opens a first-steps page anyone can read before signing up. Home shows up to three next steps for the chosen situation. The tabs are Home, My Circle (`/family`) and My Space (`/space`). Home and My Space always show your own records. My Circle shows the circle chosen there. There is no progress score and no funeral step. Every older route still opens. |
+
+Still open from the spec: help-request categories and capacity, a revocable per-file sharing list, the Living Will status states, death-report disputes, payment reconciliation, and analytics. The last three wait on `open-decisions.md`.

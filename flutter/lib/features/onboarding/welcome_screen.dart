@@ -7,7 +7,7 @@ import '../../core/session/session.dart';
 import '../../data/models/account.dart';
 import '../../data/mock/mock_store.dart';
 import '../../core/widgets/common.dart';
-import '../../core/widgets/motion.dart';
+import '../circle/situation_screens.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
@@ -25,6 +25,43 @@ class WelcomeScreen extends ConsumerWidget {
       context.go('/signup');
     }
 
+    final demo = ref.watch(mockStoreProvider);
+    if (ref.watch(configProvider).circleNav) {
+      return PageScaffold(
+        title: tr.welcomeEyebrow,
+        showLanguage: true,
+        children: [
+          Text(
+            tr.brandName,
+            style: typeStyle(
+              34,
+              500,
+              height: 1.1,
+              letterSpacing: -0.6,
+              color: AppColors.accent,
+            ),
+          ),
+          Text(tr.welcomeHowTitle, style: t.headlineMedium),
+          SituationChoices(onPick: (s) => context.go('/start/${s.name}')),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TextButton(
+                key: const Key('welcome-join'),
+                onPressed: () => context.go('/join'),
+                child: Text(tr.welcomeHaveCode),
+              ),
+              TextButton(
+                key: const Key('welcome-signin'),
+                onPressed: () => context.go('/signin'),
+                child: Text(tr.signIn),
+              ),
+            ],
+          ),
+          if (demo != null) ..._demoPeople(context, ref, demo),
+        ],
+      );
+    }
     return PageScaffold(
       title: tr.welcomeEyebrow,
       showLanguage: true,
@@ -51,18 +88,18 @@ class WelcomeScreen extends ConsumerWidget {
             ),
           ],
         ),
-        if (ref.watch(mockStoreProvider) case final demo?)
+        if (demo != null)
           ..._demoPeople(context, ref, demo)
         else ...[
           Text(tr.welcomeWho, style: t.titleMedium),
-          _RoleCard(
+          ChoiceCard(
             key: const Key('start-individual'),
             icon: Icons.shield_outlined,
             title: tr.welcomeIndividual,
             body: tr.welcomeIndividualBody,
             onTap: () => pick(AppView.individual),
           ),
-          _RoleCard(
+          ChoiceCard(
             key: const Key('start-family'),
             icon: Icons.family_restroom,
             tint: AppColors.peachSoft,
@@ -116,7 +153,7 @@ class WelcomeScreen extends ConsumerWidget {
       Text(tr.demoPick, style: Theme.of(context).textTheme.titleMedium),
       for (final MapEntry(key: email, value: (icon, role)) in roles.entries)
         if (demo.people[email] case final Map person)
-          _RoleCard(
+          ChoiceCard(
             key: Key('demo-$email'),
             icon: icon,
             title: person['name'] as String,
@@ -148,58 +185,5 @@ class WelcomeScreen extends ConsumerWidget {
         ],
       ),
     ];
-  }
-}
-
-class _RoleCard extends StatelessWidget {
-  const _RoleCard({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.onTap,
-    this.tint = AppColors.accentSoft,
-    this.iconColor = AppColors.accent,
-  });
-
-  final IconData icon;
-  final Color tint;
-  final Color iconColor;
-  final String title;
-  final String body;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Pressable(
-      borderRadius: 20,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            IconTile(icon, size: 44, color: iconColor, background: tint),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: t.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(body, style: t.bodySmall),
-                ],
-              ),
-            ),
-            const Icon(Icons.arrow_forward, color: AppColors.inkMuted),
-          ],
-        ),
-      ),
-    );
   }
 }
