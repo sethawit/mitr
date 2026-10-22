@@ -306,3 +306,17 @@ export interface PassingReversal {
   tasksCancelled: number
   memorialUnpublished: number
 }
+
+/** A payment someone may have been charged for that needs a person. */
+export interface PaymentAttention {
+  ref: string
+  patientId: string
+  patientName: string
+  purpose: 'funeral' | 'therapy'
+  method: 'card' | 'promptpay'
+  amount: number
+  status: 'refund_due' | 'pending'
+  providerCode: string | null
+  createdAt: string
+  paidAt: string | null
+}

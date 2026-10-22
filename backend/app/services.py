@@ -30,6 +30,7 @@ from .models import (
     now,
 )
 from .notify import notify, notify_circle
+from .payments import twoc2p
 
 
 def plan_json(p: Plan, lang: str) -> dict[str, Any]:
@@ -107,18 +108,77 @@ def settle(db: Session, payment: Payment, code: str | None) -> None:
     if code != "0000":
         # Anything else may still be in progress; a retry opens a new payment.
         return
-    payment.status = "paid"
     payment.paid_at = now()
+    # Two open payments for one order can both be paid. The second keeps the
+    # first confirmation and waits for staff to refund it.
+    target = (
+        db.get(TherapyPlan, payment.therapy_plan_id)
+        if payment.purpose == "therapy"
+        else db.get(FuneralOrder, payment.patient_id)
+    )
+    if target.payment_ref and target.payment_ref != payment.ref:
+        payment.status = "refund_due"
+        return
+    payment.status = "paid"
     if payment.purpose == "therapy":
-        plan = db.get(TherapyPlan, payment.therapy_plan_id)
+        plan = target
         plan.payment_ref = payment.ref
         confirm_therapy(db, plan)
     else:
-        order = db.get(FuneralOrder, payment.patient_id)
+        order = target
         order.paid_at = payment.paid_at
         order.payment_method = payment.method
         order.payment_ref = payment.ref
         confirm_funeral(db, order)
+
+
+PAYMENT_CHECK_AFTER = timedelta(minutes=15)
+PAYMENT_STALE_AFTER = timedelta(days=2)
+
+
+def reconcile_payments(db: Session) -> dict[str, int]:
+    """Asks 2C2P about payments still pending, so a missed notification and a
+    closed app no longer leave a paid order unconfirmed. Older ones go to staff."""
+    done = {"payments_settled": 0, "payments_unreachable": 0}
+    if not get_settings().payments_enabled:
+        return done
+    t = now()
+    refs = db.scalars(
+        select(Payment.ref).where(
+            Payment.status == "pending",
+            Payment.created_at <= t - PAYMENT_CHECK_AFTER,
+            Payment.created_at >= t - PAYMENT_STALE_AFTER,
+        )
+    ).all()
+    for ref in refs:
+        try:
+            code = twoc2p.inquiry(ref, "en")
+        except HTTPException:
+            done["payments_unreachable"] += 1
+            continue
+        p = db.get(Payment, ref)
+        settle(db, p, code)
+        if p.status != "pending":
+            done["payments_settled"] += 1
+        db.commit()
+    return done
+
+
+def payments_needing_staff(db: Session) -> list[Payment]:
+    """Paid twice, or pending past the point the job keeps asking."""
+    return list(
+        db.scalars(
+            select(Payment)
+            .where(
+                (Payment.status == "refund_due")
+                | (
+                    (Payment.status == "pending")
+                    & (Payment.created_at < now() - PAYMENT_STALE_AFTER)
+                )
+            )
+            .order_by(Payment.created_at)
+        )
+    )
 
 
 def require_payments(enabled: bool) -> None:

@@ -1,7 +1,7 @@
-import { ArrowRight, Receipt } from '@phosphor-icons/react'
+import { ArrowRight, CurrencyCircleDollar, Receipt } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import { useApp, useData } from '../app/context'
-import { fmtDateTime } from '../app/format'
+import { fmtBaht, fmtDateTime } from '../app/format'
 import { Async, Card, EmptyState, SectionTitle } from '../components/ui'
 import type { Dashboard } from '../data/types'
 
@@ -9,8 +9,12 @@ import type { Dashboard } from '../data/types'
 export function DashboardPage() {
   const { t, lang } = useApp()
   const data = useData(async (repo) => {
-    const [counts, claims] = await Promise.all([repo.dashboard(), repo.listClaimsNeedingHelp()])
-    return { counts, claims }
+    const [counts, claims, payments] = await Promise.all([
+      repo.dashboard(),
+      repo.listClaimsNeedingHelp(),
+      repo.listPaymentsNeedingStaff(),
+    ])
+    return { counts, claims, payments }
   }, [])
 
   const tiles: { key: keyof Dashboard; to: string; tone?: 'peach' }[] = [
@@ -29,7 +33,7 @@ export function DashboardPage() {
     <div className="mx-auto max-w-[1100px] space-y-6 px-4 py-6 md:px-8">
       <h1 className="text-2xl font-semibold tracking-tight">{t.dashTitle}</h1>
       <Async value={data}>
-        {({ counts, claims }) => (
+        {({ counts, claims, payments }) => (
           <>
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
               {tiles.map(({ key, to, tone }) => (
@@ -50,6 +54,30 @@ export function DashboardPage() {
                 </li>
               ))}
             </ul>
+            {payments.length > 0 && (
+              <section className="space-y-3">
+                <SectionTitle>{t.paymentsAttention}</SectionTitle>
+                <p className="-mt-2 text-sm text-muted">{t.paymentsAttentionHint}</p>
+                <ul className="space-y-3">
+                  {payments.map((p) => (
+                    <li key={p.ref}>
+                      <Card className={p.status === 'refund_due' ? 'border-peach' : ''}>
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                          <CurrencyCircleDollar size={18} className="self-center text-peach-ink" />
+                          <p className="font-semibold">{p.patientName}</p>
+                          <p className="text-sm text-muted">
+                            {t.paymentPurpose[p.purpose]} · {fmtBaht(p.amount, t)} · {p.method}
+                          </p>
+                          <span className="ml-auto font-mono text-xs text-muted">{p.ref}</span>
+                        </div>
+                        <p className="mt-2 text-sm font-medium">{t.paymentState[p.status]}</p>
+                        <p className="mt-1 font-mono text-xs text-muted">{fmtDateTime(p.createdAt, lang)}</p>
+                      </Card>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <section className="space-y-3">
               <SectionTitle>{t.dash.claimsNeedingHelp}</SectionTitle>
               {claims.length === 0 ? (

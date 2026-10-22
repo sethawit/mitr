@@ -1,4 +1,5 @@
 import jwt
+import pytest
 
 from app.models import FuneralOrder, Plan, ServiceRequest
 from tests.conftest import auth
@@ -146,3 +147,88 @@ def test_payments_need_2c2p_keys(client, directory, patient, monkeypatch):
         f"{API}/me/funeral-order/payments", json={"method": "card"}, headers=auth(patient)
     )
     assert (r.status_code, r.json()["detail"]) == (503, "payments_not_configured")
+
+
+def _age(db, ref, minutes):
+    from datetime import timedelta
+
+    from app.models import Payment, now
+
+    db.get(Payment, ref).created_at = now() - timedelta(minutes=minutes)
+    db.commit()
+
+
+def test_the_job_settles_a_payment_nobody_came_back_to_check(
+    client, directory, patient, pgw, db, admin
+):
+    from app import jobs
+
+    save(client, patient)
+    pay = lambda: client.post(  # noqa: E731
+        f"{API}/me/funeral-order/payments", json={"method": "card"}, headers=auth(patient)
+    ).json()["ref"]
+    fresh, old = pay(), pay()
+    _age(db, old, 20)
+    pgw.paid |= {fresh, old}
+    assert jobs.run()["payments_settled"] == 1, "a payment under 15 minutes old is left alone"
+    order = client.get(f"{API}/me/funeral-order", headers=auth(patient)).json()
+    assert order["paidAt"] and order["confirmedAt"]
+
+    _age(db, fresh, 20)
+    assert jobs.run()["payments_settled"] == 1
+    db.expire_all()
+    pid = patient["account"]["patientId"]
+    assert db.get(FuneralOrder, pid).payment_ref == old, (
+        "the second payment does not replace the first"
+    )
+    assert db.query(ServiceRequest).filter_by(patient_id=pid).count() == 1
+    attention = client.get(f"{API}/admin/payments/attention", headers=admin).json()
+    assert [(p["ref"], p["status"]) for p in attention] == [(fresh, "refund_due")]
+    assert jobs.run()["payments_settled"] == 0, "nothing is settled twice"
+
+
+def test_the_job_keeps_going_when_2c2p_does_not_answer_and_hands_old_ones_to_staff(
+    client, directory, patient, pgw, db, admin, monkeypatch
+):
+    from fastapi import HTTPException
+
+    from app import jobs
+    from app.payments import twoc2p
+
+    save(client, patient)
+    refs = [
+        client.post(
+            f"{API}/me/funeral-order/payments", json={"method": "card"}, headers=auth(patient)
+        ).json()["ref"]
+        for _ in range(3)
+    ]
+    down, unpaid, stale = refs
+    for ref, minutes in ((down, 30), (unpaid, 30), (stale, 3 * 24 * 60)):
+        _age(db, ref, minutes)
+    asked = []
+
+    def inquiry(ref, lang):
+        asked.append(ref)
+        if ref == down:
+            raise HTTPException(502, "payment_provider_unreachable")
+        return pgw.inquiry(ref, lang)
+
+    monkeypatch.setattr(twoc2p, "inquiry", inquiry)
+    done = jobs.run()
+    assert (done["payments_settled"], done["payments_unreachable"]) == (0, 1)
+    assert sorted(asked) == sorted([down, unpaid]), "too old to keep asking"
+    attention = client.get(f"{API}/admin/payments/attention", headers=admin).json()
+    assert [(p["ref"], p["status"]) for p in attention] == [(stale, "pending")]
+
+
+def test_with_payments_off_the_job_asks_2c2p_nothing(client, directory, patient, db, monkeypatch):
+    from app import jobs
+    from app.models import Payment
+    from app.payments import twoc2p
+
+    pid = patient["account"]["patientId"]
+    db.add(Payment(ref="PAYOLD", patient_id=pid, purpose="funeral", method="card", amount=1))
+    db.commit()
+    _age(db, "PAYOLD", 30)
+    monkeypatch.setattr(twoc2p, "inquiry", lambda *_: pytest.fail("asked 2C2P"))
+    assert jobs.run()["payments_settled"] == 0

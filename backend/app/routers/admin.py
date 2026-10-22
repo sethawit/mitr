@@ -38,7 +38,14 @@ from ..ratelimit import limit
 from ..schemas import CamelModel
 from ..security import admin_token, current_admin, hash_secret, token_subject, verify_secret
 from ..serialize import iso
-from ..services import CASE_STEPS, _aware, reverse_passing, tell_appointment, verify_passing
+from ..services import (
+    CASE_STEPS,
+    _aware,
+    payments_needing_staff,
+    reverse_passing,
+    tell_appointment,
+    verify_passing,
+)
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 guarded = APIRouter(dependencies=[Depends(current_admin)])
@@ -286,6 +293,27 @@ def _sort_key(r: ServiceRequest):
     # Open passing notices first, then open requests, newest first.
     open_ = r.status != "done"
     return (not (open_ and r.kind == "passing"), not open_, -r.created_at.timestamp())
+
+
+@guarded.get("/payments/attention")
+def payments_attention(db: Session = Depends(get_db)):
+    """Payments a person may have been charged for that need a human: paid
+    twice (refund one), or still pending after the job stopped asking 2C2P."""
+    return [
+        {
+            "ref": p.ref,
+            "patientId": p.patient_id,
+            "patientName": db.get(Person, p.patient_id).name,
+            "purpose": p.purpose,
+            "method": p.method,
+            "amount": p.amount,
+            "status": p.status,
+            "providerCode": p.provider_code,
+            "createdAt": iso(p.created_at),
+            "paidAt": iso(p.paid_at),
+        }
+        for p in payments_needing_staff(db)
+    ]
 
 
 @guarded.get("/requests")

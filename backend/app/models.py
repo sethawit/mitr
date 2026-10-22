@@ -267,7 +267,7 @@ class Payment(Base):
     therapy_plan_id: Mapped[str | None] = mapped_column(ForeignKey("therapy_plans.id"))
     method: Mapped[str] = mapped_column(String(20))  # card | promptpay
     amount: Mapped[float] = mapped_column(Float)
-    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending|paid|failed
+    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending|paid|refund_due
     web_payment_url: Mapped[str | None] = mapped_column(String(1000))
     provider_code: Mapped[str | None] = mapped_column(String(20))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

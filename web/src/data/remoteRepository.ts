@@ -27,6 +27,7 @@ import type {
   Shop,
   ShopQuery,
   PassingReversal,
+  PaymentAttention,
 } from './types'
 
 /** The Mitr API's admin routes (`../backend`, `/api/v1/admin`). */
@@ -95,6 +96,9 @@ export class RemoteRepository implements AdminRepository {
   }
   listOutbox() {
     return this.call<OutboxEmail[]>('/outbox')
+  }
+  listPaymentsNeedingStaff() {
+    return this.call<PaymentAttention[]>('/payments/attention')
   }
   listClaimsNeedingHelp() {
     return this.call<ClaimHelp[]>('/claims')

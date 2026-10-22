@@ -27,6 +27,7 @@ import type {
   Shop,
   ShopQuery,
   PassingReversal,
+  PaymentAttention,
 } from './types'
 
 /** Everything the admin console reads and writes. */
@@ -48,6 +49,8 @@ export interface AdminRepository {
   listAudit(): Promise<AuditEntry[]>
   listOutbox(): Promise<OutboxEmail[]>
   listClaimsNeedingHelp(): Promise<ClaimHelp[]>
+  /** Paid twice, or still pending after the hourly job stopped asking 2C2P. */
+  listPaymentsNeedingStaff(): Promise<PaymentAttention[]>
 
   listShops(query: ShopQuery): Promise<Shop[]>
   getShop(id: string): Promise<Shop | undefined>
