@@ -194,6 +194,8 @@ def task(t: Task, lang: str, show_place: bool = False) -> dict[str, Any]:
         "place": t.place if show_place else None,
         "placeHidden": bool(t.place) and not show_place,
         "assignee": t.assignee,
+        "helpersNeeded": t.helpers_needed,
+        "helpers": list(t.helpers or []),
         "dueOn": iso(t.due_on),
         "status": t.status,
         "version": t.version,

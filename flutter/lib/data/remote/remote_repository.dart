@@ -778,6 +778,7 @@ class RemoteRepository
     String? assignee,
     DateTime? dueOn,
     String place = '',
+    int helpersNeeded = 1,
   }) async => CareTask.fromJson(
     _obj(
       await _guard(
@@ -788,6 +789,7 @@ class RemoteRepository
           'assignee': ?assignee,
           'dueOn': ?dueOn?.toUtc().toIso8601String(),
           'place': place,
+          'helpersNeeded': helpersNeeded,
         }),
       ),
     ),
@@ -801,6 +803,7 @@ class RemoteRepository
     bool clearAssignee = false,
     DateTime? dueOn,
     String? place,
+    int? helpersNeeded,
   }) async => CareTask.fromJson(
     _obj(
       await _guard(
@@ -810,6 +813,7 @@ class RemoteRepository
           'clearAssignee': clearAssignee,
           'dueOn': ?dueOn?.toUtc().toIso8601String(),
           'place': ?place,
+          'helpersNeeded': ?helpersNeeded,
         }),
       ),
     ),

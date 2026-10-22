@@ -256,16 +256,11 @@ def family_view(
     )
     mine = 0
     if viewer.member:
-        mine = len(
-            list(
-                db.scalars(
-                    select(Task.id).where(
-                        Task.patient_id == pid,
-                        Task.assignee == viewer.member.id,
-                        Task.status == "todo",
-                    )
-                )
-            )
+        me = viewer.member.id
+        mine = sum(
+            1
+            for t in db.scalars(select(Task).where(Task.patient_id == pid, Task.status == "todo"))
+            if t.assignee == me or me in (t.helpers or [])
         )
     return {
         "patientName": patient.name,

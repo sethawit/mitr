@@ -23,5 +23,5 @@ Decisions the code cannot make, from `MITR_PRODUCTION_IMPROVEMENT_SPEC.md` secti
 | Decision | Why |
 |---|---|
 | Invitation codes stay readable rather than hashed. | The owner reopens a pending invitation to share the code again, so the server has to be able to show it. A leaked code expires after 14 days, and the owner can replace it at any time (`POST /me/family/{id}/code`). The preview shows only the owner's name and the relation. |
-| A help request has one helper. | One helper keeps the atomic claim, the hidden place and the change notices simple, and it covers rides, meals and visits. Requests that need several people, such as a meal rota, wait for real use to show whether they are a single request with capacity or several requests. |
+| A help request names how many people it needs. | Most requests need one person, and that path is unchanged. A meal rota or a house move is one request with several places, not several copies, so the owner edits one thing and every helper hears of a change. Whether a rota should become separate dated requests waits for real use. |
 | A situation is a per-device preference, not a role. | The spec says one person may need support and also help someone else. The situation picks Home's suggestions only. Access is still decided per circle and per category on the server. |

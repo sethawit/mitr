@@ -140,4 +140,96 @@ void main() {
     expect(c.read(viewProvider), AppView.family);
     expect(c.read(selectedPersonProvider), ploy);
   });
+
+  testWidgets('a request for several people hides the one-person choice', (
+    tester,
+  ) async {
+    final c = await open(
+      tester,
+      'alex@example.com',
+      prefs: {'mitr_view': 'individual'},
+    );
+    c.read(routerProvider).go('/care/tasks');
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('task-add')));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('task-title')), 'Meal rota');
+    expect(find.byKey(const Key('task-assignee')), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await tester.ensureVisible(find.byKey(const Key('task-helpers-more')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('task-helpers-more')));
+      await tester.pump();
+    }
+    expect(find.byKey(const Key('task-assignee')), findsNothing);
+    expect(find.text('Each person takes one place themselves.'), findsOne);
+    await tester.ensureVisible(find.byKey(const Key('task-save')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('task-save')));
+    await settle(tester);
+    final saved = (await c.read(reposProvider).care.listTasks()).firstWhere(
+      (t) => t.title == 'Meal rota',
+    );
+    expect(saved.helpersNeeded, 3);
+    expect(saved.assignee, isNull);
+    expect(find.text('0 of 3 helping'), findsOneWidget);
+  });
+
+  testWidgets('a helper takes the last place of a shared request', (
+    tester,
+  ) async {
+    const mali = 'pt_85e4a803a4314475';
+    const id = 'task_05324a1431694eeb';
+    const full = 'task_de73fb437cccb18c';
+    final c = await open(
+      tester,
+      'fah@example.com',
+      prefs: {'mitr_view': 'family', 'mitr_selected_person': mali},
+      seed: (data) {
+        // Every recorded copy of the task, as the backend would answer it.
+        void visit(Object? node) {
+          if (node is! Map) return;
+          final list = node['GET /api/v1/me/tasks']?['body'];
+          for (final t in list is List ? list.cast<Map>() : const <Map>[]) {
+            final helpers = {
+              id: ['fm_someone_else'],
+              full: ['fm_a', 'fm_b'],
+            }[t['id']];
+            if (helpers == null) continue;
+            t
+              ..['assignee'] = null
+              ..['helpersNeeded'] = 2
+              ..['helpers'] = helpers;
+          }
+          node.values.forEach(visit);
+        }
+
+        visit(data['responses']);
+        (data['responses']['fah@example.com']['en'][mali]['GET /api/v1/me/family-view']['body']
+                as Map)['role'] =
+            'member';
+      },
+    );
+    c.read(routerProvider).go('/care/tasks');
+    await settle(tester);
+    expect(find.text('1 of 2 helping'), findsOneWidget);
+    expect(
+      find.byKey(const Key('task-take-$full')),
+      findsNothing,
+      reason: 'no place left to take',
+    );
+    await tester.ensureVisible(find.byKey(Key('task-take-$id')));
+    await tester.pump();
+    expect(find.text('I can help'), findsOneWidget);
+    await tester.tap(find.byKey(Key('task-take-$id')));
+    await settle(tester);
+    final me = (await c.read(familyViewProvider.future)).memberId;
+    final t = (await c.read(reposProvider).care.listTasks()).firstWhere(
+      (t) => t.id == id,
+    );
+    expect(t.helpers, ['fm_someone_else', me]);
+    expect(find.text('2 of 2 helping'), findsNWidgets(2));
+    expect(find.byKey(Key('task-take-$id')), findsNothing);
+    expect(find.byKey(Key('task-release-$id')), findsOneWidget);
+  });
 }

@@ -1331,6 +1331,20 @@ class AppLocalizationsTh extends AppLocalizations {
   String get taskTaken => 'รับงานแล้ว';
 
   @override
+  String taskHelpers(int taken, int needed) {
+    return 'มีคนช่วยแล้ว $taken จาก $needed คน';
+  }
+
+  @override
+  String get taskJoin => 'ฉันช่วยได้';
+
+  @override
+  String get taskHelpersNeeded => 'ต้องการกี่คน';
+
+  @override
+  String get taskHelpersSignUp => 'แต่ละคนกดรับเองได้คนละที่';
+
+  @override
   String get helpTransport => 'รับส่ง';
 
   @override

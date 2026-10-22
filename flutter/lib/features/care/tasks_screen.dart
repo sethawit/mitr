@@ -88,7 +88,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 .where(
                   (t) => switch (_filter) {
                     _Filter.open => t.isOpen,
-                    _Filter.mine => t.isOpen && t.assignee == mine,
+                    _Filter.mine => t.isOpen && t.holders.contains(mine),
                     _Filter.done => t.isDone,
                   },
                 )
@@ -126,21 +126,30 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   for (final t in shown) ...[
                     _TaskTile(
                       task: t,
-                      who: t.assignee == null
+                      who: t.shared
+                          ? tr.taskHelpers(t.holders.length, t.helpersNeeded)
+                          : t.assignee == null
                           ? tr.taskUnassigned
                           : t.assignee == 'patient'
                           ? owner
                           : names[t.assignee] ?? tr.taskUnassigned,
-                      canTake: !manages && me != null && t.assignee == null,
+                      canTake:
+                          !manages &&
+                          me != null &&
+                          !t.full &&
+                          !t.holders.contains(me),
                       canTick:
-                          manages || t.assignee == null || t.assignee == mine,
+                          manages ||
+                          t.holders.isEmpty ||
+                          t.holders.contains(mine),
                       onTake: () => runMutation(
                         context,
                         ref,
                         (r) => r.care.claimTask(t.id),
                         success: tr.taskTaken,
                       ),
-                      onGiveBack: me != null && t.isOpen && t.assignee == me
+                      onGiveBack:
+                          me != null && t.isOpen && t.holders.contains(me)
                           ? () => runMutation(
                               context,
                               ref,
@@ -253,7 +262,7 @@ class _TaskTile extends ConsumerWidget {
                 TextButton(
                   key: Key('task-take-${task.id}'),
                   onPressed: onTake,
-                  child: Text(tr.taskTake),
+                  child: Text(task.shared ? tr.taskJoin : tr.taskTake),
                 ),
               if (onGiveBack != null)
                 TextButton(
@@ -335,6 +344,9 @@ Future<void> _editTask(
   final detail = TextEditingController(text: existing?.detail);
   final place = TextEditingController(text: existing?.place);
   String? assignee = existing?.assignee;
+  var needed = existing?.helpersNeeded ?? 1;
+  // Making it smaller never drops someone who already said yes.
+  final fewest = existing?.holders.length ?? 0;
   DateTime? due = existing?.dueOn;
   var category = helpCategories.contains(existing?.category)
       ? existing!.category
@@ -425,22 +437,63 @@ Future<void> _editTask(
                   ),
                   const SizedBox(height: 12),
                 ],
-                DropdownButtonFormField<String?>(
-                  isExpanded: true,
-                  key: const Key('task-assignee'),
-                  initialValue: assignee,
-                  decoration: InputDecoration(labelText: tr.taskAssignee),
-                  items: [
-                    DropdownMenuItem(
-                      value: null,
-                      child: Text(tr.taskUnassigned),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        tr.taskHelpersNeeded,
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
                     ),
-                    DropdownMenuItem(value: 'patient', child: Text(owner)),
-                    for (final m in joined)
-                      DropdownMenuItem(value: m.id, child: Text(m.name)),
+                    IconButton(
+                      key: const Key('task-helpers-less'),
+                      onPressed: needed > 1 && needed > fewest
+                          ? () => setSheet(() {
+                              needed--;
+                              if (needed == 1 && existing != null) {
+                                assignee = existing.holders.firstOrNull;
+                              }
+                            })
+                          : null,
+                      icon: const Icon(Icons.remove_circle_outline),
+                    ),
+                    Text(
+                      '$needed',
+                      key: const Key('task-helpers-count'),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    IconButton(
+                      key: const Key('task-helpers-more'),
+                      onPressed: needed < 20
+                          ? () => setSheet(() => needed++)
+                          : null,
+                      icon: const Icon(Icons.add_circle_outline),
+                    ),
                   ],
-                  onChanged: (v) => setSheet(() => assignee = v),
                 ),
+                const SizedBox(height: 12),
+                if (needed > 1)
+                  Text(
+                    tr.taskHelpersSignUp,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  )
+                else
+                  DropdownButtonFormField<String?>(
+                    isExpanded: true,
+                    key: const Key('task-assignee'),
+                    initialValue: assignee,
+                    decoration: InputDecoration(labelText: tr.taskAssignee),
+                    items: [
+                      DropdownMenuItem(
+                        value: null,
+                        child: Text(tr.taskUnassigned),
+                      ),
+                      DropdownMenuItem(value: 'patient', child: Text(owner)),
+                      for (final m in joined)
+                        DropdownMenuItem(value: m.id, child: Text(m.name)),
+                    ],
+                    onChanged: (v) => setSheet(() => assignee = v),
+                  ),
                 const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerLeft,
@@ -510,14 +563,16 @@ Future<void> _editTask(
               title: title.text.trim(),
               detail: detail.text.trim(),
               category: category,
-              assignee: assignee,
+              assignee: needed > 1 ? null : assignee,
               dueOn: due,
               place: place.text.trim(),
+              helpersNeeded: needed,
             )
           : r.care.updateTask(
               existing.id,
-              assignee: assignee,
-              clearAssignee: assignee == null,
+              helpersNeeded: needed == existing.helpersNeeded ? null : needed,
+              assignee: needed > 1 ? null : assignee,
+              clearAssignee: needed == 1 && assignee == null,
               dueOn: due,
               place: place.text.trim() == (existing.place ?? '')
                   ? null

@@ -722,6 +722,20 @@
   },
   "taskTake": "รับงานนี้",
   "taskTaken": "รับงานแล้ว",
+  "taskHelpers": "มีคนช่วยแล้ว {taken} จาก {needed} คน",
+  "@taskHelpers": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "needed": {
+        "type": "int"
+      }
+    }
+  },
+  "taskJoin": "ฉันช่วยได้",
+  "taskHelpersNeeded": "ต้องการกี่คน",
+  "taskHelpersSignUp": "แต่ละคนกดรับเองได้คนละที่",
   "helpTransport": "รับส่ง",
   "helpMeals": "อาหาร",
   "helpErrands": "ธุระ",

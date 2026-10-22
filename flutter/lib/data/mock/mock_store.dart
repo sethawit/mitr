@@ -195,6 +195,17 @@ class MockStore {
       final task = _find(collection, id, lang);
       if (task == null) return (404, {'detail': 'unknown_task'});
       if (task['status'] != 'todo') return (409, {'detail': 'task_closed'});
+      final needed = task['helpersNeeded'] as int? ?? 1;
+      if (needed > 1) {
+        final helpers = [...?(task['helpers'] as List?)];
+        if (helpers.contains(me)) return (200, task);
+        if (helpers.length >= needed) {
+          return (409, {'detail': 'already_taken'});
+        }
+        return _patch(collection, id, {
+          'helpers': [...helpers, me],
+        }, lang);
+      }
       if (task['assignee'] != null && task['assignee'] != me) {
         return (409, {'detail': 'already_taken'});
       }
@@ -206,6 +217,15 @@ class MockStore {
           : (w._body('/me/family-view') as Map?)?['memberId'];
       final task = _find(collection, id, lang);
       if (task == null) return (404, {'detail': 'unknown_task'});
+      if ((task['helpersNeeded'] as int? ?? 1) > 1) {
+        final helpers = [...?(task['helpers'] as List?)];
+        if (task['status'] != 'todo' || !helpers.contains(me)) {
+          return (409, {'detail': 'not_yours'});
+        }
+        return _patch(collection, id, {
+          'helpers': [...helpers]..remove(me),
+        }, lang);
+      }
       if (task['status'] != 'todo' || task['assignee'] != me) {
         return (409, {'detail': 'not_yours'});
       }
@@ -213,6 +233,32 @@ class MockStore {
     }
     if (collection == '/me/tasks' && b['status'] == 'done') {
       b = {...b, 'doneBy': w.name, 'doneAt': _now()};
+    }
+    if (collection == '/me/tasks' && b['helpersNeeded'] is int) {
+      final task = _find(collection, id, lang);
+      if (task == null) return (404, {'detail': 'unknown_task'});
+      final was = task['helpersNeeded'] as int? ?? 1;
+      final needed = b['helpersNeeded'] as int;
+      final holders = was > 1
+          ? [...?(task['helpers'] as List?)]
+          : [?task['assignee']];
+      if (holders.length > needed) {
+        return (409, {'detail': 'more_helpers_than_that'});
+      }
+      if (needed > 1 && (b['assignee'] != null || b['clearAssignee'] == true)) {
+        return (422, {'detail': 'helpers_sign_up_themselves'});
+      }
+      b = {
+        ...b,
+        if (needed > 1) ...{'assignee': null, 'helpers': holders},
+        if (needed == 1 && was > 1) ...{
+          'assignee': holders.firstOrNull,
+          'helpers': <Object?>[],
+        },
+      };
+    }
+    if (collection == '/me/tasks' && b['clearAssignee'] == true) {
+      b = {...b, 'assignee': null};
     }
     final found = _find(collection, id, lang);
     if (found == null) return _readOnly(lang);
@@ -927,6 +973,8 @@ class _Write {
     'detail': '',
     'category': 'other',
     'assignee': null,
+    'helpersNeeded': 1,
+    'helpers': <String>[],
     'dueOn': null,
     'place': '',
     'placeHidden': false,

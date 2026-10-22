@@ -1348,6 +1348,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskTaken => 'It\'s yours';
 
   @override
+  String taskHelpers(int taken, int needed) {
+    return '$taken of $needed helping';
+  }
+
+  @override
+  String get taskJoin => 'I can help';
+
+  @override
+  String get taskHelpersNeeded => 'People needed';
+
+  @override
+  String get taskHelpersSignUp => 'Each person takes one place themselves.';
+
+  @override
   String get helpTransport => 'A ride';
 
   @override

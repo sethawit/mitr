@@ -193,6 +193,7 @@ abstract class CareRepository {
     String? assignee,
     DateTime? dueOn,
     String place = '',
+    int helpersNeeded = 1,
   });
   Future<CareTask> updateTask(
     String id, {
@@ -201,6 +202,7 @@ abstract class CareRepository {
     bool clearAssignee = false,
     DateTime? dueOn,
     String? place,
+    int? helpersNeeded,
   });
   Future<void> deleteTask(String id);
 

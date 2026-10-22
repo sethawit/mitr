@@ -290,3 +290,108 @@ def test_a_helper_closes_only_their_own_or_open_requests(client, patient):
     )
     again = client.patch(f"{API}/me/tasks/{t['id']}", json={"status": "todo"}, **as_(fa, patient))
     assert again.json()["status"] == "todo", "the helper may reopen what they finished"
+
+
+def test_a_request_for_several_helpers_fills_one_place_each(client, patient):
+    a, fa = join(client, patient, "a@example.com", permissions=["tasks"])
+    b, fb = join(client, patient, "b@example.com", permissions=["tasks"], name="มาลี")
+    _, fc = join(client, patient, "c@example.com", permissions=["tasks"], name="ต้น")
+    t = client.post(
+        f"{API}/me/tasks",
+        json={"title": "Meal rota", "category": "meals", "place": "Home", "helpersNeeded": 2},
+        headers=auth(patient),
+    ).json()
+    assert (t["helpersNeeded"], t["helpers"], t["assignee"]) == (2, [], None)
+
+    def claim(fam):
+        return client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fam, patient))
+
+    first = claim(fa).json()
+    assert (first["helpers"], first["place"]) == ([a["id"]], "Home")
+    assert claim(fa).json()["helpers"] == [a["id"]], "taking it twice holds one place"
+    assert claim(fb).json()["helpers"] == [a["id"], b["id"]]
+    full = claim(fc)
+    assert (full.status_code, full.json()["detail"]) == (409, "already_taken")
+    seen = client.get(f"{API}/me/tasks", **as_(fc, patient)).json()[0]
+    assert seen["place"] is None, "the place stays with the helpers"
+    views = [client.get(f"{API}/me/family-view", **as_(f, patient)).json() for f in (fa, fc)]
+    assert [v["myOpenTasks"] for v in views] == [1, 0]
+
+    client.patch(f"{API}/me/tasks/{t['id']}", json={"place": "Clinic"}, headers=auth(patient))
+    for fam, told in ((fa, 1), (fb, 1), (fc, 0)):
+        kinds = [
+            n["kind"]
+            for n in client.get(f"{API}/me/notifications", headers=auth(fam)).json()["items"]
+        ]
+        assert kinds.count("task_changed") == told, "every helper hears of a change"
+
+    done = client.patch(f"{API}/me/tasks/{t['id']}", json={"status": "done"}, **as_(fc, patient))
+    assert done.json()["detail"] == "not_yours"
+    gave = client.post(f"{API}/me/tasks/{t['id']}/release", **as_(fa, patient)).json()
+    assert gave["helpers"] == [b["id"]]
+    assert claim(fc).json()["helpers"] == [b["id"], _member_of(client, patient, "ต้น")]
+    assert client.post(f"{API}/me/tasks/{t['id']}/release", **as_(fa, patient)).status_code == 409
+
+
+def test_resizing_a_request_never_drops_someone_who_said_yes(client, patient):
+    a, fa = join(client, patient, "a@example.com", permissions=["tasks"])
+    b, fb = join(client, patient, "b@example.com", permissions=["tasks"], name="มาลี")
+    t = client.post(f"{API}/me/tasks", json={"title": "Move house"}, headers=auth(patient)).json()
+    client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fa, patient))
+
+    def resize(n, **extra):
+        return client.patch(
+            f"{API}/me/tasks/{t['id']}", json={"helpersNeeded": n, **extra}, headers=auth(patient)
+        )
+
+    grown = resize(3).json()
+    assert (grown["assignee"], grown["helpers"]) == (None, [a["id"]]), "the one helper keeps it"
+    client.post(f"{API}/me/tasks/{t['id']}/claim", **as_(fb, patient))
+    assert resize(1).json()["detail"] == "more_helpers_than_that"
+    assert resize(2).json()["helpers"] == [a["id"], b["id"]]
+    assert resize(2, assignee=a["id"]).json()["detail"] == "helpers_sign_up_themselves"
+    assert (
+        client.patch(
+            f"{API}/me/tasks/{t['id']}", json={"helpersNeeded": 5}, **as_(fa, patient)
+        ).status_code
+        == 403
+    ), "only the patient or coordinator sets how many"
+    bad = client.post(
+        f"{API}/me/tasks",
+        json={"title": "x", "helpersNeeded": 2, "assignee": a["id"]},
+        headers=auth(patient),
+    )
+    assert bad.json()["detail"] == "helpers_sign_up_themselves"
+    client.post(f"{API}/me/tasks/{t['id']}/release", **as_(fb, patient))
+    shrunk = resize(1).json()
+    assert (shrunk["assignee"], shrunk["helpers"]) == (a["id"], [])
+
+
+def _member_of(client, patient, name):
+    members = client.get(f"{API}/me/family", headers=auth(patient)).json()
+    return next(m["id"] for m in members if m["name"] == name)
+
+
+def test_two_people_taking_the_last_place_at_once_do_not_both_get_it(client, patient):
+    from app.db import SessionLocal
+    from app.models import Task
+    from app.routers.care import _swap_helpers
+
+    t = client.post(
+        f"{API}/me/tasks", json={"title": "Rota", "helpersNeeded": 2}, headers=auth(patient)
+    ).json()
+    mine, theirs = SessionLocal(), SessionLocal()
+    try:
+        stale = mine.get(Task, t["id"])
+        _swap_helpers(theirs, theirs.get(Task, t["id"]), lambda h: h + ["fm_other"])
+        theirs.commit()
+        assert _swap_helpers(mine, stale, lambda h: h + ["fm_me"] if len(h) < 2 else None), (
+            "a stale copy is re-read, not written over"
+        )
+        mine.commit()
+        assert stale.helpers == ["fm_other", "fm_me"]
+        full = _swap_helpers(mine, stale, lambda h: h + ["fm_third"] if len(h) < 2 else None)
+        assert not full, "the re-read sees no place left"
+    finally:
+        mine.close()
+        theirs.close()

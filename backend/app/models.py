@@ -378,6 +378,11 @@ class Task(Base):
     place: Mapped[str] = mapped_column(String(300), default="", server_default="")
     # A family member id, "patient", or None for unassigned.
     assignee: Mapped[str | None] = mapped_column(String(40))
+    # A request that needs several people (a meal rota, moving house) has
+    # more than one place to fill; then `helpers` holds who took one, and
+    # `assignee` stays None.
+    helpers_needed: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    helpers: Mapped[list[str]] = mapped_column(Json, default=list)
     due_on: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(String(10), default="todo")  # todo | done | cancelled
     # Bumped on every change, so an edit made from a stale copy is refused.

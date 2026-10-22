@@ -32,6 +32,8 @@ class CareTask {
     required this.status,
     required this.fromChecklist,
     this.assignee,
+    this.helpersNeeded = 1,
+    this.helpers = const [],
     this.dueOn,
     this.place,
     this.placeHidden = false,
@@ -54,8 +56,11 @@ class CareTask {
   /// There is a place, kept from this viewer until they take it on.
   final bool placeHidden;
 
-  /// A family member id, `patient`, or null when nobody has it yet.
+  /// A family member id, `patient`, or null when nobody has it yet. Always
+  /// null on a request for several helpers; [helpers] holds who said yes.
   final String? assignee;
+  final int helpersNeeded;
+  final List<String> helpers;
   final DateTime? dueOn;
 
   /// `todo`, `done` or `cancelled`.
@@ -67,6 +72,11 @@ class CareTask {
 
   bool get isDone => status == 'done';
   bool get isOpen => status == 'todo';
+  bool get shared => helpersNeeded > 1;
+
+  /// Who has taken it on, whichever kind of request it is.
+  List<String> get holders => shared ? helpers : [?assignee];
+  bool get full => holders.length >= helpersNeeded;
 
   bool overdue(DateTime now) => isOpen && dueOn != null && dueOn!.isBefore(now);
 
@@ -76,6 +86,8 @@ class CareTask {
     detail: j['detail'] as String? ?? '',
     category: j['category'] as String? ?? 'other',
     assignee: j['assignee'] as String?,
+    helpersNeeded: j['helpersNeeded'] as int? ?? 1,
+    helpers: [...?(j['helpers'] as List?)?.cast<String>()],
     dueOn: parseDate(j['dueOn']),
     place: j['place'] as String?,
     placeHidden: j['placeHidden'] as bool? ?? false,

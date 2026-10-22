@@ -2528,6 +2528,30 @@ abstract class AppLocalizations {
   /// **'รับงานแล้ว'**
   String get taskTaken;
 
+  /// No description provided for @taskHelpers.
+  ///
+  /// In th, this message translates to:
+  /// **'มีคนช่วยแล้ว {taken} จาก {needed} คน'**
+  String taskHelpers(int taken, int needed);
+
+  /// No description provided for @taskJoin.
+  ///
+  /// In th, this message translates to:
+  /// **'ฉันช่วยได้'**
+  String get taskJoin;
+
+  /// No description provided for @taskHelpersNeeded.
+  ///
+  /// In th, this message translates to:
+  /// **'ต้องการกี่คน'**
+  String get taskHelpersNeeded;
+
+  /// No description provided for @taskHelpersSignUp.
+  ///
+  /// In th, this message translates to:
+  /// **'แต่ละคนกดรับเองได้คนละที่'**
+  String get taskHelpersSignUp;
+
   /// No description provided for @helpTransport.
   ///
   /// In th, this message translates to:

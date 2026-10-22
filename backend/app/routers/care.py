@@ -1,6 +1,7 @@
 """Family Command Center: shared tasks, the activity feed, the after-loss
 checklist, and the AI care coordinator's drafts."""
 
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
@@ -41,6 +42,7 @@ class TaskBody(CamelModel):
     assignee: str | None = None
     due_on: datetime | None = None
     place: str = Field(default="", max_length=300)
+    helpers_needed: int = Field(default=1, ge=1, le=20)
 
 
 class TaskPatch(CamelModel):
@@ -51,6 +53,7 @@ class TaskPatch(CamelModel):
     clear_assignee: bool = False
     due_on: datetime | None = None
     place: str | None = Field(default=None, max_length=300)
+    helpers_needed: int | None = Field(default=None, ge=1, le=20)
     status: str | None = None
     # The version the edit was made from; a stale one is refused with 409.
     version: int | None = None
@@ -81,20 +84,26 @@ def _link(t: Task) -> str:
     return f"/care/tasks?for={t.patient_id}"
 
 
+def _holders(t: Task) -> set[str]:
+    """Who has taken it on: the one assignee, or each helper of a shared one."""
+    if t.helpers_needed > 1:
+        return set(t.helpers or [])
+    return {t.assignee} if t.assignee else set()
+
+
 def _tell_assignee(db: Session, t: Task, viewer: Viewer, kind: str = "task_assigned") -> None:
-    if t.assignee is None:
-        return
-    if t.assignee == "patient":
-        person = t.patient_id
-    else:
-        m = db.get(FamilyMember, t.assignee)
-        person = m.person_id if m is not None else None
-    if person and person != viewer.person_id:
-        notify(db, person, kind, {"title": t.title}, _link(t))
+    for holder in sorted(_holders(t)):
+        if holder == "patient":
+            person = t.patient_id
+        else:
+            m = db.get(FamilyMember, holder)
+            person = m.person_id if m is not None else None
+        if person and person != viewer.person_id:
+            notify(db, person, kind, {"title": t.title}, _link(t))
 
 
 def _out(t: Task, viewer: Viewer, lang: str) -> dict[str, Any]:
-    return serialize.task(t, lang, show_place=viewer.manages or t.assignee == _me(viewer))
+    return serialize.task(t, lang, show_place=viewer.manages or _me(viewer) in _holders(t))
 
 
 def _utc(d: datetime | None) -> datetime | None:
@@ -135,6 +144,8 @@ def create_task(
     if body.category not in TASK_CATEGORIES:
         raise HTTPException(422, "unknown_category")
     _assignee_ok(db, viewer.subject_id, body.assignee)
+    if body.helpers_needed > 1 and body.assignee:
+        raise HTTPException(422, "helpers_sign_up_themselves")
     t = Task(
         id=new_id("task"),
         patient_id=viewer.subject_id,
@@ -144,6 +155,7 @@ def create_task(
         assignee=body.assignee,
         due_on=body.due_on,
         place=body.place.strip(),
+        helpers_needed=body.helpers_needed,
         created_by=viewer.name,
         created_by_person=viewer.person_id,
     )
@@ -173,12 +185,16 @@ def update_task(
         or body.category
         or body.due_on
         or body.place is not None
+        or body.helpers_needed is not None
     ) or body.status == "cancelled"
     if edits and not viewer.manages:
         raise HTTPException(403, "patient_or_coordinator_only")
     # A helper finishes or reopens only what is theirs or nobody's.
-    if body.status and not viewer.manages and t.assignee not in (None, _me(viewer)):
+    holders = _holders(t)
+    if body.status and not viewer.manages and holders and _me(viewer) not in holders:
         raise HTTPException(403, "not_yours")
+    if body.helpers_needed is not None and body.helpers_needed != t.helpers_needed:
+        _resize(t, body.helpers_needed)
     moved = (body.due_on is not None and _utc(body.due_on) != _utc(t.due_on)) or (
         body.place is not None and body.place.strip() != t.place
     )
@@ -197,6 +213,8 @@ def update_task(
     if moved:
         journal.log(db, viewer.subject_id, viewer.name, "task_changed", t.title)
         _tell_assignee(db, t, viewer, "task_changed")
+    if (body.clear_assignee or body.assignee is not None) and t.helpers_needed > 1:
+        raise HTTPException(422, "helpers_sign_up_themselves")
     if body.clear_assignee:
         t.assignee = None
     elif body.assignee is not None:
@@ -231,6 +249,40 @@ def _me(viewer: Viewer) -> str:
     return viewer.member.id if viewer.member is not None else "patient"
 
 
+def _resize(t: Task, needed: int) -> None:
+    """Moves whoever has it between `assignee` and `helpers`. Nobody who
+    already said yes is dropped by making the request smaller."""
+    holders = (t.helpers or []) if t.helpers_needed > 1 else [t.assignee] if t.assignee else []
+    if len(holders) > needed:
+        raise HTTPException(409, "more_helpers_than_that")
+    t.helpers_needed = needed
+    t.assignee, t.helpers = (
+        (holders[0] if holders else None, []) if needed == 1 else (None, holders)
+    )
+
+
+def _swap_helpers(db: Session, t: Task, change: Callable[[list[str]], list[str] | None]) -> bool:
+    """A shared request's helper list changes only from the version read, so
+    two people taking the last place at once cannot both get it."""
+    for _ in range(5):
+        new = change(list(t.helpers or []))
+        if new is None:
+            return False
+        won = db.execute(
+            update(Task)
+            .where(Task.id == t.id, Task.version == t.version, Task.status == "todo")
+            .values(helpers=new, version=Task.version + 1)
+        ).rowcount
+        if won:
+            db.refresh(t)
+            return True
+        db.rollback()
+        db.refresh(t)
+        if t.status != "todo":
+            return False
+    raise HTTPException(409, "task_changed")
+
+
 @router.post("/tasks/{task_id}/claim")
 def claim_task(
     task_id: str,
@@ -242,15 +294,24 @@ def claim_task(
     at once exactly one gets it and the other hears it is taken."""
     me = _me(viewer)
     t = _task(db, task_id, viewer.subject_id)
-    won = db.execute(
-        update(Task)
-        .where(
-            Task.id == t.id,
-            Task.status == "todo",
-            or_(Task.assignee.is_(None), Task.assignee == me),
-        )
-        .values(assignee=me, version=Task.version + 1)
-    ).rowcount
+    if t.helpers_needed > 1:
+
+        def join(helpers: list[str]) -> list[str] | None:
+            if me in helpers:
+                return helpers
+            return helpers + [me] if len(helpers) < t.helpers_needed else None
+
+        won = _swap_helpers(db, t, join)
+    else:
+        won = db.execute(
+            update(Task)
+            .where(
+                Task.id == t.id,
+                Task.status == "todo",
+                or_(Task.assignee.is_(None), Task.assignee == me),
+            )
+            .values(assignee=me, version=Task.version + 1)
+        ).rowcount
     if not won:
         db.rollback()
         raise HTTPException(409, "task_closed" if t.status != "todo" else "already_taken")
@@ -279,11 +340,16 @@ def release_task(
     """Gives back a task you took on, so someone else can."""
     me = _me(viewer)
     t = _task(db, task_id, viewer.subject_id)
-    freed = db.execute(
-        update(Task)
-        .where(Task.id == t.id, Task.status == "todo", Task.assignee == me)
-        .values(assignee=None, version=Task.version + 1)
-    ).rowcount
+    if t.helpers_needed > 1:
+        freed = _swap_helpers(
+            db, t, lambda helpers: [h for h in helpers if h != me] if me in helpers else None
+        )
+    else:
+        freed = db.execute(
+            update(Task)
+            .where(Task.id == t.id, Task.status == "todo", Task.assignee == me)
+            .values(assignee=None, version=Task.version + 1)
+        ).rowcount
     if not freed:
         db.rollback()
         raise HTTPException(409, "not_yours")
