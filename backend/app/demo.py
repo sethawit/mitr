@@ -20,6 +20,13 @@ from .security import admin_token, hash_secret
 
 API = "/api/v1"
 PASSWORD = "mitr-demo-2026"
+# The vault accepts only real PDFs and photos, so the demo uploads a one-page PDF.
+DEMO_PDF = (
+    b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
+    b"2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+    b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n"
+    b"trailer<</Root 1 0 R>>\n%%EOF\n"
+)
 
 # email, role in the story
 DEMO_ACCOUNTS = [
@@ -452,14 +459,14 @@ class Demo:
             "POST",
             "/me/files",
             mali,
-            files={"file": ("สำเนาบัตรประชาชน (สาธิต).txt", "เอกสารสาธิต".encode())},
+            files={"file": ("สำเนาบัตรประชาชน (สาธิต).pdf", DEMO_PDF, "application/pdf")},
             data={"category": "identity", "release": "now"},
         )
         self.call(
             "POST",
             "/me/files",
             mali,
-            files={"file": ("กรมธรรม์ (สาธิต).txt", "เอกสารสาธิต".encode())},
+            files={"file": ("กรมธรรม์ (สาธิต).pdf", DEMO_PDF, "application/pdf")},
             data={"category": "insurance", "release": "after_passing"},
         )
         members = {m["name"]: m["id"] for m in self.call("GET", "/me/family", mali)}
