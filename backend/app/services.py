@@ -18,6 +18,7 @@ from .models import (
     FamilyMember,
     FuneralOrder,
     LastMessage,
+    Memorial,
     Payment,
     Person,
     Plan,
@@ -162,8 +163,12 @@ def create_after_loss_tasks(db: Session, patient_id: str, actor: str) -> int:
     """Adds the after-loss checklist once; returns how many tasks were new."""
     have = set(
         db.scalars(
+            # A step cancelled when a wrong verification was reversed comes
+            # back if the passing is verified for real.
             select(Task.template_key).where(
-                Task.patient_id == patient_id, Task.template_key.is_not(None)
+                Task.patient_id == patient_id,
+                Task.template_key.is_not(None),
+                Task.status != "cancelled",
             )
         )
     )
@@ -239,6 +244,55 @@ def verify_passing(db: Session, patient: Person, staff_name: str) -> None:
     release_messages(db, patient.id)
     journal.log(db, patient.id, staff_name, "passing_verified", "verified")
     notify_circle(db, patient.id, "passing_verified", {"name": patient.name}, "/family")
+
+
+def reverse_passing(db: Session, patient: Person, staff_name: str, note: str) -> dict[str, int]:
+    """Staff verified a passing that did not happen. Locks again what waited
+    for it; what people already saw or were sent cannot be taken back, so the
+    counts say how much went out."""
+    relocked = 0
+    for m in db.scalars(
+        select(LastMessage).where(
+            LastMessage.patient_id == patient.id, LastMessage.released_at.is_not(None)
+        )
+    ):
+        m.released_at = None
+        relocked += 1
+    cancelled = 0
+    for t in db.scalars(
+        select(Task).where(
+            Task.patient_id == patient.id,
+            Task.template_key.is_not(None),
+            Task.status == "todo",
+        )
+    ):
+        t.status = "cancelled"
+        t.version += 1
+        cancelled += 1
+    for p in db.scalars(
+        select(TherapyPlan).where(
+            TherapyPlan.patient_id == patient.id,
+            TherapyPlan.mode == "after_passing",
+            TherapyPlan.status == "active",
+        )
+    ):
+        p.status = "waiting_activation"
+    memorial = db.get(Memorial, patient.id)
+    unpublished = int(bool(memorial and memorial.published))
+    if memorial is not None:
+        memorial.published = False
+    patient.passing_status = "none"
+    patient.passing_reported_at = None
+    patient.passing_verified_at = None
+    patient.case_steps = {}
+    journal.log(db, patient.id, staff_name, "passing_reversed", note)
+    notify_circle(db, patient.id, "passing_reversed", {"name": patient.name}, "/family")
+    notify(db, patient.id, "passing_reversed_to_you", {}, "/home")
+    return {
+        "messagesRelocked": relocked,
+        "tasksCancelled": cancelled,
+        "memorialUnpublished": unpublished,
+    }
 
 
 def renewal_reminders(db: Session) -> int:

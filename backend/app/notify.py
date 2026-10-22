@@ -62,10 +62,25 @@ TEXT: dict[str, dict[str, str]] = {
         "th": "{therapist} รับนัดไม่ได้ ทีมมิตรจะช่วยหานักบำบัดท่านอื่น",
         "en": "{therapist} cannot take this; the Mitr team will help find another",
     },
+    "passing_reversed": {
+        "th": "ทีมมิตรยกเลิกการยืนยันว่า{name}จากไป เพราะเป็นความผิดพลาด",
+        "en": "The Mitr team withdrew its confirmation of {name}'s passing; it was a mistake",
+    },
+    "passing_reversed_to_you": {
+        "th": "ทีมมิตรยกเลิกรายงานว่าคุณจากไปแล้ว ขออภัยในความผิดพลาด",
+        "en": "The Mitr team has withdrawn the report that you had passed away. We are sorry",
+    },
 }
 
 # These also go by email (to the outbox until a provider is chosen).
-EMAILED = {"passing_verified", "message_released", "consent_needed", "passing_reported_to_you"}
+EMAILED = {
+    "passing_verified",
+    "message_released",
+    "consent_needed",
+    "passing_reported_to_you",
+    "passing_reversed",
+    "passing_reversed_to_you",
+}
 
 
 STEPS = {

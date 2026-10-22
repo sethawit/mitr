@@ -1,4 +1,4 @@
-import type { RequestKind, RequestStatus, ShopKind } from '../data/types'
+import type { PassingReversal, RequestKind, RequestStatus, ShopKind } from '../data/types'
 
 const th = {
   brand: 'มิตร — Mitr',
@@ -163,6 +163,14 @@ const th = {
   verifyHint: 'โทรยืนยันกับผู้ประสานงานของครอบครัวก่อน เมื่อยืนยันแล้วระบบจะเริ่มการบำบัดที่รอไว้ เพิ่มรายการสิ่งที่ต้องทำ และส่งข้อความที่ผู้ป่วยฝากไว้',
   verifyPassing: 'ยืนยันการจากไป',
   clearReport: 'ไม่ใช่ ล้างการแจ้ง',
+  reversePassing: 'ยกเลิกการยืนยัน',
+  reverseHint:
+    'ใช้เมื่อยืนยันผิดเท่านั้น ข้อความและเอกสารที่รอไว้จะถูกล็อกอีกครั้ง รายการสิ่งที่ต้องทำหลังการจากไปจะถูกยกเลิก การบำบัดจะกลับไปรอ และหน้าระลึกถึงจะถูกซ่อน ครอบครัวและเจ้าของจะได้รับแจ้ง สิ่งที่มีคนอ่านไปแล้วเรียกคืนไม่ได้',
+  reverseNote: 'เหตุผล (อย่างน้อย 10 ตัวอักษร)',
+  reverseConfirm: 'ยืนยันการยกเลิก',
+  reverseKeep: 'ไม่ยกเลิก',
+  reversed: (r: PassingReversal) =>
+    `ยกเลิกแล้ว ล็อกข้อความที่ส่งไปแล้ว ${r.messagesRelocked} ฉบับ ยกเลิก ${r.tasksCancelled} รายการ${r.memorialUnpublished ? ' และซ่อนหน้าระลึกถึง' : ''} โปรดโทรหาครอบครัวและร้านค้าที่เริ่มงานแล้ว`,
   caseStep: {
     verified: 'ยืนยันการจากไป',
     transport: 'รับศพแล้ว',
@@ -520,6 +528,14 @@ const en: Strings = {
   verifyHint: "Call the family's coordinator to confirm first. Verifying starts held therapy, adds the after-loss checklist and releases the patient's last messages.",
   verifyPassing: 'Verify the passing',
   clearReport: 'Not true: clear the report',
+  reversePassing: 'Reverse the verification',
+  reverseHint:
+    'Only when the verification was wrong. Messages and documents that waited for it lock again, the after-loss checklist is cancelled, held therapy waits again and the memorial is unpublished. The family and the person are told. What people already read cannot be unseen.',
+  reverseNote: 'Why (at least 10 characters)',
+  reverseConfirm: 'Reverse it',
+  reverseKeep: 'Keep it verified',
+  reversed: (r: PassingReversal) =>
+    `Reversed. ${r.messagesRelocked} delivered message(s) locked again, ${r.tasksCancelled} task(s) cancelled${r.memorialUnpublished ? ', memorial unpublished' : ''}. Call the family and any shop that already started work.`,
   caseStep: {
     verified: 'Passing verified',
     transport: 'Body collected',

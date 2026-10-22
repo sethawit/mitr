@@ -26,6 +26,7 @@ import type {
   RequestView,
   Shop,
   ShopQuery,
+  PassingReversal,
 } from './types'
 
 /** The Mitr API's admin routes (`../backend`, `/api/v1/admin`). */
@@ -183,6 +184,12 @@ export class RemoteRepository implements AdminRepository {
     await this.call(`/patients/${patientId}/verify-passing`, {
       method: 'POST',
       body: JSON.stringify({ verified, note }),
+    })
+  }
+  reversePassing(patientId: string, note: string) {
+    return this.call<PassingReversal>(`/patients/${patientId}/reverse-passing`, {
+      method: 'POST',
+      body: JSON.stringify({ note }),
     })
   }
   async setCaseStep(patientId: string, step: CaseStepKey, done: boolean) {

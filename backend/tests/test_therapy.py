@@ -86,6 +86,16 @@ def test_sessions_after_passing_start_once_staff_verify_the_report(
     assert [p["status"] for p in view["therapy"]] == ["active"]
     assert view["caseSteps"][0]["doneAt"] is not None
 
+    client.post(
+        f"{API}/admin/patients/{pid}/reverse-passing",
+        json={"note": "The report was about someone else"},
+        headers=admin,
+    )
+    view = client.get(f"{API}/me/family-view", **as_(fam, patient)).json()
+    assert [p["status"] for p in view["therapy"]] == ["waiting_activation"], (
+        "a reversed verification puts paid sessions back on hold"
+    )
+
 
 def test_with_payments_off_sessions_are_booked_on_confirm(client, directory, patient, db):
     from app.models import ServiceRequest

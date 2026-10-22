@@ -26,6 +26,7 @@ import type {
   RequestView,
   Shop,
   ShopQuery,
+  PassingReversal,
 } from './types'
 
 /** Everything the admin console reads and writes. */
@@ -79,6 +80,8 @@ export interface AdminRepository {
   /** A reported passing: confirm it (starts the case) or clear it. */
   verifyPassing(patientId: string, verified: boolean, note?: string): Promise<void>
   setCaseStep(patientId: string, step: CaseStepKey, done: boolean): Promise<void>
+  /** Admins only: undoes a verification that was wrong, with the reason. */
+  reversePassing(patientId: string, note: string): Promise<PassingReversal>
   /** An AI (or rule) draft for staff to read; it changes nothing. */
   summarize(requestId: string, lang: Lang): Promise<{ summary: string; source: 'ai' | 'rules' }>
 

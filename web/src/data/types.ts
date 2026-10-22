@@ -298,3 +298,11 @@ export type PlaceInput = Omit<Place, 'id' | 'active'>
 export type VendorInput = Omit<DirVendor, 'id' | 'active'>
 export type TherapistInput = Omit<DirTherapist, 'id' | 'active' | 'reviews'>
 export type ReviewInput = Omit<DirReview, 'id'>
+
+/** What a reversal locked again; what people already saw stays seen. */
+export interface PassingReversal {
+  passingStatus: 'none'
+  messagesRelocked: number
+  tasksCancelled: number
+  memorialUnpublished: number
+}

@@ -29,6 +29,7 @@ import {
   type PartnerAnswer,
   type RequestView,
   type Shop,
+  type PassingReversal,
 } from '../data/types'
 
 export function RequestsPage() {
@@ -167,6 +168,7 @@ function DetailBody({ r }: { r: RequestView }) {
   const me = useData((x) => x.whoAmI(), [])
   const staff = useData((x) => (me.state === 'ready' && me.data.role === 'admin' ? x.listStaff() : Promise.resolve([])), [me.state])
   const [assigned, setAssigned] = useState(r.assignedTo ?? null)
+  const [reversal, setReversal] = useState<PassingReversal>()
   const assign = async (assignee: string) => {
     const updated = await repo.updateRequest(r.id, { assignee })
     setAssigned(updated.assignedTo ?? null)
@@ -243,7 +245,15 @@ function DetailBody({ r }: { r: RequestView }) {
         </div>
       </Card>
 
-      {r.case && r.case.passingStatus !== 'none' && <CaseCard r={r} />}
+      {r.case && r.case.passingStatus !== 'none' && (
+        <CaseCard r={r} isAdmin={me.state === 'ready' && me.data.role === 'admin'} onReversed={setReversal} />
+      )}
+      {/* Shown here: once reversed the case card is gone, but staff still need the counts. */}
+      {reversal && (
+        <Card className="border-peach">
+          <p className="max-w-[65ch] text-sm font-medium">{t.reversed(reversal)}</p>
+        </Card>
+      )}
       <SummaryCard id={r.id} />
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
@@ -511,11 +521,21 @@ function AnswerPill({ status, note }: { status: PartnerAnswer; note?: string | n
 }
 
 /** A reported passing: verify it with the family, then work through the case. */
-function CaseCard({ r }: { r: RequestView }) {
+function CaseCard({
+  r,
+  isAdmin,
+  onReversed,
+}: {
+  r: RequestView
+  isAdmin: boolean
+  onReversed: (r: PassingReversal) => void
+}) {
   const { t, lang, repo } = useApp()
   const c = r.case!
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
+  const [reversing, setReversing] = useState(false)
+  const [why, setWhy] = useState('')
   const act = async (f: () => Promise<void>) => {
     setBusy(true)
     setError(undefined)
@@ -568,6 +588,41 @@ function CaseCard({ r }: { r: RequestView }) {
             </li>
           ))}
         </ul>
+      )}
+      {isAdmin && c.passingStatus === 'verified' && (
+        <div className="mt-4 border-t border-line pt-4">
+          {reversing ? (
+            <>
+              <p className="max-w-[65ch] text-sm text-muted">{t.reverseHint}</p>
+              <label className="mt-3 block">
+                <span className="text-sm font-medium">{t.reverseNote}</span>
+                <textarea
+                  value={why}
+                  onChange={(e) => setWhy(e.target.value)}
+                  rows={3}
+                  className="mt-1 w-full resize-y rounded-xl border border-line bg-ivory p-3 text-[15px] outline-none focus:border-teal focus:ring-2 focus:ring-teal/15"
+                />
+              </label>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={busy || why.trim().length < 10}
+                  className={`${btnSecondary} text-danger`}
+                  onClick={() => act(async () => onReversed(await repo.reversePassing(r.patientId, why.trim())))}
+                >
+                  <ArrowCounterClockwise size={18} weight="bold" /> {t.reverseConfirm}
+                </button>
+                <button type="button" disabled={busy} className={btnSecondary} onClick={() => setReversing(false)}>
+                  {t.reverseKeep}
+                </button>
+              </div>
+            </>
+          ) : (
+            <button type="button" className={`${btnSecondary} text-danger`} onClick={() => setReversing(true)}>
+              <ArrowCounterClockwise size={18} weight="bold" /> {t.reversePassing}
+            </button>
+          )}
+        </div>
       )}
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
     </Card>

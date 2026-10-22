@@ -38,7 +38,7 @@ from ..ratelimit import limit
 from ..schemas import CamelModel
 from ..security import admin_token, current_admin, hash_secret, token_subject, verify_secret
 from ..serialize import iso
-from ..services import CASE_STEPS, _aware, tell_appointment, verify_passing
+from ..services import CASE_STEPS, _aware, reverse_passing, tell_appointment, verify_passing
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 guarded = APIRouter(dependencies=[Depends(current_admin)])
@@ -484,6 +484,11 @@ class Verify(CamelModel):
     note: str | None = Field(default=None, max_length=2000)
 
 
+class Reverse(CamelModel):
+    # Why, in words another staff member can check later.
+    note: str = Field(min_length=10, max_length=2000)
+
+
 class StepPatch(CamelModel):
     step: str
     done: bool
@@ -515,6 +520,26 @@ async def verify(
     db.commit()
     notify({"patientId": p.id})
     return {"passingStatus": p.passing_status}
+
+
+@guarded.post("/patients/{patient_id}/reverse-passing")
+async def reverse(
+    patient_id: str,
+    body: Reverse,
+    admin: AdminUser = Depends(admin_only),
+    db: Session = Depends(get_db),
+):
+    """Undoes a verification that was wrong. Admins only, with a reason."""
+    p = db.get(Person, patient_id)
+    if p is None:
+        raise HTTPException(404, "unknown_patient")
+    if p.passing_status != "verified":
+        raise HTTPException(409, "not_verified")
+    counts = reverse_passing(db, p, admin.name, body.note.strip())
+    audit(db, admin.id, "reverse_passing", p.id)
+    db.commit()
+    notify({"patientId": p.id})
+    return {"passingStatus": p.passing_status, **counts}
 
 
 @guarded.patch("/patients/{patient_id}/case")

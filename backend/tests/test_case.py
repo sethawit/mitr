@@ -111,3 +111,78 @@ def test_memorial_is_private_until_published_after_passing(client, patient, admi
     public = client.get(f"{API}/memorials/{m['slug']}").json()
     assert public["story"] == "ครูผู้ใจดี"
     assert [x["text"] for x in public["memories"]] == ["แม่ชอบปลูกต้นไม้"]
+
+
+def test_a_wrong_verification_is_reversed_by_an_admin_with_a_reason(client, patient, admin, db):
+    from app.models import AdminUser, new_id
+    from app.security import hash_secret
+
+    fah, fam = family(client, patient)
+    pid = patient["account"]["patientId"]
+    client.post(
+        f"{API}/me/messages",
+        json={"recipients": "ฟ้า", "body": "แม่รักลูก", "recipientMemberIds": [fah["id"]]},
+        headers=auth(patient),
+    )
+    m = client.get(f"{API}/me/memorial", **as_(fam, patient)).json()
+    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, **as_(fam, patient))
+    client.post(
+        f"{API}/admin/patients/{pid}/verify-passing", json={"verified": True}, headers=admin
+    )
+    body = {"title": "คุณน้อย", "story": "ครู", "published": True}
+    client.put(f"{API}/me/memorial", json=body, headers=auth(patient))
+    assert client.get(f"{API}/memorials/{m['slug']}").status_code == 200
+
+    db.add(
+        AdminUser(
+            id=new_id("adm"),
+            email="agent@mitr.app",
+            name="Agent",
+            password_hash=hash_secret("agent-password"),
+            role="agent",
+        )
+    )
+    db.commit()
+    token = client.post(
+        f"{API}/admin/auth/signin", json={"email": "agent@mitr.app", "password": "agent-password"}
+    ).json()["token"]
+    url = f"{API}/admin/patients/{pid}/reverse-passing"
+    reason = {"note": "The hospital called about a different patient"}
+    assert (
+        client.post(url, json=reason, headers={"Authorization": f"Bearer {token}"}).status_code
+        == 403
+    ), "agents cannot reverse"
+    assert client.post(url, json={"note": "oops"}, headers=admin).status_code == 422
+
+    done = client.post(url, json=reason, headers=admin).json()
+    assert done == {
+        "passingStatus": "none",
+        "messagesRelocked": 1,
+        "tasksCancelled": 12,
+        "memorialUnpublished": 1,
+    }
+    assert client.get(f"{API}/me/legacy/messages", **as_(fam, patient)).json() == []
+    assert client.get(f"{API}/memorials/{m['slug']}").status_code == 404
+    assert {t["status"] for t in client.get(f"{API}/me/tasks", **as_(fam, patient)).json()} == {
+        "cancelled"
+    }
+    view = client.get(f"{API}/me/family-view", **as_(fam, patient)).json()
+    assert (view["passingStatus"], view["caseSteps"][0]["doneAt"]) == ("none", None)
+    for who, kind in ((fam, "passing_reversed"), (patient, "passing_reversed_to_you")):
+        kinds = [
+            n["kind"]
+            for n in client.get(f"{API}/me/notifications", headers=auth(who)).json()["items"]
+        ]
+        assert kind in kinds
+    assert client.post(url, json=reason, headers=admin).json()["detail"] == "not_verified"
+
+    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, **as_(fam, patient))
+    client.post(
+        f"{API}/admin/patients/{pid}/verify-passing", json={"verified": True}, headers=admin
+    )
+    open_tasks = [
+        t
+        for t in client.get(f"{API}/me/tasks", **as_(fam, patient)).json()
+        if t["status"] == "todo"
+    ]
+    assert len(open_tasks) == 12, "a later true verification brings the checklist back"
