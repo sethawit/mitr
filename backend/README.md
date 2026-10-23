@@ -15,6 +15,8 @@ uv run uvicorn app.main:app --reload    # http://localhost:8000/docs
 
 To see every screen with data, load the fictional demo set into a local database (refused when `ENVIRONMENT=production`): `uv run python -m app.demo`. It creates Alex's family (policies with beneficiaries and renewals, protection goals, a hospital claim, an insurance request waiting for their father's consent, a policy their spouse shares back), the two end-of-life families from v1 (one still planning, one after a verified passing with a death claim), shops, therapists, the Demo Life Assurance insurer login, and a staff agent. The accounts and their shared password are listed in `app/demo.py`.
 
+Each request logs one JSON line to stderr with its `X-Request-ID`; see `app/requestlog.py`.
+
 Time-based work (renewal reminders, dated last messages, asking 2C2P about payments still pending) runs from `uv run python -m app.jobs`; schedule it hourly. It is safe to run any number of times.
 
 Or everything in Docker: `docker compose up --build` (runs the migrations on start).

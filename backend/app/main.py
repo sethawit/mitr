@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from . import requestlog
 from .config import get_settings
 from .routers import (
     account,
@@ -34,11 +35,13 @@ PREFIX = "/api/v1"
 def create_app() -> FastAPI:
     get_settings().check()
     app = FastAPI(title="Mitr API", version="0.1.0")
+    requestlog.install(app)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=get_settings().cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=[requestlog.HEADER],
     )
     for r in (
         auth,
