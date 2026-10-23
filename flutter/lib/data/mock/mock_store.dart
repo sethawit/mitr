@@ -439,8 +439,9 @@ class MockStore {
     }
   }
 
-  /// As on the server: giving a family member more than the default
-  /// asks for the password again; taking away never does.
+  /// As on the server: giving a family member more than the default, or
+  /// letting more people open a file, asks for the password again; taking
+  /// away never does.
   bool _widensAccess(
     String method,
     String route,
@@ -467,7 +468,48 @@ class MockStore {
       );
       return after.difference(before).isNotEmpty;
     }
+    if (method == 'PATCH' && route == '/me/files/$id') {
+      final f = _find('/me/files', id, lang);
+      if (f == null) return false;
+      // The circle is everyone given documents access, as on the server.
+      final circle = {
+        for (final m in _beside('/me/files', id, '/me/family', lang))
+          if (m['role'] == 'coordinator' ||
+              ((m['permissions'] as List?) ?? []).contains('documents'))
+            m['id'] as String,
+      };
+      Set<String> reach(Json f) => f['release'] != 'now'
+          ? {}
+          : switch (f['audience']) {
+              'selected' => {...?(f['sharedWith'] as List?)?.cast<String>()},
+              'circle' => circle,
+              _ => {},
+            };
+      return reach({...f, ...b}).difference(reach(f)).isNotEmpty;
+    }
     return false;
+  }
+
+  /// The [other] list of whoever's [path] list holds [id].
+  List<Json> _beside(String path, String id, String other, String lang) {
+    for (final e in _responses.values) {
+      final bySubject = (e as Map)[lang];
+      if (bySubject is! Map) continue;
+      for (final rows in bySubject.values) {
+        final hit = (rows as Map)['GET $prefix$path'];
+        if (hit is Map &&
+            hit['body'] is List &&
+            (hit['body'] as List).any((x) => x is Map && x['id'] == id)) {
+          final list = rows['GET $prefix$other'];
+          return [
+            if (list is Map && list['body'] is List)
+              for (final x in list['body'] as List)
+                if (x is Map) x.cast<String, dynamic>(),
+          ];
+        }
+      }
+    }
+    return const [];
   }
 
   Json? _find(String path, String id, String lang) {

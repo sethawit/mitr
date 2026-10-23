@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mitr/data/models/vault.dart';
 import 'package:mitr/app.dart';
 import 'package:mitr/core/providers.dart';
 import 'package:mitr/core/routing/app_router.dart';
@@ -213,6 +214,51 @@ void main() {
     await settle(tester);
     expect(await permissions(), containsAll(['funeral', 'vault']));
     expect(c.read(stepUpProvider), isNotNull);
+  });
+
+  testWidgets('sharing a file with someone new asks for the password', (
+    tester,
+  ) async {
+    final c = await open(
+      tester,
+      'mali@example.com',
+      prefs: {'mitr_view': 'individual'},
+    );
+    c.read(routerProvider).go('/care/vault');
+    await settle(tester);
+    const file = 'file_955c1c463edd92aa';
+    Future<void> tap(Key key) async {
+      final f = find.byKey(key);
+      await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
+      await settle(tester);
+      await tester.tap(f);
+      await settle(tester);
+    }
+
+    Future<VaultFile> stored() async =>
+        (await c.read(reposProvider).vault.listFiles()).firstWhere(
+          (f) => f.id == file,
+        );
+
+    // The coordinator already opens it through the circle.
+    await tap(const Key('file-share-$file'));
+    await tap(const Key('audience-selected'));
+    await tap(const Key('share-with-fm_9d076eb9a207d421'));
+    await tap(const Key('file-share-save'));
+    expect(find.byKey(const Key('reauth-password')), findsNothing);
+    expect((await stored()).sharedWith, ['fm_9d076eb9a207d421']);
+
+    await tap(const Key('file-share-$file'));
+    await tap(const Key('share-with-fm_55b7724770239ba6'));
+    await tap(const Key('file-share-save'));
+    expect(find.byKey(const Key('reauth-password')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('reauth-password')), 'x');
+    await tester.tap(find.byKey(const Key('reauth-confirm')));
+    await settle(tester);
+    expect(
+      (await stored()).sharedWith,
+      containsAll(['fm_9d076eb9a207d421', 'fm_55b7724770239ba6']),
+    );
   });
 
   for (final status in ['none']) {

@@ -58,3 +58,42 @@ def test_handing_out_records_needs_the_password_again(client, patient, db):
     ).json()
     after = {**bearer(fresh), "X-Reauth": stepped["X-Reauth"]}
     assert patch(after, role="coordinator").status_code == 403, "signing out everywhere ends it"
+
+
+def test_sharing_a_file_with_more_people_needs_the_password_again(client, patient):
+    plain = bearer(patient)
+    a = client.post(f"{API}/me/family", json={"name": "ก", "relation": "ลูก"}, headers=plain).json()
+    b = client.post(f"{API}/me/family", json={"name": "ข", "relation": "ลูก"}, headers=plain).json()
+    f = client.post(
+        f"{API}/me/files",
+        files={"file": ("deed.pdf", b"%PDF-1.7 deed")},
+        data={"release": "now"},
+        headers=plain,
+    ).json()
+
+    def share(headers, **body):
+        return client.patch(f"{API}/me/files/{f['id']}", json=body, headers=headers)
+
+    def shown():
+        return client.get(f"{API}/me/files", headers=plain).json()[0]["sharedWith"]
+
+    r = share(plain, audience="selected", sharedWith=[a["id"]])
+    assert (r.status_code, r.json()["detail"]) == (403, "reauth_required")
+    assert shown() == [], "a refused change is not saved"
+    stepped = {**plain, "X-Reauth": reauth(client, patient).json()["reauthToken"]}
+    assert share(stepped, audience="selected", sharedWith=[a["id"], b["id"]]).status_code == 200
+    assert share(plain, sharedWith=[b["id"]]).status_code == 200, "taking away never asks"
+    assert share(plain, note="the house deed").status_code == 200
+    assert share(plain, sharedWith=[a["id"]]).status_code == 403, "a swap gives a access"
+
+    kept = client.post(
+        f"{API}/me/files", files={"file": ("will.pdf", b"%PDF-1.7 will")}, headers=plain
+    ).json()
+    r = client.patch(
+        f"{API}/me/files/{kept['id']}",
+        json={"audience": "selected", "sharedWith": [a["id"]]},
+        headers=plain,
+    )
+    assert r.status_code == 200, "kept until after the passing, nobody can open it yet"
+    r = client.patch(f"{API}/me/files/{kept['id']}", json={"release": "now"}, headers=plain)
+    assert r.status_code == 403, "releasing it now opens it to a"

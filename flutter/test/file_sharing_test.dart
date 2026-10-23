@@ -101,6 +101,9 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('file-share-save')));
       await settle(tester);
+      await tester.enterText(find.byKey(const Key('reauth-password')), 'x');
+      await tester.tap(find.byKey(const Key('reauth-confirm')));
+      await settle(tester);
       expect(find.byKey(const Key('file-share-impact')), findsNothing);
       final saved = (await c.read(reposProvider).vault.listFiles()).firstWhere(
         (f) => f.id == file,

@@ -3,7 +3,7 @@ accounts and assets with instructions, and last messages."""
 
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, Form, Header, HTTPException, UploadFile
 from fastapi.responses import Response
 from pydantic import Field
 from sqlalchemy import func, select
@@ -18,6 +18,7 @@ from ..access import (
     current_viewer,
     in_audience,
     manager,
+    shares_between,
 )
 from ..config import get_settings
 from ..crypto import decrypt, encrypt, encrypt_text
@@ -26,6 +27,7 @@ from ..journal import audit
 from ..models import Account, FamilyMember, LastMessage, Person, VaultFile, VaultItem, new_id, now
 from ..notify import notify
 from ..schemas import CamelModel
+from ..security import require_step_up
 from ..services import released
 
 router = APIRouter(prefix="/me", tags=["lifevault"])
@@ -157,11 +159,30 @@ def download_file(
     )
 
 
+def _reach(db: Session, f: VaultFile) -> set[str]:
+    """The family members who can open [f] now, invited or joined."""
+    if f.audience == "selected":
+        return set(f.shared_with)
+    if f.audience == "circle":
+        return {
+            m.id
+            for m in db.scalars(select(FamilyMember).where(FamilyMember.patient_id == f.patient_id))
+            if m.person_id and "documents" in shares_between(db, f.patient_id, m.person_id)
+        }
+    return set()
+
+
 @router.patch("/files/{file_id}")
 def update_file(
-    file_id: str, body: FilePatch, viewer: Viewer = Depends(manager), db: Session = Depends(get_db)
+    file_id: str,
+    body: FilePatch,
+    viewer: Viewer = Depends(manager),
+    reauth: str | None = Header(default=None, alias="X-Reauth"),
+    db: Session = Depends(get_db),
 ):
     f = _file(db, file_id, viewer)
+    patient = db.get(Person, f.patient_id)
+    before = _reach(db, f) if released(patient, f.release) else set()
     if body.category is not None:
         if body.category not in FILE_CATEGORIES:
             raise HTTPException(422, "unknown_category")
@@ -174,6 +195,10 @@ def update_file(
         f.note = body.note.strip() or None
     if body.audience is not None or body.shared_with is not None:
         _set_audience(db, f, viewer, body)
+    # Letting more people open it asks for the password again; the session
+    # is rolled back if this refuses.
+    if released(patient, f.release) and _reach(db, f) - before:
+        require_step_up(viewer.account, reauth)
     db.commit()
     return serialize.vault_file(f, viewer.is_self)
 
