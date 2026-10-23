@@ -896,5 +896,15 @@
   "passingReportTitle": "Someone reported that you passed away",
   "passingReportBody": "The Mitr team has not confirmed it yet, and nothing has been sent. If you are reading this, it was a mistake. Tell us and your family will know.",
   "passingReportWithdraw": "I'm here, it was a mistake",
-  "passingReportWithdrawn": "Thank you. Your family has been told it was a mistake."
+  "passingReportWithdrawn": "Thank you. Your family has been told it was a mistake.",
+  "caseUnderReviewTitle": "Someone from Mitr is checking now",
+  "caseDisputedTitle": "Someone said the confirmation is wrong",
+  "caseDisputedBody": "The Mitr team is checking again. Until then, nothing more that waited for the confirmation is shared.",
+  "passingDispute": "This confirmation is wrong",
+  "passingDisputeTitle": "Tell the Mitr team it is wrong?",
+  "passingDisputeBody": "The team will check again. Until they decide, documents and messages that waited for the confirmation close again. What people already read stays read.",
+  "passingDisputeNote": "What happened (optional)",
+  "passingDisputeSent": "Sent. The Mitr team will check again and let everyone know.",
+  "passingVerifiedSelfTitle": "The Mitr team confirmed that you passed away",
+  "passingVerifiedSelfBody": "If you are reading this, it is a mistake. Tell us now and we will stop sharing anything more."
 }

@@ -46,8 +46,9 @@ class Person(Base):
     name: Mapped[str] = mapped_column(String(200))
     age: Mapped[int | None] = mapped_column(Integer)
     passing_reported_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # none | reported | verified. Only staff verify; nothing irreversible
-    # starts on a report alone.
+    # none | reported | under_review | verified | disputed. Only staff
+    # verify; nothing irreversible starts on a report alone, and everything
+    # that waits for "verified" pauses again while it is disputed.
     passing_status: Mapped[str] = mapped_column(String(20), default="none")
     passing_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # The case after a verified passing: step key -> ISO time it was done.

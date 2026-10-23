@@ -100,13 +100,25 @@ class _CaseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    if (view.passingStatus == 'reported') {
+    if (view.passingStatus case 'reported' || 'under_review') {
       return SectionCard(
         key: const Key('case-reported'),
-        title: tr.caseReportedTitle,
+        title: view.passingStatus == 'reported'
+            ? tr.caseReportedTitle
+            : tr.caseUnderReviewTitle,
         icon: Icons.support_agent,
         color: AppColors.peachSoft,
         subtitle: tr.caseReportedBody,
+        child: const TeamContact(),
+      );
+    }
+    if (view.passingStatus == 'disputed') {
+      return SectionCard(
+        key: const Key('case-disputed'),
+        title: tr.caseDisputedTitle,
+        icon: Icons.pause_circle_outline,
+        color: AppColors.peachSoft,
+        subtitle: tr.caseDisputedBody,
         child: const TeamContact(),
       );
     }
@@ -146,8 +158,82 @@ class _CaseCard extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           const TeamContact(),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: DisputePassingButton(),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Says a verified passing is wrong. The person themselves or anyone in
+/// their circle may; staff decide what happens next.
+class DisputePassingButton extends ConsumerWidget {
+  const DisputePassingButton({super.key, this.filled = false});
+
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
+    final label = Text(tr.passingDispute);
+    return filled
+        ? FilledButton(
+            key: const Key('passing-dispute'),
+            onPressed: () => _dispute(context, ref),
+            child: label,
+          )
+        : TextButton(
+            key: const Key('passing-dispute'),
+            onPressed: () => _dispute(context, ref),
+            child: label,
+          );
+  }
+
+  Future<void> _dispute(BuildContext context, WidgetRef ref) async {
+    final tr = context.l10n;
+    final note = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr.passingDisputeTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tr.passingDisputeBody),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('passing-dispute-note'),
+              controller: note,
+              minLines: 1,
+              maxLines: 4,
+              maxLength: 1000,
+              decoration: InputDecoration(labelText: tr.passingDisputeNote),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(tr.cancel),
+          ),
+          FilledButton(
+            key: const Key('passing-dispute-send'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(tr.passingDispute),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    await runMutation(
+      context,
+      ref,
+      (r) => r.services.disputePassing(note.text.trim()),
+      success: tr.passingDisputeSent,
     );
   }
 }

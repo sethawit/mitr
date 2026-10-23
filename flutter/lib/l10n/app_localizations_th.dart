@@ -2856,4 +2856,38 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get passingReportWithdrawn =>
       'ขอบคุณค่ะ เราแจ้งครอบครัวแล้วว่าเป็นความผิดพลาด';
+
+  @override
+  String get caseUnderReviewTitle => 'ทีมมิตรกำลังตรวจสอบอยู่ตอนนี้';
+
+  @override
+  String get caseDisputedTitle => 'มีคนแจ้งว่าการยืนยันไม่ถูกต้อง';
+
+  @override
+  String get caseDisputedBody =>
+      'ทีมมิตรกำลังตรวจสอบอีกครั้ง ระหว่างนี้จะยังไม่เปิดเผยสิ่งที่รอการยืนยันเพิ่ม';
+
+  @override
+  String get passingDispute => 'การยืนยันนี้ไม่ถูกต้อง';
+
+  @override
+  String get passingDisputeTitle => 'แจ้งทีมมิตรว่าไม่ถูกต้อง?';
+
+  @override
+  String get passingDisputeBody =>
+      'ทีมจะตรวจสอบอีกครั้ง ระหว่างนี้เอกสารและข้อความที่รอการยืนยันจะถูกปิดอีกครั้ง สิ่งที่มีคนอ่านไปแล้วเรียกคืนไม่ได้';
+
+  @override
+  String get passingDisputeNote => 'เกิดอะไรขึ้น (ไม่บังคับ)';
+
+  @override
+  String get passingDisputeSent =>
+      'ส่งแล้ว ทีมมิตรจะตรวจสอบอีกครั้งและแจ้งทุกคน';
+
+  @override
+  String get passingVerifiedSelfTitle => 'ทีมมิตรยืนยันว่าคุณเสียชีวิตแล้ว';
+
+  @override
+  String get passingVerifiedSelfBody =>
+      'ถ้าคุณกำลังอ่านข้อความนี้ แปลว่าเป็นความผิดพลาด แจ้งเราตอนนี้ แล้วเราจะหยุดเปิดเผยข้อมูลเพิ่ม';
 }

@@ -764,6 +764,16 @@ class RemoteRepository
     _obj(await _guard(() => api.post(ApiPaths.passingReportWithdraw, {}))),
   );
 
+  @override
+  Future<PassingReport> disputePassing(String note) async =>
+      PassingReport.fromJson(
+        _obj(
+          await _guard(
+            () => api.post(ApiPaths.passingReportDispute, {'note': note}),
+          ),
+        ),
+      );
+
   // -------------------------------------------------------------------- care
 
   @override

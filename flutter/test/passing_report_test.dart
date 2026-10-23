@@ -89,7 +89,55 @@ void main() {
     expect(now.status, 'none');
   });
 
-  for (final status in ['none', 'verified']) {
+  Future<void> dispute(WidgetTester tester) async {
+    final button = find.byKey(const Key('passing-dispute'));
+    await Scrollable.ensureVisible(tester.element(button), alignment: 0.5);
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('passing-dispute')));
+    await settle(tester);
+    await tester.enterText(
+      find.byKey(const Key('passing-dispute-note')),
+      'I am alive',
+    );
+    await tester.tap(find.byKey(const Key('passing-dispute-send')));
+    await settle(tester);
+  }
+
+  testWidgets('someone confirmed as passed away says it is wrong', (
+    tester,
+  ) async {
+    final c = await open(
+      tester,
+      'mali@example.com',
+      prefs: {'mitr_view': 'individual'},
+      seed: (data) => reported(data, 'verified'),
+    );
+    c.read(routerProvider).go('/home');
+    await settle(tester);
+    expect(find.byKey(const Key('passing-verified')), findsOneWidget);
+    await dispute(tester);
+    expect(find.byKey(const Key('passing-verified')), findsNothing);
+    expect(find.byKey(const Key('passing-disputed')), findsOneWidget);
+    final now = await c.read(reposProvider).services.passingReport();
+    expect(now.status, 'disputed');
+  });
+
+  testWidgets('family can say a confirmed passing is wrong', (tester) async {
+    final c = await open(
+      tester,
+      'namsai@example.com',
+      prefs: {'mitr_view': 'family'},
+    );
+    c.read(routerProvider).go('/family');
+    await settle(tester);
+    expect(find.byKey(const Key('case-steps')), findsOneWidget);
+    await dispute(tester);
+    expect(find.byKey(const Key('case-steps')), findsNothing);
+    expect(find.byKey(const Key('case-disputed')), findsOneWidget);
+    expect(find.byKey(const Key('grief-support')), findsNothing);
+  });
+
+  for (final status in ['none']) {
     testWidgets('no mistake banner when the report is $status', (tester) async {
       final c = await open(
         tester,

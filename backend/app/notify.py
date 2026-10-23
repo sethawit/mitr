@@ -35,6 +35,22 @@ TEXT: dict[str, dict[str, str]] = {
         "th": "{name}แจ้งว่ารายงานการจากไปเป็นความผิดพลาด",
         "en": "{name} says the report of their passing was a mistake",
     },
+    "passing_under_review": {
+        "th": "ทีมมิตรเริ่มตรวจสอบการแจ้งเรื่อง{name}แล้ว",
+        "en": "The Mitr team has started checking the report about {name}",
+    },
+    "passing_not_confirmed": {
+        "th": "ทีมมิตรยืนยันการแจ้งเรื่อง{name}ไม่ได้ จึงปิดรายงานนี้",
+        "en": "The Mitr team could not confirm the report about {name} and has closed it",
+    },
+    "passing_disputed": {
+        "th": "มีคนแจ้งว่าการยืนยันเรื่อง{name}ไม่ถูกต้อง ทีมมิตรกำลังตรวจสอบ ระหว่างนี้จะยังไม่เปิดเผยอะไรเพิ่ม",
+        "en": "Someone said the confirmation about {name} is wrong. The Mitr team is checking; nothing more is shared meanwhile",
+    },
+    "passing_upheld": {
+        "th": "ทีมมิตรตรวจสอบแล้ว และยืนยันการจากไปของ{name}ตามเดิม",
+        "en": "The Mitr team checked again and stands by its confirmation of {name}'s passing",
+    },
     "case_step": {"th": "ความคืบหน้า: {step}", "en": "Progress: {step}"},
     "message_released": {"th": "{name} ฝากข้อความไว้ถึงคุณ", "en": "{name} left a message for you"},
     "renewal_due": {
@@ -80,6 +96,8 @@ EMAILED = {
     "passing_reported_to_you",
     "passing_reversed",
     "passing_reversed_to_you",
+    "passing_disputed",
+    "passing_upheld",
 }
 
 

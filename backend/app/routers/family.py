@@ -37,7 +37,7 @@ from ..notify import notify, notify_circle
 from ..schemas import CamelModel
 from ..security import INVITE_DAYS, invite_code
 from ..serialize import iso
-from ..services import CASE_STEPS, _aware, released, vendors_by_id
+from ..services import CASE_STEPS, _aware, dispute_passing, released, vendors_by_id
 from .auth import caring_for
 
 router = APIRouter(prefix="/me", tags=["family"])
@@ -336,7 +336,7 @@ def withdraw_passing_report(
     p = db.get(Person, account.person_id)
     if p.passing_status == "none":
         raise HTTPException(409, "nothing_reported")
-    if p.passing_status == "verified":
+    if p.passing_status not in ("reported", "under_review"):
         raise HTTPException(409, "already_verified")
     p.passing_status = "none"
     p.passing_reported_at = None
@@ -345,3 +345,20 @@ def withdraw_passing_report(
     notify_circle(db, p.id, "passing_withdrawn", {"name": p.name}, "/family")
     db.commit()
     return passing_report(account, db)
+
+
+class Dispute(CamelModel):
+    note: str | None = Field(default=None, max_length=1000)
+
+
+@router.post("/passing-report/dispute")
+def dispute(body: Dispute, viewer: Viewer = Depends(current_viewer), db: Session = Depends(get_db)):
+    """Anyone in the circle, or the person themselves, says a verified passing
+    is wrong. Staff decide; until then nothing more is released."""
+    if not viewer.is_self and viewer.member is None:
+        raise HTTPException(403, "no_access")
+    p = db.get(Person, viewer.subject_id)
+    dispute_passing(db, p, viewer.name, (body.note or "").strip())
+    audit(db, viewer.account.id, "dispute_passing", p.id)
+    db.commit()
+    return {"status": p.passing_status}

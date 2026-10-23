@@ -159,7 +159,17 @@ const th = {
   tooManyAttempts: 'ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่',
   urgent: 'ด่วน',
   caseTitle: 'การดูแลหลังการจากไป',
-  passingStatus: { none: 'ยังไม่มีการแจ้ง', reported: 'มีการแจ้ง รอตรวจสอบ', verified: 'ยืนยันแล้ว' } as Record<string, string>,
+  passingStatus: {
+    none: 'ยังไม่มีการแจ้ง',
+    reported: 'มีการแจ้ง รอตรวจสอบ',
+    under_review: 'กำลังตรวจสอบ',
+    verified: 'ยืนยันแล้ว',
+    disputed: 'มีคนแย้งการยืนยัน',
+  } as Record<string, string>,
+  reviewPassing: 'เริ่มตรวจสอบ',
+  disputeHint:
+    'มีคนในครอบครัวหรือเจ้าของบัญชีแจ้งว่าการยืนยันไม่ถูกต้อง ระหว่างนี้เอกสารและข้อความที่รอการยืนยันจะถูกปิดไว้ ตรวจสอบแล้วยืนยันตามเดิม หรือให้ผู้ดูแลระบบยกเลิกการยืนยัน',
+  upholdPassing: 'ตรวจแล้ว ยืนยันตามเดิม',
   verifyHint: 'โทรยืนยันกับผู้ประสานงานของครอบครัวก่อน เมื่อยืนยันแล้วระบบจะเริ่มการบำบัดที่รอไว้ เพิ่มรายการสิ่งที่ต้องทำ และส่งข้อความที่ผู้ป่วยฝากไว้',
   verifyPassing: 'ยืนยันการจากไป',
   clearReport: 'ไม่ใช่ ล้างการแจ้ง',
@@ -312,6 +322,7 @@ const th = {
   forTherapy: (who: string, age: number) => `${who} อายุ ${age} ปี`,
   kind: {
     passing: 'แจ้งเสียชีวิต',
+    passing_dispute: 'แย้งการยืนยันการจากไป',
     funeral_order: 'งานศพ',
     lawyer: 'ทนาย / พินัยกรรม',
     cleaning: 'ทำความสะอาดบ้าน',
@@ -531,7 +542,17 @@ const en: Strings = {
   tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
   urgent: 'Urgent',
   caseTitle: 'After the passing',
-  passingStatus: { none: 'Nothing reported', reported: 'Reported, waiting for checks', verified: 'Verified' },
+  passingStatus: {
+    none: 'Nothing reported',
+    reported: 'Reported, waiting for checks',
+    under_review: 'Being checked',
+    verified: 'Verified',
+    disputed: 'Verification disputed',
+  },
+  reviewPassing: 'Start checking',
+  disputeHint:
+    'Someone in the circle, or the person, says the verification is wrong. Documents and messages that waited for it are closed again meanwhile. Check, then stand by it, or an admin reverses it.',
+  upholdPassing: 'Checked: keep it verified',
   verifyHint: "Call the family's coordinator to confirm first. Verifying starts held therapy, adds the after-loss checklist and releases the patient's last messages.",
   verifyPassing: 'Verify the passing',
   clearReport: 'Not true: clear the report',
@@ -684,6 +705,7 @@ const en: Strings = {
   forTherapy: (who, age) => `${who}, ${age} years old`,
   kind: {
     passing: 'Passing notice',
+    passing_dispute: 'Passing disputed',
     funeral_order: 'Funeral',
     lawyer: 'Lawyer / will',
     cleaning: 'House cleaning',

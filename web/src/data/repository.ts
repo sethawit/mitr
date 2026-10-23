@@ -80,7 +80,10 @@ export interface AdminRepository {
   addReview(therapistId: string, input: ReviewInput): Promise<DirTherapist>
   removeReview(therapistId: string, reviewId: string): Promise<void>
 
-  /** A reported passing: confirm it (starts the case) or clear it. */
+  /** Tells the family someone is now checking a reported passing. */
+  reviewPassing(patientId: string): Promise<void>
+  /** A reported passing: confirm it (starts the case) or clear it. A disputed
+   * one: confirm it again, or an admin reverses it. */
   verifyPassing(patientId: string, verified: boolean, note?: string): Promise<void>
   setCaseStep(patientId: string, step: CaseStepKey, done: boolean): Promise<void>
   /** Admins only: undoes a verification that was wrong, with the reason. */

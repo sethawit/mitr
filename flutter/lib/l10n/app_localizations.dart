@@ -5347,6 +5347,66 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ขอบคุณค่ะ เราแจ้งครอบครัวแล้วว่าเป็นความผิดพลาด'**
   String get passingReportWithdrawn;
+
+  /// No description provided for @caseUnderReviewTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตรกำลังตรวจสอบอยู่ตอนนี้'**
+  String get caseUnderReviewTitle;
+
+  /// No description provided for @caseDisputedTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'มีคนแจ้งว่าการยืนยันไม่ถูกต้อง'**
+  String get caseDisputedTitle;
+
+  /// No description provided for @caseDisputedBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตรกำลังตรวจสอบอีกครั้ง ระหว่างนี้จะยังไม่เปิดเผยสิ่งที่รอการยืนยันเพิ่ม'**
+  String get caseDisputedBody;
+
+  /// No description provided for @passingDispute.
+  ///
+  /// In th, this message translates to:
+  /// **'การยืนยันนี้ไม่ถูกต้อง'**
+  String get passingDispute;
+
+  /// No description provided for @passingDisputeTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'แจ้งทีมมิตรว่าไม่ถูกต้อง?'**
+  String get passingDisputeTitle;
+
+  /// No description provided for @passingDisputeBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมจะตรวจสอบอีกครั้ง ระหว่างนี้เอกสารและข้อความที่รอการยืนยันจะถูกปิดอีกครั้ง สิ่งที่มีคนอ่านไปแล้วเรียกคืนไม่ได้'**
+  String get passingDisputeBody;
+
+  /// No description provided for @passingDisputeNote.
+  ///
+  /// In th, this message translates to:
+  /// **'เกิดอะไรขึ้น (ไม่บังคับ)'**
+  String get passingDisputeNote;
+
+  /// No description provided for @passingDisputeSent.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งแล้ว ทีมมิตรจะตรวจสอบอีกครั้งและแจ้งทุกคน'**
+  String get passingDisputeSent;
+
+  /// No description provided for @passingVerifiedSelfTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตรยืนยันว่าคุณเสียชีวิตแล้ว'**
+  String get passingVerifiedSelfTitle;
+
+  /// No description provided for @passingVerifiedSelfBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ถ้าคุณกำลังอ่านข้อความนี้ แปลว่าเป็นความผิดพลาด แจ้งเราตอนนี้ แล้วเราจะหยุดเปิดเผยข้อมูลเพิ่ม'**
+  String get passingVerifiedSelfBody;
 }
 
 class _AppLocalizationsDelegate

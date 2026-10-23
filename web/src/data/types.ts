@@ -68,6 +68,7 @@ export type PartnerAnswer = 'pending' | 'accepted' | 'declined'
 
 export type RequestKind =
   | 'passing'
+  | 'passing_dispute'
   | 'funeral_order'
   | 'lawyer'
   | 'cleaning'
@@ -78,6 +79,7 @@ export type RequestKind =
   | 'insurance'
 export const requestKinds: RequestKind[] = [
   'passing',
+  'passing_dispute',
   'funeral_order',
   'concierge',
   'lawyer',
@@ -110,7 +112,7 @@ export type AdminRequest = {
 /** After a reported passing: staff verify it, then work through the steps. */
 export type CaseStepKey = 'verified' | 'transport' | 'venue' | 'services' | 'paperwork' | 'closed'
 export type CaseInfo = {
-  passingStatus: 'none' | 'reported' | 'verified'
+  passingStatus: 'none' | 'reported' | 'under_review' | 'verified' | 'disputed'
   reportedAt?: string | null
   verifiedAt?: string | null
   steps: { key: CaseStepKey; doneAt?: string | null }[]

@@ -291,9 +291,59 @@ def _aware(d):
     return d if d.tzinfo else d.replace(tzinfo=UTC)
 
 
+def review_passing(db: Session, patient: Person, staff_name: str) -> None:
+    """A staff member has started checking the report with the family."""
+    if patient.passing_status == "under_review":
+        return
+    if patient.passing_status != "reported":
+        raise HTTPException(409, "not_reported")
+    patient.passing_status = "under_review"
+    journal.log(db, patient.id, staff_name, "passing_under_review", "")
+    notify_circle(db, patient.id, "passing_under_review", {"name": patient.name}, "/family")
+
+
+def clear_passing(db: Session, patient: Person, staff_name: str, note: str) -> None:
+    """Staff could not confirm the report. It stays in the journal."""
+    if patient.passing_status not in ("reported", "under_review"):
+        raise HTTPException(409, "already_verified")
+    patient.passing_status = "none"
+    patient.passing_reported_at = None
+    journal.log(db, patient.id, staff_name, "passing_report_cleared", note)
+    notify_circle(db, patient.id, "passing_not_confirmed", {"name": patient.name}, "/family")
+
+
+def dispute_passing(db: Session, patient: Person, by_name: str, note: str) -> None:
+    """Someone in the circle, or the person themselves, says a verified
+    passing is wrong. Everything waiting for "verified" pauses until staff
+    either reverse it or confirm it again."""
+    if patient.passing_status == "disputed":
+        return
+    if patient.passing_status != "verified":
+        raise HTTPException(409, "not_verified")
+    patient.passing_status = "disputed"
+    db.add(
+        ServiceRequest(
+            id=new_id("req"),
+            patient_id=patient.id,
+            kind="passing_dispute",
+            from_name=by_name,
+            note=note,
+            urgent=True,
+        )
+    )
+    journal.log(db, patient.id, by_name, "passing_disputed", note)
+    notify_circle(db, patient.id, "passing_disputed", {"name": patient.name}, "/family")
+
+
 def verify_passing(db: Session, patient: Person, staff_name: str) -> None:
     """Staff confirmed the report: start everything that waited for it."""
     if patient.passing_status == "verified":
+        return
+    if patient.passing_status == "disputed":
+        # Already started once; staff checked the dispute and stand by it.
+        patient.passing_status = "verified"
+        journal.log(db, patient.id, staff_name, "passing_dispute_rejected", "")
+        notify_circle(db, patient.id, "passing_upheld", {"name": patient.name}, "/family")
         return
     patient.passing_status = "verified"
     patient.passing_verified_at = now()

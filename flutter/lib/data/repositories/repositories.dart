@@ -273,6 +273,10 @@ abstract class ServiceRepository {
 
   /// Owner only: says a report not yet verified was a mistake.
   Future<PassingReport> withdrawPassingReport();
+
+  /// The person, or someone in their circle, says a verified passing is
+  /// wrong. Staff check again; nothing more is released meanwhile.
+  Future<PassingReport> disputePassing(String note);
 }
 
 /// The insurance vault: the person's policies and beneficiaries.

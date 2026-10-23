@@ -1,3 +1,4 @@
+from app.models import Share, new_id
 from tests.conftest import as_, auth, sign_up
 
 API = "/api/v1"
@@ -186,3 +187,127 @@ def test_a_wrong_verification_is_reversed_by_an_admin_with_a_reason(client, pati
         if t["status"] == "todo"
     ]
     assert len(open_tasks) == 12, "a later true verification brings the checklist back"
+
+
+def _kinds(client, who):
+    return [
+        n["kind"] for n in client.get(f"{API}/me/notifications", headers=auth(who)).json()["items"]
+    ]
+
+
+def test_a_dispute_pauses_what_waited_for_the_verification_until_staff_decide(
+    client, patient, admin, db
+):
+    _, fam = family(client, patient, permissions=("legacy", "tasks", "documents"))
+    pid = patient["account"]["patientId"]
+    f = client.post(
+        f"{API}/me/files",
+        files={"file": ("deed.pdf", b"%PDF-1.7 deed")},
+        data={"release": "after_passing"},
+        headers=auth(patient),
+    ).json()
+    client.patch(f"{API}/me/files/{f['id']}", json={"audience": "circle"}, headers=auth(patient))
+
+    def opens():
+        return client.get(f"{API}/me/files/{f['id']}/content", **as_(fam, patient)).status_code
+
+    def status():
+        return client.get(f"{API}/me/family-view", **as_(fam, patient)).json()["passingStatus"]
+
+    def staff(path, **body):
+        return client.post(f"{API}/admin/patients/{pid}/{path}", json=body, headers=admin)
+
+    def dispute(who, note="She answered the phone today"):
+        return client.post(
+            f"{API}/me/passing-report/dispute", json={"note": note}, **as_(who, patient)
+        )
+
+    client.post(f"{API}/me/service-requests", json={"kind": "passing"}, **as_(fam, patient))
+    assert dispute(fam).status_code == 409, "nothing verified to dispute"
+    assert staff("review-passing").json() == {"passingStatus": "under_review"}
+    assert status() == "under_review"
+    assert "passing_under_review" in _kinds(client, fam)
+    assert staff("review-passing").status_code == 200, "taking it twice is harmless"
+    assert opens() != 200
+
+    staff("verify-passing", verified=True)
+    assert opens() == 200
+
+    stranger = sign_up(client, email="s@example.com", answers=[])
+    assert dispute(stranger).status_code == 403
+    db.add(
+        Share(
+            id=new_id("shr"),
+            owner_id=pid,
+            viewer_id=stranger["account"]["personId"],
+            category="legacy",
+        )
+    )
+    db.commit()
+    assert dispute(stranger).status_code == 403, "a share is not a place in the circle"
+    assert dispute(fam).json() == {"status": "disputed"}
+    assert dispute(fam).status_code == 200, "a second tap changes nothing"
+    assert status() == "disputed"
+    assert opens() != 200, "after-passing files close again while disputed"
+    assert "passing_disputed" in _kinds(client, fam)
+    disputes = [
+        r
+        for r in client.get(f"{API}/admin/requests", headers=admin).json()
+        if r["kind"] == "passing_dispute"
+    ]
+    assert [(r["urgent"], r["note"]) for r in disputes] == [(True, "She answered the phone today")]
+    assert staff("verify-passing", verified=False).status_code == 409, "a dispute is not a report"
+    assert (
+        client.patch(
+            f"{API}/admin/patients/{pid}/case",
+            json={"step": "transport", "done": True},
+            headers=admin,
+        ).status_code
+        == 409
+    )
+
+    staff("verify-passing", verified=True)
+    assert (status(), opens()) == ("verified", 200)
+    assert "passing_upheld" in _kinds(client, fam)
+    assert len(client.get(f"{API}/me/tasks", **as_(fam, patient)).json()) == 12, "not started twice"
+
+    dispute(fam)
+    assert staff("reverse-passing", note="Hospital confirmed she is alive").status_code == 200
+    assert status() == "none"
+    assert opens() != 200
+
+
+def test_the_person_reported_can_withdraw_while_it_is_checked_and_dispute_after(
+    client, patient, admin
+):
+    _, fam = family(client, patient)
+    pid = patient["account"]["patientId"]
+
+    def report():
+        client.post(f"{API}/me/service-requests", json={"kind": "passing"}, **as_(fam, patient))
+
+    report()
+    client.post(f"{API}/admin/patients/{pid}/review-passing", headers=admin)
+    r = client.post(f"{API}/me/passing-report/withdraw", headers=auth(patient))
+    assert r.json()["status"] == "none"
+
+    report()
+    client.post(
+        f"{API}/admin/patients/{pid}/verify-passing",
+        json={"verified": False, "note": "no answer from hospital"},
+        headers=admin,
+    )
+    assert "passing_not_confirmed" in _kinds(client, fam)
+
+    report()
+    client.post(
+        f"{API}/admin/patients/{pid}/verify-passing", json={"verified": True}, headers=admin
+    )
+    assert (
+        client.post(f"{API}/me/passing-report/withdraw", headers=auth(patient)).status_code == 409
+    )
+    r = client.post(f"{API}/me/passing-report/dispute", json={}, headers=auth(patient))
+    assert r.json() == {"status": "disputed"}
+    assert (
+        client.post(f"{API}/me/passing-report/withdraw", headers=auth(patient)).status_code == 409
+    )

@@ -85,6 +85,7 @@ export function Chips<T extends string>({
 
 const kindTone: Record<RequestKind, string> = {
   passing: 'bg-peach-soft text-peach-ink ring-peach',
+  passing_dispute: 'bg-peach-soft text-peach-ink ring-peach',
   funeral_order: 'bg-sage text-teal-dark ring-sage',
   lawyer: 'bg-sunken text-ink ring-line',
   cleaning: 'bg-sunken text-ink ring-line',

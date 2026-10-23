@@ -547,12 +547,17 @@ function CaseCard({
       setBusy(false)
     }
   }
-  const reported = c.passingStatus === 'reported'
+  const reported = c.passingStatus === 'reported' || c.passingStatus === 'under_review'
+  const disputed = c.passingStatus === 'disputed'
   return (
-    <Card className={reported ? 'border-peach ring-2 ring-peach/40' : ''}>
+    <Card className={reported || disputed ? 'border-peach ring-2 ring-peach/40' : ''}>
       <SectionTitle>{t.caseTitle}</SectionTitle>
       <p className="flex items-center gap-2 font-semibold">
-        <ShieldCheck size={18} weight={reported ? 'regular' : 'fill'} className={reported ? 'text-peach-ink' : 'text-teal'} />
+        <ShieldCheck
+          size={18}
+          weight={reported || disputed ? 'regular' : 'fill'}
+          className={reported || disputed ? 'text-peach-ink' : 'text-teal'}
+        />
         {t.passingStatus[c.passingStatus]}
         {c.reportedAt && <span className="font-mono text-xs font-normal text-muted">{fmtDateTime(c.reportedAt, lang)}</span>}
       </p>
@@ -560,11 +565,25 @@ function CaseCard({
         <>
           <p className="mt-2 max-w-[65ch] text-sm text-muted">{t.verifyHint}</p>
           <div className="mt-4 flex flex-wrap gap-2">
+            {c.passingStatus === 'reported' && (
+              <button type="button" disabled={busy} className={btnSecondary} onClick={() => act(() => repo.reviewPassing(r.patientId))}>
+                <Play size={18} weight="bold" /> {t.reviewPassing}
+              </button>
+            )}
             <button type="button" disabled={busy} className={btnPrimary} onClick={() => act(() => repo.verifyPassing(r.patientId, true))}>
               <ShieldCheck size={18} weight="bold" /> {t.verifyPassing}
             </button>
             <button type="button" disabled={busy} className={btnSecondary} onClick={() => act(() => repo.verifyPassing(r.patientId, false))}>
               <XCircle size={18} weight="bold" /> {t.clearReport}
+            </button>
+          </div>
+        </>
+      ) : disputed ? (
+        <>
+          <p className="mt-2 max-w-[65ch] text-sm text-muted">{t.disputeHint}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" disabled={busy} className={btnPrimary} onClick={() => act(() => repo.verifyPassing(r.patientId, true))}>
+              <ShieldCheck size={18} weight="bold" /> {t.upholdPassing}
             </button>
           </div>
         </>
@@ -589,7 +608,7 @@ function CaseCard({
           ))}
         </ul>
       )}
-      {isAdmin && c.passingStatus === 'verified' && (
+      {isAdmin && (c.passingStatus === 'verified' || disputed) && (
         <div className="mt-4 border-t border-line pt-4">
           {reversing ? (
             <>

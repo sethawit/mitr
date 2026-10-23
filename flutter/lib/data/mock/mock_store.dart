@@ -74,6 +74,7 @@ class MockStore {
       ('POST', '/me/consents') => w.consent(b),
       ('POST', '/me/living-will/opened') => w.openedLivingWill(),
       ('POST', '/me/passing-report/withdraw') => w.withdrawPassingReport(),
+      ('POST', '/me/passing-report/dispute') => w.disputePassing(),
       ('POST', '/me/notifications/read') => w.readNotifications(b),
       ('POST', '/chat/next') => (200, _chat(b, lang)),
       ('POST', '/assistant/ask') => (200, _ask(b['question'] as String, lang)),
@@ -730,6 +731,8 @@ class _Write {
     }
   }
 
+  Object? _field(String path, String key) => (_body(path) as Map?)?[key];
+
   Object? _body(String path, {String? inLang}) =>
       (store._rows(who, inLang ?? lang, subject)?['GET $_p$path']
           as Map?)?['body'];
@@ -844,14 +847,10 @@ class _Write {
   Reply withdrawPassingReport() {
     final now = store._rows(who, lang, '-')?['GET $_p/me/passing-report'];
     final status = (now?['body'] as Map?)?['status'];
-    if (status != 'reported') {
+    if (status != 'reported' && status != 'under_review') {
       return (
         409,
-        {
-          'detail': status == 'verified'
-              ? 'already_verified'
-              : 'nothing_reported',
-        },
+        {'detail': status == 'none' ? 'nothing_reported' : 'already_verified'},
       );
     }
     for (final l in _langs) {
@@ -861,6 +860,24 @@ class _Write {
       };
     }
     return (200, {'status': 'none', 'reportedAt': null});
+  }
+
+  Reply disputePassing() {
+    final status = subject == '-'
+        ? _field('/me/passing-report', 'status')
+        : _field('/me/family-view', 'passingStatus');
+    if (status != 'verified' && status != 'disputed') {
+      return (409, {'detail': 'not_verified'});
+    }
+    _setBody(
+      '/me/family-view',
+      (_, old) => {...?(old as Map?), 'passingStatus': 'disputed'},
+    );
+    _setBody(
+      '/me/passing-report',
+      (_, old) => {...?(old as Map?), 'status': 'disputed'},
+    );
+    return (200, {'status': 'disputed'});
   }
 
   /// The Living Will is the caller's own; nobody else's view records it.

@@ -2893,4 +2893,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passingReportWithdrawn =>
       'Thank you. Your family has been told it was a mistake.';
+
+  @override
+  String get caseUnderReviewTitle => 'Someone from Mitr is checking now';
+
+  @override
+  String get caseDisputedTitle => 'Someone said the confirmation is wrong';
+
+  @override
+  String get caseDisputedBody =>
+      'The Mitr team is checking again. Until then, nothing more that waited for the confirmation is shared.';
+
+  @override
+  String get passingDispute => 'This confirmation is wrong';
+
+  @override
+  String get passingDisputeTitle => 'Tell the Mitr team it is wrong?';
+
+  @override
+  String get passingDisputeBody =>
+      'The team will check again. Until they decide, documents and messages that waited for the confirmation close again. What people already read stays read.';
+
+  @override
+  String get passingDisputeNote => 'What happened (optional)';
+
+  @override
+  String get passingDisputeSent =>
+      'Sent. The Mitr team will check again and let everyone know.';
+
+  @override
+  String get passingVerifiedSelfTitle =>
+      'The Mitr team confirmed that you passed away';
+
+  @override
+  String get passingVerifiedSelfBody =>
+      'If you are reading this, it is a mistake. Tell us now and we will stop sharing anything more.';
 }

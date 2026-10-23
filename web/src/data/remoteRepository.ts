@@ -184,6 +184,9 @@ export class RemoteRepository implements AdminRepository {
     return this.remove(`/therapists/${therapistId}/reviews/${reviewId}`)
   }
 
+  async reviewPassing(patientId: string) {
+    await this.call(`/patients/${patientId}/review-passing`, { method: 'POST' })
+  }
   async verifyPassing(patientId: string, verified: boolean, note?: string) {
     await this.call(`/patients/${patientId}/verify-passing`, {
       method: 'POST',

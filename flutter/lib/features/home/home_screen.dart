@@ -8,6 +8,7 @@ import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/motion.dart';
 import '../../data/models/preparation.dart';
+import '../family/family_home_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
@@ -245,7 +246,30 @@ class PassingReportBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
     final report = ref.watch(passingReportProvider).value;
-    if (report?.status != 'reported') return const SizedBox.shrink();
+    if (report?.status == 'verified') {
+      return SectionCard(
+        key: const Key('passing-verified'),
+        title: tr.passingVerifiedSelfTitle,
+        icon: Icons.report_outlined,
+        color: AppColors.dangerSoft,
+        subtitle: tr.passingVerifiedSelfBody,
+        child: const Align(
+          alignment: Alignment.centerLeft,
+          child: DisputePassingButton(filled: true),
+        ),
+      );
+    }
+    if (report?.status == 'disputed') {
+      return SectionCard(
+        key: const Key('passing-disputed'),
+        title: tr.caseDisputedTitle,
+        icon: Icons.pause_circle_outline,
+        color: AppColors.peachSoft,
+        subtitle: tr.caseDisputedBody,
+        child: const TeamContact(),
+      );
+    }
+    if (report?.status case null || 'none') return const SizedBox.shrink();
     return SectionCard(
       key: const Key('passing-report'),
       title: tr.passingReportTitle,

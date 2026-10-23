@@ -41,8 +41,10 @@ from ..serialize import iso
 from ..services import (
     CASE_STEPS,
     _aware,
+    clear_passing,
     payments_needing_staff,
     reverse_passing,
+    review_passing,
     tell_appointment,
     verify_passing,
 )
@@ -538,13 +540,25 @@ async def verify(
     if body.verified:
         verify_passing(db, p, admin.name)
         p.care_manager_id = p.care_manager_id or admin.id
-    elif p.passing_status == "reported":
-        p.passing_status = "none"
-        p.passing_reported_at = None
-        log(db, p.id, admin.name, "passing_report_cleared", body.note or "")
     else:
-        raise HTTPException(409, "already_verified")
+        clear_passing(db, p, admin.name, body.note or "")
     audit(db, admin.id, "verify_passing" if body.verified else "clear_passing", p.id)
+    db.commit()
+    notify({"patientId": p.id})
+    return {"passingStatus": p.passing_status}
+
+
+@guarded.post("/patients/{patient_id}/review-passing")
+async def review(
+    patient_id: str, admin: AdminUser = Depends(current_admin), db: Session = Depends(get_db)
+):
+    """Tells the family a person is now checking the report."""
+    p = db.get(Person, patient_id)
+    if p is None:
+        raise HTTPException(404, "unknown_patient")
+    review_passing(db, p, admin.name)
+    p.care_manager_id = p.care_manager_id or admin.id
+    audit(db, admin.id, "review_passing", p.id)
     db.commit()
     notify({"patientId": p.id})
     return {"passingStatus": p.passing_status}
@@ -561,7 +575,7 @@ async def reverse(
     p = db.get(Person, patient_id)
     if p is None:
         raise HTTPException(404, "unknown_patient")
-    if p.passing_status != "verified":
+    if p.passing_status not in ("verified", "disputed"):
         raise HTTPException(409, "not_verified")
     counts = reverse_passing(db, p, admin.name, body.note.strip())
     audit(db, admin.id, "reverse_passing", p.id)
