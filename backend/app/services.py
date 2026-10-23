@@ -102,7 +102,9 @@ def confirm_therapy(db: Session, plan: TherapyPlan) -> None:
 
 def settle(db: Session, payment: Payment, code: str | None) -> None:
     """Applies 2C2P's result once; a paid order or booking is then confirmed."""
-    if payment.status != "pending":
+    # Staff may call a payment expired that 2C2P later reports paid; the
+    # money arrived, so it counts.
+    if payment.status not in ("pending", "expired"):
         return
     payment.provider_code = code
     if code != "0000":
@@ -164,13 +166,35 @@ def reconcile_payments(db: Session) -> dict[str, int]:
     return done
 
 
+# What staff may record, and from which states. Refunds and chargebacks
+# happen in 2C2P's console; this keeps Mitr's record in step with it.
+PAYMENT_MOVES = {
+    "refunded": {"refund_due", "disputed"},
+    "expired": {"pending"},
+    "disputed": {"paid"},
+    "paid": {"disputed"},
+}
+
+
+def resolve_payment(db: Session, payment: Payment, status: str, note: str) -> None:
+    if payment.status == status:
+        return
+    if payment.status not in PAYMENT_MOVES.get(status, ()):
+        raise HTTPException(409, f"cannot_mark_{status}")
+    if status == "expired" and _aware(payment.created_at) > now() - PAYMENT_STALE_AFTER:
+        raise HTTPException(409, "still_checking")
+    payment.status = status
+    payment.staff_note = note
+    payment.resolved_at = now()
+
+
 def payments_needing_staff(db: Session) -> list[Payment]:
-    """Paid twice, or pending past the point the job keeps asking."""
+    """Paid twice, disputed, or pending past the point the job keeps asking."""
     return list(
         db.scalars(
             select(Payment)
             .where(
-                (Payment.status == "refund_due")
+                Payment.status.in_(("refund_due", "disputed"))
                 | (
                     (Payment.status == "pending")
                     & (Payment.created_at < now() - PAYMENT_STALE_AFTER)

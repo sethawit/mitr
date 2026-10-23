@@ -310,6 +310,8 @@ export interface PassingReversal {
 }
 
 /** A payment someone may have been charged for that needs a person. */
+export type PaymentResolution = 'refunded' | 'expired' | 'disputed' | 'paid'
+
 export interface PaymentAttention {
   ref: string
   patientId: string
@@ -317,7 +319,7 @@ export interface PaymentAttention {
   purpose: 'funeral' | 'therapy'
   method: 'card' | 'promptpay'
   amount: number
-  status: 'refund_due' | 'pending'
+  status: 'refund_due' | 'pending' | 'disputed'
   providerCode: string | null
   createdAt: string
   paidAt: string | null

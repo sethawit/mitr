@@ -271,11 +271,16 @@ class Payment(Base):
     therapy_plan_id: Mapped[str | None] = mapped_column(ForeignKey("therapy_plans.id"))
     method: Mapped[str] = mapped_column(String(20))  # card | promptpay
     amount: Mapped[float] = mapped_column(Float)
-    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending|paid|refund_due
+    # pending | paid | refund_due (paid twice), then what staff recorded after
+    # checking 2C2P: refunded | expired (never charged) | disputed (chargeback).
+    status: Mapped[str] = mapped_column(String(20), default="pending")
     web_payment_url: Mapped[str | None] = mapped_column(String(1000))
     provider_code: Mapped[str | None] = mapped_column(String(20))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The last staff change: why, and when.
+    staff_note: Mapped[str | None] = mapped_column(String(2000))
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class VaultFile(Base):

@@ -28,6 +28,7 @@ import type {
   ShopQuery,
   PassingReversal,
   PaymentAttention,
+  PaymentResolution,
 } from './types'
 
 /** The Mitr API's admin routes (`../backend`, `/api/v1/admin`). */
@@ -99,6 +100,9 @@ export class RemoteRepository implements AdminRepository {
   }
   listPaymentsNeedingStaff() {
     return this.call<PaymentAttention[]>('/payments/attention')
+  }
+  async resolvePayment(ref: string, status: PaymentResolution, note: string) {
+    await this.call(`/payments/${ref}/status`, { method: 'POST', body: JSON.stringify({ status, note }) })
   }
   listClaimsNeedingHelp() {
     return this.call<ClaimHelp[]>('/claims')

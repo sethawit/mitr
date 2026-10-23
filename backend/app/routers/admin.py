@@ -2,7 +2,7 @@
 
 import asyncio
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
 from pydantic import EmailStr, Field
@@ -23,6 +23,7 @@ from ..models import (
     FuneralOrder,
     Organization,
     PartnerUser,
+    Payment,
     Person,
     ServiceRequest,
     ShopMessage,
@@ -43,6 +44,7 @@ from ..services import (
     _aware,
     clear_passing,
     payments_needing_staff,
+    resolve_payment,
     reverse_passing,
     review_passing,
     tell_appointment,
@@ -316,6 +318,31 @@ def payments_attention(db: Session = Depends(get_db)):
         }
         for p in payments_needing_staff(db)
     ]
+
+
+class PaymentChange(CamelModel):
+    status: Literal["refunded", "expired", "disputed", "paid"]
+    # What was checked in 2C2P, in words another staff member can follow.
+    note: str = Field(min_length=10, max_length=2000)
+
+
+@guarded.post("/payments/{ref}/status")
+def change_payment(
+    ref: str,
+    body: PaymentChange,
+    admin: AdminUser = Depends(admin_only),
+    db: Session = Depends(get_db),
+):
+    """Records what staff did in 2C2P's console. Admins only, with a reason."""
+    p = db.get(Payment, ref)
+    if p is None:
+        raise HTTPException(404, "unknown_payment")
+    before = p.status
+    resolve_payment(db, p, body.status, body.note.strip())
+    if p.status != before:
+        audit(db, admin.id, f"payment_{p.status}", p.patient_id, p.ref)
+    db.commit()
+    return {"ref": p.ref, "status": p.status, "staffNote": p.staff_note}
 
 
 @guarded.get("/requests")

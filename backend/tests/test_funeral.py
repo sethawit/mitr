@@ -232,3 +232,58 @@ def test_with_payments_off_the_job_asks_2c2p_nothing(client, directory, patient,
     _age(db, "PAYOLD", 30)
     monkeypatch.setattr(twoc2p, "inquiry", lambda *_: pytest.fail("asked 2C2P"))
     assert jobs.run()["payments_settled"] == 0
+
+
+def test_staff_record_refunds_expiries_and_chargebacks(client, directory, patient, pgw, db, admin):
+    from app.models import AuditEvent, FuneralOrder
+    from tests.test_console import agent
+
+    save(client, patient)
+    pay = lambda: client.post(  # noqa: E731
+        f"{API}/me/funeral-order/payments", json={"method": "card"}, headers=auth(patient)
+    ).json()["ref"]
+    first, twice, unpaid, fresh = pay(), pay(), pay(), pay()
+    pgw.paid |= {first, twice}
+    for ref in (first, twice):
+        client.get(f"{API}/me/funeral-order/payments/{ref}", headers=auth(patient))
+
+    def mark(ref, status, who=admin, note="Checked in the 2C2P console today"):
+        return client.post(
+            f"{API}/admin/payments/{ref}/status", json={"status": status, "note": note}, headers=who
+        )
+
+    assert mark(twice, "refunded", agent(client, db)[0]).status_code == 403, "admins only"
+    assert mark(twice, "refunded", note="done").status_code == 422, "a reason is needed"
+    assert mark(twice, "expired").status_code == 409
+    assert mark(twice, "refunded").json()["status"] == "refunded"
+    assert mark(twice, "refunded").status_code == 200, "recording it twice is harmless"
+
+    assert mark(fresh, "expired").json()["detail"] == "still_checking"
+    _age(db, unpaid, 3 * 24 * 60)
+    assert mark(unpaid, "expired").json()["status"] == "expired"
+
+    assert mark(first, "expired").json()["detail"] == "cannot_mark_expired", "paid never expires"
+    assert mark(first, "refunded").status_code == 409, "cancelling a paid order is not built"
+    assert mark(first, "disputed").json()["status"] == "disputed"
+    attention = client.get(f"{API}/admin/payments/attention", headers=admin).json()
+    assert [(p["ref"], p["status"]) for p in attention] == [(first, "disputed")]
+    assert mark(first, "paid").json()["status"] == "paid", "the dispute was won"
+    pid = patient["account"]["patientId"]
+    assert db.get(FuneralOrder, pid).payment_ref == first, "the order is untouched"
+    actions = [a.action for a in db.query(AuditEvent).filter(AuditEvent.target.isnot(None))]
+    assert sorted(a for a in actions if a.startswith("payment_")) == [
+        "payment_disputed",
+        "payment_expired",
+        "payment_paid",
+        "payment_refunded",
+    ]
+
+    # 2C2P later reports the expired one paid: the money arrived, so it counts.
+    pgw.paid.add(unpaid)
+    from app.models import Payment
+    from app.services import settle
+
+    p = db.get(Payment, unpaid)
+    settle(db, p, "0000")
+    db.commit()
+    assert p.status == "refund_due", "the order was already paid, so this one is refunded"

@@ -243,7 +243,11 @@ const th = {
   paymentState: {
     refund_due: 'จ่ายซ้ำ ต้องคืนเงิน',
     pending: 'ค้างเกิน 2 วัน ระบบหยุดถามแล้ว',
+    disputed: 'ผู้ถือบัตรขอเงินคืน (chargeback)',
   },
+  paymentNote: 'สิ่งที่ตรวจใน 2C2P (อย่างน้อย 10 ตัวอักษร)',
+  paymentMark: { refunded: 'คืนเงินแล้ว', expired: 'ไม่ได้ถูกตัดเงิน ปิดรายการ', paid: 'ข้อโต้แย้งจบแล้ว เงินยังอยู่' },
+  paymentRecorded: 'บันทึกแล้ว',
   paymentPurpose: { funeral: 'งานศพ', therapy: 'การบำบัด' },
   claimKind: { death: 'เคลมมรณกรรม', illness: 'เคลมโรคร้ายแรง', accident: 'เคลมอุบัติเหตุ', hospital: 'เคลมค่ารักษา' },
   claimProgress: (who: string, done: number, total: number) => `${who} รวบรวมเอกสารแล้ว ${done}/${total}`,
@@ -626,7 +630,11 @@ const en: Strings = {
   paymentState: {
     refund_due: 'Paid twice: refund one',
     pending: 'Pending over 2 days; the job stopped asking',
+    disputed: 'The card holder disputed it (chargeback)',
   },
+  paymentNote: 'What you checked in 2C2P (at least 10 characters)',
+  paymentMark: { refunded: 'Refund done', expired: 'Never charged: close it', paid: 'Dispute settled: money kept' },
+  paymentRecorded: 'Recorded',
   paymentPurpose: { funeral: 'Funeral', therapy: 'Therapy' },
   claimKind: { death: 'Death claim', illness: 'Illness claim', accident: 'Accident claim', hospital: 'Hospital claim' },
   claimProgress: (who: string, done: number, total: number) => `${who} has gathered ${done}/${total} documents`,
