@@ -16,6 +16,12 @@ class PermissionDeniedException implements Exception {
   String toString() => 'PermissionDenied';
 }
 
+/// The action gives someone more of a person's records, or exports them;
+/// the server wants the password again first.
+class ReauthRequiredException implements Exception {
+  const ReauthRequiredException();
+}
+
 /// A sign-in, sign-up or reset failed for a reason the user can fix.
 class AuthException implements Exception {
   const AuthException(this.code);
@@ -45,6 +51,9 @@ abstract class AuthRepository {
 
   /// Everything Mitr keeps about me, as JSON text.
   Future<String> exportData();
+
+  /// The password again, for a short-lived token high-impact actions need.
+  Future<String> reauth(String password);
   Future<void> deleteAccount(String password);
   Future<void> signOutEverywhere();
 

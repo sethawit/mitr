@@ -2934,4 +2934,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteRevoked => 'Invitation cancelled. The code no longer works.';
+
+  @override
+  String get reauthTitle => 'Enter your password again';
+
+  @override
+  String get reauthBody =>
+      'We check it is you before anyone gets more of your records, or before they are downloaded.';
+
+  @override
+  String get reauthConfirm => 'Continue';
 }

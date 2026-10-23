@@ -54,6 +54,9 @@ class RemoteRepository
     try {
       return await call();
     } on ApiException catch (e) {
+      if (e.statusCode == 403 && e.message == 'reauth_required') {
+        throw const ReauthRequiredException();
+      }
       if (e.statusCode == 403) throw const PermissionDeniedException();
       const authCodes = {
         'email_taken',
@@ -137,6 +140,15 @@ class RemoteRepository
     ),
     Consent.fromJson,
   );
+
+  @override
+  Future<String> reauth(String password) async =>
+      _obj(
+            await _guard(
+              () => api.own.post(ApiPaths.reauth, {'password': password}),
+            ),
+          )['reauthToken']
+          as String;
 
   @override
   Future<String> exportData() async =>

@@ -18,6 +18,7 @@ class ApiPaths {
   static const resendVerification = '$prefix/me/verify-email/resend';
   static const consents = '$prefix/me/consents';
   static const exportData = '$prefix/me/export';
+  static const reauth = '$prefix/me/reauth';
   static const signOutEverywhere = '$prefix/me/sign-out-everywhere';
   static const forgotReset = '$prefix/auth/forgot/reset';
   static String invite(String code) => '$prefix/invites/$code';

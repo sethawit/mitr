@@ -2896,4 +2896,14 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get inviteRevoked => 'ยกเลิกคำเชิญแล้ว รหัสนี้ใช้ไม่ได้อีก';
+
+  @override
+  String get reauthTitle => 'ใส่รหัสผ่านอีกครั้ง';
+
+  @override
+  String get reauthBody =>
+      'เราขอยืนยันว่าเป็นคุณก่อนให้ผู้อื่นเห็นข้อมูลมากขึ้น หรือก่อนดาวน์โหลดข้อมูล';
+
+  @override
+  String get reauthConfirm => 'ดำเนินการต่อ';
 }

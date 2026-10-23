@@ -46,6 +46,24 @@ def account_token(account: Account) -> str:
     )
 
 
+STEP_UP_FOR = timedelta(minutes=10)
+
+
+def step_up_token(account: Account) -> str:
+    return issue_token(account.id, "reauth", STEP_UP_FOR, account.token_version)
+
+
+def require_step_up(account: Account, token: str | None) -> None:
+    """High-impact actions need the password again within the last few
+    minutes, so an unlocked phone is not enough to hand out someone's records."""
+    try:
+        claims = token_claims(token, "reauth")
+    except HTTPException:
+        raise HTTPException(403, "reauth_required") from None
+    if claims["sub"] != account.id or claims.get("ver", 0) != account.token_version:
+        raise HTTPException(403, "reauth_required")
+
+
 def admin_token(admin: AdminUser) -> str:
     return issue_token(admin.id, "admin", timedelta(hours=get_settings().admin_jwt_hours))
 

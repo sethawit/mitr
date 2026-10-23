@@ -64,7 +64,20 @@ def sign_up(client, email="noi@example.com", answers=None, invite=None, name="à¸
 
 
 def auth(session) -> dict[str, str]:
+    """Signed in, with the password just re-entered (see test_step_up for
+    what happens without it)."""
+    return {**bearer(session), "X-Reauth": _step_up(session["token"])}
+
+
+def bearer(session) -> dict[str, str]:
     return {"Authorization": f"Bearer {session['token']}"}
+
+
+def _step_up(token: str) -> str:
+    from app.security import STEP_UP_FOR, issue_token, token_claims
+
+    c = token_claims(token, "app")
+    return issue_token(c["sub"], "reauth", STEP_UP_FOR, c.get("ver", 0))
 
 
 def as_(session, owner) -> dict:

@@ -9,6 +9,7 @@ import '../config/app_config.dart';
 import '../network/api_client.dart';
 import '../providers.dart';
 import 'motion.dart';
+import '../../features/auth/auth_fields.dart';
 import '../session/session.dart';
 import '../../features/settings/notifications_screen.dart';
 
@@ -640,6 +641,7 @@ Future<T?> runMutation<T>(
   WidgetRef ref,
   Future<T> Function(AppRepositories repos) action, {
   String? success,
+  bool steppedUp = false,
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l = context.l10n;
@@ -650,6 +652,12 @@ Future<T?> runMutation<T>(
       showMessage(messenger, success);
     }
     return result;
+  } on ReauthRequiredException {
+    if (steppedUp || !context.mounted || !await stepUp(context, ref)) {
+      return null;
+    }
+    if (!context.mounted) return null;
+    return runMutation(context, ref, action, success: success, steppedUp: true);
   } on PermissionDeniedException {
     showMessage(messenger, l.permissionDenied);
   } on AuthException catch (e) {
@@ -680,6 +688,55 @@ Future<T?> runMutation<T>(
     showMessage(messenger, l.saveFailed('$e'));
   }
   return null;
+}
+
+/// Asks for the password again and keeps the token it buys for a few
+/// minutes. False when the person cancels or the password is wrong.
+Future<bool> stepUp(BuildContext context, WidgetRef ref) async {
+  final tr = context.l10n;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final password = TextEditingController();
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(tr.reauthTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(tr.reauthBody),
+          const SizedBox(height: 12),
+          PasswordField(
+            key: const Key('reauth-password'),
+            label: tr.fieldPassword,
+            controller: password,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(tr.cancel),
+        ),
+        FilledButton(
+          key: const Key('reauth-confirm'),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(tr.reauthConfirm),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || password.text.isEmpty) return false;
+  try {
+    final token = await ref.read(reposProvider).auth.reauth(password.text);
+    ref.read(stepUpProvider.notifier).set(token);
+    return true;
+  } on AuthException catch (e) {
+    showMessage(messenger, authErrorText(tr, e.code));
+  } on ApiException catch (e) {
+    showMessage(messenger, tr.saveFailed(e.message));
+  }
+  return false;
 }
 
 Future<bool> confirmDialog(

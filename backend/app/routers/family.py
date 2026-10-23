@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -35,7 +35,7 @@ from ..models import (
 )
 from ..notify import notify, notify_circle
 from ..schemas import CamelModel
-from ..security import INVITE_DAYS, invite_code
+from ..security import INVITE_DAYS, invite_code, require_step_up
 from ..serialize import iso
 from ..services import CASE_STEPS, _aware, dispute_passing, released, vendors_by_id
 from .auth import caring_for
@@ -63,6 +63,15 @@ class RequestBody(CamelModel):
     kind: str
     note: str | None = Field(default=None, max_length=2000)
     urgent: bool = False
+
+
+# What an invitation gives when the owner picks nothing; anything more asks
+# for the password again.
+DEFAULT_PERMISSIONS = ("funeral", "tasks")
+
+
+def _access(role: str, permissions: list[str] | None) -> set[str]:
+    return set(CATEGORIES) if role == "coordinator" else set(permissions or ())
 
 
 def _check(role: str | None, permissions: list[str] | None) -> None:
@@ -147,8 +156,15 @@ def family_protection(account: Account = Depends(current_owner), db: Session = D
 
 
 @router.post("/family")
-def invite(body: Invite, me: Account = Depends(current_owner), db: Session = Depends(get_db)):
+def invite(
+    body: Invite,
+    me: Account = Depends(current_owner),
+    reauth: str | None = Header(default=None, alias="X-Reauth"),
+    db: Session = Depends(get_db),
+):
     _check(body.role, body.permissions)
+    if _access(body.role, body.permissions) - set(DEFAULT_PERMISSIONS):
+        require_step_up(me, reauth)
     for _ in range(5):
         m = FamilyMember(
             id=new_id("fm"),
@@ -160,7 +176,7 @@ def invite(body: Invite, me: Account = Depends(current_owner), db: Session = Dep
             role=body.role,
             permissions=sorted(set(body.permissions))
             if body.permissions is not None
-            else ["funeral", "tasks"],
+            else list(DEFAULT_PERMISSIONS),
         )
         db.add(m)
         try:
@@ -226,13 +242,20 @@ def update_member(
     member_id: str,
     body: MemberPatch,
     me: Account = Depends(current_owner),
+    reauth: str | None = Header(default=None, alias="X-Reauth"),
     db: Session = Depends(get_db),
 ):
-    """The patient decides who coordinates and who sees what."""
+    """The patient decides who coordinates and who sees what. Giving more
+    asks for the password again; taking away never does."""
     _check(body.role, body.permissions)
     m = db.get(FamilyMember, member_id)
     if m is None or m.patient_id != me.patient_id or m.revoked_at is not None:
         raise HTTPException(404, "unknown_member")
+    after = _access(
+        body.role or m.role, m.permissions if body.permissions is None else body.permissions
+    )
+    if after - _access(m.role, m.permissions):
+        require_step_up(me, reauth)
     if body.role is not None:
         m.role = body.role
         if m.role == "coordinator":

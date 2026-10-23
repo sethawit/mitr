@@ -165,6 +165,56 @@ void main() {
     expect(left.map((m) => m.id), isNot(contains(pending)));
   });
 
+  testWidgets('giving a member more asks for the password again', (
+    tester,
+  ) async {
+    final c = await open(
+      tester,
+      'mali@example.com',
+      prefs: {'mitr_view': 'individual'},
+    );
+    c.read(routerProvider).go('/care/members');
+    await settle(tester);
+    const id = 'fm_55b7724770239ba6';
+    Future<void> edit(List<String> toggle) async {
+      final button = find.byKey(const Key('member-access-$id'));
+      await Scrollable.ensureVisible(tester.element(button), alignment: 0.5);
+      await settle(tester);
+      await tester.tap(button);
+      await settle(tester);
+      for (final cat in toggle) {
+        await tester.tap(find.byKey(Key('access-$cat')));
+        await settle(tester);
+      }
+      await tester.tap(find.byKey(const Key('access-save')));
+      await settle(tester);
+    }
+
+    Future<Set<String>> permissions() async =>
+        (await c.read(reposProvider).family.listMembers())
+            .firstWhere((m) => m.id == id)
+            .permissions;
+
+    await edit(['tasks']);
+    expect(find.byKey(const Key('reauth-password')), findsNothing);
+    expect(await permissions(), {'funeral'}, reason: 'taking away never asks');
+
+    await edit(['vault']);
+    expect(find.byKey(const Key('reauth-password')), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    expect(await permissions(), {
+      'funeral',
+    }, reason: 'cancelled, nothing given');
+
+    await edit(['vault']);
+    await tester.enterText(find.byKey(const Key('reauth-password')), 'x');
+    await tester.tap(find.byKey(const Key('reauth-confirm')));
+    await settle(tester);
+    expect(await permissions(), containsAll(['funeral', 'vault']));
+    expect(c.read(stepUpProvider), isNotNull);
+  });
+
   for (final status in ['none']) {
     testWidgets('no mistake banner when the report is $status', (tester) async {
       final c = await open(

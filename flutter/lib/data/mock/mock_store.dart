@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import '../../l10n/l10n.dart';
+import '../models/care.dart';
 
 typedef Reply = (int, Object?);
 typedef Json = Map<String, dynamic>;
@@ -42,6 +43,7 @@ class MockStore {
     String? who,
     String lang = 'th',
     String? subject,
+    bool stepUp = false,
     dynamic body,
   }) {
     // As on the backend, a person's inbox is theirs whichever circle is open.
@@ -62,7 +64,15 @@ class MockStore {
     final parts = route.split('/');
     final id = parts.length > 3 ? parts[3] : '';
     final w = _Write(this, who, subjectKey, lang);
+    if (!stepUp && _widensAccess(method, route, id, b, lang)) {
+      return (403, {'detail': 'reauth_required'});
+    }
     return switch ((method, route)) {
+      // Any password, as at sign-in: there are no real accounts here.
+      ('POST', '/me/reauth') => (
+        200,
+        {'reauthToken': 'demo-reauth', 'expiresIn': 600},
+      ),
       ('POST', '/auth/signin') => _signIn(b, lang),
       ('POST', '/auth/signup') => _signUp(b, lang),
       ('POST', '/auth/forgot/code') ||
@@ -427,6 +437,37 @@ class MockStore {
         }
       }
     }
+  }
+
+  /// As on the server: giving a family member more than the default
+  /// asks for the password again; taking away never does.
+  bool _widensAccess(
+    String method,
+    String route,
+    String id,
+    Json b,
+    String lang,
+  ) {
+    const basic = {'funeral', 'tasks'};
+    Set<String> access(Object? role, Object? permissions) =>
+        role == 'coordinator'
+        ? shareCategories.toSet()
+        : {...?(permissions as List?)?.cast<String>()};
+    if (method == 'POST' && route == '/me/family') {
+      final given = access(b['role'], b['permissions'] ?? basic.toList());
+      return given.difference(basic).isNotEmpty;
+    }
+    if (method == 'PATCH' && route == '/me/family/$id') {
+      final m = _find('/me/family', id, lang);
+      if (m == null) return false;
+      final before = access(m['role'], m['permissions']);
+      final after = access(
+        b['role'] ?? m['role'],
+        b['permissions'] ?? m['permissions'],
+      );
+      return after.difference(before).isNotEmpty;
+    }
+    return false;
   }
 
   Json? _find(String path, String id, String lang) {

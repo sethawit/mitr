@@ -12,7 +12,10 @@ class MockDataSource implements ApiDataSource {
     this.token,
     this.languageCode = 'th',
     this.subjectId,
+    this.reauthToken,
   });
+
+  final String? reauthToken;
 
   final MockStore store;
   final String? token;
@@ -26,7 +29,12 @@ class MockDataSource implements ApiDataSource {
   @override
   MockDataSource get own => subjectId == null
       ? this
-      : MockDataSource(store, token: token, languageCode: languageCode);
+      : MockDataSource(
+          store,
+          token: token,
+          languageCode: languageCode,
+          reauthToken: reauthToken,
+        );
 
   Future<dynamic> _call(
     String method,
@@ -41,6 +49,7 @@ class MockDataSource implements ApiDataSource {
       who: _who,
       lang: languageCode,
       subject: subjectId,
+      stepUp: reauthToken != null,
       // What the server would have parsed from the request body.
       body: body == null ? null : jsonDecode(jsonEncode(body)),
     );

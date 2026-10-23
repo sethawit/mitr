@@ -158,9 +158,26 @@ final subjectProvider = Provider<String?>((ref) {
   return ref.watch(selectedPersonProvider);
 });
 
+/// The token from entering the password again, for the few minutes it
+/// lasts; signing in or out drops it.
+class StepUpNotifier extends Notifier<String?> {
+  @override
+  String? build() {
+    ref.watch(sessionProvider);
+    return null;
+  }
+
+  void set(String? token) => state = token;
+}
+
+final stepUpProvider = NotifierProvider<StepUpNotifier, String?>(
+  StepUpNotifier.new,
+);
+
 final reposProvider = Provider<AppRepositories>((ref) {
   final lang = ref.watch(localeProvider).languageCode;
   final session = ref.watch(sessionProvider);
+  final stepUp = ref.watch(stepUpProvider);
   final store = ref.watch(mockStoreProvider);
   final ApiDataSource source = store != null
       ? MockDataSource(
@@ -168,12 +185,14 @@ final reposProvider = Provider<AppRepositories>((ref) {
           token: session?.token,
           languageCode: lang,
           subjectId: ref.watch(subjectProvider),
+          reauthToken: stepUp,
         )
       : ApiClient(
           ref.watch(configProvider),
           token: session?.token,
           languageCode: lang,
           subjectId: ref.watch(subjectProvider),
+          reauthToken: stepUp,
         );
   return RemoteRepository(source).asBundle();
 });

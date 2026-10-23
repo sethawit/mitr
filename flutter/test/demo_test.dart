@@ -27,15 +27,20 @@ void main() {
     );
   });
 
-  AppRepositories as(String email, {String lang = 'en', String? subject}) =>
-      RemoteRepository(
-        MockDataSource(
-          demo,
-          token: '${MockStore.tokenPrefix}$email',
-          languageCode: lang,
-          subjectId: subject,
-        ),
-      ).asBundle();
+  AppRepositories as(
+    String email, {
+    String lang = 'en',
+    String? subject,
+    String? reauth,
+  }) => RemoteRepository(
+    MockDataSource(
+      demo,
+      token: '${MockStore.tokenPrefix}$email',
+      languageCode: lang,
+      subjectId: subject,
+      reauthToken: reauth,
+    ),
+  ).asBundle();
 
   test('every demo person signs in to their own data', () async {
     final alex = as('alex@example.com');
@@ -253,7 +258,15 @@ void main() {
         permissions: {'tasks'},
       );
       expect(m.code, startsWith('MITR-'));
-      final updated = await alex.family.updateMember(
+      await expectLater(
+        alex.family.updateMember(m.id, permissions: {'tasks', 'policies'}),
+        throwsA(isA<ReauthRequiredException>()),
+      );
+      final again = as(
+        'alex@example.com',
+        reauth: await alex.auth.reauth('any'),
+      );
+      final updated = await again.family.updateMember(
         m.id,
         permissions: {'tasks', 'policies'},
       );

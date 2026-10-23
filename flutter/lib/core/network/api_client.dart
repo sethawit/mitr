@@ -30,7 +30,11 @@ class ApiClient implements ApiDataSource {
     this.token,
     this.languageCode = 'th',
     this.subjectId,
+    this.reauthToken,
   }) : _http = httpClient ?? http.Client();
+
+  /// Sent as `X-Reauth` after the password was entered again.
+  final String? reauthToken;
 
   /// Whose records requests act on, when not the caller's own (`?for=`).
   final String? subjectId;
@@ -45,6 +49,7 @@ class ApiClient implements ApiDataSource {
           httpClient: _http,
           token: token,
           languageCode: languageCode,
+          reauthToken: reauthToken,
         );
 
   final AppConfig config;
@@ -61,6 +66,7 @@ class ApiClient implements ApiDataSource {
     'Accept-Language': languageCode,
     if ((token ?? config.devAuthToken) case final t?)
       'Authorization': 'Bearer $t',
+    'X-Reauth': ?reauthToken,
   };
 
   Map<String, String> get _headers => {

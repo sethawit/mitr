@@ -3,7 +3,7 @@ consents, export everything, delete the account, sign out everywhere."""
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -37,8 +37,15 @@ from ..models import (
     new_id,
     now,
 )
+from ..ratelimit import limit
 from ..schemas import CamelModel
-from ..security import current_account, verify_secret
+from ..security import (
+    STEP_UP_FOR,
+    current_account,
+    require_step_up,
+    step_up_token,
+    verify_secret,
+)
 from .auth import send_code, use_code
 from .policies import policy_json
 
@@ -130,6 +137,15 @@ def change_consent(
     return consents_json(db, account)
 
 
+@router.post("/reauth", dependencies=[Depends(limit("reauth", 5))])
+def reauth(body: Password, account: Account = Depends(current_account)):
+    """Trades the password for a short-lived token that high-impact actions
+    ask for in `X-Reauth`."""
+    if not verify_secret(account.password_hash, body.password):
+        raise HTTPException(401, "wrong_credentials")
+    return {"reauthToken": step_up_token(account), "expiresIn": int(STEP_UP_FOR.total_seconds())}
+
+
 @router.post("/sign-out-everywhere", status_code=204)
 def sign_out_everywhere(account: Account = Depends(current_account), db=Depends(get_db)):
     account.token_version += 1
@@ -141,8 +157,13 @@ def _rows(db: Session, model, pid: str) -> list:
 
 
 @router.get("/export")
-def export(account: Account = Depends(current_account), db: Session = Depends(get_db)):
+def export(
+    account: Account = Depends(current_account),
+    reauth: str | None = Header(default=None, alias="X-Reauth"),
+    db: Session = Depends(get_db),
+):
     """Everything Mitr keeps about this person, as JSON (PDPA access and portability)."""
+    require_step_up(account, reauth)
     pid = account.person_id
     person = db.get(Person, pid)
     plan = db.get(Plan, pid)

@@ -5419,6 +5419,24 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ยกเลิกคำเชิญแล้ว รหัสนี้ใช้ไม่ได้อีก'**
   String get inviteRevoked;
+
+  /// No description provided for @reauthTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ใส่รหัสผ่านอีกครั้ง'**
+  String get reauthTitle;
+
+  /// No description provided for @reauthBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เราขอยืนยันว่าเป็นคุณก่อนให้ผู้อื่นเห็นข้อมูลมากขึ้น หรือก่อนดาวน์โหลดข้อมูล'**
+  String get reauthBody;
+
+  /// No description provided for @reauthConfirm.
+  ///
+  /// In th, this message translates to:
+  /// **'ดำเนินการต่อ'**
+  String get reauthConfirm;
 }
 
 class _AppLocalizationsDelegate
