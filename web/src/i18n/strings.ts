@@ -239,6 +239,9 @@ const th = {
   },
   noClaims: 'ไม่มีการเคลมที่รอความช่วยเหลือ',
   paymentsAttention: 'การชำระเงินที่ต้องตรวจ',
+  helpTitle: 'ครอบครัวที่มีคนอื่นช่วย ต่อสัปดาห์',
+  helpHint: 'นับครอบครัวที่มีคนอื่นนอกจากผู้ขอรับหรือทำคำขอความช่วยเหลือเสร็จ ไม่นับข้อมูลตัวอย่าง',
+  helpCols: ['สัปดาห์', 'ครอบครัวที่ได้รับความช่วยเหลือ', 'มีคนรับ', 'ทำเสร็จ', 'คำขอใหม่', 'ชั่วโมงจนมีคนรับ (มัธยฐาน)'],
   paymentsAttentionHint: 'ตรวจกับรายงานของ 2C2P ก่อนคืนเงินหรือโทรหาครอบครัว',
   paymentState: {
     refund_due: 'จ่ายซ้ำ ต้องคืนเงิน',
@@ -626,6 +629,9 @@ const en: Strings = {
   },
   noClaims: 'No claims waiting for help',
   paymentsAttention: 'Payments to check',
+  helpTitle: 'Circles helped by someone else, per week',
+  helpHint: 'Circles where someone other than the asker took on or finished a help request. Demo data is left out.',
+  helpCols: ['Week', 'Circles helped', 'Taken on', 'Finished', 'New requests', 'Median hours to take on'],
   paymentsAttentionHint: "Check 2C2P's report before refunding or calling the family.",
   paymentState: {
     refund_due: 'Paid twice: refund one',

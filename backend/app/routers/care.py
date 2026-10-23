@@ -10,7 +10,7 @@ from pydantic import Field
 from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
-from .. import journal, serialize
+from .. import journal, metrics, serialize
 from ..access import Viewer, can_see, current_owner, current_viewer, manager
 from ..db import get_db
 from ..engine import coordinator
@@ -77,6 +77,12 @@ def _assignee_ok(db: Session, patient_id: str, assignee: str | None) -> None:
     m = db.get(FamilyMember, assignee)
     if m is None or m.patient_id != patient_id:
         raise HTTPException(422, "unknown_assignee")
+
+
+def _track(db: Session, viewer: Viewer, name: str, t: Task) -> None:
+    """Help requests only: plan steps and checklist items are not asks."""
+    if t.category in HELP_CATEGORIES and t.template_key is None:
+        metrics.record(db, viewer, f"help_request_{name}", t)
 
 
 def _link(t: Task) -> str:
@@ -161,6 +167,7 @@ def create_task(
     )
     db.add(t)
     journal.log(db, viewer.subject_id, viewer.name, "task_added", t.title)
+    _track(db, viewer, "created", t)
     _tell_assignee(db, t, viewer)
     db.commit()
     return _out(t, viewer, lang)
@@ -229,6 +236,8 @@ def update_task(
         t.assignee = body.assignee
         if changed:
             _tell_assignee(db, t, viewer)
+            if is_self:
+                _track(db, viewer, "claimed", t)
     if body.status:
         if body.status not in ("todo", "done", "cancelled"):
             raise HTTPException(422, "unknown_status")
@@ -238,6 +247,8 @@ def update_task(
             t.done_by = viewer.name if body.status == "done" else None
             title = serialize.task(t, lang)["title"]
             journal.log(db, viewer.subject_id, viewer.name, f"task_{body.status}", title)
+            if body.status == "done":
+                _track(db, viewer, "completed", t)
             if body.status == "cancelled":
                 _tell_assignee(db, t, viewer, "task_cancelled")
     t.version += 1
@@ -318,6 +329,7 @@ def claim_task(
     db.refresh(t)
     title = serialize.task(t, lang)["title"]
     journal.log(db, viewer.subject_id, viewer.name, "task_claimed", title)
+    _track(db, viewer, "claimed", t)
     if t.created_by_person and t.created_by_person != viewer.person_id:
         notify(
             db,

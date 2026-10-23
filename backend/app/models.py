@@ -514,6 +514,24 @@ class AuditEvent(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
 
 
+class MetricEvent(Base):
+    """A step in the help loop, for the pilot's numbers. Ids and a time
+    only: no names, titles, places or text."""
+
+    __tablename__ = "metric_events"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    # help_request_created | help_request_claimed | help_request_completed
+    name: Mapped[str] = mapped_column(String(40))
+    patient_id: Mapped[str] = mapped_column(String(40), index=True)
+    ref: Mapped[str] = mapped_column(String(40))
+    # Done by someone other than the person who asked.
+    by_other: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Demo or test data, left out of every number.
+    demo: Mapped[bool] = mapped_column(Boolean, default=False)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
 class Share(Base):
     """The owner lets one viewer see one category of their records. Nothing
     else grants access: not a relationship, not being a beneficiary."""

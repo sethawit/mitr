@@ -10,13 +10,14 @@ import type { Dashboard, PaymentAttention, PaymentResolution } from '../data/typ
 export function DashboardPage() {
   const { t, lang } = useApp()
   const data = useData(async (repo) => {
-    const [counts, claims, payments, me] = await Promise.all([
+    const [counts, claims, payments, me, help] = await Promise.all([
       repo.dashboard(),
       repo.listClaimsNeedingHelp(),
       repo.listPaymentsNeedingStaff(),
       repo.whoAmI(),
+      repo.helpMetrics(8),
     ])
-    return { counts, claims, payments, isAdmin: me.role === 'admin' }
+    return { counts, claims, payments, help, isAdmin: me.role === 'admin' }
   }, [])
 
   const tiles: { key: keyof Dashboard; to: string; tone?: 'peach' }[] = [
@@ -35,7 +36,7 @@ export function DashboardPage() {
     <div className="mx-auto max-w-[1100px] space-y-6 px-4 py-6 md:px-8">
       <h1 className="text-2xl font-semibold tracking-tight">{t.dashTitle}</h1>
       <Async value={data}>
-        {({ counts, claims, payments, isAdmin }) => (
+        {({ counts, claims, payments, help, isAdmin }) => (
           <>
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
               {tiles.map(({ key, to, tone }) => (
@@ -56,6 +57,37 @@ export function DashboardPage() {
                 </li>
               ))}
             </ul>
+            <section className="space-y-3">
+              <SectionTitle>{t.helpTitle}</SectionTitle>
+              <p className="-mt-2 text-sm text-muted">{t.helpHint}</p>
+              <Card>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-muted">
+                        {t.helpCols.map((c) => (
+                          <th key={c} className="pb-2 pr-4 font-normal">
+                            {c}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="font-mono">
+                      {[...help].reverse().map((w) => (
+                        <tr key={w.week} className="border-t border-line">
+                          <td className="py-2 pr-4">{w.week}</td>
+                          <td className="py-2 pr-4 font-semibold">{w.circlesHelped}</td>
+                          <td className="py-2 pr-4">{w.claimedByOther}</td>
+                          <td className="py-2 pr-4">{w.completedByOther}</td>
+                          <td className="py-2 pr-4">{w.requestsCreated}</td>
+                          <td className="py-2 pr-4">{w.medianHoursToClaim ?? '–'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            </section>
             {payments.length > 0 && (
               <section className="space-y-3">
                 <SectionTitle>{t.paymentsAttention}</SectionTitle>

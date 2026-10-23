@@ -14,6 +14,7 @@ from ..engine import coordinator
 from ..i18n import lang_of
 from ..insurers import BY_ID as INSURERS
 from ..journal import audit, log
+from ..metrics import weekly_help
 from ..models import (
     AdminUser,
     AuditEvent,
@@ -909,6 +910,13 @@ def dashboard(admin: AdminUser = Depends(current_admin), db: Session = Depends(g
             )
         ),
     }
+
+
+@guarded.get("/metrics/help")
+def help_metrics(weeks: int = Query(8, ge=1, le=52), db: Session = Depends(get_db)):
+    """Circles where someone other than the asker took on or finished a help
+    request, week by week. Demo and test data are left out."""
+    return weekly_help(db, weeks)
 
 
 @guarded.get("/staff")

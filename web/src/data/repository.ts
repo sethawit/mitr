@@ -29,6 +29,7 @@ import type {
   PassingReversal,
   PaymentAttention,
   PaymentResolution,
+  HelpWeek,
 } from './types'
 
 /** Everything the admin console reads and writes. */
@@ -54,6 +55,8 @@ export interface AdminRepository {
   listPaymentsNeedingStaff(): Promise<PaymentAttention[]>
   /** Records what staff did in 2C2P's console. Admins only. */
   resolvePayment(ref: string, status: PaymentResolution, note: string): Promise<void>
+  /** The pilot's north star, week by week, oldest first. */
+  helpMetrics(weeks: number): Promise<HelpWeek[]>
 
   listShops(query: ShopQuery): Promise<Shop[]>
   getShop(id: string): Promise<Shop | undefined>

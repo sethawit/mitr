@@ -310,6 +310,18 @@ export interface PassingReversal {
 }
 
 /** A payment someone may have been charged for that needs a person. */
+/** One week of help between people in a circle, demo data left out. */
+export interface HelpWeek {
+  week: string
+  requestsCreated: number
+  claimedByOther: number
+  completedByOther: number
+  circlesAccepted: number
+  circlesFulfilled: number
+  circlesHelped: number
+  medianHoursToClaim: number | null
+}
+
 export type PaymentResolution = 'refunded' | 'expired' | 'disputed' | 'paid'
 
 export interface PaymentAttention {

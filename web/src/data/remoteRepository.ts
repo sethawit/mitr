@@ -29,6 +29,7 @@ import type {
   PassingReversal,
   PaymentAttention,
   PaymentResolution,
+  HelpWeek,
 } from './types'
 
 /** The Mitr API's admin routes (`../backend`, `/api/v1/admin`). */
@@ -103,6 +104,9 @@ export class RemoteRepository implements AdminRepository {
   }
   async resolvePayment(ref: string, status: PaymentResolution, note: string) {
     await this.call(`/payments/${ref}/status`, { method: 'POST', body: JSON.stringify({ status, note }) })
+  }
+  helpMetrics(weeks: number) {
+    return this.call<HelpWeek[]>(`/metrics/help?weeks=${weeks}`)
   }
   listClaimsNeedingHelp() {
     return this.call<ClaimHelp[]>('/claims')
