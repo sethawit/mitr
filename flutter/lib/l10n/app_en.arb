@@ -906,5 +906,7 @@
   "passingDisputeNote": "What happened (optional)",
   "passingDisputeSent": "Sent. The Mitr team will check again and let everyone know.",
   "passingVerifiedSelfTitle": "The Mitr team confirmed that you passed away",
-  "passingVerifiedSelfBody": "If you are reading this, it is a mistake. Tell us now and we will stop sharing anything more."
+  "passingVerifiedSelfBody": "If you are reading this, it is a mistake. Tell us now and we will stop sharing anything more.",
+  "inviteRevoke": "Cancel invitation",
+  "inviteRevoked": "Invitation cancelled. The code no longer works."
 }

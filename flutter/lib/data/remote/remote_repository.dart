@@ -707,6 +707,10 @@ class RemoteRepository
   );
 
   @override
+  Future<void> revokeInvite(String id) =>
+      _guard(() => api.own.delete('${ApiPaths.member(id)}/invite'));
+
+  @override
   Future<FamilyMember> updateMember(
     String id, {
     String? role,

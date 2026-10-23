@@ -5407,6 +5407,18 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ถ้าคุณกำลังอ่านข้อความนี้ แปลว่าเป็นความผิดพลาด แจ้งเราตอนนี้ แล้วเราจะหยุดเปิดเผยข้อมูลเพิ่ม'**
   String get passingVerifiedSelfBody;
+
+  /// No description provided for @inviteRevoke.
+  ///
+  /// In th, this message translates to:
+  /// **'ยกเลิกคำเชิญ'**
+  String get inviteRevoke;
+
+  /// No description provided for @inviteRevoked.
+  ///
+  /// In th, this message translates to:
+  /// **'ยกเลิกคำเชิญแล้ว รหัสนี้ใช้ไม่ได้อีก'**
+  String get inviteRevoked;
 }
 
 class _AppLocalizationsDelegate

@@ -93,7 +93,7 @@ def list_members(viewer: Viewer = Depends(current_viewer), db: Session = Depends
     owner also sees, for each joined member, what that member shares back."""
     rows = db.scalars(
         select(FamilyMember)
-        .where(FamilyMember.patient_id == viewer.subject_id)
+        .where(FamilyMember.patient_id == viewer.subject_id, FamilyMember.revoked_at.is_(None))
         .order_by(FamilyMember.created_at)
     )
     out = []
@@ -181,11 +181,7 @@ def new_invite_code(
     member_id: str, me: Account = Depends(current_owner), db: Session = Depends(get_db)
 ):
     """A fresh code for someone who has not joined yet; the old one stops working."""
-    m = db.get(FamilyMember, member_id)
-    if m is None or m.patient_id != me.patient_id:
-        raise HTTPException(404, "unknown_member")
-    if m.joined:
-        raise HTTPException(409, "already_joined")
+    m = _pending(db, me, member_id)
     for _ in range(5):
         m.code = invite_code()
         m.code_expires_at = now() + timedelta(days=INVITE_DAYS)
@@ -199,6 +195,32 @@ def new_invite_code(
     raise HTTPException(500, "could_not_issue_code")
 
 
+def _pending(db: Session, me: Account, member_id: str) -> FamilyMember:
+    m = db.get(FamilyMember, member_id)
+    if m is None or m.patient_id != me.patient_id or m.revoked_at is not None:
+        raise HTTPException(404, "unknown_member")
+    if m.joined:
+        raise HTTPException(409, "already_joined")
+    return m
+
+
+@router.delete("/family/{member_id}/invite", status_code=204)
+def revoke_invite(
+    member_id: str, me: Account = Depends(current_owner), db: Session = Depends(get_db)
+):
+    """Withdraws an invitation nobody has used yet. Revoking it again is
+    harmless. Someone who already joined is removed another way."""
+    m = db.get(FamilyMember, member_id)
+    if m is not None and m.patient_id == me.patient_id and m.revoked_at is not None:
+        return
+    m = _pending(db, me, member_id)
+    m.revoked_at = now()
+    m.role = "member"
+    journal.log(db, me.patient_id, me.name, "invite_revoked", m.name)
+    audit(db, me.id, "revoke_invite", m.id)
+    db.commit()
+
+
 @router.patch("/family/{member_id}")
 def update_member(
     member_id: str,
@@ -209,7 +231,7 @@ def update_member(
     """The patient decides who coordinates and who sees what."""
     _check(body.role, body.permissions)
     m = db.get(FamilyMember, member_id)
-    if m is None or m.patient_id != me.patient_id:
+    if m is None or m.patient_id != me.patient_id or m.revoked_at is not None:
         raise HTTPException(404, "unknown_member")
     if body.role is not None:
         m.role = body.role

@@ -248,6 +248,9 @@ abstract class FamilyRepository {
   /// A fresh code for someone who has not joined; the old one stops working.
   Future<FamilyMember> newInviteCode(String id);
 
+  /// Withdraws an invitation nobody has used; its code stops working.
+  Future<void> revokeInvite(String id);
+
   /// The patient names the coordinator and decides who sees what.
   Future<FamilyMember> updateMember(
     String id, {

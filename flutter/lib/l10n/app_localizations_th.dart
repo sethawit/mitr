@@ -2890,4 +2890,10 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get passingVerifiedSelfBody =>
       'ถ้าคุณกำลังอ่านข้อความนี้ แปลว่าเป็นความผิดพลาด แจ้งเราตอนนี้ แล้วเราจะหยุดเปิดเผยข้อมูลเพิ่ม';
+
+  @override
+  String get inviteRevoke => 'ยกเลิกคำเชิญ';
+
+  @override
+  String get inviteRevoked => 'ยกเลิกคำเชิญแล้ว รหัสนี้ใช้ไม่ได้อีก';
 }

@@ -395,3 +395,41 @@ def test_two_people_taking_the_last_place_at_once_do_not_both_get_it(client, pat
     finally:
         mine.close()
         theirs.close()
+
+
+def test_the_owner_revokes_an_invite_nobody_has_used(client, patient, db):
+    from app.models import FamilyMember
+
+    def invite(role="member"):
+        return client.post(
+            f"{API}/me/family",
+            json={"name": "วิทยา", "relation": "ลูกชาย", "role": role},
+            headers=auth(patient),
+        ).json()
+
+    def revoke(m, who=patient):
+        return client.delete(f"{API}/me/family/{m['id']}/invite", headers=auth(who))
+
+    m = invite(role="coordinator")
+    stranger = sign_up(client, email="s@example.com", answers=[])
+    assert revoke(m, stranger).status_code == 404, "only the owner"
+    assert revoke(m).status_code == 204
+    assert revoke(m).status_code == 204, "revoking twice is harmless"
+    assert client.get(f"{API}/invites/{m['code']}").status_code == 404
+    assert (
+        client.post(f"{API}/me/join", json={"code": m["code"]}, headers=auth(stranger)).status_code
+        == 400
+    )
+    assert client.get(f"{API}/me/family", headers=auth(patient)).json() == []
+    assert client.post(f"{API}/me/family/{m['id']}/code", headers=auth(patient)).status_code == 404
+    assert (
+        client.patch(
+            f"{API}/me/family/{m['id']}", json={"role": "coordinator"}, headers=auth(patient)
+        ).status_code
+        == 404
+    )
+    row = db.get(FamilyMember, m["id"])
+    assert (row.revoked_at is not None, row.role) == (True, "member"), "kept, no longer leading"
+
+    joined, _ = join(client, patient, "j@example.com")
+    assert revoke(joined).status_code == 409

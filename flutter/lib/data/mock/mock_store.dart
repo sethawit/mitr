@@ -152,6 +152,10 @@ class MockStore {
     final collection = route.split('/').take(3).join('/');
     if (method == 'DELETE') {
       if (collection == '/me/memories') return w.removeMemory(id);
+      if (collection == '/me/family' &&
+          _find(collection, id, lang)?['joined'] == true) {
+        return (409, {'detail': 'already_joined'});
+      }
       _removeEverywhere(collection, id);
       return (204, null);
     }

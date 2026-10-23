@@ -72,7 +72,7 @@ def _by_email(db: Session, email: str) -> Account | None:
 def _invite(db: Session, code: str) -> FamilyMember | None:
     """An invitation that can still be used: not joined and not expired."""
     m = db.scalar(select(FamilyMember).where(FamilyMember.code == code.strip().upper()))
-    if m is None or m.joined:
+    if m is None or m.joined or m.revoked_at is not None:
         return None
     if m.code_expires_at is not None and _aware(m.code_expires_at) < now():
         return None

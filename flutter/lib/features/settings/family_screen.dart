@@ -232,6 +232,16 @@ class _MemberCard extends ConsumerWidget {
                   ),
                   child: Text(tr.inviteNewCode),
                 ),
+                TextButton(
+                  key: Key('member-revoke-${member.id}'),
+                  onPressed: () => runMutation(
+                    context,
+                    ref,
+                    (r) => r.family.revokeInvite(member.id),
+                    success: tr.inviteRevoked,
+                  ),
+                  child: Text(tr.inviteRevoke),
+                ),
               ],
             ),
           const SizedBox(height: 6),

@@ -137,6 +137,34 @@ void main() {
     expect(find.byKey(const Key('grief-support')), findsNothing);
   });
 
+  testWidgets('an invitation nobody used can be cancelled', (tester) async {
+    final c = await open(
+      tester,
+      'mali@example.com',
+      prefs: {'mitr_view': 'individual'},
+    );
+    c.read(routerProvider).go('/care/members');
+    await settle(tester);
+    const pending = 'fm_92c49773ee9a1a27';
+    final revoke = find.byKey(const Key('member-revoke-$pending'));
+    await Scrollable.ensureVisible(tester.element(revoke), alignment: 0.5);
+    await settle(tester);
+    expect(
+      find.byKey(const Key('member-revoke-fm_9d076eb9a207d421')),
+      findsNothing,
+      reason: 'joined members have no invitation to cancel',
+    );
+    await tester.tap(revoke);
+    await settle(tester);
+    expect(find.byKey(const Key('member-$pending')), findsNothing);
+    expect(
+      find.text('Invitation cancelled. The code no longer works.'),
+      findsOneWidget,
+    );
+    final left = await c.read(reposProvider).family.listMembers();
+    expect(left.map((m) => m.id), isNot(contains(pending)));
+  });
+
   for (final status in ['none']) {
     testWidgets('no mistake banner when the report is $status', (tester) async {
       final c = await open(

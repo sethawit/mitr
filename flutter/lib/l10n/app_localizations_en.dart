@@ -2928,4 +2928,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passingVerifiedSelfBody =>
       'If you are reading this, it is a mistake. Tell us now and we will stop sharing anything more.';
+
+  @override
+  String get inviteRevoke => 'Cancel invitation';
+
+  @override
+  String get inviteRevoked => 'Invitation cancelled. The code no longer works.';
 }

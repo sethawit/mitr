@@ -105,6 +105,9 @@ class FamilyMember(Base):
     code: Mapped[str] = mapped_column(String(20), unique=True, index=True)
     # A code stops working after this; the owner can issue a new one.
     code_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The owner withdrew the invitation before anyone joined. The row stays
+    # for the journal; the code never works again.
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     account_id: Mapped[str | None] = mapped_column(ForeignKey("accounts.id"))
     person_id: Mapped[str | None] = mapped_column(ForeignKey("patients.id"), index=True)
     # coordinator | member. One coordinator leads the family's work.
