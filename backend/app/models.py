@@ -135,6 +135,9 @@ class Plan(Base):
     # approved by the patient: {"care": [...], "funeral": [...], ...}.
     wishes: Mapped[dict[str, list[str]] | None] = mapped_column(Json)
     wishes_approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # A saved draft, by the patient or their coordinator, that only the
+    # patient's approval turns into `wishes`. Partners never read it.
+    wishes_draft: Mapped[dict[str, list[str]] | None] = mapped_column(Json)
 
 
 class Area(Base):

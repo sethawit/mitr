@@ -11,7 +11,7 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 from .. import journal, metrics, serialize
-from ..access import Viewer, can_see, current_owner, current_viewer, may
+from ..access import Viewer, can_see, current_viewer, may
 from ..db import get_db
 from ..engine import coordinator
 from ..i18n import lang_of
@@ -410,28 +410,48 @@ def activity_feed(viewer: Viewer = Depends(current_viewer), db: Session = Depend
 @router.post("/wishes/draft")
 def draft_wishes(
     body: Transcript,
-    me=Depends(current_owner),
+    viewer: Viewer = Depends(may("wishes_draft")),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
-    """A draft for the patient to edit and approve; nothing is saved."""
-    plan = db.get(Plan, me.patient_id)
+    """A draft to edit and save, which only the patient approves; nothing is saved."""
+    plan = db.get(Plan, viewer.subject_id)
     wishes, source = coordinator.draft_wishes(body.messages, plan.answers if plan else [], lang)
     return {"wishes": wishes, "source": source}
 
 
-@router.put("/wishes")
-def approve_wishes(
-    body: Wishes, me=Depends(current_owner), db: Session = Depends(get_db), lang=Depends(lang_of)
-):
-    plan = db.get(Plan, me.patient_id)
+def _cleaned(body: Wishes) -> dict[str, list[str]]:
+    return {k: [x.strip() for x in v if x.strip()][:20] for k, v in body.model_dump().items()}
+
+
+def _plan_of(db: Session, patient_id: str) -> Plan:
+    plan = db.get(Plan, patient_id)
     if plan is None:
         raise HTTPException(404, "no_plan")
-    plan.wishes = {
-        k: [x.strip() for x in v if x.strip()][:20] for k, v in body.model_dump().items()
-    }
+    return plan
+
+
+@router.put("/wishes/draft")
+def save_wishes_draft(
+    body: Wishes, viewer: Viewer = Depends(may("wishes_draft")), db: Session = Depends(get_db)
+):
+    """Keeps a draft for the patient to approve; the approved wishes stay as they were."""
+    plan = _plan_of(db, viewer.subject_id)
+    plan.wishes_draft = _cleaned(body)
+    journal.log(db, viewer.subject_id, viewer.name, "wishes_drafted", "")
+    db.commit()
+    return _wishes_json(plan)
+
+
+@router.put("/wishes")
+def approve_wishes(
+    body: Wishes, viewer: Viewer = Depends(may("wishes_approve")), db: Session = Depends(get_db)
+):
+    plan = _plan_of(db, viewer.subject_id)
+    plan.wishes = _cleaned(body)
     plan.wishes_approved_at = now()
-    journal.log(db, me.patient_id, me.name, "wishes_approved", "")
+    plan.wishes_draft = None
+    journal.log(db, viewer.subject_id, viewer.name, "wishes_approved", "")
     db.commit()
     return _wishes_json(plan)
 
@@ -440,6 +460,7 @@ def _wishes_json(plan: Plan | None) -> dict[str, Any]:
     return {
         "wishes": (plan.wishes if plan else None) or {k: [] for k in coordinator.WISH_KEYS},
         "approvedAt": serialize.iso(plan.wishes_approved_at) if plan else None,
+        "draft": plan.wishes_draft if plan else None,
     }
 
 

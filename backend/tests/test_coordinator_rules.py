@@ -308,3 +308,26 @@ def test_only_the_patient_changes_who_sees_what(client, circle):
     assert all(m["code"] == "" for m in seen)
     r = client.post(f"{API}/me/family", json={"name": "X", "relation": "x"}, **as_(plain, patient))
     assert (r.status_code, r.json()["detail"]) == (403, "owner_or_coordinator_only")
+
+
+def test_the_coordinator_drafts_wishes_and_only_the_patient_approves(client, circle):
+    patient, coord, plain = circle
+    approved = {"funeral": ["A Buddhist ceremony"]}
+    own(client, patient, "PUT", "/me/wishes", json=approved)
+
+    r = client.post(f"{API}/me/wishes/draft", json={"messages": []}, **as_(coord, patient))
+    assert r.status_code == 200 and r.json()["source"] == "rules"
+    draft = {"funeral": ["A Buddhist ceremony", "White flowers"]}
+    r = client.put(f"{API}/me/wishes/draft", json=draft, **as_(coord, patient))
+    assert r.status_code == 200
+    seen = client.get(f"{API}/me/wishes", **as_(plain, patient)).json()
+    assert seen["wishes"]["funeral"] == ["A Buddhist ceremony"], "a draft changes nothing yet"
+    assert seen["draft"]["funeral"] == ["A Buddhist ceremony", "White flowers"]
+
+    r = client.put(f"{API}/me/wishes", json=draft, **as_(coord, patient))
+    assert (r.status_code, r.json()["detail"]) == (403, "patient_only")
+    r = client.put(f"{API}/me/wishes/draft", json=draft, **as_(plain, patient))
+    assert (r.status_code, r.json()["detail"]) == (403, "owner_or_coordinator_only")
+
+    done = own(client, patient, "PUT", "/me/wishes", json=seen["draft"])
+    assert done["wishes"]["funeral"][-1] == "White flowers" and done["draft"] is None
