@@ -835,5 +835,8 @@
   "planWishes": "Wishes",
   "planFuneralStarted": "Started, not confirmed yet.",
   "planFuneralDone": "Arranged with our team.",
-  "ownerDoesThis": "{name} does this step."
+  "ownerDoesThis": "{name} does this step.",
+  "planMine": "My plan",
+  "planOf": "{name}'s plan",
+  "planPick": "Whose plan to see"
 }

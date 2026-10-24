@@ -1434,5 +1434,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "planMine": "แผนของฉัน",
+  "planOf": "แผนของ{name}",
+  "@planOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planPick": "ดูแผนของใคร"
 }

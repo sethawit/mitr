@@ -25,6 +25,7 @@ class CareHubScreen extends ConsumerWidget {
     final mine = person == null;
     return PageScaffold(
       title: tr.navFamily,
+      planSwitcher: true,
       children: [
         AsyncBody(
           value: ref.watch(membersProvider),

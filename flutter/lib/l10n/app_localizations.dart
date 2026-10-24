@@ -4981,6 +4981,24 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ขั้นนี้{name}ทำเอง'**
   String ownerDoesThis(String name);
+
+  /// No description provided for @planMine.
+  ///
+  /// In th, this message translates to:
+  /// **'แผนของฉัน'**
+  String get planMine;
+
+  /// No description provided for @planOf.
+  ///
+  /// In th, this message translates to:
+  /// **'แผนของ{name}'**
+  String planOf(String name);
+
+  /// No description provided for @planPick.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูแผนของใคร'**
+  String get planPick;
 }
 
 class _AppLocalizationsDelegate

@@ -26,6 +26,7 @@ class PageScaffold extends ConsumerWidget {
     this.floatingActionButton,
     this.maxWidth = 760,
     this.showLanguage = false,
+    this.planSwitcher = false,
   });
 
   final String title;
@@ -35,11 +36,18 @@ class PageScaffold extends ConsumerWidget {
   final double maxWidth;
   final bool showLanguage;
 
+  /// A tab's root page: the title says whose plan the tabs show and, for
+  /// someone who helps another person, switches it.
+  final bool planSwitcher;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final switcher =
+        planSwitcher &&
+        (ref.watch(accountProvider)?.caringFor.isNotEmpty ?? false);
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: switcher ? const PlanSwitcher() : Text(title),
         actions: [
           ...actions,
           if (showLanguage) const LanguageSwitch(),
@@ -80,6 +88,80 @@ class PageScaffold extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Mom's plan" with a chevron; opens the list of plans the signed-in
+/// person can act on, their own first.
+class PlanSwitcher extends ConsumerWidget {
+  const PlanSwitcher({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
+    final person = ref.watch(planPersonProvider);
+    final label = person == null ? tr.planMine : tr.planOf(person.shortName);
+    return InkWell(
+      key: const Key('plan-switcher'),
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => _pick(context, ref),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+            const SizedBox(width: 4),
+            const Icon(Icons.expand_more),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pick(BuildContext context, WidgetRef ref) {
+    final tr = context.l10n;
+    final account = ref.read(accountProvider)!;
+    final selected = ref.read(subjectProvider);
+    void choose(BuildContext sheet, String? id) {
+      ref.read(selectedPersonProvider.notifier).select(id);
+      Navigator.pop(sheet);
+    }
+
+    Widget row(BuildContext sheet, String key, String label, String? id) =>
+        ListTile(
+          key: Key(key),
+          leading: Icon(
+            selected == id ? Icons.check_circle : Icons.circle_outlined,
+            color: selected == id ? AppColors.accent : AppColors.inkFaint,
+          ),
+          title: Text(label),
+          onTap: () => choose(sheet, id),
+        );
+
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                tr.planPick,
+                style: Theme.of(sheet).textTheme.titleMedium,
+              ),
+            ),
+            row(sheet, 'plan-mine', tr.planMine, null),
+            for (final c in account.caringFor)
+              row(sheet, 'plan-${c.personId}', tr.planOf(c.name), c.personId),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
   }

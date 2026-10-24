@@ -66,6 +66,7 @@ class HomeScreen extends ConsumerWidget {
 
     return PageScaffold(
       title: tr.startTitle,
+      planSwitcher: true,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

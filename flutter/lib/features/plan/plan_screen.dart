@@ -34,6 +34,7 @@ class PlanScreen extends ConsumerWidget {
 
     return PageScaffold(
       title: tr.navPlan,
+      planSwitcher: true,
       children: [
         if (plan != null && plan.renewDue(DateTime.now()))
           RenewBanner(plan: plan),

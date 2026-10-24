@@ -2671,4 +2671,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String ownerDoesThis(String name) {
     return 'ขั้นนี้$nameทำเอง';
   }
+
+  @override
+  String get planMine => 'แผนของฉัน';
+
+  @override
+  String planOf(String name) {
+    return 'แผนของ$name';
+  }
+
+  @override
+  String get planPick => 'ดูแผนของใคร';
 }

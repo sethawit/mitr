@@ -2698,4 +2698,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String ownerDoesThis(String name) {
     return '$name does this step.';
   }
+
+  @override
+  String get planMine => 'My plan';
+
+  @override
+  String planOf(String name) {
+    return '$name\'s plan';
+  }
+
+  @override
+  String get planPick => 'Whose plan to see';
 }
