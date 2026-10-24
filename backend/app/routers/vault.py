@@ -14,17 +14,17 @@ from ..access import (
     Viewer,
     audience_of,
     can_see,
-    current_owner,
     current_viewer,
     in_audience,
     may,
+    require,
     shares_between,
 )
 from ..config import get_settings
 from ..crypto import decrypt, encrypt, encrypt_text
 from ..db import get_db
 from ..journal import audit
-from ..models import Account, FamilyMember, LastMessage, Person, VaultFile, VaultItem, new_id, now
+from ..models import FamilyMember, LastMessage, Person, VaultFile, VaultItem, new_id, now
 from ..notify import notify
 from ..schemas import CamelModel
 from ..security import require_step_up
@@ -193,8 +193,9 @@ def update_file(
             raise HTTPException(422, "unknown_category")
         f.category = body.category
     if body.release is not None:
-        if body.release not in RELEASES or not viewer.is_self:
-            raise HTTPException(422 if body.release not in RELEASES else 403, "release")
+        if body.release not in RELEASES:
+            raise HTTPException(422, "release")
+        require(viewer, "sharing")
         f.release = body.release
     if body.note is not None:
         f.note = body.note.strip() or None
@@ -209,8 +210,7 @@ def update_file(
 
 
 def _set_audience(db: Session, f: VaultFile, viewer: Viewer, body: FilePatch) -> None:
-    if not viewer.is_self:
-        raise HTTPException(403, "owner_only")
+    require(viewer, "sharing")
     audience = body.audience or f.audience
     if audience not in AUDIENCES:
         raise HTTPException(422, "unknown_audience")
@@ -287,12 +287,12 @@ def _apply(v: VaultItem, body: ItemBody) -> None:
 
 @router.post("/vault")
 def create_item(
-    body: ItemBody, me: Account = Depends(current_owner), db: Session = Depends(get_db)
+    body: ItemBody, viewer: Viewer = Depends(may("vault")), db: Session = Depends(get_db)
 ):
-    v = VaultItem(id=new_id("vi"), patient_id=me.patient_id)
+    v = VaultItem(id=new_id("vi"), patient_id=viewer.subject_id)
     _apply(v, body)
     db.add(v)
-    journal.log(db, me.patient_id, me.name, "vault_item_added", v.title)
+    journal.log(db, viewer.subject_id, viewer.name, "vault_item_added", v.title)
     db.commit()
     return serialize.vault_item(v, show_reference=True)
 
@@ -308,18 +308,24 @@ def _item(db: Session, item_id: str, patient_id: str) -> VaultItem:
 def update_item(
     item_id: str,
     body: ItemBody,
-    me: Account = Depends(current_owner),
+    viewer: Viewer = Depends(may("vault")),
     db: Session = Depends(get_db),
 ):
-    v = _item(db, item_id, me.patient_id)
+    v = _item(db, item_id, viewer.subject_id)
+    # Adding an entry is managing the vault; holding back or opening up one
+    # already there is the owner's choice.
+    if body.release != v.release:
+        require(viewer, "sharing")
     _apply(v, body)
     db.commit()
     return serialize.vault_item(v, show_reference=True)
 
 
 @router.delete("/vault/{item_id}", status_code=204)
-def delete_item(item_id: str, me: Account = Depends(current_owner), db: Session = Depends(get_db)):
-    db.delete(_item(db, item_id, me.patient_id))
+def delete_item(
+    item_id: str, viewer: Viewer = Depends(may("vault")), db: Session = Depends(get_db)
+):
+    db.delete(_item(db, item_id, viewer.subject_id))
     db.commit()
 
 
@@ -327,10 +333,10 @@ def delete_item(item_id: str, me: Account = Depends(current_owner), db: Session 
 
 
 @router.get("/messages")
-def list_messages(me: Account = Depends(current_owner), db: Session = Depends(get_db)):
+def list_messages(viewer: Viewer = Depends(may("messages")), db: Session = Depends(get_db)):
     rows = db.scalars(
         select(LastMessage)
-        .where(LastMessage.patient_id == me.patient_id)
+        .where(LastMessage.patient_id == viewer.subject_id)
         .order_by(LastMessage.updated_at)
     )
     return [serialize.last_message(m) for m in rows]
@@ -360,10 +366,10 @@ def _apply_message(db: Session, m: LastMessage, body: MessageBody, patient_id: s
 
 @router.post("/messages")
 def create_message(
-    body: MessageBody, me: Account = Depends(current_owner), db: Session = Depends(get_db)
+    body: MessageBody, viewer: Viewer = Depends(may("messages")), db: Session = Depends(get_db)
 ):
-    m = LastMessage(id=new_id("msg"), patient_id=me.patient_id, recipients="", body="")
-    _apply_message(db, m, body, me.patient_id)
+    m = LastMessage(id=new_id("msg"), patient_id=viewer.subject_id, recipients="", body="")
+    _apply_message(db, m, body, viewer.subject_id)
     db.add(m)
     db.commit()
     return serialize.last_message(m)
@@ -380,18 +386,18 @@ def _own_message(db: Session, message_id: str, patient_id: str) -> LastMessage:
 def update_message(
     message_id: str,
     body: MessageBody,
-    me: Account = Depends(current_owner),
+    viewer: Viewer = Depends(may("messages")),
     db: Session = Depends(get_db),
 ):
-    m = _own_message(db, message_id, me.patient_id)
-    _apply_message(db, m, body, me.patient_id)
+    m = _own_message(db, message_id, viewer.subject_id)
+    _apply_message(db, m, body, viewer.subject_id)
     db.commit()
     return serialize.last_message(m)
 
 
 @router.delete("/messages/{message_id}", status_code=204)
 def delete_message(
-    message_id: str, me: Account = Depends(current_owner), db: Session = Depends(get_db)
+    message_id: str, viewer: Viewer = Depends(may("messages")), db: Session = Depends(get_db)
 ):
-    db.delete(_own_message(db, message_id, me.patient_id))
+    db.delete(_own_message(db, message_id, viewer.subject_id))
     db.commit()

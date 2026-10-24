@@ -5,11 +5,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import serialize
-from ..access import Viewer, can_see, current_owner
+from ..access import Viewer, can_see, may
 from ..db import get_db
 from ..engine import funeral as match
 from ..i18n import lang_of
-from ..models import Account, Area, FuneralOrder, Payment, Vendor, now
+from ..models import Area, FuneralOrder, Payment, Vendor, now
 from ..payments import twoc2p
 from ..schemas import CamelModel
 from ..services import (
@@ -98,7 +98,7 @@ def get_order(
 @router.put("/me/funeral-order")
 def save_order(
     body: SaveOrder,
-    me: Account = Depends(current_owner),
+    viewer: Viewer = Depends(may("funeral")),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
@@ -108,11 +108,11 @@ def save_order(
     found = vendors_by_id(db, list(picks.values()))
     if any(found.get(vid) is None or found[vid].kind != k for k, vid in picks.items()):
         raise HTTPException(422, "unknown_vendor")
-    o = db.get(FuneralOrder, me.patient_id)
+    o = db.get(FuneralOrder, viewer.subject_id)
     if o and o.confirmed_at:
         raise HTTPException(403, "order_confirmed")
     if o is None:
-        o = FuneralOrder(patient_id=me.patient_id)
+        o = FuneralOrder(patient_id=viewer.subject_id)
         db.add(o)
     o.area_id = body.area_id
     o.picks = picks
@@ -120,7 +120,7 @@ def save_order(
         o.preferences = body.preferences
     o.updated_at = now()
     db.commit()
-    return order_json(db, me.patient_id, lang)
+    return order_json(db, viewer.subject_id, lang)
 
 
 def _ready(db: Session, patient_id: str, lang: str) -> dict[str, Any]:
@@ -132,34 +132,36 @@ def _ready(db: Session, patient_id: str, lang: str) -> dict[str, Any]:
 
 @router.post("/me/funeral-order/confirm")
 def confirm_order(
-    me: Account = Depends(current_owner), db: Session = Depends(get_db), lang=Depends(lang_of)
+    viewer: Viewer = Depends(may("funeral_pay")),
+    db: Session = Depends(get_db),
+    lang=Depends(lang_of),
 ):
     """With payments off: lock the order; the team calls about payment."""
     require_payments(False)
-    _ready(db, me.patient_id, lang)
-    confirm_funeral(db, db.get(FuneralOrder, me.patient_id))
+    _ready(db, viewer.subject_id, lang)
+    confirm_funeral(db, db.get(FuneralOrder, viewer.subject_id))
     db.commit()
-    return order_json(db, me.patient_id, lang)
+    return order_json(db, viewer.subject_id, lang)
 
 
 @router.post("/me/funeral-order/payments")
 def start_payment(
     body: StartPayment,
-    me: Account = Depends(current_owner),
+    viewer: Viewer = Depends(may("funeral_pay")),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
     require_payments(True)
     if body.method not in twoc2p.CHANNELS:
         raise HTTPException(422, "unknown_method")
-    order = _ready(db, me.patient_id, lang)
+    order = _ready(db, viewer.subject_id, lang)
     amount = sum(v["price"] for v in order["vendors"].values())
     ref = payment_ref()
     url = twoc2p.create_token(ref, amount, body.method, "Mitr funeral", lang)
     db.add(
         Payment(
             ref=ref,
-            patient_id=me.patient_id,
+            patient_id=viewer.subject_id,
             purpose="funeral",
             method=body.method,
             amount=amount,
@@ -172,10 +174,10 @@ def start_payment(
 
 @router.get("/me/funeral-order/payments/{ref}")
 def refresh_payment(
-    ref: str, me: Account = Depends(current_owner), db=Depends(get_db), lang=Depends(lang_of)
+    ref: str, viewer: Viewer = Depends(may("funeral")), db=Depends(get_db), lang=Depends(lang_of)
 ):
-    p = own_payment(db, ref, me.patient_id, "funeral")
+    p = own_payment(db, ref, viewer.subject_id, "funeral")
     if p.status == "pending":
         settle(db, p, twoc2p.inquiry(ref, lang))
         db.commit()
-    return order_json(db, me.patient_id, lang)
+    return order_json(db, viewer.subject_id, lang)

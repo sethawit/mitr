@@ -58,10 +58,11 @@ def test_every_account_owns_its_own_plan(client, patient):
     assert fam["account"]["caringFor"][0]["personId"] == patient["account"]["personId"]
 
 
-def test_owner_only_writes_cannot_target_someone_else(client, patient):
-    _, fam = member(client, patient, "w@example.com", list(CATEGORIES), role="coordinator")
+def test_a_share_lets_a_member_read_but_not_write(client, patient):
+    _, fam = member(client, patient, "w@example.com", list(CATEGORIES))
+    assert client.get(f"{API}/me/plan", **as_(fam, patient)).status_code == 200
     r = client.put(f"{API}/me/plan", json={"answers": COMPLETE_ANSWERS}, **as_(fam, patient))
-    assert (r.status_code, r.json()["detail"]) == (403, "own_records_only")
+    assert (r.status_code, r.json()["detail"]) == (403, "owner_or_coordinator_only")
 
 
 def test_a_former_coordinator_keeps_only_member_shares(client, patient):

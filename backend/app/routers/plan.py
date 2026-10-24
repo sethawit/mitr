@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from ..access import Viewer, can_see, current_owner
+from ..access import Viewer, can_see, current_viewer, may, require
 from ..db import get_db
+from ..engine import preparation as prep
 from ..i18n import lang_of
-from ..models import Account, Plan
+from ..models import Plan
 from ..schemas import CamelModel
 from ..services import plan_json, store_plan
 
@@ -17,6 +18,10 @@ class SavePlan(CamelModel):
 
 class ItemDone(CamelModel):
     done: bool
+
+
+def _living_will_made(answers: list[dict]) -> bool:
+    return prep.has({a.get("questionId"): a for a in answers}.get("lw_status"), "made")
 
 
 @router.get("")
@@ -32,11 +37,14 @@ def get_plan(
 @router.put("")
 def save_plan(
     body: SavePlan,
-    me: Account = Depends(current_owner),
+    viewer: Viewer = Depends(may("plan")),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
-    p = store_plan(db, me.patient_id, body.answers)
+    old = db.get(Plan, viewer.subject_id)
+    if _living_will_made(body.answers) != _living_will_made(old.answers if old else []):
+        require(viewer, "living_will")
+    p = store_plan(db, viewer.subject_id, body.answers)
     if p is None:
         raise HTTPException(422, "plan_incomplete")
     db.commit()
@@ -47,11 +55,12 @@ def save_plan(
 def set_item_done(
     item_id: str,
     body: ItemDone,
-    me: Account = Depends(current_owner),
+    viewer: Viewer = Depends(current_viewer),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
-    p = db.get(Plan, me.patient_id)
+    require(viewer, "living_will" if item_id == "living_will" else "plan")
+    p = db.get(Plan, viewer.subject_id)
     if p is None:
         raise HTTPException(404, "no_plan")
     done = set(p.done)

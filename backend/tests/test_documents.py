@@ -164,7 +164,7 @@ def test_only_the_owner_chooses_and_only_from_their_circle(client, patient):
     owner_view = {x["id"]: x for x in client.get(f"{API}/me/files", headers=auth(patient)).json()}
     assert owner_view[theirs["id"]]["sharedWith"] == [c["id"]]
     r = share(theirs["id"], who=coord, audience="circle")
-    assert (r.status_code, r.json()["detail"]) == (403, "owner_only")
+    assert (r.status_code, r.json()["detail"]) == (403, "patient_only")
 
 
 def test_people_who_gain_a_file_are_told_without_its_name(client, patient):

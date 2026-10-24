@@ -7,10 +7,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import serialize
-from ..access import Viewer, can_see, current_owner
+from ..access import Viewer, can_see, may
 from ..db import get_db
 from ..i18n import lang_of
-from ..models import Account, Hospital, Payment, Therapist, TherapyPlan, new_id
+from ..models import Hospital, Payment, Therapist, TherapyPlan, new_id
 from ..payments import twoc2p
 from ..schemas import CamelModel
 from ..services import confirm_therapy, own_payment, payment_ref, require_payments, settle
@@ -109,7 +109,7 @@ def list_plans(
 @router.post("/me/therapy-plans")
 def create_plan(
     body: CreatePlan,
-    me: Account = Depends(current_owner),
+    viewer: Viewer = Depends(may("therapy")),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
@@ -123,7 +123,7 @@ def create_plan(
     need: dict[str, Any] = body.need.model_dump(by_alias=True)
     plan = TherapyPlan(
         id=new_id("tp"),
-        patient_id=me.patient_id,
+        patient_id=viewer.subject_id,
         therapist_id=t.id,
         need=need,
         sessions=body.sessions,
@@ -140,13 +140,13 @@ def create_plan(
 @router.post("/me/therapy-plans/{plan_id}/confirm")
 def confirm_plan(
     plan_id: str,
-    me: Account = Depends(current_owner),
+    viewer: Viewer = Depends(may("therapy_pay")),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
     """With payments off: book the sessions; the team calls about payment."""
     require_payments(False)
-    plan = _own_plan(db, plan_id, me.patient_id)
+    plan = _own_plan(db, plan_id, viewer.subject_id)
     if plan.status != "draft":
         raise HTTPException(409, "already_confirmed")
     confirm_therapy(db, plan)
@@ -158,14 +158,14 @@ def confirm_plan(
 def start_payment(
     plan_id: str,
     body: StartPayment,
-    me: Account = Depends(current_owner),
+    viewer: Viewer = Depends(may("therapy_pay")),
     db: Session = Depends(get_db),
     lang=Depends(lang_of),
 ):
     require_payments(True)
     if body.method not in twoc2p.CHANNELS:
         raise HTTPException(422, "unknown_method")
-    plan = _own_plan(db, plan_id, me.patient_id)
+    plan = _own_plan(db, plan_id, viewer.subject_id)
     if plan.status != "draft":
         raise HTTPException(409, "already_paid")
     amount = plan.therapist.price_per_session * plan.sessions
@@ -174,7 +174,7 @@ def start_payment(
     db.add(
         Payment(
             ref=ref,
-            patient_id=me.patient_id,
+            patient_id=viewer.subject_id,
             purpose="therapy",
             therapy_plan_id=plan.id,
             method=body.method,
@@ -188,10 +188,10 @@ def start_payment(
 
 @router.get("/me/therapy-plans/payments/{ref}")
 def refresh_payment(
-    ref: str, me: Account = Depends(current_owner), db=Depends(get_db), lang=Depends(lang_of)
+    ref: str, viewer: Viewer = Depends(may("therapy")), db=Depends(get_db), lang=Depends(lang_of)
 ):
-    p: Payment = own_payment(db, ref, me.patient_id, "therapy")
+    p: Payment = own_payment(db, ref, viewer.subject_id, "therapy")
     if p.status == "pending":
         settle(db, p, twoc2p.inquiry(ref, lang))
         db.commit()
-    return serialize.therapy_plan(_own_plan(db, p.therapy_plan_id, me.patient_id), lang)
+    return serialize.therapy_plan(_own_plan(db, p.therapy_plan_id, viewer.subject_id), lang)

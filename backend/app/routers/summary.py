@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..access import current_owner
+from ..access import Viewer, can_see, current_owner, may
 from ..db import get_db
 from ..engine import preparation as prep
 from ..i18n import lang_of
@@ -55,19 +55,19 @@ def living_will_status(person: Person, plan: Plan | None) -> str:
 
 
 @router.get("/living-will")
-def living_will(account: Account = Depends(current_owner), db: Session = Depends(get_db)):
-    person = db.get(Person, account.person_id)
+def living_will(viewer: Viewer = Depends(can_see("plan")), db: Session = Depends(get_db)):
+    person = db.get(Person, viewer.subject_id)
     return {
-        "status": living_will_status(person, db.get(Plan, account.person_id)),
+        "status": living_will_status(person, db.get(Plan, viewer.subject_id)),
         "openedAt": iso(person.living_will_opened_at),
     }
 
 
 @router.post("/living-will/opened")
-def living_will_opened(account: Account = Depends(current_owner), db: Session = Depends(get_db)):
-    db.get(Person, account.person_id).living_will_opened_at = now()
+def living_will_opened(viewer: Viewer = Depends(may("living_will")), db: Session = Depends(get_db)):
+    db.get(Person, viewer.subject_id).living_will_opened_at = now()
     db.commit()
-    return living_will(account, db)
+    return living_will(viewer, db)
 
 
 def _step(kind: str, lang: str, **params: Any) -> dict[str, Any]:

@@ -62,8 +62,10 @@ def test_the_living_will_moves_only_on_what_the_person_did_or_told_us(client, pa
     assert lw()["status"] == "opened_official_site"
 
     _, fam = join(client, patient, "c@example.com", role="coordinator")
-    assert client.get(f"{API}/me/living-will", **as_(fam, patient)).status_code == 403
-    assert client.post(f"{API}/me/living-will/opened", **as_(fam, patient)).status_code == 403
+    seen = client.get(f"{API}/me/living-will", **as_(fam, patient))
+    assert seen.json()["status"] == "opened_official_site", "the plan share shows it"
+    r = client.post(f"{API}/me/living-will/opened", **as_(fam, patient))
+    assert (r.status_code, r.json()["detail"]) == (403, "patient_only")
 
 
 def test_saying_so_in_the_conversation_counts_as_telling_us(client):
