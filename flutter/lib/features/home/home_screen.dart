@@ -15,8 +15,14 @@ import '../../theme/app_theme.dart';
 
 enum _Stage { todo, started, done }
 
-/// "Start here": the three things Mitr helps with, in order, each with one
-/// button. The first one not done is the one to do next.
+/// Who a step belongs to. Only the person whose plan it is can approve
+/// their wishes, make their Living Will, write their messages and choose
+/// what each person sees; the rest anyone helping them can do.
+enum _Owner { patient, helper }
+
+/// One checklist for the plan picked in the top bar. Each step says who
+/// does it; the first not done that the viewer can do is the one to do
+/// next.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -25,26 +31,47 @@ class HomeScreen extends ConsumerWidget {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
     final account = ref.watch(accountProvider)!;
+    final person = ref.watch(planPersonProvider);
     final plan = ref.watch(planProvider).value;
+    final wishes = ref.watch(wishesProvider).value;
     final order = ref.watch(orderProvider).value;
-    final members = ref.watch(membersProvider).value;
+    final members = ref.watch(membersProvider).value ?? const [];
+    final files = ref.watch(filesProvider).value ?? const [];
+    final items = ref.watch(vaultItemsProvider).value ?? const [];
+    final messages = ref.watch(messagesProvider).value ?? const [];
+    final therapy = ref.watch(therapyPlansProvider).value ?? const [];
 
+    _Stage doneIf(bool done) => done ? _Stage.done : _Stage.todo;
     final lwItems = plan?.items.where((i) => i.action == 'living_will');
     final steps = [
       (
         key: 'wishes',
-        title: tr.step1Title,
-        body: tr.step1Body,
+        owner: _Owner.helper,
+        title: tr.stepTalkTitle,
+        body: tr.stepTalkBody,
         route: plan == null ? '/plan/talk' : '/plan',
-        stage: plan == null
-            ? _Stage.todo
-            : lwItems!.every((i) => plan.isDone(i.id))
-            ? _Stage.done
-            : _Stage.started,
+        stage: doneIf(plan != null),
+      ),
+      (
+        key: 'approve',
+        owner: _Owner.patient,
+        title: tr.stepApproveTitle,
+        body: tr.stepApproveBody,
+        route: '/plan/wishes',
+        stage: doneIf(wishes?.approvedAt != null),
+      ),
+      (
+        key: 'living-will',
+        owner: _Owner.patient,
+        title: tr.stepLivingWillTitle,
+        body: tr.stepLivingWillBody,
+        route: person == null ? '/plan/living-will' : '/plan',
+        stage: doneIf(plan != null && lwItems!.every((i) => plan.isDone(i.id))),
       ),
       (
         key: 'funeral',
-        title: tr.step2Title,
+        owner: _Owner.helper,
+        title: tr.stepFuneralTitle,
         body: tr.step2Body,
         route: '/plan/funeral',
         stage: order == null || order.picks.isEmpty
@@ -55,14 +82,54 @@ class HomeScreen extends ConsumerWidget {
       ),
       (
         key: 'family',
-        title: tr.step3Title,
-        body: tr.step3Body,
-        route: '/family',
-        stage: members == null || members.isEmpty ? _Stage.todo : _Stage.done,
+        owner: _Owner.helper,
+        title: tr.stepInviteTitle,
+        body: tr.stepInviteBody,
+        route: '/family/members',
+        stage: doneIf(members.isNotEmpty),
+      ),
+      (
+        key: 'sharing',
+        owner: _Owner.patient,
+        title: tr.stepSharingTitle,
+        body: tr.stepSharingBody,
+        route: '/family/members',
+        stage: doneIf(members.any((m) => m.permissions.isNotEmpty)),
+      ),
+      (
+        key: 'documents',
+        owner: _Owner.helper,
+        title: tr.stepDocumentsTitle,
+        body: tr.stepDocumentsBody,
+        route: '/family/vault',
+        stage: doneIf(files.isNotEmpty || items.isNotEmpty),
+      ),
+      (
+        key: 'messages',
+        owner: _Owner.patient,
+        title: tr.stepMessagesTitle,
+        body: tr.stepMessagesBody,
+        route: '/family/vault',
+        stage: doneIf(messages.isNotEmpty),
+      ),
+      (
+        key: 'therapy',
+        owner: _Owner.helper,
+        title: tr.stepTherapyTitle,
+        body: tr.stepTherapyBody,
+        route: '/family/therapy',
+        stage: doneIf(therapy.isNotEmpty),
       ),
     ];
+    bool mine(_Owner o) => person == null || o == _Owner.helper;
     final done = steps.where((s) => s.stage == _Stage.done).length;
-    final next = steps.indexWhere((s) => s.stage != _Stage.done);
+    final next = steps.indexWhere(
+      (s) => s.stage != _Stage.done && mine(s.owner),
+    );
+    final caseFirst =
+        person != null &&
+        (ref.watch(familyViewProvider).value?.passingStatus ?? 'none') !=
+            'none';
 
     return PageScaffold(
       title: tr.startTitle,
@@ -95,10 +162,8 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
         ),
-        if (ref.watch(planPersonProvider) == null)
-          const PassingReportBanner()
-        else
-          const CaseSection(),
+        if (person == null) const PassingReportBanner(),
+        if (caseFirst) const CaseSection(),
         if (plan != null && plan.renewDue(DateTime.now()))
           RenewBanner(plan: plan),
         for (final (i, s) in steps.indexed)
@@ -109,11 +174,16 @@ class HomeScreen extends ConsumerWidget {
               number: i + 1,
               title: s.title,
               body: s.body,
+              owner: mine(s.owner) ? tr.ownerYou : person!.shortName,
+              note: mine(s.owner) || s.stage == _Stage.done
+                  ? null
+                  : tr.ownerDoesThis(person!.shortName),
               stage: s.stage,
               isNext: i == next,
               onTap: () => context.go(s.route),
             ),
           ),
+        if (person != null && !caseFirst) const CaseSection(),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
@@ -128,12 +198,17 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// One step: number or tick, who does it, and one button. The step to do
+/// next is highlighted and says what it involves. A step that belongs to
+/// someone else says so instead of offering a button.
 class _StepCard extends StatelessWidget {
   const _StepCard({
     super.key,
     required this.number,
     required this.title,
     required this.body,
+    required this.owner,
+    required this.note,
     required this.stage,
     required this.isNext,
     required this.onTap,
@@ -142,6 +217,10 @@ class _StepCard extends StatelessWidget {
   final int number;
   final String title;
   final String body;
+  final String owner;
+
+  /// Set when the step is someone else's to do.
+  final String? note;
   final _Stage stage;
   final bool isNext;
   final VoidCallback onTap;
@@ -151,6 +230,7 @@ class _StepCard extends StatelessWidget {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
     final isDone = stage == _Stage.done;
+    final open = note == null ? onTap : null;
     final label = switch (stage) {
       _Stage.todo => tr.stepStart,
       _Stage.started => tr.stepContinue,
@@ -159,17 +239,17 @@ class _StepCard extends StatelessWidget {
     final button = isNext
         ? FilledButton(
             key: const Key('step-go'),
-            onPressed: onTap,
+            onPressed: open,
             child: Text(label),
           )
         : OutlinedButton(
             key: const Key('step-go'),
-            onPressed: onTap,
+            onPressed: open,
             child: Text(label),
           );
     return Pressable(
       borderRadius: 20,
-      onTap: onTap,
+      onTap: open,
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
@@ -200,11 +280,27 @@ class _StepCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: t.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(isDone ? tr.stepDoneLabel : body, style: t.bodySmall),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: Text(title, style: t.titleMedium)),
+                      const SizedBox(width: 8),
+                      _OwnerTag(owner),
+                    ],
+                  ),
+                  if (isNext) ...[
+                    const SizedBox(height: 2),
+                    Text(body, style: t.bodySmall),
+                  ],
                   const SizedBox(height: 12),
-                  button,
+                  if (note != null)
+                    Text(
+                      note!,
+                      key: const Key('step-owner-note'),
+                      style: t.bodySmall?.copyWith(color: AppColors.inkMuted),
+                    )
+                  else
+                    button,
                 ],
               ),
             ),
@@ -213,6 +309,29 @@ class _StepCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "You" or the name of the person who does the step.
+class _OwnerTag extends StatelessWidget {
+  const _OwnerTag(this.owner);
+
+  final String owner;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key('step-owner'),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: AppColors.surfaceSunken,
+      borderRadius: BorderRadius.circular(99),
+    ),
+    child: Text(
+      owner,
+      style: Theme.of(
+        context,
+      ).textTheme.labelSmall?.copyWith(color: AppColors.inkMuted),
+    ),
+  );
 }
 
 /// The plan is reviewed every five years.

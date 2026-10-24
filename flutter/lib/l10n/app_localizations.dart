@@ -4676,41 +4676,11 @@ abstract class AppLocalizations {
   /// **'ทำทีละขั้น ไม่ต้องรีบ'**
   String get startIntro;
 
-  /// No description provided for @step1Title.
-  ///
-  /// In th, this message translates to:
-  /// **'บอกความต้องการของคุณ'**
-  String get step1Title;
-
-  /// No description provided for @step1Body.
-  ///
-  /// In th, this message translates to:
-  /// **'คุยกับมิตร แล้วทำหนังสือแสดงเจตนา'**
-  String get step1Body;
-
-  /// No description provided for @step2Title.
-  ///
-  /// In th, this message translates to:
-  /// **'วางแผนงานศพ'**
-  String get step2Title;
-
   /// No description provided for @step2Body.
   ///
   /// In th, this message translates to:
   /// **'เลือกสถานที่และบริการ เห็นราคาก่อนจ่าย'**
   String get step2Body;
-
-  /// No description provided for @step3Title.
-  ///
-  /// In th, this message translates to:
-  /// **'ชวนครอบครัว'**
-  String get step3Title;
-
-  /// No description provided for @step3Body.
-  ///
-  /// In th, this message translates to:
-  /// **'เชิญครอบครัวและแบ่งปันสิ่งที่จำเป็น'**
-  String get step3Body;
 
   /// No description provided for @stepStart.
   ///
@@ -4729,12 +4699,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ดูอีกครั้ง'**
   String get stepReview;
-
-  /// No description provided for @stepDoneLabel.
-  ///
-  /// In th, this message translates to:
-  /// **'เสร็จแล้ว'**
-  String get stepDoneLabel;
 
   /// No description provided for @guideOpen.
   ///
@@ -4999,6 +4963,114 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ดูแผนของใคร'**
   String get planPick;
+
+  /// No description provided for @ownerYou.
+  ///
+  /// In th, this message translates to:
+  /// **'คุณ'**
+  String get ownerYou;
+
+  /// No description provided for @stepTalkTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'คุยเรื่องความต้องการ'**
+  String get stepTalkTitle;
+
+  /// No description provided for @stepTalkBody.
+  ///
+  /// In th, this message translates to:
+  /// **'คุยกับมิตรว่าอะไรสำคัญที่สุด'**
+  String get stepTalkBody;
+
+  /// No description provided for @stepApproveTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ยืนยันความต้องการ'**
+  String get stepApproveTitle;
+
+  /// No description provided for @stepApproveBody.
+  ///
+  /// In th, this message translates to:
+  /// **'อ่านสรุปแล้วยืนยันว่าถูกต้อง'**
+  String get stepApproveBody;
+
+  /// No description provided for @stepLivingWillTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ทำหนังสือแสดงเจตนา'**
+  String get stepLivingWillTitle;
+
+  /// No description provided for @stepLivingWillBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกการดูแลที่ต้องการในวาระสุดท้าย'**
+  String get stepLivingWillBody;
+
+  /// No description provided for @stepFuneralTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'วางแผนงานศพ'**
+  String get stepFuneralTitle;
+
+  /// No description provided for @stepInviteTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ชวนครอบครัว'**
+  String get stepInviteTitle;
+
+  /// No description provided for @stepInviteBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เชิญเข้ามาอยู่ในวงครอบครัว'**
+  String get stepInviteBody;
+
+  /// No description provided for @stepSharingTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกว่าใครเห็นอะไร'**
+  String get stepSharingTitle;
+
+  /// No description provided for @stepSharingBody.
+  ///
+  /// In th, this message translates to:
+  /// **'แบ่งปันเฉพาะสิ่งที่แต่ละคนต้องใช้'**
+  String get stepSharingBody;
+
+  /// No description provided for @stepDocumentsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'รวบรวมเอกสาร'**
+  String get stepDocumentsTitle;
+
+  /// No description provided for @stepDocumentsBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เก็บบัตร กรมธรรม์ และเอกสารไว้ที่เดียว'**
+  String get stepDocumentsBody;
+
+  /// No description provided for @stepMessagesTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ฝากข้อความถึงคนที่รัก'**
+  String get stepMessagesTitle;
+
+  /// No description provided for @stepMessagesBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ถ้อยคำที่พวกเขาจะได้อ่านในวันหน้า'**
+  String get stepMessagesBody;
+
+  /// No description provided for @stepTherapyTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'จัดการดูแลใจให้ครอบครัว'**
+  String get stepTherapyTitle;
+
+  /// No description provided for @stepTherapyBody.
+  ///
+  /// In th, this message translates to:
+  /// **'จองนักบำบัดไว้สำหรับตอนนี้หรือภายหลัง'**
+  String get stepTherapyBody;
 }
 
 class _AppLocalizationsDelegate

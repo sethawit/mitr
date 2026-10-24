@@ -1,5 +1,9 @@
 # CLAUDE.md — Oncology Care & Wishes (Flutter Frontend)
 
+## One shell for everyone (2026-10-24) — overrides the tab lists below
+
+`docs/regroup-plan.md` is the plan. Everyone gets the same three tabs: Home (`/home`), Plan (`/plan`: wishes, Living Will, funeral) and Family (`/family`: members, documents and messages, therapy); settings sit behind the profile button. There is no patient/family view switch. The top bar's person switcher (`PlanSwitcher`, `selectedPersonProvider`) picks whose plan every tab shows; `subjectProvider` follows it and `planPersonProvider` is null on your own plan. Home is one checklist where each step says who does it: the patient's own steps (approve wishes, Living Will, messages, sharing) can't be started by someone helping them. Old paths redirect through `_moved` in `app_router.dart`; add an entry there when moving a screen instead of breaking links.
+
 ## Mock data until production (2026-10-20) — overrides the section below
 
 At the user's request the app runs on mock data until the backend is deployed to production. The mock lives in the data-source layer: repositories talk to `ApiDataSource` (`lib/data/sources/`), implemented by `ApiClient` (HTTP) and `MockDataSource` (`lib/data/mock/`), which answers from `assets/demo/snapshot.json`, recorded from the backend's demo data by `backend/app/demo_snapshot.py`. Builds use mock unless they pass `API_BASE_URL` (or `MOCK=false`). `APP_ENV` (`demo`, `staging`, `production`) makes it explicit; production never reads the snapshot and refuses to start without https URLs (`lib/core/config/app_config.dart`). Keep the mock answering the same paths and shapes as the backend; don't add mock branches to repositories or screens.

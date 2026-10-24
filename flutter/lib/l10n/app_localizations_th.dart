@@ -2505,22 +2505,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get startIntro => 'ทำทีละขั้น ไม่ต้องรีบ';
 
   @override
-  String get step1Title => 'บอกความต้องการของคุณ';
-
-  @override
-  String get step1Body => 'คุยกับมิตร แล้วทำหนังสือแสดงเจตนา';
-
-  @override
-  String get step2Title => 'วางแผนงานศพ';
-
-  @override
   String get step2Body => 'เลือกสถานที่และบริการ เห็นราคาก่อนจ่าย';
-
-  @override
-  String get step3Title => 'ชวนครอบครัว';
-
-  @override
-  String get step3Body => 'เชิญครอบครัวและแบ่งปันสิ่งที่จำเป็น';
 
   @override
   String get stepStart => 'เริ่ม';
@@ -2530,9 +2515,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get stepReview => 'ดูอีกครั้ง';
-
-  @override
-  String get stepDoneLabel => 'เสร็จแล้ว';
 
   @override
   String get guideOpen => 'วิธีใช้มิตร';
@@ -2682,4 +2664,58 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get planPick => 'ดูแผนของใคร';
+
+  @override
+  String get ownerYou => 'คุณ';
+
+  @override
+  String get stepTalkTitle => 'คุยเรื่องความต้องการ';
+
+  @override
+  String get stepTalkBody => 'คุยกับมิตรว่าอะไรสำคัญที่สุด';
+
+  @override
+  String get stepApproveTitle => 'ยืนยันความต้องการ';
+
+  @override
+  String get stepApproveBody => 'อ่านสรุปแล้วยืนยันว่าถูกต้อง';
+
+  @override
+  String get stepLivingWillTitle => 'ทำหนังสือแสดงเจตนา';
+
+  @override
+  String get stepLivingWillBody => 'เลือกการดูแลที่ต้องการในวาระสุดท้าย';
+
+  @override
+  String get stepFuneralTitle => 'วางแผนงานศพ';
+
+  @override
+  String get stepInviteTitle => 'ชวนครอบครัว';
+
+  @override
+  String get stepInviteBody => 'เชิญเข้ามาอยู่ในวงครอบครัว';
+
+  @override
+  String get stepSharingTitle => 'เลือกว่าใครเห็นอะไร';
+
+  @override
+  String get stepSharingBody => 'แบ่งปันเฉพาะสิ่งที่แต่ละคนต้องใช้';
+
+  @override
+  String get stepDocumentsTitle => 'รวบรวมเอกสาร';
+
+  @override
+  String get stepDocumentsBody => 'เก็บบัตร กรมธรรม์ และเอกสารไว้ที่เดียว';
+
+  @override
+  String get stepMessagesTitle => 'ฝากข้อความถึงคนที่รัก';
+
+  @override
+  String get stepMessagesBody => 'ถ้อยคำที่พวกเขาจะได้อ่านในวันหน้า';
+
+  @override
+  String get stepTherapyTitle => 'จัดการดูแลใจให้ครอบครัว';
+
+  @override
+  String get stepTherapyBody => 'จองนักบำบัดไว้สำหรับตอนนี้หรือภายหลัง';
 }

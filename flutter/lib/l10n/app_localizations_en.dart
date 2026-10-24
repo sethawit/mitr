@@ -2530,22 +2530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startIntro => 'One step at a time. No rush.';
 
   @override
-  String get step1Title => 'Say what you want';
-
-  @override
-  String get step1Body => 'Talk with Mitr, then make your Living Will.';
-
-  @override
-  String get step2Title => 'Plan your funeral';
-
-  @override
   String get step2Body => 'Pick the place and services. See the price first.';
-
-  @override
-  String get step3Title => 'Bring in your family';
-
-  @override
-  String get step3Body => 'Invite them and share what they need.';
 
   @override
   String get stepStart => 'Start';
@@ -2555,9 +2540,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stepReview => 'Review';
-
-  @override
-  String get stepDoneLabel => 'Done';
 
   @override
   String get guideOpen => 'How Mitr works';
@@ -2709,4 +2691,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planPick => 'Whose plan to see';
+
+  @override
+  String get ownerYou => 'You';
+
+  @override
+  String get stepTalkTitle => 'Talk through the wishes';
+
+  @override
+  String get stepTalkBody => 'Talk with Mitr about what matters most.';
+
+  @override
+  String get stepApproveTitle => 'Approve the wishes';
+
+  @override
+  String get stepApproveBody => 'Read the summary and say it is right.';
+
+  @override
+  String get stepLivingWillTitle => 'Make the Living Will';
+
+  @override
+  String get stepLivingWillBody => 'Choose the care wanted at the end of life.';
+
+  @override
+  String get stepFuneralTitle => 'Plan the funeral';
+
+  @override
+  String get stepInviteTitle => 'Invite the family';
+
+  @override
+  String get stepInviteBody => 'Bring them into the family circle.';
+
+  @override
+  String get stepSharingTitle => 'Choose who sees what';
+
+  @override
+  String get stepSharingBody => 'Share only what each person needs.';
+
+  @override
+  String get stepDocumentsTitle => 'Gather the documents';
+
+  @override
+  String get stepDocumentsBody => 'Keep IDs, policies and papers in one place.';
+
+  @override
+  String get stepMessagesTitle => 'Leave messages for loved ones';
+
+  @override
+  String get stepMessagesBody => 'Words they can read later.';
+
+  @override
+  String get stepTherapyTitle => 'Arrange support for the family';
+
+  @override
+  String get stepTherapyBody => 'Book a therapist for now or later.';
 }
