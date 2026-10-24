@@ -13,3 +13,6 @@
 # Screen recordings (large)
 demo/
 !flutter/assets/demo/
+
+# Agent worktrees
+.claude/worktrees/
