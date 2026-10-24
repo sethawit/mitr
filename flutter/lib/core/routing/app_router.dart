@@ -36,29 +36,22 @@ import '../providers.dart';
 import '../session/session.dart';
 import '../widgets/common.dart';
 
-/// The three things Mitr helps with, after the "start here" page.
-final _individualNav = [
+/// The same three tabs for everyone; each shows the plan picked in the top
+/// bar.
+final _tabs = [
   ShellDestination((l) => l.navHome, Icons.home_outlined, '/home'),
-  ShellDestination((l) => l.navWishes, Icons.favorite_border, '/plan'),
-  ShellDestination(
-    (l) => l.navFuneral,
-    Icons.local_florist_outlined,
-    '/funeral',
-  ),
-  ShellDestination((l) => l.navFamily, Icons.family_restroom, '/care'),
-];
-
-final _familyNav = [
-  ShellDestination((l) => l.navHome, Icons.home_outlined, '/family'),
-  ShellDestination((l) => l.navFamily, Icons.family_restroom, '/members'),
+  ShellDestination((l) => l.navPlan, Icons.favorite_border, '/plan'),
+  ShellDestination((l) => l.navFamily, Icons.family_restroom, '/family'),
 ];
 
 /// Paths from before the three tabs, still found in links and notices.
 const _moved = {
-  '/plan/funeral': '/funeral',
-  '/plan/therapy': '/care/therapy',
-  '/plan/documents': '/care/vault',
-  '/settings/family': '/care/members',
+  '/funeral': '/plan/funeral',
+  '/care': '/family',
+  '/members': '/family/members',
+  '/plan/therapy': '/family/therapy',
+  '/plan/documents': '/family/vault',
+  '/settings/family': '/family/members',
 };
 
 /// Reachable before sign-in.
@@ -116,10 +109,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       if (account.consentNeeded) return path == '/consent' ? null : '/consent';
       if (path == '/consent') return '/';
-      final home = ref.read(viewProvider) == AppView.family
-          ? '/family'
-          : '/home';
-      if (path == '/' || _publicPaths.contains(path)) return home;
+      if (path == '/' || _publicPaths.contains(path)) return '/home';
       for (final MapEntry(key: from, value: to) in _moved.entries) {
         if (path == from || path.startsWith('$from/')) {
           return to + path.substring(from.length);
@@ -149,9 +139,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             final account = wref.watch(sessionProvider)?.account;
             if (account == null) return const SizedBox.shrink();
             return AppShell(
-              destinations: wref.watch(viewProvider) == AppView.family
-                  ? _familyNav
-                  : _individualNav,
+              destinations: _tabs,
               location: state.uri.path,
               onSelect: context.go,
               child: child,
@@ -165,12 +153,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             _r('living-will', (_) => const LivingWillScreen()),
             _r('rights', (_) => const RightsScreen()),
             _r('wishes', (_) => const WishesScreen()),
+            _r('funeral', (_) => const FuneralScreen(), [
+              _r('pay', (_) => const PaymentScreen()),
+            ]),
           ]),
-          _tab('/funeral', (_) => const FuneralScreen(), [
-            _r('pay', (_) => const PaymentScreen()),
-          ]),
-          _tab('/family', (_) => const FamilyDashboardScreen()),
-          _tab('/members', (_) => const FamilyScreen()),
           _tab('/family-insurance', (_) => const FamilyInsuranceScreen()),
           _tab('/protection', (_) => const ProtectionScreen(), [
             _r('new', (_) => const PolicyScreen()),
@@ -187,7 +173,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           _tab('/support', (_) => const SupportScreen()),
           _tab('/claims', (_) => const ClaimsScreen()),
           _tab('/goal', (_) => const GoalScreen()),
-          _tab('/care', (_) => const CareHubScreen(), [
+          _tab('/family', (_) => const CareHubScreen(), [
             _r('members', (_) => const FamilyScreen()),
             _r('therapy', (_) => const TherapyScreen(), [
               _r(

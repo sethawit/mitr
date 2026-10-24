@@ -63,7 +63,6 @@ void main() {
     final c = await open(
       tester,
       'mali@example.com',
-      prefs: {'mitr_view': 'individual'},
       overrides: [
         linkOpenerProvider.overrideWithValue((uri) async {
           opened.add(uri);
@@ -115,7 +114,6 @@ void main() {
     final c = await open(
       tester,
       'mali@example.com',
-      prefs: {'mitr_view': 'individual'},
       overrides: [linkOpenerProvider.overrideWithValue((_) async => false)],
     );
     c.read(routerProvider).go('/plan/living-will');

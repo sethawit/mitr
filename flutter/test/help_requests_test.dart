@@ -58,12 +58,8 @@ void main() {
   testWidgets('asking for help names the kind, the place and who will see it', (
     tester,
   ) async {
-    final c = await open(
-      tester,
-      'alex@example.com',
-      prefs: {'mitr_view': 'individual'},
-    );
-    c.read(routerProvider).go('/care/tasks');
+    final c = await open(tester, 'alex@example.com');
+    c.read(routerProvider).go('/family/tasks');
     await settle(tester);
     await tester.tap(find.byKey(const Key('task-add')));
     await settle(tester);
@@ -88,12 +84,9 @@ void main() {
       final c = await open(
         tester,
         'fah@example.com',
-        prefs: {
-          'mitr_view': 'family',
-          'mitr_selected_person': 'pt_85e4a803a4314475',
-        },
+        prefs: {'mitr_selected_person': 'pt_85e4a803a4314475'},
       );
-      c.read(routerProvider).go('/care/tasks');
+      c.read(routerProvider).go('/family/tasks');
       await settle(tester);
       final owner = (await c.read(familyViewProvider.future)).patientName;
       expect(
@@ -118,7 +111,6 @@ void main() {
     final c = await open(
       tester,
       'alex@example.com',
-      prefs: {'mitr_view': 'individual'},
       seed: (data) {
         final rows = data['responses']['alex@example.com']['en']['-'] as Map;
         final inbox = rows['GET /api/v1/me/notifications']['body'] as Map;
@@ -126,7 +118,7 @@ void main() {
           'id': 'ntf_test',
           'kind': 'task_changed',
           'text': 'Time or place changed: Dinner',
-          'link': '/care/tasks?for=$ploy',
+          'link': '/family/tasks?for=$ploy',
           'read': false,
           'at': '2026-10-22T03:00:00Z',
         });
@@ -136,20 +128,15 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Time or place changed: Dinner'));
     await settle(tester);
-    expect(c.read(routerProvider).state.uri.toString(), '/care/tasks');
-    expect(c.read(viewProvider), AppView.family);
+    expect(c.read(routerProvider).state.uri.toString(), '/family/tasks');
     expect(c.read(selectedPersonProvider), ploy);
   });
 
   testWidgets('a request for several people hides the one-person choice', (
     tester,
   ) async {
-    final c = await open(
-      tester,
-      'alex@example.com',
-      prefs: {'mitr_view': 'individual'},
-    );
-    c.read(routerProvider).go('/care/tasks');
+    final c = await open(tester, 'alex@example.com');
+    c.read(routerProvider).go('/family/tasks');
     await settle(tester);
     await tester.tap(find.byKey(const Key('task-add')));
     await settle(tester);
@@ -184,7 +171,7 @@ void main() {
     final c = await open(
       tester,
       'fah@example.com',
-      prefs: {'mitr_view': 'family', 'mitr_selected_person': mali},
+      prefs: {'mitr_selected_person': mali},
       seed: (data) {
         // Every recorded copy of the task, as the backend would answer it.
         void visit(Object? node) {
@@ -210,7 +197,7 @@ void main() {
             'member';
       },
     );
-    c.read(routerProvider).go('/care/tasks');
+    c.read(routerProvider).go('/family/tasks');
     await settle(tester);
     expect(find.text('1 of 2 helping'), findsOneWidget);
     expect(

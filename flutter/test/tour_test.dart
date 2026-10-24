@@ -34,14 +34,16 @@ String _flutterRoot() =>
       Platform.resolvedExecutable,
     ).parent.parent.parent.parent.parent.parent.path;
 
-/// One screen to visit: who is looking, from which view, at which route.
-typedef Stop = ({String? who, String view, String route, String name});
+/// One screen to visit: who is looking, at whose plan (their own when
+/// null), at which route.
+typedef Stop = ({String? who, String? plan, String route, String name});
 
 void main() {
   final data = jsonDecode(_snapshot) as Map<String, dynamic>;
   final people = data['people'] as Map<String, dynamic>;
-  String personId(String email) =>
-      (people[email]['account'] as Map)['personId'] as String;
+  String caredFor(String email) =>
+      ((people[email]['account'] as Map)['caringFor'] as List).first['personId']
+          as String;
 
   final therapist =
       (((data['responses']['_']['en'] as Map).entries.firstWhere(
@@ -54,6 +56,8 @@ void main() {
 
   const alex = 'alex@example.com';
   const mali = 'mali@example.com';
+  const fah = 'fah@example.com';
+  const namsai = 'namsai@example.com';
   final stops = <Stop>[
     for (final r in [
       '/welcome',
@@ -63,7 +67,7 @@ void main() {
       '/forgot',
       '/join',
     ])
-      (who: null, view: 'individual', route: r, name: 'out$r'),
+      (who: null, plan: null, route: r, name: 'out$r'),
     for (final r in [
       '/home',
       '/guide',
@@ -72,40 +76,46 @@ void main() {
       '/plan/living-will',
       '/plan/rights',
       '/plan/wishes',
-      '/funeral',
-      '/funeral/pay',
-      '/care',
-      '/care/members',
-      '/care/vault',
-      '/care/tasks',
-      '/care/therapy',
-      '/care/therapy/t/$therapist',
+      '/plan/funeral',
+      '/plan/funeral/pay',
+      '/family',
+      '/family/members',
+      '/family/vault',
+      '/family/tasks',
+      '/family/therapy',
+      '/family/therapy/t/$therapist',
       '/settings',
       '/settings/privacy',
       '/notifications',
     ])
-      (who: alex, view: 'individual', route: r, name: 'alex$r'),
-    for (final r in ['/family', '/members', '/notifications'])
-      (who: alex, view: 'family', route: r, name: 'alex-family$r'),
+      (who: alex, plan: null, route: r, name: 'alex$r'),
+    for (final r in ['/home', '/plan', '/family', '/notifications'])
+      (who: alex, plan: caredFor(alex), route: r, name: 'alex-ploy$r'),
     for (final r in [
       '/home',
       '/plan',
-      '/funeral',
-      '/care',
-      '/care/therapy',
-      '/care/vault',
-    ])
-      (who: mali, view: 'individual', route: r, name: 'mali$r'),
-    for (final r in [
+      '/plan/funeral',
       '/family',
-      '/care/wishes',
-      '/care/for-you',
-      '/care/tasks',
-      '/care/vault',
+      '/family/therapy',
+      '/family/vault',
     ])
-      (who: 'fah@example.com', view: 'family', route: r, name: 'fah$r'),
-    for (final r in ['/family', '/care/vault'])
-      (who: 'namsai@example.com', view: 'family', route: r, name: 'namsai$r'),
+      (who: mali, plan: null, route: r, name: 'mali$r'),
+    for (final r in [
+      '/home',
+      '/plan',
+      '/plan/funeral',
+      '/family',
+      '/family/members',
+      '/family/wishes',
+      '/family/for-you',
+      '/family/tasks',
+      '/family/vault',
+    ])
+      (who: fah, plan: caredFor(fah), route: r, name: 'fah$r'),
+    for (final r in ['/home', '/plan', '/family'])
+      (who: fah, plan: '', route: r, name: 'fah-own$r'),
+    for (final r in ['/home', '/plan', '/family', '/family/vault'])
+      (who: namsai, plan: caredFor(namsai), route: r, name: 'namsai$r'),
   ];
 
   setUpAll(() async {
@@ -137,21 +147,17 @@ void main() {
           final who = stop.who;
           SharedPreferences.setMockInitialValues({
             'mitr_locale': lang,
-            'mitr_view': stop.view,
             'mitr_guide_seen': stop.route != '/guide',
             if (who != null) ...{
               'mitr_session': jsonEncode({
                 'account': people[who]['account'],
                 'token': '${MockStore.tokenPrefix}$who',
               }),
-              // Family view: the first person who shares with them.
-              if (stop.view == 'family' &&
-                  (people[who]['account']['caringFor'] as List).isNotEmpty)
-                'mitr_selected_person':
-                    people[who]['account']['caringFor'][0]['personId'],
-              if (stop.view == 'family' &&
-                  (people[who]['account']['caringFor'] as List).isEmpty)
-                'mitr_selected_person': personId(who),
+              // An empty plan stands for the person's own.
+              if (stop.plan != null)
+                'mitr_selected_person': stop.plan!.isEmpty
+                    ? (people[who]['account'] as Map)['personId']
+                    : stop.plan,
             },
           });
           final prefs = await SharedPreferences.getInstance();

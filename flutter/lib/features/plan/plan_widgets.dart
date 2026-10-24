@@ -11,11 +11,11 @@ import '../../theme/app_theme.dart';
 /// Screens a plan item opens, keyed by the backend's `action` code.
 const planActionRoutes = {
   'living_will': '/plan/living-will',
-  'funeral': '/funeral',
-  'documents': '/care/vault',
-  'message': '/care/vault',
-  'family': '/care/members',
-  'therapy': '/care/therapy',
+  'funeral': '/plan/funeral',
+  'documents': '/family/vault',
+  'message': '/family/vault',
+  'family': '/family/members',
+  'therapy': '/family/therapy',
 };
 
 /// `service:<kind>` actions ask the team to call instead of opening a screen.

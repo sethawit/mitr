@@ -67,7 +67,6 @@ class SettingsScreen extends ConsumerWidget {
               title: Text(tr.languageLabel),
               trailing: const LanguageSwitch(),
             ),
-            const ViewSwitch(),
             ListTile(
               key: const Key('settings-guide'),
               leading: const IconTile(Icons.help_outline),

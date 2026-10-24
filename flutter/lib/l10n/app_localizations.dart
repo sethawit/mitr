@@ -1238,53 +1238,11 @@ abstract class AppLocalizations {
   /// **'รอสมัคร'**
   String get familyPending;
 
-  /// No description provided for @familyHomeTitle.
-  ///
-  /// In th, this message translates to:
-  /// **'แผนของ {name}'**
-  String familyHomeTitle(String name);
-
-  /// No description provided for @familyPlace.
-  ///
-  /// In th, this message translates to:
-  /// **'สถานที่จัดงาน'**
-  String get familyPlace;
-
-  /// No description provided for @familyCompany.
-  ///
-  /// In th, this message translates to:
-  /// **'บริษัทที่ดูแลร่าง'**
-  String get familyCompany;
-
   /// No description provided for @familyNotChosen.
   ///
   /// In th, this message translates to:
   /// **'ยังไม่ได้เลือก'**
   String get familyNotChosen;
-
-  /// No description provided for @familyArea.
-  ///
-  /// In th, this message translates to:
-  /// **'พื้นที่'**
-  String get familyArea;
-
-  /// No description provided for @familyPhone.
-  ///
-  /// In th, this message translates to:
-  /// **'โทร'**
-  String get familyPhone;
-
-  /// No description provided for @familyPaid.
-  ///
-  /// In th, this message translates to:
-  /// **'ผู้ป่วยชำระค่าใช้จ่ายไว้แล้ว'**
-  String get familyPaid;
-
-  /// No description provided for @familyNotPaid.
-  ///
-  /// In th, this message translates to:
-  /// **'ยังไม่ได้ชำระค่าใช้จ่าย'**
-  String get familyNotPaid;
 
   /// No description provided for @passingTitle.
   ///
@@ -1381,12 +1339,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ใช้ได้หลังสมัครใช้งาน'**
   String get chatAfterSignUp;
-
-  /// No description provided for @homeTalkTitle.
-  ///
-  /// In th, this message translates to:
-  /// **'คุยกับมิตร'**
-  String get homeTalkTitle;
 
   /// No description provided for @homeTalkButton.
   ///
@@ -1700,12 +1652,6 @@ abstract class AppLocalizations {
   /// **'ดูการจองทั้งหมด'**
   String get therapyPaid;
 
-  /// No description provided for @familyTherapyTitle.
-  ///
-  /// In th, this message translates to:
-  /// **'การดูแลใจที่ผู้ป่วยจองไว้ให้'**
-  String get familyTherapyTitle;
-
   /// No description provided for @funeralPrefsTitle.
   ///
   /// In th, this message translates to:
@@ -2017,12 +1963,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ยืนยันเมื่อ {date} ทีมของเราจะโทรหาคุณเรื่องการชำระเงิน'**
   String confirmedBody(String date);
-
-  /// No description provided for @familyConfirmed.
-  ///
-  /// In th, this message translates to:
-  /// **'ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว'**
-  String get familyConfirmed;
 
   /// No description provided for @careTitle.
   ///
@@ -3374,18 +3314,6 @@ abstract class AppLocalizations {
   /// **'โปรไฟล์'**
   String get navProfile;
 
-  /// No description provided for @switchToIndividual.
-  ///
-  /// In th, this message translates to:
-  /// **'มุมมองของฉัน'**
-  String get switchToIndividual;
-
-  /// No description provided for @switchToFamily.
-  ///
-  /// In th, this message translates to:
-  /// **'มุมมองครอบครัว'**
-  String get switchToFamily;
-
   /// No description provided for @navProtection.
   ///
   /// In th, this message translates to:
@@ -3493,12 +3421,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'เจ็บป่วยฉุกเฉิน'**
   String get crisisEmergency;
-
-  /// No description provided for @familyMine.
-  ///
-  /// In th, this message translates to:
-  /// **'ครอบครัวของฉัน'**
-  String get familyMine;
 
   /// No description provided for @goalTitle.
   ///
@@ -4730,18 +4652,6 @@ abstract class AppLocalizations {
   /// **'สำหรับวันข้างหน้า'**
   String get planGroupAfter;
 
-  /// No description provided for @navWishes.
-  ///
-  /// In th, this message translates to:
-  /// **'ความต้องการ'**
-  String get navWishes;
-
-  /// No description provided for @navFuneral.
-  ///
-  /// In th, this message translates to:
-  /// **'งานศพ'**
-  String get navFuneral;
-
   /// No description provided for @navFamily.
   ///
   /// In th, this message translates to:
@@ -5041,6 +4951,36 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ดำเนินการต่อ'**
   String get reauthConfirm;
+
+  /// No description provided for @navPlan.
+  ///
+  /// In th, this message translates to:
+  /// **'แผน'**
+  String get navPlan;
+
+  /// No description provided for @planWishes.
+  ///
+  /// In th, this message translates to:
+  /// **'ความต้องการ'**
+  String get planWishes;
+
+  /// No description provided for @planFuneralStarted.
+  ///
+  /// In th, this message translates to:
+  /// **'เริ่มเลือกแล้ว ยังไม่ได้ยืนยัน'**
+  String get planFuneralStarted;
+
+  /// No description provided for @planFuneralDone.
+  ///
+  /// In th, this message translates to:
+  /// **'จัดการกับทีมของเราแล้ว'**
+  String get planFuneralDone;
+
+  /// No description provided for @ownerDoesThis.
+  ///
+  /// In th, this message translates to:
+  /// **'ขั้นนี้{name}ทำเอง'**
+  String ownerDoesThis(String name);
 }
 
 class _AppLocalizationsDelegate

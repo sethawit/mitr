@@ -345,21 +345,7 @@
   "familyCodeBody": "ส่งรหัสนี้ให้เขา แล้วให้เลือก \"สมาชิกครอบครัว\" ตอนเปิดแอป",
   "familyJoined": "เข้าร่วมแล้ว",
   "familyPending": "รอสมัคร",
-  "familyHomeTitle": "แผนของ {name}",
-  "@familyHomeTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "familyPlace": "สถานที่จัดงาน",
-  "familyCompany": "บริษัทที่ดูแลร่าง",
   "familyNotChosen": "ยังไม่ได้เลือก",
-  "familyArea": "พื้นที่",
-  "familyPhone": "โทร",
-  "familyPaid": "ผู้ป่วยชำระค่าใช้จ่ายไว้แล้ว",
-  "familyNotPaid": "ยังไม่ได้ชำระค่าใช้จ่าย",
   "passingTitle": "แจ้งทีมเมื่อผู้ป่วยเสียชีวิต",
   "passingBody": "ทีมจะโทรยืนยันก่อนเริ่มทุกอย่าง",
   "passingNotify": "แจ้งทีม",
@@ -376,7 +362,6 @@
   "chatStartOver": "เริ่มคุยใหม่",
   "chatStartOverBody": "ลบบทสนทนานี้และเริ่มใหม่ แผนที่บันทึกไว้แล้วจะยังอยู่",
   "chatAfterSignUp": "ใช้ได้หลังสมัครใช้งาน",
-  "homeTalkTitle": "คุยกับมิตร",
   "homeTalkButton": "เริ่มคุย",
   "chatMic": "พูด",
   "chatMicStop": "หยุดฟัง",
@@ -498,7 +483,6 @@
     }
   },
   "therapyPaid": "ดูการจองทั้งหมด",
-  "familyTherapyTitle": "การดูแลใจที่ผู้ป่วยจองไว้ให้",
   "funeralPrefsTitle": "งานแบบที่คุณต้องการ",
   "prefReligion": "ศาสนา / พิธี",
   "prefTheme": "บรรยากาศงาน",
@@ -599,7 +583,6 @@
       }
     }
   },
-  "familyConfirmed": "ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว",
   "careTitle": "ศูนย์ดูแลครอบครัว",
   "careFamily": "ครอบครัว",
   "careNoCoordinator": "ยังไม่มีผู้ประสานงาน เลือกหนึ่งคนให้ดูแลงานแทนครอบครัว",
@@ -1030,8 +1013,6 @@
   "markAllRead": "อ่านทั้งหมด",
   "notificationsEmpty": "ยังไม่มีการแจ้งเตือน",
   "navProfile": "โปรไฟล์",
-  "switchToIndividual": "มุมมองของฉัน",
-  "switchToFamily": "มุมมองครอบครัว",
   "navProtection": "การคุ้มครอง",
   "navMarket": "ประกัน",
   "navLifePlanning": "วางแผนชีวิต",
@@ -1050,7 +1031,6 @@
   "crisisTitle": "ต้องการความช่วยเหลือเร่งด่วน",
   "crisisMental": "สายด่วนสุขภาพจิต",
   "crisisEmergency": "เจ็บป่วยฉุกเฉิน",
-  "familyMine": "ครอบครัวของฉัน",
   "goalTitle": "เริ่มต้น",
   "goalQuestion": "อยากเริ่มจากอะไร",
   "goalMyself": "คุ้มครองตัวเอง",
@@ -1376,8 +1356,6 @@
   "therapyAboutThem": "เขาชื่ออะไร อายุเท่าไร",
   "planGroupAhead": "วางแผนล่วงหน้า",
   "planGroupAfter": "สำหรับวันข้างหน้า",
-  "navWishes": "ความต้องการ",
-  "navFuneral": "งานศพ",
   "navFamily": "ครอบครัว",
   "backToStart": "กลับหน้าแรก",
   "startTitle": "เริ่มที่นี่",
@@ -1444,5 +1422,17 @@
   "inviteRevoked": "ยกเลิกคำเชิญแล้ว รหัสนี้ใช้ไม่ได้อีก",
   "reauthTitle": "ใส่รหัสผ่านอีกครั้ง",
   "reauthBody": "เราขอยืนยันว่าเป็นคุณก่อนให้ผู้อื่นเห็นข้อมูลมากขึ้น หรือก่อนดาวน์โหลดข้อมูล",
-  "reauthConfirm": "ดำเนินการต่อ"
+  "reauthConfirm": "ดำเนินการต่อ",
+  "navPlan": "แผน",
+  "planWishes": "ความต้องการ",
+  "planFuneralStarted": "เริ่มเลือกแล้ว ยังไม่ได้ยืนยัน",
+  "planFuneralDone": "จัดการกับทีมของเราแล้ว",
+  "ownerDoesThis": "ขั้นนี้{name}ทำเอง",
+  "@ownerDoesThis": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

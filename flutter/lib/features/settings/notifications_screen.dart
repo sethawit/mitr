@@ -110,9 +110,6 @@ String _openCircle(WidgetRef ref, String link) {
   if (whose == null) return link;
   final mine = whose == ref.read(accountProvider)?.personId;
   ref.read(selectedPersonProvider.notifier).select(mine ? null : whose);
-  ref
-      .read(viewProvider.notifier)
-      .set(mine ? AppView.individual : AppView.family);
   final rest = {...uri.queryParameters}..remove('for');
   return Uri(
     path: uri.path,

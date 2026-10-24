@@ -8,83 +8,24 @@ import '../../data/models/funeral.dart';
 import '../../data/models/vault.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
-import '../funeral/funeral_screen.dart';
-import '../care/care_hub_screen.dart';
-import '../therapy/therapy_screen.dart';
 
-/// A family member's command center: the case after a passing, their
-/// tasks and what the patient shared with them.
-class FamilyHomeScreen extends ConsumerWidget {
-  const FamilyHomeScreen({super.key, this.header});
-
-  /// Shown first, e.g. the Family view's person picker.
-  final Widget? header;
+/// On someone else's plan: telling the team they passed away, then the
+/// case the team runs and support in grief.
+class CaseSection extends ConsumerWidget {
+  const CaseSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tr = context.l10n;
-    final t = Theme.of(context).textTheme;
-    return PageScaffold(
-      title: tr.navHome,
+    final v = ref.watch(familyViewProvider).value;
+    if (v == null) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ?header,
-        AsyncBody(
-          value: ref.watch(familyViewProvider),
-          builder: (v) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(tr.familyHomeTitle(v.patientName), style: t.headlineSmall),
-              const SizedBox(height: 14),
-              if (v.passingStatus != 'none') ...[
-                _CaseCard(view: v),
-                const SizedBox(height: 14),
-              ],
-              FamilyLinks(view: v),
-              const SizedBox(height: 4),
-              if (v.can('funeral')) ...[
-                _VendorCard(
-                  key: const Key('family-temple'),
-                  kind: VendorKind.temple,
-                  title: tr.familyPlace,
-                  vendor: v.temple,
-                ),
-                const SizedBox(height: 14),
-                _VendorCard(
-                  key: const Key('family-bodycare'),
-                  kind: VendorKind.coffin,
-                  title: tr.familyCompany,
-                  vendor: v.bodyCare,
-                ),
-                if (v.temple != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    v.paid
-                        ? tr.familyPaid
-                        : v.confirmed
-                        ? tr.familyConfirmed
-                        : tr.familyNotPaid,
-                    style: t.bodySmall,
-                  ),
-                ],
-                const SizedBox(height: 14),
-              ],
-              if (v.therapy.isNotEmpty) ...[
-                Text(tr.familyTherapyTitle, style: t.titleMedium),
-                const SizedBox(height: 8),
-                for (final p in v.therapy) ...[
-                  TherapyPlanCard(plan: p),
-                  const SizedBox(height: 10),
-                ],
-                const SizedBox(height: 4),
-              ],
-              if (v.passingStatus == 'none') _PassingCard(),
-              if (v.passingStatus == 'verified') ...[
-                const SizedBox(height: 4),
-                _GriefCard(),
-              ],
-            ],
-          ),
-        ),
+        if (v.passingStatus == 'none') _PassingCard() else _CaseCard(view: v),
+        if (v.passingStatus == 'verified') ...[
+          const SizedBox(height: 14),
+          _GriefCard(),
+        ],
       ],
     );
   }
@@ -269,43 +210,6 @@ class _GriefCard extends ConsumerWidget {
           child: Text(tr.griefAsk),
         ),
       ),
-    );
-  }
-}
-
-class _VendorCard extends StatelessWidget {
-  const _VendorCard({
-    super.key,
-    required this.kind,
-    required this.title,
-    required this.vendor,
-  });
-
-  final VendorKind kind;
-  final String title;
-  final Vendor? vendor;
-
-  @override
-  Widget build(BuildContext context) {
-    final tr = context.l10n;
-    final v = vendor;
-    return SectionCard(
-      title: title,
-      icon: kind.icon,
-      child: v == null
-          ? EmptyState(tr.familyNotChosen, icon: kind.icon)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(v.name, style: Theme.of(context).textTheme.titleMedium),
-                if (v.detail != null)
-                  Text(v.detail!, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 6),
-                KeyValueRow(tr.familyArea, v.area),
-                if (v.phone != null)
-                  KeyValueRow(tr.familyPhone, v.phone, mono: true),
-              ],
-            ),
     );
   }
 }

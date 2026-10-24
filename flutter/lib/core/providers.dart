@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data/mock/mock_data_source.dart';
 import '../data/mock/mock_store.dart';
+import '../data/models/account.dart';
 import '../data/sources/api_data_source.dart';
 
 import '../data/remote/remote_repository.dart';
@@ -51,32 +52,6 @@ final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
   LocaleNotifier.new,
 );
 
-enum AppView { individual, family }
-
-/// Individual (your own protection) or Family (the people you look after).
-/// One account, two views; remembered across restarts.
-class ViewNotifier extends Notifier<AppView> {
-  static const _key = 'mitr_view';
-
-  @override
-  AppView build() {
-    final saved = ref.watch(prefsProvider).getString(_key);
-    if (saved != null) return AppView.values.byName(saved);
-    final account = ref.watch(sessionProvider)?.account;
-    // Someone who joined by invitation came to help a relative.
-    return account != null && !account.isPatient
-        ? AppView.family
-        : AppView.individual;
-  }
-
-  void set(AppView view) {
-    ref.read(prefsProvider).setString(_key, view.name);
-    state = view;
-  }
-}
-
-final viewProvider = NotifierProvider<ViewNotifier, AppView>(ViewNotifier.new);
-
 /// Whether the three-card guide has been seen on this device.
 class GuideSeenNotifier extends Notifier<bool> {
   static const _key = 'mitr_guide_seen';
@@ -94,8 +69,9 @@ final guideSeenProvider = NotifierProvider<GuideSeenNotifier, bool>(
   GuideSeenNotifier.new,
 );
 
-/// In the Family view: whose records you are looking at (null = your own
-/// family). Defaults to the first person who shares with you.
+/// Whose plan the tabs show: your own (null) or that of someone whose
+/// family circle you belong to. A patient starts on their own plan; anyone
+/// else on the first person they help.
 class SelectedPersonNotifier extends Notifier<String?> {
   static const _key = 'mitr_selected_person';
 
@@ -108,7 +84,9 @@ class SelectedPersonNotifier extends Notifier<String?> {
     if (saved != null && (saved == account.personId || ids.contains(saved))) {
       return saved == account.personId ? null : saved;
     }
-    return account.caringFor.isEmpty ? null : account.caringFor.first.personId;
+    return account.isPatient || account.caringFor.isEmpty
+        ? null
+        : account.caringFor.first.personId;
   }
 
   void select(String? personId) {
@@ -124,11 +102,16 @@ final selectedPersonProvider =
       SelectedPersonNotifier.new,
     );
 
-/// Whose records requests act on (`?for=`): someone else's only in the
-/// Family view, when you picked a person who shares with you.
-final subjectProvider = Provider<String?>((ref) {
-  if (ref.watch(viewProvider) == AppView.individual) return null;
-  return ref.watch(selectedPersonProvider);
+/// Whose records requests act on (`?for=`); null for your own.
+final subjectProvider = Provider<String?>(
+  (ref) => ref.watch(selectedPersonProvider),
+);
+
+/// The person whose plan the tabs show when it is not your own.
+final planPersonProvider = Provider<CaredFor?>((ref) {
+  final id = ref.watch(subjectProvider);
+  final caring = ref.watch(sessionProvider)?.account.caringFor ?? const [];
+  return caring.where((c) => c.personId == id).firstOrNull;
 });
 
 /// The token from entering the password again, for the few minutes it

@@ -56,13 +56,16 @@ void main() {
   testWidgets('old links still open their screens', (tester) async {
     final c = await open(tester, who: 'alex@example.com');
     for (final (from, to) in [
-      ('/care/tasks', '/care/tasks'),
-      ('/care/activity', '/care/activity'),
-      ('/plan/funeral', '/funeral'),
-      ('/plan/documents', '/care/vault'),
-      ('/funeral/pay', '/funeral/pay'),
+      ('/care', '/family'),
+      ('/care/tasks', '/family/tasks'),
+      ('/care/activity', '/family/activity'),
+      ('/funeral', '/plan/funeral'),
+      ('/funeral/pay', '/plan/funeral/pay'),
+      ('/plan/documents', '/family/vault'),
+      ('/plan/therapy', '/family/therapy'),
+      ('/settings/family', '/family/members'),
       ('/protection', '/protection'),
-      ('/members', '/members'),
+      ('/members', '/family/members'),
       ('/guide', '/guide'),
     ]) {
       c.read(routerProvider).go(from);

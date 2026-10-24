@@ -124,29 +124,6 @@ class TileGroup extends StatelessWidget {
   }
 }
 
-/// Individual or Family view, one tap. Lives in Settings.
-class ViewSwitch extends ConsumerWidget {
-  const ViewSwitch({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tr = context.l10n;
-    final family = ref.watch(viewProvider) == AppView.family;
-    return ListTile(
-      key: const Key('view-switch'),
-      leading: IconTile(family ? Icons.person_outline : Icons.family_restroom),
-      title: Text(family ? tr.switchToIndividual : tr.switchToFamily),
-      trailing: const Icon(Icons.swap_horiz),
-      onTap: () {
-        ref
-            .read(viewProvider.notifier)
-            .set(family ? AppView.individual : AppView.family);
-        context.go(family ? '/home' : '/family');
-      },
-    );
-  }
-}
-
 /// Compact TH | EN toggle. Persists via [localeProvider].
 class LanguageSwitch extends ConsumerWidget {
   const LanguageSwitch({super.key});
@@ -863,8 +840,8 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Screens outside the tabs (settings, claims) highlight none.
-    final found = destinations.lastIndexWhere(
-      (d) => location.startsWith(d.path),
+    final found = destinations.indexWhere(
+      (d) => location == d.path || location.startsWith('${d.path}/'),
     );
     final index = found < 0 ? null : found;
     void go(int i) => onSelect(destinations[i].path);

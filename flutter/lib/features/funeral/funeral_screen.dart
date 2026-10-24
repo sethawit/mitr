@@ -118,7 +118,7 @@ class _PickerState extends ConsumerState<_Picker> {
 
   Future<void> _pay() async {
     final router = GoRouter.of(context);
-    if (await _save(quiet: true)) router.go('/funeral/pay');
+    if (await _save(quiet: true)) router.go('/plan/funeral/pay');
   }
 
   @override

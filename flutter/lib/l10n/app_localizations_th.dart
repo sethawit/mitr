@@ -629,30 +629,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get familyPending => 'รอสมัคร';
 
   @override
-  String familyHomeTitle(String name) {
-    return 'แผนของ $name';
-  }
-
-  @override
-  String get familyPlace => 'สถานที่จัดงาน';
-
-  @override
-  String get familyCompany => 'บริษัทที่ดูแลร่าง';
-
-  @override
   String get familyNotChosen => 'ยังไม่ได้เลือก';
-
-  @override
-  String get familyArea => 'พื้นที่';
-
-  @override
-  String get familyPhone => 'โทร';
-
-  @override
-  String get familyPaid => 'ผู้ป่วยชำระค่าใช้จ่ายไว้แล้ว';
-
-  @override
-  String get familyNotPaid => 'ยังไม่ได้ชำระค่าใช้จ่าย';
 
   @override
   String get passingTitle => 'แจ้งทีมเมื่อผู้ป่วยเสียชีวิต';
@@ -704,9 +681,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get chatAfterSignUp => 'ใช้ได้หลังสมัครใช้งาน';
-
-  @override
-  String get homeTalkTitle => 'คุยกับมิตร';
 
   @override
   String get homeTalkButton => 'เริ่มคุย';
@@ -885,9 +859,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get therapyPaid => 'ดูการจองทั้งหมด';
 
   @override
-  String get familyTherapyTitle => 'การดูแลใจที่ผู้ป่วยจองไว้ให้';
-
-  @override
   String get funeralPrefsTitle => 'งานแบบที่คุณต้องการ';
 
   @override
@@ -1056,9 +1027,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String confirmedBody(String date) {
     return 'ยืนยันเมื่อ $date ทีมของเราจะโทรหาคุณเรื่องการชำระเงิน';
   }
-
-  @override
-  String get familyConfirmed => 'ผู้ป่วยจัดการเรื่องนี้กับทีมของเราไว้แล้ว';
 
   @override
   String get careTitle => 'ศูนย์ดูแลครอบครัว';
@@ -1805,12 +1773,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get navProfile => 'โปรไฟล์';
 
   @override
-  String get switchToIndividual => 'มุมมองของฉัน';
-
-  @override
-  String get switchToFamily => 'มุมมองครอบครัว';
-
-  @override
   String get navProtection => 'การคุ้มครอง';
 
   @override
@@ -1863,9 +1825,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get crisisEmergency => 'เจ็บป่วยฉุกเฉิน';
-
-  @override
-  String get familyMine => 'ครอบครัวของฉัน';
 
   @override
   String get goalTitle => 'เริ่มต้น';
@@ -2534,12 +2493,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get planGroupAfter => 'สำหรับวันข้างหน้า';
 
   @override
-  String get navWishes => 'ความต้องการ';
-
-  @override
-  String get navFuneral => 'งานศพ';
-
-  @override
   String get navFamily => 'ครอบครัว';
 
   @override
@@ -2701,4 +2654,21 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get reauthConfirm => 'ดำเนินการต่อ';
+
+  @override
+  String get navPlan => 'แผน';
+
+  @override
+  String get planWishes => 'ความต้องการ';
+
+  @override
+  String get planFuneralStarted => 'เริ่มเลือกแล้ว ยังไม่ได้ยืนยัน';
+
+  @override
+  String get planFuneralDone => 'จัดการกับทีมของเราแล้ว';
+
+  @override
+  String ownerDoesThis(String name) {
+    return 'ขั้นนี้$nameทำเอง';
+  }
 }

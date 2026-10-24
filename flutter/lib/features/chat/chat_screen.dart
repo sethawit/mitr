@@ -16,10 +16,10 @@ import '../plan/plan_widgets.dart';
 /// Screens a chat card opens once the patient has an account.
 const chatActionRoutes = {
   'living_will': '/plan/living-will',
-  'therapist': '/care/therapy',
-  'funeral': '/funeral',
-  'documents': '/care/vault',
-  'family': '/members',
+  'therapist': '/family/therapy',
+  'funeral': '/plan/funeral',
+  'documents': '/family/vault',
+  'family': '/family/members',
 };
 
 /// "Prepare my future": a conversation with Mitr that follows what worries

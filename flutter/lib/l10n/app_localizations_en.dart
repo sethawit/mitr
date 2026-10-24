@@ -637,30 +637,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get familyPending => 'Waiting';
 
   @override
-  String familyHomeTitle(String name) {
-    return 'Plan of $name';
-  }
-
-  @override
-  String get familyPlace => 'Funeral venue';
-
-  @override
-  String get familyCompany => 'Company caring for the body';
-
-  @override
   String get familyNotChosen => 'Not chosen yet';
-
-  @override
-  String get familyArea => 'Area';
-
-  @override
-  String get familyPhone => 'Phone';
-
-  @override
-  String get familyPaid => 'The patient has already paid.';
-
-  @override
-  String get familyNotPaid => 'Not paid yet.';
 
   @override
   String get passingTitle => 'Tell our team the patient has passed away';
@@ -712,9 +689,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatAfterSignUp => 'Available after you sign up';
-
-  @override
-  String get homeTalkTitle => 'Talk to Mitr';
 
   @override
   String get homeTalkButton => 'Start talking';
@@ -894,9 +868,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get therapyPaid => 'See all bookings';
 
   @override
-  String get familyTherapyTitle => 'Support the patient arranged';
-
-  @override
   String get funeralPrefsTitle => 'The farewell you want';
 
   @override
@@ -1065,9 +1036,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String confirmedBody(String date) {
     return 'Confirmed $date. Our team will call you about payment.';
   }
-
-  @override
-  String get familyConfirmed => 'The patient has arranged this with our team.';
 
   @override
   String get careTitle => 'Family Command Center';
@@ -1823,12 +1791,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProfile => 'Profile';
 
   @override
-  String get switchToIndividual => 'My view';
-
-  @override
-  String get switchToFamily => 'Family view';
-
-  @override
   String get navProtection => 'Protection';
 
   @override
@@ -1881,9 +1843,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crisisEmergency => 'Medical emergency';
-
-  @override
-  String get familyMine => 'My family';
 
   @override
   String get goalTitle => 'Get started';
@@ -2559,12 +2518,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planGroupAfter => 'For afterwards';
 
   @override
-  String get navWishes => 'My wishes';
-
-  @override
-  String get navFuneral => 'Funeral';
-
-  @override
   String get navFamily => 'Family';
 
   @override
@@ -2728,4 +2681,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reauthConfirm => 'Continue';
+
+  @override
+  String get navPlan => 'Plan';
+
+  @override
+  String get planWishes => 'Wishes';
+
+  @override
+  String get planFuneralStarted => 'Started, not confirmed yet.';
+
+  @override
+  String get planFuneralDone => 'Arranged with our team.';
+
+  @override
+  String ownerDoesThis(String name) {
+    return '$name does this step.';
+  }
 }

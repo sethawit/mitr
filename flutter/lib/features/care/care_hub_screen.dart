@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
+import '../../core/providers.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/care.dart';
@@ -10,27 +11,26 @@ import '../../data/models/funeral.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
-/// The Family tab: invite the family first, then what to share with them
-/// and the support arranged for them.
+/// The Family tab: the people in the plan's circle and their roles, then
+/// documents, messages and support. On someone else's plan the links are
+/// the ones they shared.
 class CareHubScreen extends ConsumerWidget {
-  const CareHubScreen({super.key, this.header});
-
-  /// Shown first, e.g. the Family view's person picker.
-  final Widget? header;
+  const CareHubScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
+    final person = ref.watch(planPersonProvider);
+    final mine = person == null;
     return PageScaffold(
       title: tr.navFamily,
       children: [
-        ?header,
         AsyncBody(
           value: ref.watch(membersProvider),
           builder: (members) => SectionCard(
             key: const Key('care-family'),
-            title: tr.familyIntro,
+            title: mine ? tr.familyIntro : tr.familyOf(person.shortName),
             icon: Icons.family_restroom,
             color: AppColors.accentSoft,
             subtitle: members.isEmpty
@@ -46,14 +46,18 @@ class CareHubScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
-                      '${m.name} · ${m.relation}',
+                      [
+                        m.name,
+                        m.relation,
+                        if (m.isCoordinator) tr.coordinatorRole,
+                      ].join(' · '),
                       style: t.bodyMedium,
                     ),
                   ),
                 const SizedBox(height: 6),
                 FilledButton.icon(
                   key: const Key('care-manage-family'),
-                  onPressed: () => context.go('/care/members'),
+                  onPressed: () => context.go('/family/members'),
                   icon: const Icon(Icons.person_add_alt),
                   label: Text(
                     members.isEmpty ? tr.familyInviteButton : tr.manageFamily,
@@ -63,12 +67,18 @@ class CareHubScreen extends ConsumerWidget {
             ),
           ),
         ),
-        _Links(
-          links: [
-            (Icons.folder_outlined, tr.documentsTitle, '/care/vault'),
-            (Icons.spa_outlined, tr.lpTherapy, '/care/therapy'),
-          ],
-        ),
+        if (mine)
+          _Links(
+            links: [
+              (Icons.folder_outlined, tr.documentsTitle, '/family/vault'),
+              (Icons.spa_outlined, tr.lpTherapy, '/family/therapy'),
+            ],
+          )
+        else
+          AsyncBody(
+            value: ref.watch(familyViewProvider),
+            builder: (v) => FamilyLinks(view: v),
+          ),
       ],
     );
   }
@@ -120,11 +130,13 @@ class FamilyLinks extends StatelessWidget {
     return _Links(
       links: [
         if (view.openFiles > 0 || can('documents') || can('vault'))
-          (Icons.lock_outline, tr.vaultTitle, '/care/vault'),
+          (Icons.lock_outline, tr.vaultTitle, '/family/vault'),
         if (can('plan'))
-          (Icons.favorite_border, tr.wishesTitle, '/care/wishes'),
+          (Icons.favorite_border, tr.planWishes, '/family/wishes'),
         if (can('legacy'))
-          (Icons.mail_outline, tr.forYouTitle, '/care/for-you'),
+          (Icons.mail_outline, tr.forYouTitle, '/family/for-you'),
+        if (view.isCoordinator || view.therapy.isNotEmpty)
+          (Icons.spa_outlined, tr.lpTherapy, '/family/therapy'),
       ],
     );
   }

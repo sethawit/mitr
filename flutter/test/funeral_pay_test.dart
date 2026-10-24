@@ -23,7 +23,6 @@ void main() {
     const alex = 'alex@example.com';
     SharedPreferences.setMockInitialValues({
       'mitr_locale': 'en',
-      'mitr_view': 'individual',
       'mitr_session': jsonEncode({
         'account': data['people'][alex]['account'],
         'token': '${MockStore.tokenPrefix}$alex',
@@ -41,7 +40,7 @@ void main() {
       UncontrolledProviderScope(container: container, child: const MitrApp()),
     );
     final router = container.read(routerProvider);
-    router.go('/funeral/pay');
+    router.go('/plan/funeral/pay');
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
@@ -54,6 +53,6 @@ void main() {
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
-    expect(router.state.matchedLocation, '/funeral');
+    expect(router.state.matchedLocation, '/plan/funeral');
   });
 }

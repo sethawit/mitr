@@ -48,7 +48,7 @@ class PaymentScreen extends ConsumerWidget {
                     alignment: Alignment.centerLeft,
                     child: FilledButton(
                       key: const Key('pay-pick'),
-                      onPressed: () => context.go('/funeral'),
+                      onPressed: () => context.go('/plan/funeral'),
                       child: Text(tr.funeralPickNow),
                     ),
                   ),

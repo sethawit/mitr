@@ -85,6 +85,9 @@ class CaredFor {
   final String personId;
   final String name;
 
+  /// The name to put in a sentence: the first word, e.g. "คุณมะลิ".
+  String get shortName => name.split(' ').first;
+
   factory CaredFor.fromJson(Map<String, dynamic> j) => CaredFor(
     personId: j['personId'] as String,
     name: j['name'] as String? ?? '',

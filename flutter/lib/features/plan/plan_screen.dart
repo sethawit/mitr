@@ -2,72 +2,95 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/providers.dart';
 import '../../core/queries.dart';
 import '../../core/widgets/common.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../home/home_screen.dart';
 import 'plan_widgets.dart';
-import '../hub/hubs.dart';
 
-/// My wishes: talk to Mitr first, then the Living Will and care wishes.
-/// The plan the talk made stays folded away until asked for.
+/// The Plan tab: wishes, the Living Will and the funeral, for the plan
+/// picked in the top bar. The list the talk made stays folded away.
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
+    final person = ref.watch(planPersonProvider);
     final plan = ref.watch(planProvider).value;
+    final order = ref.watch(orderProvider).value;
     final lw = plan?.items.where((i) => i.action == 'living_will').toList();
     final lwDone = lw != null && lw.every((i) => plan!.isDone(i.id));
+
+    Widget go(String key, String label, String route, {bool filled = false}) {
+      final child = Text(label);
+      void open() => context.go(route);
+      return filled
+          ? FilledButton(key: Key(key), onPressed: open, child: child)
+          : OutlinedButton(key: Key(key), onPressed: open, child: child);
+    }
+
     return PageScaffold(
-      title: tr.navWishes,
+      title: tr.navPlan,
       children: [
         if (plan != null && plan.renewDue(DateTime.now()))
           RenewBanner(plan: plan),
         SectionCard(
-          key: const Key('wishes-talk'),
-          title: tr.homeTalkTitle,
-          subtitle: tr.wishesIntro,
+          key: const Key('plan-wishes'),
+          title: tr.planWishes,
+          subtitle: person == null ? tr.wishesIntro : null,
           icon: Icons.chat_bubble_outline,
           color: AppColors.accentSoft,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
-              key: const Key('wishes-talk-open'),
-              onPressed: () => context.go('/plan/talk'),
-              icon: const Icon(Icons.mic_none),
-              label: Text(plan == null ? tr.homeTalkButton : tr.stepContinue),
-            ),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              go(
+                'wishes-talk-open',
+                plan == null ? tr.homeTalkButton : tr.stepContinue,
+                '/plan/talk',
+                filled: true,
+              ),
+              go('lp-wishes', tr.wishesCare, '/plan/wishes'),
+              go('lp-rights', tr.rightsTitle, '/plan/rights'),
+            ],
           ),
         ),
-        TileGroup(
-          children: [
-            LinkTile(
-              key: const Key('lp-lw'),
-              icon: Icons.description_outlined,
-              title: tr.livingWillTitle,
-              subtitle: plan == null
-                  ? null
-                  : lwDone
-                  ? tr.lwMade
-                  : tr.lwToDo,
-              onTap: () => context.go('/plan/living-will'),
-            ),
-            LinkTile(
-              key: const Key('lp-wishes'),
-              icon: Icons.favorite_border,
-              title: tr.wishesCare,
-              onTap: () => context.go('/plan/wishes'),
-            ),
-            LinkTile(
-              key: const Key('lp-rights'),
-              icon: Icons.health_and_safety_outlined,
-              title: tr.rightsTitle,
-              onTap: () => context.go('/plan/rights'),
-            ),
-          ],
+        SectionCard(
+          key: const Key('plan-living-will'),
+          title: tr.livingWillTitle,
+          subtitle: plan == null
+              ? null
+              : lwDone
+              ? tr.lwMade
+              : tr.lwToDo,
+          icon: Icons.description_outlined,
+          child: person != null
+              ? Text(
+                  tr.ownerDoesThis(person.shortName),
+                  key: const Key('plan-living-will-owner'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                )
+              : Align(
+                  alignment: Alignment.centerLeft,
+                  child: go('lp-lw', tr.open, '/plan/living-will'),
+                ),
+        ),
+        SectionCard(
+          key: const Key('plan-funeral'),
+          title: tr.funeralTitle,
+          subtitle: order == null || order.picks.isEmpty
+              ? tr.familyNotChosen
+              : order.isConfirmed
+              ? tr.planFuneralDone
+              : tr.planFuneralStarted,
+          icon: Icons.local_florist_outlined,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: go('lp-funeral', tr.open, '/plan/funeral'),
+          ),
         ),
         if (plan != null)
           Material(

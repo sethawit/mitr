@@ -19,10 +19,7 @@ class WelcomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    void pick(AppView view) {
-      ref.read(viewProvider.notifier).set(view);
-      context.go('/signup');
-    }
+    void pick() => context.go('/signup');
 
     final demo = ref.watch(mockStoreProvider);
     return PageScaffold(
@@ -60,7 +57,7 @@ class WelcomeScreen extends ConsumerWidget {
             icon: Icons.favorite_border,
             title: tr.welcomeIndividual,
             body: tr.welcomeIndividualBody,
-            onTap: () => pick(AppView.individual),
+            onTap: () => pick(),
           ),
           ChoiceCard(
             key: const Key('start-family'),
@@ -69,7 +66,7 @@ class WelcomeScreen extends ConsumerWidget {
             iconColor: AppColors.peachDeep,
             title: tr.welcomeFamilyStart,
             body: tr.welcomeFamilyStartBody,
-            onTap: () => pick(AppView.family),
+            onTap: () => pick(),
           ),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,

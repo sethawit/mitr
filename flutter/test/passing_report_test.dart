@@ -73,7 +73,6 @@ void main() {
     final c = await open(
       tester,
       'mali@example.com',
-      prefs: {'mitr_view': 'individual'},
       seed: (data) => reported(data, 'reported'),
     );
     c.read(routerProvider).go('/home');
@@ -110,7 +109,6 @@ void main() {
     final c = await open(
       tester,
       'mali@example.com',
-      prefs: {'mitr_view': 'individual'},
       seed: (data) => reported(data, 'verified'),
     );
     c.read(routerProvider).go('/home');
@@ -124,12 +122,8 @@ void main() {
   });
 
   testWidgets('family can say a confirmed passing is wrong', (tester) async {
-    final c = await open(
-      tester,
-      'namsai@example.com',
-      prefs: {'mitr_view': 'family'},
-    );
-    c.read(routerProvider).go('/family');
+    final c = await open(tester, 'namsai@example.com');
+    c.read(routerProvider).go('/home');
     await settle(tester);
     expect(find.byKey(const Key('case-steps')), findsOneWidget);
     await dispute(tester);
@@ -139,12 +133,8 @@ void main() {
   });
 
   testWidgets('an invitation nobody used can be cancelled', (tester) async {
-    final c = await open(
-      tester,
-      'mali@example.com',
-      prefs: {'mitr_view': 'individual'},
-    );
-    c.read(routerProvider).go('/care/members');
+    final c = await open(tester, 'mali@example.com');
+    c.read(routerProvider).go('/family/members');
     await settle(tester);
     const pending = 'fm_92c49773ee9a1a27';
     final revoke = find.byKey(const Key('member-revoke-$pending'));
@@ -169,12 +159,8 @@ void main() {
   testWidgets('giving a member more asks for the password again', (
     tester,
   ) async {
-    final c = await open(
-      tester,
-      'mali@example.com',
-      prefs: {'mitr_view': 'individual'},
-    );
-    c.read(routerProvider).go('/care/members');
+    final c = await open(tester, 'mali@example.com');
+    c.read(routerProvider).go('/family/members');
     await settle(tester);
     const id = 'fm_55b7724770239ba6';
     Future<void> edit(List<String> toggle) async {
@@ -219,12 +205,8 @@ void main() {
   testWidgets('sharing a file with someone new asks for the password', (
     tester,
   ) async {
-    final c = await open(
-      tester,
-      'mali@example.com',
-      prefs: {'mitr_view': 'individual'},
-    );
-    c.read(routerProvider).go('/care/vault');
+    final c = await open(tester, 'mali@example.com');
+    c.read(routerProvider).go('/family/vault');
     await settle(tester);
     const file = 'file_955c1c463edd92aa';
     Future<void> tap(Key key) async {
@@ -266,7 +248,6 @@ void main() {
       final c = await open(
         tester,
         'mali@example.com',
-        prefs: {'mitr_view': 'individual'},
         seed: (data) => reported(data, status),
       );
       c.read(routerProvider).go('/home');

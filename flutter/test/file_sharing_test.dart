@@ -60,12 +60,8 @@ void main() {
     (tester) async {
       const file = 'file_955c1c463edd92aa';
       const ton = 'fm_55b7724770239ba6';
-      final c = await open(
-        tester,
-        'mali@example.com',
-        prefs: {'mitr_view': 'individual'},
-      );
-      c.read(routerProvider).go('/care/vault');
+      final c = await open(tester, 'mali@example.com');
+      c.read(routerProvider).go('/family/vault');
       await settle(tester);
       expect(
         find.textContaining('Everyone with document access'),
@@ -117,13 +113,10 @@ void main() {
   for (final (open_, shown) in [(1, true), (0, false)]) {
     testWidgets('a member with $open_ file chosen for them '
         '${shown ? 'gets' : 'gets no'} link to the vault', (tester) async {
-      await open(
+      final c = await open(
         tester,
         'fah@example.com',
-        prefs: {
-          'mitr_view': 'family',
-          'mitr_selected_person': 'pt_85e4a803a4314475',
-        },
+        prefs: {'mitr_selected_person': 'pt_85e4a803a4314475'},
         seed: (data) {
           final view =
               data['responses']['fah@example.com']['en']['pt_85e4a803a4314475']['GET /api/v1/me/family-view']['body']
@@ -134,8 +127,10 @@ void main() {
             ..['openFiles'] = open_;
         },
       );
+      c.read(routerProvider).go('/family');
+      await settle(tester);
       expect(
-        find.byKey(const Key('link-/care/vault')),
+        find.byKey(const Key('link-/family/vault')),
         shown ? findsOneWidget : findsNothing,
       );
     });

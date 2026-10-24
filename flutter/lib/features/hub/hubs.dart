@@ -2,15 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/providers.dart';
-import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
-import '../../data/models/account.dart';
 import '../../data/models/vault.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
-import '../care/care_hub_screen.dart';
-import '../family/family_home_screen.dart';
 
 /// A row that opens another screen.
 class LinkTile extends StatelessWidget {
@@ -59,13 +54,13 @@ class SupportScreen extends ConsumerWidget {
               key: const Key('support-emotional'),
               icon: Icons.spa_outlined,
               title: tr.supportEmotional,
-              onTap: () => context.go('/care/therapy'),
+              onTap: () => context.go('/family/therapy'),
             ),
             LinkTile(
               key: const Key('support-after-loss'),
               icon: Icons.fact_check_outlined,
               title: tr.supportAfterLoss,
-              onTap: () => context.go('/care/tasks'),
+              onTap: () => context.go('/family/tasks'),
             ),
             LinkTile(
               key: const Key('support-claims'),
@@ -129,62 +124,6 @@ class CrisisCard extends StatelessWidget {
   }
 }
 
-/// Family view home: pick whose family you are looking at. Your own
-/// family is the Command Center; someone who shares with you opens their
-/// family home, limited to what they shared.
-class FamilyDashboardScreen extends ConsumerWidget {
-  const FamilyDashboardScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final account = ref.watch(accountProvider)!;
-    final selected = ref.watch(selectedPersonProvider);
-    final header = PersonPicker(account: account, selected: selected);
-    if (selected == null) return CareHubScreen(header: header);
-    return FamilyHomeScreen(header: header);
-  }
-}
-
-/// "Looking at": my own family, or one of the people who share with me.
-class PersonPicker extends ConsumerWidget {
-  const PersonPicker({
-    super.key,
-    required this.account,
-    required this.selected,
-  });
-
-  final Account account;
-  final String? selected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tr = context.l10n;
-    final caring = account.caringFor;
-    if (caring.isEmpty) return const SizedBox.shrink();
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        ChoiceChip(
-          key: const Key('pick-me'),
-          label: Text(tr.familyMine),
-          selected: selected == null,
-          onSelected: (_) =>
-              ref.read(selectedPersonProvider.notifier).select(null),
-        ),
-        for (final c in caring)
-          ChoiceChip(
-            key: Key('pick-${c.personId}'),
-            label: Text(c.name),
-            selected: selected == c.personId,
-            onSelected: (_) =>
-                ref.read(selectedPersonProvider.notifier).select(c.personId),
-          ),
-      ],
-    );
-  }
-}
-
 /// After sign-up: what do you want to do first?
 class GoalScreen extends ConsumerWidget {
   const GoalScreen({super.key});
@@ -193,18 +132,12 @@ class GoalScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
     final t = Theme.of(context).textTheme;
-    void go(AppView view, String route) {
-      ref.read(viewProvider.notifier).set(view);
-      context.go(route);
-    }
-
     final goals = [
       (
         'goal-myself',
         Icons.shield_outlined,
         tr.goalMyself,
         tr.goalMyselfBody,
-        AppView.individual,
         '/protection',
       ),
       (
@@ -212,15 +145,13 @@ class GoalScreen extends ConsumerWidget {
         Icons.family_restroom,
         tr.goalLoved,
         tr.goalLovedBody,
-        AppView.family,
-        '/members',
+        '/family/members',
       ),
       (
         'goal-organise',
         Icons.folder_open_outlined,
         tr.goalOrganise,
         tr.goalOrganiseBody,
-        AppView.individual,
         '/protection',
       ),
       (
@@ -228,7 +159,6 @@ class GoalScreen extends ConsumerWidget {
         Icons.edit_note,
         tr.goalFuture,
         tr.goalFutureBody,
-        AppView.individual,
         '/plan',
       ),
       (
@@ -236,7 +166,6 @@ class GoalScreen extends ConsumerWidget {
         Icons.support_agent,
         tr.goalSupport,
         tr.goalSupportBody,
-        AppView.individual,
         '/support',
       ),
     ];
@@ -244,13 +173,13 @@ class GoalScreen extends ConsumerWidget {
       title: tr.goalTitle,
       children: [
         Text(tr.goalQuestion, style: t.headlineSmall),
-        for (final (key, icon, title, body, view, route) in goals)
+        for (final (key, icon, title, body, route) in goals)
           LinkTile(
             key: Key(key),
             icon: icon,
             title: title,
             subtitle: body,
-            onTap: () => go(view, route),
+            onTap: () => context.go(route),
           ),
       ],
     );

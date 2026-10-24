@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
+import '../../core/providers.dart';
 import '../../core/queries.dart';
 import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
@@ -45,7 +46,7 @@ class HomeScreen extends ConsumerWidget {
         key: 'funeral',
         title: tr.step2Title,
         body: tr.step2Body,
-        route: '/funeral',
+        route: '/plan/funeral',
         stage: order == null || order.picks.isEmpty
             ? _Stage.todo
             : order.isConfirmed
@@ -56,7 +57,7 @@ class HomeScreen extends ConsumerWidget {
         key: 'family',
         title: tr.step3Title,
         body: tr.step3Body,
-        route: '/care',
+        route: '/family',
         stage: members == null || members.isEmpty ? _Stage.todo : _Stage.done,
       ),
     ];
@@ -93,7 +94,10 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
         ),
-        const PassingReportBanner(),
+        if (ref.watch(planPersonProvider) == null)
+          const PassingReportBanner()
+        else
+          const CaseSection(),
         if (plan != null && plan.renewDue(DateTime.now()))
           RenewBanner(plan: plan),
         for (final (i, s) in steps.indexed)
