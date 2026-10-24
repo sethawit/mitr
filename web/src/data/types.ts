@@ -215,7 +215,16 @@ export type AuditEntry = {
   at: string
 }
 
-export type OutboxEmail = { id: string; to: string; subject: string; body: string; at: string }
+export type OutboxEmail = {
+  id: string
+  to: string
+  subject: string
+  body: string
+  at: string
+  sentAt: string | null
+  attempts: number
+  lastError: string | null
+}
 
 /** A claim whose family asked the team for help. */
 export type ClaimHelp = {

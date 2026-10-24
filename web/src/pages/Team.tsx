@@ -147,6 +147,9 @@ export function TeamPage() {
                         <p className="text-sm text-muted">{m.to}</p>
                         <span className="ml-auto font-mono text-xs text-muted">{fmtDateTime(m.at, lang)}</span>
                       </div>
+                      <p className={`mt-1 text-xs font-semibold ${m.sentAt || !m.lastError ? 'text-muted' : 'text-peach-ink'}`}>
+                        {m.sentAt ? `${t.outboxSent} ${fmtDateTime(m.sentAt, lang)}` : m.lastError ? `${t.outboxFailed} (${m.attempts}): ${m.lastError}` : t.outboxWaiting}
+                      </p>
                       <pre className="mt-2 whitespace-pre-wrap font-sans text-sm text-muted">{m.body}</pre>
                     </Card>
                   </li>
