@@ -56,3 +56,11 @@ def test_unscanned_uploads_need_an_explicit_opt_out():
 
 def test_development_keeps_its_defaults():
     Settings(_env_file=None).check()
+
+
+def test_host_database_urls_get_the_psycopg_driver():
+    url = "postgres://u:p@mitr-db.flycast:5432/mitr?sslmode=disable"
+    assert Settings(database_url=url).database_url == (
+        "postgresql+psycopg://u:p@mitr-db.flycast:5432/mitr?sslmode=disable"
+    )
+    assert Settings(database_url="sqlite:///x.db").database_url == "sqlite:///x.db"
