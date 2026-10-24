@@ -114,7 +114,14 @@ void main() {
       (who: fah, plan: caredFor(fah), route: r, name: 'fah$r'),
     for (final r in ['/home', '/plan', '/family'])
       (who: fah, plan: '', route: r, name: 'fah-own$r'),
-    for (final r in ['/home', '/plan', '/family', '/family/vault'])
+    for (final r in [
+      '/home',
+      '/plan',
+      '/plan/funeral',
+      '/family',
+      '/family/vault',
+      '/family/for-you',
+    ])
       (who: namsai, plan: caredFor(namsai), route: r, name: 'namsai$r'),
   ];
 

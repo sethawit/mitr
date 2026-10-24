@@ -1577,6 +1577,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepClosed => 'Completed';
 
   @override
+  String get lossIntro =>
+      'We\'re so sorry for your loss. There\'s no rush; take it one thing at a time.';
+
+  @override
+  String get lossReportTitle => 'Report the passing';
+
+  @override
+  String lossTeamProgress(String done, String total) {
+    return 'The Mitr team has done $done of $total steps.';
+  }
+
+  @override
+  String lossTeamNext(String step) {
+    return 'Next: $step';
+  }
+
+  @override
+  String get lossFuneralTitle => 'The funeral, as arranged';
+
+  @override
+  String get lossFuneralUnpaid =>
+      'Not paid yet. The team will call about payment.';
+
+  @override
+  String get lossFuneralDraft => 'Chosen, but not yet confirmed with the team.';
+
+  @override
+  String get lossFuneralNone =>
+      'Nothing was arranged ahead. The team can help you with it.';
+
+  @override
+  String get lossSeeDetails => 'See the details';
+
+  @override
+  String get lossMessagesLater =>
+      'Any messages left for you open once the team confirms.';
+
+  @override
+  String lossMessagesFrom(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages from $name',
+      one: 'A message from $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lossMessagesOpen => 'Read in full';
+
+  @override
+  String get lossTasksTitle => 'Things to take care of';
+
+  @override
+  String lossTasksLeft(int count, String next) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things left. Next: $next',
+      one: 'One thing left: $next',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lossTasksOpen => 'See the list';
+
+  @override
+  String lossTherapyArranged(String name, String recipient, int sessions) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sessions,
+      locale: localeName,
+      other: '$sessions sessions',
+      one: 'a session',
+    );
+    return '$name arranged $_temp0 with a therapist for $recipient.';
+  }
+
+  @override
+  String get ownerTeam => 'Mitr team';
+
+  @override
   String get passingNote => 'Note to the team (optional)';
 
   @override

@@ -926,6 +926,73 @@
   "stepServices": "ร้านค้ายืนยันครบ",
   "stepPaperwork": "แนะนำเรื่องเอกสารแล้ว",
   "stepClosed": "เสร็จสิ้น",
+  "lossIntro": "ขอแสดงความเสียใจด้วย ไม่ต้องรีบ ค่อย ๆ ทำไปทีละเรื่อง",
+  "lossReportTitle": "แจ้งการจากไป",
+  "lossTeamProgress": "ทีมมิตรดำเนินการแล้ว {done} จาก {total} ขั้นตอน",
+  "@lossTeamProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "lossTeamNext": "ขั้นต่อไป: {step}",
+  "@lossTeamNext": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "lossFuneralTitle": "งานศพที่เตรียมไว้",
+  "lossFuneralUnpaid": "ยังไม่ได้ชำระเงิน ทีมจะโทรมาคุยเรื่องค่าใช้จ่าย",
+  "lossFuneralDraft": "เลือกไว้แล้ว แต่ยังไม่ได้ยืนยันกับทีม",
+  "lossFuneralNone": "ไม่ได้เตรียมไว้ล่วงหน้า ทีมช่วยจัดการให้ได้",
+  "lossSeeDetails": "ดูรายละเอียด",
+  "lossMessagesLater": "ถ้ามีข้อความที่ฝากไว้ถึงคุณ จะเปิดอ่านได้เมื่อทีมยืนยันแล้ว",
+  "lossMessagesFrom": "{count, plural, =1{ข้อความจาก{name}} other{ข้อความจาก{name} {count} ฉบับ}}",
+  "@lossMessagesFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lossMessagesOpen": "อ่านทั้งหมด",
+  "lossTasksTitle": "เรื่องที่ต้องจัดการ",
+  "lossTasksLeft": "{count, plural, other{เหลืออีก {count} เรื่อง ถัดไป: {next}}}",
+  "@lossTasksLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "lossTasksOpen": "ดูรายการ",
+  "lossTherapyArranged": "{name}จัดนักบำบัดไว้ให้{recipient} {sessions} ครั้ง",
+  "@lossTherapyArranged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "recipient": {
+        "type": "String"
+      },
+      "sessions": {
+        "type": "int"
+      }
+    }
+  },
+  "ownerTeam": "ทีมมิตร",
   "passingNote": "ข้อความถึงทีม (ไม่บังคับ)",
   "passingUrgent": "ต้องการความช่วยเหลือด่วน",
   "passingUrgentBody": "เช่น ต้องรับร่างภายในวันนี้",

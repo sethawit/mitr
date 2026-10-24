@@ -9,9 +9,9 @@ import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/motion.dart';
 import '../../data/models/preparation.dart';
-import '../family/family_home_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
+import 'after_loss.dart';
 
 enum _Stage { todo, started, done }
 
@@ -22,7 +22,8 @@ enum _Owner { patient, helper }
 
 /// One checklist for the plan picked in the top bar. Each step says who
 /// does it; the first not done that the viewer can do is the one to do
-/// next.
+/// next. Once that person's passing is reported it gives way to
+/// [AfterLossHome].
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -32,6 +33,20 @@ class HomeScreen extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final account = ref.watch(accountProvider)!;
     final person = ref.watch(planPersonProvider);
+    if (person != null) {
+      final view = ref.watch(familyViewProvider);
+      if (view.value?.passing case final stage?) {
+        return AfterLossHome(person: person, view: view.value!, stage: stage);
+      }
+      // Not the planning steps for a moment before the loss shows.
+      if (!view.hasValue && view.isLoading) {
+        return PageScaffold(
+          title: tr.navHome,
+          planSwitcher: true,
+          children: const [Center(child: CircularProgressIndicator())],
+        );
+      }
+    }
     final plan = ref.watch(planProvider).value;
     final wishes = ref.watch(wishesProvider).value;
     final order = ref.watch(orderProvider).value;
@@ -126,10 +141,6 @@ class HomeScreen extends ConsumerWidget {
     final next = steps.indexWhere(
       (s) => s.stage != _Stage.done && mine(s.owner),
     );
-    final caseFirst =
-        person != null &&
-        (ref.watch(familyViewProvider).value?.passingStatus ?? 'none') !=
-            'none';
 
     return PageScaffold(
       title: tr.startTitle,
@@ -163,7 +174,6 @@ class HomeScreen extends ConsumerWidget {
           ],
         ),
         if (person == null) const PassingReportBanner(),
-        if (caseFirst) const CaseSection(),
         if (plan != null && plan.renewDue(DateTime.now()))
           RenewBanner(plan: plan),
         for (final (i, s) in steps.indexed)
@@ -183,7 +193,7 @@ class HomeScreen extends ConsumerWidget {
               onTap: () => context.go(s.route),
             ),
           ),
-        if (person != null && !caseFirst) const CaseSection(),
+        if (person != null) const ReportPassingCard(),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
@@ -285,7 +295,7 @@ class _StepCard extends StatelessWidget {
                     children: [
                       Expanded(child: Text(title, style: t.titleMedium)),
                       const SizedBox(width: 8),
-                      _OwnerTag(owner),
+                      OwnerTag(owner),
                     ],
                   ),
                   if (isNext) ...[
@@ -312,8 +322,8 @@ class _StepCard extends StatelessWidget {
 }
 
 /// "You" or the name of the person who does the step.
-class _OwnerTag extends StatelessWidget {
-  const _OwnerTag(this.owner);
+class OwnerTag extends StatelessWidget {
+  const OwnerTag(this.owner, {super.key});
 
   final String owner;
 

@@ -2918,6 +2918,108 @@ abstract class AppLocalizations {
   /// **'เสร็จสิ้น'**
   String get stepClosed;
 
+  /// No description provided for @lossIntro.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอแสดงความเสียใจด้วย ไม่ต้องรีบ ค่อย ๆ ทำไปทีละเรื่อง'**
+  String get lossIntro;
+
+  /// No description provided for @lossReportTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'แจ้งการจากไป'**
+  String get lossReportTitle;
+
+  /// No description provided for @lossTeamProgress.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตรดำเนินการแล้ว {done} จาก {total} ขั้นตอน'**
+  String lossTeamProgress(String done, String total);
+
+  /// No description provided for @lossTeamNext.
+  ///
+  /// In th, this message translates to:
+  /// **'ขั้นต่อไป: {step}'**
+  String lossTeamNext(String step);
+
+  /// No description provided for @lossFuneralTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'งานศพที่เตรียมไว้'**
+  String get lossFuneralTitle;
+
+  /// No description provided for @lossFuneralUnpaid.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่ได้ชำระเงิน ทีมจะโทรมาคุยเรื่องค่าใช้จ่าย'**
+  String get lossFuneralUnpaid;
+
+  /// No description provided for @lossFuneralDraft.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกไว้แล้ว แต่ยังไม่ได้ยืนยันกับทีม'**
+  String get lossFuneralDraft;
+
+  /// No description provided for @lossFuneralNone.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่ได้เตรียมไว้ล่วงหน้า ทีมช่วยจัดการให้ได้'**
+  String get lossFuneralNone;
+
+  /// No description provided for @lossSeeDetails.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูรายละเอียด'**
+  String get lossSeeDetails;
+
+  /// No description provided for @lossMessagesLater.
+  ///
+  /// In th, this message translates to:
+  /// **'ถ้ามีข้อความที่ฝากไว้ถึงคุณ จะเปิดอ่านได้เมื่อทีมยืนยันแล้ว'**
+  String get lossMessagesLater;
+
+  /// No description provided for @lossMessagesFrom.
+  ///
+  /// In th, this message translates to:
+  /// **'{count, plural, =1{ข้อความจาก{name}} other{ข้อความจาก{name} {count} ฉบับ}}'**
+  String lossMessagesFrom(String name, int count);
+
+  /// No description provided for @lossMessagesOpen.
+  ///
+  /// In th, this message translates to:
+  /// **'อ่านทั้งหมด'**
+  String get lossMessagesOpen;
+
+  /// No description provided for @lossTasksTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เรื่องที่ต้องจัดการ'**
+  String get lossTasksTitle;
+
+  /// No description provided for @lossTasksLeft.
+  ///
+  /// In th, this message translates to:
+  /// **'{count, plural, other{เหลืออีก {count} เรื่อง ถัดไป: {next}}}'**
+  String lossTasksLeft(int count, String next);
+
+  /// No description provided for @lossTasksOpen.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูรายการ'**
+  String get lossTasksOpen;
+
+  /// No description provided for @lossTherapyArranged.
+  ///
+  /// In th, this message translates to:
+  /// **'{name}จัดนักบำบัดไว้ให้{recipient} {sessions} ครั้ง'**
+  String lossTherapyArranged(String name, String recipient, int sessions);
+
+  /// No description provided for @ownerTeam.
+  ///
+  /// In th, this message translates to:
+  /// **'ทีมมิตร'**
+  String get ownerTeam;
+
   /// No description provided for @passingNote.
   ///
   /// In th, this message translates to:

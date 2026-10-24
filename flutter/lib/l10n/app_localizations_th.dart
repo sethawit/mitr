@@ -1561,6 +1561,81 @@ class AppLocalizationsTh extends AppLocalizations {
   String get stepClosed => 'เสร็จสิ้น';
 
   @override
+  String get lossIntro =>
+      'ขอแสดงความเสียใจด้วย ไม่ต้องรีบ ค่อย ๆ ทำไปทีละเรื่อง';
+
+  @override
+  String get lossReportTitle => 'แจ้งการจากไป';
+
+  @override
+  String lossTeamProgress(String done, String total) {
+    return 'ทีมมิตรดำเนินการแล้ว $done จาก $total ขั้นตอน';
+  }
+
+  @override
+  String lossTeamNext(String step) {
+    return 'ขั้นต่อไป: $step';
+  }
+
+  @override
+  String get lossFuneralTitle => 'งานศพที่เตรียมไว้';
+
+  @override
+  String get lossFuneralUnpaid =>
+      'ยังไม่ได้ชำระเงิน ทีมจะโทรมาคุยเรื่องค่าใช้จ่าย';
+
+  @override
+  String get lossFuneralDraft => 'เลือกไว้แล้ว แต่ยังไม่ได้ยืนยันกับทีม';
+
+  @override
+  String get lossFuneralNone => 'ไม่ได้เตรียมไว้ล่วงหน้า ทีมช่วยจัดการให้ได้';
+
+  @override
+  String get lossSeeDetails => 'ดูรายละเอียด';
+
+  @override
+  String get lossMessagesLater =>
+      'ถ้ามีข้อความที่ฝากไว้ถึงคุณ จะเปิดอ่านได้เมื่อทีมยืนยันแล้ว';
+
+  @override
+  String lossMessagesFrom(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ข้อความจาก$name $count ฉบับ',
+      one: 'ข้อความจาก$name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lossMessagesOpen => 'อ่านทั้งหมด';
+
+  @override
+  String get lossTasksTitle => 'เรื่องที่ต้องจัดการ';
+
+  @override
+  String lossTasksLeft(int count, String next) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เหลืออีก $count เรื่อง ถัดไป: $next',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lossTasksOpen => 'ดูรายการ';
+
+  @override
+  String lossTherapyArranged(String name, String recipient, int sessions) {
+    return '$nameจัดนักบำบัดไว้ให้$recipient $sessions ครั้ง';
+  }
+
+  @override
+  String get ownerTeam => 'ทีมมิตร';
+
+  @override
   String get passingNote => 'ข้อความถึงทีม (ไม่บังคับ)';
 
   @override
