@@ -30,7 +30,7 @@ Point the app at it with `flutter run --dart-define=API_BASE_URL=http://localhos
 ## Checks
 
 ```bash
-uv run pytest                   # 159 tests, SQLite
+uv run pytest                   # 205 tests, SQLite
 DATABASE_URL=postgresql+psycopg://mitr:mitr@localhost:5432/mitr_test uv run pytest   # same tests on PostgreSQL
 uv run ruff check . && uv run ruff format --check .
 ```
@@ -39,7 +39,15 @@ The tests drop and recreate every table in the database they point at, so give t
 
 ## How it works
 
-- **People, circles and shares** (`app/access.py`). Every account owns its own person and records. A family circle belongs to one person; members join with a code at sign-up or later (`POST /me/join`). What a member sees is a set of shares, one per category (`plan`, `documents`, `vault`, `funeral`, `therapy`, `tasks`, `legacy`, `policies`). A request acts on the caller's own records, or on someone else's with `?for=<personId>`, and only through a share. The circle's organiser (`coordinator`) also manages the family's work.
+- **People, circles and shares** (`app/access.py`). Every account owns its own person and records. A family circle belongs to one person; members join with a code at sign-up or later (`POST /me/join`). What a member sees is a set of shares, one per category (`plan`, `documents`, `vault`, `funeral`, `therapy`, `tasks`, `legacy`, `policies`). A request acts on the caller's own records, or on someone else's with `?for=<personId>`, and only through a share. A share lets a member read, never write. The circle's `coordinator` sees everything and may act for the patient; every write to a person's records names its action in one table, `ACTIONS` in `app/access.py`, checked by `may(action)` or `require(viewer, action)`:
+
+  | Who | Actions | Refused with (403) |
+  |---|---|---|
+  | The patient or their coordinator | plan answers and items, wishes drafts, funeral order, therapy booking, documents, vault entries, withdrawing invitations, tasks, memorial | `owner_or_coordinator_only` |
+  | The same, once the patient has an account | paying for or confirming the funeral order or therapy, inviting family | `patient_not_joined` |
+  | The patient only | approving wishes, marking the Living Will done, messages to loved ones, what family sees now or after the passing (release, audience, member shares), naming or removing the coordinator | `patient_only` |
+
+  An account for the patient is what confirms the coordinator: only the patient names one, so today every coordinator of a joined patient is confirmed. When the patient sets the coordinator back to member, they keep only that member's shares.
 - **Accounts.** Email and password, agreement to the terms and privacy policy at sign-up (versioned consent records), and a 6-digit email code to verify the address or reset the password. Every email is written to an outbox table and, when `SMTP_HOST` is set, sent once the transaction commits; the jobs retry failures up to five times (`app/mailer.py`). People can export their data, delete their account, and sign out everywhere. Tokens are HS256 JWTs (30 days for the app, 12 hours for staff) with separate audiences, and carry a version so a reset or sign-out-everywhere ends old sessions.
 - **The conversation** (`app/engine/chat.py`). Rules, in Thai and English, pick up the worry (pain, a loved one, the funeral, assets, a will, the house, online accounts, a last message), fill the plan's slots, ask one follow-up at a time and choose the cards. The plan always comes from `app/engine/preparation.py`. When the patient types in their own words and `ANTHROPIC_API_KEY` is set, `app/engine/rewrite.py` asks Claude to reword that turn's replies to answer what they said. Claude cannot change what is offered or asked, and any error or odd answer keeps the rule text.
 - **Funeral** (`app/engine/funeral.py`). Shops are sorted nearest the chosen area. With wishes, places of worship of another faith are left out, halal food comes first for a Muslim funeral, and a low budget favours `budget` shops. The package endpoint picks the best fit per kind, preferring shops within 15 km, then the cheapest.
