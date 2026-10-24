@@ -130,16 +130,7 @@ class MockStore {
       ('PUT', '/me/wishes') => w.approveWishes(b),
       ('PUT', '/me/memorial') => w.memorial(b),
       ('POST', '/me/memories') => w.addMemory(b),
-      ('POST', '/me/service-requests') => (
-        201,
-        {
-          'id': w.newId('req'),
-          'patientId': w.personId,
-          'kind': b['kind'],
-          'note': b['note'],
-          'createdAt': _now(),
-        },
-      ),
+      ('POST', '/me/service-requests') => w.request(b),
       ('POST', '/me/claims') => w.startClaim(b),
       ('POST', '/me/inquiries') => w.ask(b),
       ('POST', '/me/policies') => w.add(
@@ -947,6 +938,34 @@ class _Write {
       };
     }
     return (200, {'status': 'none', 'reportedAt': null});
+  }
+
+  /// As on the server, a passing report marks the person reported until
+  /// staff verify it.
+  Reply request(Json b) {
+    if (b['kind'] == 'passing' &&
+        subject != '-' &&
+        _field('/me/family-view', 'passingStatus') == 'none') {
+      final at = MockStore._now();
+      _setBody(
+        '/me/family-view',
+        (_, old) => {
+          ...?(old as Map?),
+          'passingStatus': 'reported',
+          'passingReportedAt': at,
+        },
+      );
+    }
+    return (
+      201,
+      {
+        'id': newId('req'),
+        'patientId': personId,
+        'kind': b['kind'],
+        'note': b['note'],
+        'createdAt': MockStore._now(),
+      },
+    );
   }
 
   Reply disputePassing() {

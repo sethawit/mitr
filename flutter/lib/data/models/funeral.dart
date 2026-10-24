@@ -330,6 +330,10 @@ class PassingReport {
   );
 }
 
+/// A reported passing: the Mitr team is checking it, has confirmed it, or
+/// someone has said the confirmation is wrong.
+enum PassingStage { checking, verified, disputed }
+
 class FamilyView {
   const FamilyView({
     required this.patientName,
@@ -378,6 +382,14 @@ class FamilyView {
 
   bool can(String category) => permissions.contains(category);
   bool get isCoordinator => role == 'coordinator';
+
+  /// Where a reported passing stands; null while none has been reported.
+  PassingStage? get passing => switch (passingStatus) {
+    'reported' || 'under_review' => PassingStage.checking,
+    'verified' => PassingStage.verified,
+    'disputed' => PassingStage.disputed,
+    _ => null,
+  };
 
   factory FamilyView.fromJson(Map<String, dynamic> j) => FamilyView(
     patientName: j['patientName'] as String? ?? '',

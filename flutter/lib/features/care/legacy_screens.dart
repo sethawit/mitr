@@ -8,6 +8,7 @@ import '../../core/queries.dart';
 import '../../core/session/session.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/care.dart';
+import '../../data/models/funeral.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
@@ -57,7 +58,8 @@ class _MemorialBodyState extends ConsumerState<_MemorialBody> {
   bool get _verified {
     final account = ref.watch(accountProvider);
     if (account?.isPatient ?? false) return false;
-    return ref.watch(familyViewProvider).value?.passingStatus == 'verified';
+    return ref.watch(familyViewProvider).value?.passing ==
+        PassingStage.verified;
   }
 
   Future<void> _save(bool publish) async {
