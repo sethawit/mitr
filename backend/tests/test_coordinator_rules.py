@@ -132,6 +132,10 @@ def vault_release(c, p, a):
     return c.put(f"{API}/me/vault/{v['id']}", json={**ITEM, "release": "now"}, **as_(a, p))
 
 
+def vault_add_open(c, p, a):
+    return c.post(f"{API}/me/vault", json={**ITEM, "release": "now"}, **as_(a, p))
+
+
 COORDINATOR_MAY = [
     plan_answers,
     plan_item,
@@ -155,6 +159,7 @@ PATIENT_ONLY = [
     file_release,
     file_audience,
     vault_release,
+    vault_add_open,
 ]
 
 

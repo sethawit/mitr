@@ -289,6 +289,9 @@ def _apply(v: VaultItem, body: ItemBody) -> None:
 def create_item(
     body: ItemBody, viewer: Viewer = Depends(may("vault")), db: Session = Depends(get_db)
 ):
+    # An entry opened to the circle now is a sharing choice, so the owner's.
+    if body.release != "after_passing":
+        require(viewer, "sharing")
     v = VaultItem(id=new_id("vi"), patient_id=viewer.subject_id)
     _apply(v, body)
     db.add(v)
