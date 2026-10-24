@@ -562,8 +562,8 @@ class EmailCode(Base):
 
 
 class OutboxEmail(Base):
-    """Every email Mitr sends. Until a provider is chosen this is the only
-    delivery (a mock): staff and tests read it here."""
+    """Every email Mitr sends, and whether SMTP has delivered it (see
+    `mailer`). Without SMTP this is the only delivery."""
 
     __tablename__ = "outbox"
 
@@ -572,6 +572,10 @@ class OutboxEmail(Base):
     subject: Mapped[str] = mapped_column(String(300))
     body: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    claimed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    last_error: Mapped[str | None] = mapped_column(String(500))
 
 
 class ConsentRecord(Base):

@@ -3,6 +3,7 @@ Run it from a scheduler (cron, a platform job) every hour or so."""
 
 from sqlalchemy import select
 
+from . import mailer
 from .db import SessionLocal
 from .models import Person
 from .services import reconcile_payments, release_messages
@@ -18,6 +19,7 @@ def run() -> dict[str, int]:
 
         done["renewal_reminders"] += renewal_reminders(db)
         db.commit()
+    done["emails_sent"] = mailer.deliver()
     return done
 
 

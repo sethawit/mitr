@@ -843,12 +843,21 @@ def rotate_key(
 
 @guarded.get("/outbox", dependencies=[Depends(admin_only)])
 def outbox(db: Session = Depends(get_db)):
-    """Emails Mitr sent (a mock until a provider is chosen); newest first."""
+    """Emails Mitr sent and whether SMTP delivered them; newest first."""
     from ..models import OutboxEmail
 
     rows = db.scalars(select(OutboxEmail).order_by(OutboxEmail.created_at.desc()).limit(200))
     return [
-        {"id": m.id, "to": m.to, "subject": m.subject, "body": m.body, "at": iso(m.created_at)}
+        {
+            "id": m.id,
+            "to": m.to,
+            "subject": m.subject,
+            "body": m.body,
+            "at": iso(m.created_at),
+            "sentAt": iso(m.sent_at) if m.sent_at else None,
+            "attempts": m.attempts,
+            "lastError": m.last_error,
+        }
         for m in rows
     ]
 

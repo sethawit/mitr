@@ -8,6 +8,7 @@ SAFE = {
     "file_key": "key",
     "public_base_url": "https://api.mitr.example",
     "cors_origins": ["https://console.mitr.example"],
+    "smtp_host": "smtp.mitr.example",
 }
 
 
@@ -39,6 +40,7 @@ def test_safe_production_settings_start():
             "twoc2p_secret_key": "s",
         },
         {"environment": "prod"},
+        {"smtp_host": None},
     ],
 )
 def test_unsafe_production_settings_refuse_to_start(overrides):

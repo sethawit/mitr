@@ -36,6 +36,13 @@ class Settings(BaseSettings):
     twoc2p_frontend_return_url: str | None = None
     public_base_url: str = "http://localhost:8000"
 
+    # Empty: email stays in the outbox table only.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str = "Mitr <no-reply@localhost>"
+
     def check(self) -> None:
         """Refuses to run in production with development defaults."""
         if self.environment not in ("development", "staging", "production"):
@@ -52,6 +59,8 @@ class Settings(BaseSettings):
             raise RuntimeError("PUBLIC_BASE_URL must be https in production")
         if any(not o.startswith("https://") for o in self.cors_origins):
             raise RuntimeError("CORS_ORIGINS must all be https in production")
+        if not self.smtp_host:
+            raise RuntimeError("SMTP_HOST must be set so sign-up and reset codes reach people")
         if self.payments_enabled:
             if not (self.twoc2p_merchant_id and self.twoc2p_secret_key):
                 raise RuntimeError(
