@@ -2620,17 +2620,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demoPick => 'Try Mitr as';
 
   @override
-  String get demoAlex =>
-      'Protects their family: policies, beneficiaries, a claim';
-
-  @override
-  String get demoPloy => 'Alex\'s spouse, the family organiser';
-
-  @override
-  String get demoPrasert =>
-      'Alex\'s father, with an insurance request waiting for his consent';
-
-  @override
   String get demoMali => 'Planning ahead: Living Will, funeral and family';
 
   @override
@@ -2638,7 +2627,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoNamsai =>
-      'After losing her mother, claiming the life insurance';
+      'After her mother\'s passing: the funeral, her mother\'s messages and support';
 
   @override
   String get demoReadOnly =>

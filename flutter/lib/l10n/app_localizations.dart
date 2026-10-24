@@ -4856,24 +4856,6 @@ abstract class AppLocalizations {
   /// **'ลองใช้มิตรในฐานะ'**
   String get demoPick;
 
-  /// No description provided for @demoAlex.
-  ///
-  /// In th, this message translates to:
-  /// **'ดูแลการคุ้มครองของครอบครัว: กรมธรรม์ ผู้รับประโยชน์ การเคลม'**
-  String get demoAlex;
-
-  /// No description provided for @demoPloy.
-  ///
-  /// In th, this message translates to:
-  /// **'คู่สมรสของอเล็กซ์ ผู้ประสานงานครอบครัว'**
-  String get demoPloy;
-
-  /// No description provided for @demoPrasert.
-  ///
-  /// In th, this message translates to:
-  /// **'พ่อของอเล็กซ์ มีคำขอประกันรอความยินยอม'**
-  String get demoPrasert;
-
   /// No description provided for @demoMali.
   ///
   /// In th, this message translates to:
@@ -4889,7 +4871,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoNamsai.
   ///
   /// In th, this message translates to:
-  /// **'หลังการสูญเสียแม่ กำลังเคลมประกันชีวิต'**
+  /// **'หลังคุณแม่จากไป: งานศพ ข้อความจากแม่ และคนดูแลใจ'**
   String get demoNamsai;
 
   /// No description provided for @demoReadOnly.

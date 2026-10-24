@@ -2590,23 +2590,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get demoPick => 'ลองใช้มิตรในฐานะ';
 
   @override
-  String get demoAlex =>
-      'ดูแลการคุ้มครองของครอบครัว: กรมธรรม์ ผู้รับประโยชน์ การเคลม';
-
-  @override
-  String get demoPloy => 'คู่สมรสของอเล็กซ์ ผู้ประสานงานครอบครัว';
-
-  @override
-  String get demoPrasert => 'พ่อของอเล็กซ์ มีคำขอประกันรอความยินยอม';
-
-  @override
   String get demoMali => 'วางแผนล่วงหน้า: Living Will งานศพ และครอบครัว';
 
   @override
   String get demoFah => 'ลูกสาวของคุณมะลิ ผู้ประสานงานครอบครัว';
 
   @override
-  String get demoNamsai => 'หลังการสูญเสียแม่ กำลังเคลมประกันชีวิต';
+  String get demoNamsai => 'หลังคุณแม่จากไป: งานศพ ข้อความจากแม่ และคนดูแลใจ';
 
   @override
   String get demoReadOnly =>

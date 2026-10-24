@@ -144,7 +144,22 @@ void main() {
   testWidgets('without the flag the welcome is unchanged', (tester) async {
     await open(tester, circleNav: false);
     expect(find.byKey(const Key('situation-preparing')), findsNothing);
-    expect(find.byKey(const Key('demo-alex@example.com')), findsOneWidget);
+    expect(find.byKey(const Key('demo-mali@example.com')), findsOneWidget);
+  });
+
+  testWidgets('the demo offers only the planning stories', (tester) async {
+    await open(tester, circleNav: false);
+    final offered = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('demo-') &&
+          (w.key! as ValueKey<String>).value.endsWith('@example.com'),
+    );
+    expect(tester.widgetList(offered).map((w) => (w.key! as ValueKey).value), [
+      'demo-mali@example.com',
+      'demo-fah@example.com',
+      'demo-namsai@example.com',
+    ]);
   });
 
   testWidgets('look around first opens the guide without an account', (

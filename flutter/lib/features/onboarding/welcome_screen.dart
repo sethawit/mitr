@@ -133,7 +133,9 @@ class WelcomeScreen extends ConsumerWidget {
     );
   }
 
-  /// The offline demo has no sign-up: pick one of the demo people.
+  /// The offline demo has no sign-up: pick one of the demo people. The
+  /// snapshot also holds Alex's family, whose insurance stories lead to
+  /// hidden screens, so they are left out here.
   List<Widget> _demoPeople(
     BuildContext context,
     WidgetRef ref,
@@ -141,9 +143,6 @@ class WelcomeScreen extends ConsumerWidget {
   ) {
     final tr = context.l10n;
     final roles = {
-      'alex@example.com': (Icons.shield_outlined, tr.demoAlex),
-      'ploy@example.com': (Icons.family_restroom, tr.demoPloy),
-      'prasert@example.com': (Icons.elderly, tr.demoPrasert),
       'mali@example.com': (Icons.edit_note, tr.demoMali),
       'fah@example.com': (Icons.volunteer_activism_outlined, tr.demoFah),
       'namsai@example.com': (Icons.spa_outlined, tr.demoNamsai),
