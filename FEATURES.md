@@ -1,6 +1,6 @@
 # Mitr: what the app does today
 
-Build 0.2.0+14 (24 Oct 2026). The app is in Thai and English and runs on mock data (`assets/demo/snapshot.json`) until the backend reaches production.
+Build 0.2.0+15 (24 Oct 2026). The app is in Thai and English and runs on mock data (`assets/demo/snapshot.json`) until the backend reaches production.
 
 Mitr helps a person with a serious illness plan ahead, and helps their family afterwards. Everything is grouped into three features: **My wishes**, **Funeral** and **Family**.
 
