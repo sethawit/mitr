@@ -9,7 +9,7 @@ from pydantic import Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import journal, serialize, storage
+from .. import journal, scan, serialize, storage
 from ..access import (
     Viewer,
     audience_of,
@@ -103,6 +103,11 @@ async def upload_file(
     kind = storage.sniff(data)
     if kind is None:
         raise HTTPException(415, "unsupported_file_type")
+    try:
+        if scan.is_infected(data):
+            raise HTTPException(422, "file_infected")
+    except scan.ScanUnavailable as e:
+        raise HTTPException(503, "scan_unavailable") from e
     used = db.scalar(
         select(func.coalesce(func.sum(VaultFile.size_bytes), 0)).where(
             VaultFile.patient_id == viewer.subject_id

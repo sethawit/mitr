@@ -9,6 +9,7 @@ SAFE = {
     "public_base_url": "https://api.mitr.example",
     "cors_origins": ["https://console.mitr.example"],
     "smtp_host": "smtp.mitr.example",
+    "clamav_host": "clamav.internal",
 }
 
 
@@ -41,11 +42,16 @@ def test_safe_production_settings_start():
         },
         {"environment": "prod"},
         {"smtp_host": None},
+        {"clamav_host": None},
     ],
 )
 def test_unsafe_production_settings_refuse_to_start(overrides):
     with pytest.raises(RuntimeError):
         settings(**overrides).check()
+
+
+def test_unscanned_uploads_need_an_explicit_opt_out():
+    settings(clamav_host=None, allow_unscanned_uploads=True).check()
 
 
 def test_development_keeps_its_defaults():
