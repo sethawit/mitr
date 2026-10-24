@@ -1,0 +1,11 @@
+# ClamAV for scanning uploads, reachable only on the private network as
+# mitr-clamav.internal:3310. clamd holds its signatures in memory.
+app = "mitr-clamav"
+primary_region = "sin"
+
+[build]
+  image = "clamav/clamav:stable"
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "2gb"

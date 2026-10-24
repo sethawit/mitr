@@ -1,5 +1,8 @@
-"""Time-based work, safe to run any number of times: `uv run python -m app.jobs`.
-Run it from a scheduler (cron, a platform job) every hour or so."""
+"""Time-based work, safe to run any number of times: `uv run python -m app.jobs`
+once, from a scheduler, or `--every 600` to keep running on its own."""
+
+import sys
+import time
 
 from sqlalchemy import select
 
@@ -24,4 +27,9 @@ def run() -> dict[str, int]:
 
 
 if __name__ == "__main__":
-    print(run())
+    every = int(sys.argv[2]) if sys.argv[1:2] == ["--every"] else 0
+    while True:
+        print(run(), flush=True)
+        if not every:
+            break
+        time.sleep(every)

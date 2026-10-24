@@ -1,0 +1,42 @@
+# The Mitr API and its background worker. See docs/deploy.md.
+app = "mitr-api"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  release_command = "uv run --no-sync alembic upgrade head"
+
+[env]
+  ENVIRONMENT = "production"
+  STORAGE_BACKEND = "s3"
+  CLAMAV_HOST = "mitr-clamav.internal"
+  SMTP_PORT = "587"
+
+[processes]
+  app = "uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=*"
+  worker = "uv run --no-sync python -m app.jobs --every 600"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "off"
+  min_machines_running = 1
+  processes = ["app"]
+
+  [[http_service.checks]]
+    path = "/health"
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+  processes = ["app"]
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+  processes = ["worker"]
