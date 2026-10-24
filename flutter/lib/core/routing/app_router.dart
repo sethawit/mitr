@@ -70,14 +70,7 @@ const _moved = {
 };
 
 /// Reachable before sign-in.
-const _publicPaths = {
-  '/welcome',
-  '/explore',
-  '/signup',
-  '/join',
-  '/signin',
-  '/forgot',
-};
+const _publicPaths = {'/welcome', '/signup', '/join', '/signin', '/forgot'};
 
 GoRoute _r(
   String path,
@@ -125,7 +118,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       final account = ref.read(sessionProvider)?.account;
       final circleNav = ref.read(configProvider).circleNav;
       if (account == null) {
-        if (_publicPaths.contains(path)) return null;
+        // The guide is open signed out but kept out of _publicPaths, which
+        // send a signed-in person home; Settings still opens it.
+        if (_publicPaths.contains(path) || path == '/guide') return null;
         if (circleNav && path.startsWith('/start/')) return null;
         return '/welcome';
       }
@@ -148,7 +143,6 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       _r('/', (_) => const SizedBox.shrink()),
       _r('/welcome', (_) => const WelcomeScreen()),
-      _r('/explore', (_) => const MarketScreen(explore: true)),
       _r('/signup', (_) => const SignUpScreen()),
       _r('/join', (_) => const SignUpScreen(family: true)),
       _r('/signin', (_) => const SignInScreen()),

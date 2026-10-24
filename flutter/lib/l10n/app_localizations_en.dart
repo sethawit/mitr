@@ -84,11 +84,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeEyebrow => 'Welcome';
 
   @override
-  String get welcomeTitle => 'Protect the people you love, in one place';
+  String get welcomeTitle => 'Plan ahead, with the people you love';
 
   @override
   String get welcomeBody =>
-      'Insurance, family sharing, claims help and planning ahead, in one place.';
+      'Talk with Mitr about your wishes and make a Living Will. Plan and pay for the funeral. Bring your family in for documents, messages and support.';
 
   @override
   String get welcomeWho => 'Who are you?';
@@ -2145,14 +2145,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeIndividualBody =>
-      'Your insurance, beneficiaries and plans for the future';
+      'Your wishes, your Living Will and your funeral plan';
 
   @override
   String get welcomeFamilyStart => 'For my family';
 
   @override
   String get welcomeFamilyStartBody =>
-      'Look after the people you love, together';
+      'Help with a loved one\'s plans, documents and support';
 
   @override
   String get welcomeHaveCode => 'I have an invitation code';
@@ -2165,10 +2165,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exploreTitle => 'Look around first';
-
-  @override
-  String get exploreBody =>
-      'How each kind of insurance protects a family. Sign up when you are ready.';
 
   @override
   String get insOther => 'Other insurance';
@@ -2439,9 +2435,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exclusionsTitle => 'Exclusions';
-
-  @override
-  String get signUpToAsk => 'Sign up to ask the insurer to get in touch';
 
   @override
   String get askInsurerTitle => 'Ask the insurer to get in touch';

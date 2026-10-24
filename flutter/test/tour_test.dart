@@ -64,7 +64,7 @@ void main() {
   final stops = <Stop>[
     for (final r in [
       '/welcome',
-      '/explore',
+      '/guide',
       '/signup',
       '/signin',
       '/forgot',

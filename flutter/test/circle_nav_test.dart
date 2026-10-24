@@ -146,6 +146,22 @@ void main() {
     expect(find.byKey(const Key('situation-preparing')), findsNothing);
     expect(find.byKey(const Key('demo-alex@example.com')), findsOneWidget);
   });
+
+  testWidgets('look around first opens the guide without an account', (
+    tester,
+  ) async {
+    final c = await open(tester, circleNav: false);
+    final explore = find.byKey(const Key('welcome-explore'));
+    await tester.ensureVisible(explore);
+    await settle(tester);
+    await tester.tap(explore);
+    await settle(tester);
+    expect(at(c), '/guide');
+    expect(find.text('Your wishes'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('guide-skip')));
+    await settle(tester);
+    expect(at(c), '/welcome');
+  });
 }
 
 Future<void> settle(WidgetTester tester) async {

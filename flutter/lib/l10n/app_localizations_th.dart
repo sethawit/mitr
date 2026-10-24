@@ -84,11 +84,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get welcomeEyebrow => 'ยินดีต้อนรับ';
 
   @override
-  String get welcomeTitle => 'ดูแลการคุ้มครองของคนที่คุณรัก ในที่เดียว';
+  String get welcomeTitle => 'วางแผนล่วงหน้า ไปพร้อมกับคนที่คุณรัก';
 
   @override
   String get welcomeBody =>
-      'ประกัน การแบ่งปันกับครอบครัว ความช่วยเหลือเรื่องเคลม และการเตรียมอนาคต ในที่เดียว';
+      'คุยกับมิตรเรื่องความต้องการของคุณ และทำ Living Will วางแผนและชำระค่างานศพ ชวนครอบครัวมาดูเอกสาร ฝากข้อความ และดูแลใจกัน';
 
   @override
   String get welcomeWho => 'คุณคือใคร';
@@ -2117,13 +2117,14 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get welcomeIndividualBody =>
-      'จัดการประกัน ผู้รับประโยชน์ และแผนอนาคตของคุณ';
+      'ความต้องการของคุณ Living Will และแผนงานศพ';
 
   @override
   String get welcomeFamilyStart => 'สำหรับครอบครัว';
 
   @override
-  String get welcomeFamilyStartBody => 'ดูแลการคุ้มครองของคนที่คุณรักร่วมกัน';
+  String get welcomeFamilyStartBody =>
+      'ช่วยดูแลแผน เอกสาร และกำลังใจของคนที่คุณรัก';
 
   @override
   String get welcomeHaveCode => 'มีรหัสเชิญจากครอบครัว';
@@ -2136,9 +2137,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get exploreTitle => 'ดูก่อนสมัคร';
-
-  @override
-  String get exploreBody => 'ประกันแต่ละแบบช่วยครอบครัวอย่างไร สมัครเมื่อพร้อม';
 
   @override
   String get insOther => 'ประกันอื่น ๆ';
@@ -2408,9 +2406,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get exclusionsTitle => 'ข้อยกเว้น';
-
-  @override
-  String get signUpToAsk => 'สมัครสมาชิกเพื่อขอให้บริษัทประกันติดต่อ';
 
   @override
   String get askInsurerTitle => 'ขอให้บริษัทประกันติดต่อ';

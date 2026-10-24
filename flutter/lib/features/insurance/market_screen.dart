@@ -25,36 +25,27 @@ String inquiryStatusLabel(AppLocalizations tr, String s) => switch (s) {
 
 /// The marketplace: what each kind of insurance does, Demo Life
 /// Assurance's products, and a way to ask the insurer to get in touch.
-/// With [explore] it is the look-around page before sign-up.
 class MarketScreen extends ConsumerWidget {
-  const MarketScreen({super.key, this.explore = false});
-
-  final bool explore;
+  const MarketScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.l10n;
-    final t = Theme.of(context).textTheme;
-    final pending = explore
-        ? 0
-        : (ref.watch(inquiriesProvider).value ?? const <Inquiry>[])
-              .where((i) => i.awaitingMyConsent)
-              .length;
+    final pending = (ref.watch(inquiriesProvider).value ?? const <Inquiry>[])
+        .where((i) => i.awaitingMyConsent)
+        .length;
     return PageScaffold(
-      title: explore ? tr.exploreTitle : tr.navMarket,
-      showLanguage: explore,
+      title: tr.navMarket,
       children: [
-        if (explore) Text(tr.exploreBody, style: t.bodyLarge),
-        if (!explore)
-          LinkTile(
-            key: const Key('market-requests'),
-            icon: Icons.inbox_outlined,
-            title: tr.myInsuranceRequests,
-            subtitle: pending > 0
-                ? tr.consentsWaiting(pending)
-                : tr.myInsuranceRequestsBody,
-            onTap: () => context.go('/market/requests'),
-          ),
+        LinkTile(
+          key: const Key('market-requests'),
+          icon: Icons.inbox_outlined,
+          title: tr.myInsuranceRequests,
+          subtitle: pending > 0
+              ? tr.consentsWaiting(pending)
+              : tr.myInsuranceRequestsBody,
+          onTap: () => context.go('/market/requests'),
+        ),
         AsyncBody(
           value: ref.watch(productsProvider),
           builder: (products) => Column(
@@ -71,57 +62,35 @@ class MarketScreen extends ConsumerWidget {
                         '${policyKindLabel(tr, p.category)} · ${p.summary}',
                       ),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () =>
-                          showProduct(context, ref, p, explore: explore),
+                      onTap: () => showProduct(context, ref, p),
                     ),
                   ),
             ],
           ),
         ),
         NoteOnce('market', tr.marketDisclaimer),
-        if (explore) ...[
-          FilledButton(
-            key: const Key('explore-signup'),
-            onPressed: () => context.go('/signup'),
-            child: Text(tr.signUp),
-          ),
-          TextButton(
-            onPressed: () => context.go('/signin'),
-            child: Text(tr.signIn),
-          ),
-        ],
       ],
     );
   }
 }
 
 /// A product's details, then "ask the insurer" for me or someone I love.
-Future<void> showProduct(
-  BuildContext context,
-  WidgetRef ref,
-  Product p, {
-  bool explore = false,
-}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  builder: (context) => DraggableScrollableSheet(
-    expand: false,
-    initialChildSize: 0.85,
-    builder: (context, scroll) =>
-        _ProductSheet(product: p, explore: explore, scroll: scroll),
-  ),
-);
+Future<void> showProduct(BuildContext context, WidgetRef ref, Product p) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.85,
+        builder: (context, scroll) => _ProductSheet(product: p, scroll: scroll),
+      ),
+    );
 
 class _ProductSheet extends ConsumerStatefulWidget {
-  const _ProductSheet({
-    required this.product,
-    required this.explore,
-    required this.scroll,
-  });
+  const _ProductSheet({required this.product, required this.scroll});
 
   final Product product;
-  final bool explore;
   final ScrollController scroll;
 
   @override
@@ -186,70 +155,66 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
         list(tr.conditionsTitle, p.conditions),
         list(tr.exclusionsTitle, p.exclusions),
         const SizedBox(height: 20),
-        if (widget.explore)
-          InfoBanner(tr.signUpToAsk, icon: Icons.lock_outline)
-        else ...[
-          Text(tr.askInsurerTitle, style: t.titleMedium),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String?>(
-            isExpanded: true,
-            key: const Key('ask-for'),
-            initialValue: _for,
-            decoration: InputDecoration(labelText: tr.askFor),
-            items: [
-              DropdownMenuItem(value: null, child: Text(tr.askForMe)),
-              for (final e in people.entries)
-                DropdownMenuItem(value: e.key, child: Text(e.value)),
-            ],
-            onChanged: (v) => setState(() => _for = v),
-          ),
-          const SizedBox(height: 12),
-          SegmentedButton<String>(
-            segments: [
-              ButtonSegment(
-                value: 'consultation',
-                label: Text(tr.askConsultation),
-              ),
-              ButtonSegment(value: 'quote', label: Text(tr.askQuote)),
-            ],
-            selected: {_kind},
-            onSelectionChanged: (s) => setState(() => _kind = s.first),
-          ),
-          const SizedBox(height: 8),
-          if (_for == null)
-            CheckboxListTile(
-              key: const Key('ask-consent'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _consent,
-              onChanged: (v) => setState(() => _consent = v ?? false),
-              title: Text(tr.askConsentMe),
-            )
-          else
-            Text(tr.askConsentThem(people[_for] ?? ''), style: t.bodySmall),
-          const SizedBox(height: 12),
-          FilledButton(
-            key: const Key('ask-send'),
-            onPressed: _for == null && !_consent
-                ? null
-                : () async {
-                    final nav = Navigator.of(context);
-                    final sent = await runMutation(
-                      context,
-                      ref,
-                      (r) => r.insurance.ask(
-                        p.id,
-                        kind: _kind,
-                        forPersonId: _for,
-                        consent: _consent,
-                      ),
-                      success: _for == null ? tr.askSent : tr.askSentForConsent,
-                    );
-                    if (sent != null) nav.pop();
-                  },
-            child: Text(tr.askSend),
-          ),
-        ],
+        Text(tr.askInsurerTitle, style: t.titleMedium),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String?>(
+          isExpanded: true,
+          key: const Key('ask-for'),
+          initialValue: _for,
+          decoration: InputDecoration(labelText: tr.askFor),
+          items: [
+            DropdownMenuItem(value: null, child: Text(tr.askForMe)),
+            for (final e in people.entries)
+              DropdownMenuItem(value: e.key, child: Text(e.value)),
+          ],
+          onChanged: (v) => setState(() => _for = v),
+        ),
+        const SizedBox(height: 12),
+        SegmentedButton<String>(
+          segments: [
+            ButtonSegment(
+              value: 'consultation',
+              label: Text(tr.askConsultation),
+            ),
+            ButtonSegment(value: 'quote', label: Text(tr.askQuote)),
+          ],
+          selected: {_kind},
+          onSelectionChanged: (s) => setState(() => _kind = s.first),
+        ),
+        const SizedBox(height: 8),
+        if (_for == null)
+          CheckboxListTile(
+            key: const Key('ask-consent'),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _consent,
+            onChanged: (v) => setState(() => _consent = v ?? false),
+            title: Text(tr.askConsentMe),
+          )
+        else
+          Text(tr.askConsentThem(people[_for] ?? ''), style: t.bodySmall),
+        const SizedBox(height: 12),
+        FilledButton(
+          key: const Key('ask-send'),
+          onPressed: _for == null && !_consent
+              ? null
+              : () async {
+                  final nav = Navigator.of(context);
+                  final sent = await runMutation(
+                    context,
+                    ref,
+                    (r) => r.insurance.ask(
+                      p.id,
+                      kind: _kind,
+                      forPersonId: _for,
+                      consent: _consent,
+                    ),
+                    success: _for == null ? tr.askSent : tr.askSentForConsent,
+                  );
+                  if (sent != null) nav.pop();
+                },
+          child: Text(tr.askSend),
+        ),
       ],
     );
   }

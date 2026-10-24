@@ -94,7 +94,7 @@ class WelcomeScreen extends ConsumerWidget {
           Text(tr.welcomeWho, style: t.titleMedium),
           ChoiceCard(
             key: const Key('start-individual'),
-            icon: Icons.shield_outlined,
+            icon: Icons.favorite_border,
             title: tr.welcomeIndividual,
             body: tr.welcomeIndividualBody,
             onTap: () => pick(AppView.individual),
@@ -113,7 +113,7 @@ class WelcomeScreen extends ConsumerWidget {
             children: [
               TextButton(
                 key: const Key('welcome-explore'),
-                onPressed: () => context.go('/explore'),
+                onPressed: () => context.go('/guide'),
                 child: Text(tr.exploreTitle),
               ),
               TextButton(
@@ -179,7 +179,7 @@ class WelcomeScreen extends ConsumerWidget {
           ),
           TextButton(
             key: const Key('welcome-explore'),
-            onPressed: () => context.go('/explore'),
+            onPressed: () => context.go('/guide'),
             child: Text(tr.exploreTitle),
           ),
         ],

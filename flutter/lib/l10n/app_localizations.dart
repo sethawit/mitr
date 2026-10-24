@@ -239,13 +239,13 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In th, this message translates to:
-  /// **'ดูแลการคุ้มครองของคนที่คุณรัก ในที่เดียว'**
+  /// **'วางแผนล่วงหน้า ไปพร้อมกับคนที่คุณรัก'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeBody.
   ///
   /// In th, this message translates to:
-  /// **'ประกัน การแบ่งปันกับครอบครัว ความช่วยเหลือเรื่องเคลม และการเตรียมอนาคต ในที่เดียว'**
+  /// **'คุยกับมิตรเรื่องความต้องการของคุณ และทำ Living Will วางแผนและชำระค่างานศพ ชวนครอบครัวมาดูเอกสาร ฝากข้อความ และดูแลใจกัน'**
   String get welcomeBody;
 
   /// No description provided for @welcomeWho.
@@ -3983,7 +3983,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeIndividualBody.
   ///
   /// In th, this message translates to:
-  /// **'จัดการประกัน ผู้รับประโยชน์ และแผนอนาคตของคุณ'**
+  /// **'ความต้องการของคุณ Living Will และแผนงานศพ'**
   String get welcomeIndividualBody;
 
   /// No description provided for @welcomeFamilyStart.
@@ -3995,7 +3995,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeFamilyStartBody.
   ///
   /// In th, this message translates to:
-  /// **'ดูแลการคุ้มครองของคนที่คุณรักร่วมกัน'**
+  /// **'ช่วยดูแลแผน เอกสาร และกำลังใจของคนที่คุณรัก'**
   String get welcomeFamilyStartBody;
 
   /// No description provided for @welcomeHaveCode.
@@ -4021,12 +4021,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ดูก่อนสมัคร'**
   String get exploreTitle;
-
-  /// No description provided for @exploreBody.
-  ///
-  /// In th, this message translates to:
-  /// **'ประกันแต่ละแบบช่วยครอบครัวอย่างไร สมัครเมื่อพร้อม'**
-  String get exploreBody;
 
   /// No description provided for @insOther.
   ///
@@ -4531,12 +4525,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ข้อยกเว้น'**
   String get exclusionsTitle;
-
-  /// No description provided for @signUpToAsk.
-  ///
-  /// In th, this message translates to:
-  /// **'สมัครสมาชิกเพื่อขอให้บริษัทประกันติดต่อ'**
-  String get signUpToAsk;
 
   /// No description provided for @askInsurerTitle.
   ///
