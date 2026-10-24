@@ -11,9 +11,9 @@ Mitr helps a person with a serious illness plan ahead, and helps their family af
 | Screen | What it does |
 |---|---|
 | Welcome | The person chooses "For myself" or "For my family". They can also enter an invitation code, sign in, or browse first. In demo mode they can pick one of six ready-made people instead. |
-| Sign up | Email, password and a security question. Agreeing to the terms and privacy policy is required. News from Mitr is optional. |
+| Sign up | Email and password, then a 6-digit code sent to the address. Agreeing to the terms and privacy policy is required. News from Mitr is optional. |
 | Join as family | Invitation code from the patient, then the same sign-up. |
-| Sign in / Forgot password | Email and password. A reset sends a 6-digit code that works for 10 minutes, then asks the security question. |
+| Sign in / Forgot password | Email and password. A reset sends a 6-digit code that works for 10 minutes. |
 | Consent gate | Appears if the terms or privacy policy have changed since the person last agreed. |
 | Guide ("How Mitr works") | Three swipeable cards, one per feature, with Skip, Next and Get started. It shows the first time someone reaches Home. They can reopen it from Home or Settings. |
 

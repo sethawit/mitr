@@ -1,6 +1,6 @@
 # Mitr API
 
-FastAPI backend for the Mitr app (`../flutter`), the team console and the partner portal (`../web`). Mitr 2.0 is family protection: people record their insurance and beneficiaries, share what they choose with family, get help with claims and grief, and still plan ahead for the end of life. PostgreSQL through SQLAlchemy and Alembic, Argon2 password hashing, JWT sessions, 2C2P payments, and Claude for drafts and cited answers.
+FastAPI backend for the Mitr app (`../flutter`), the team console and the partner portal (`../web`). Mitr helps a person with a serious illness plan ahead (wishes, the Living Will, the funeral) and helps their family afterwards. The insurance features from Mitr 2.0 are still served but hidden in the app. PostgreSQL through SQLAlchemy and Alembic, Argon2 password hashing, JWT sessions, 2C2P payments, SMTP email, ClamAV upload scanning, local or S3-compatible file storage, Sentry, and Claude for drafts and cited answers.
 
 ## Run
 
@@ -17,7 +17,11 @@ To see every screen with data, load the fictional demo set into a local database
 
 Each request logs one JSON line to stderr with its `X-Request-ID`; see `app/requestlog.py`.
 
-Time-based work (renewal reminders, dated last messages, asking 2C2P about payments still pending) runs from `uv run python -m app.jobs`; schedule it hourly. It is safe to run any number of times.
+Time-based work (renewal reminders, dated last messages, asking 2C2P about payments still pending, sending and retrying email) runs from `uv run python -m app.jobs`, once per call or every N seconds with `--every N`. It is safe to run any number of times.
+
+`uv run python -m app.cli payments-smoke` opens a 1 THB payment with the configured 2C2P keys and runs an inquiry on it, to check sandbox keys before payments go on.
+
+Production settings, Fly.io and every secret are in `../docs/deploy.md`.
 
 Or everything in Docker: `docker compose up --build` (runs the migrations on start).
 
@@ -26,7 +30,7 @@ Point the app at it with `flutter run --dart-define=API_BASE_URL=http://localhos
 ## Checks
 
 ```bash
-uv run pytest                   # 103 tests, SQLite
+uv run pytest                   # 159 tests, SQLite
 DATABASE_URL=postgresql+psycopg://mitr:mitr@localhost:5432/mitr_test uv run pytest   # same tests on PostgreSQL
 uv run ruff check . && uv run ruff format --check .
 ```
@@ -36,7 +40,7 @@ The tests drop and recreate every table in the database they point at, so give t
 ## How it works
 
 - **People, circles and shares** (`app/access.py`). Every account owns its own person and records. A family circle belongs to one person; members join with a code at sign-up or later (`POST /me/join`). What a member sees is a set of shares, one per category (`plan`, `documents`, `vault`, `funeral`, `therapy`, `tasks`, `legacy`, `policies`). A request acts on the caller's own records, or on someone else's with `?for=<personId>`, and only through a share. The circle's organiser (`coordinator`) also manages the family's work.
-- **Accounts.** Email and password, agreement to the terms and privacy policy at sign-up (versioned consent records), and a 6-digit email code to verify the address or reset the password. Email goes to an outbox table until a provider is chosen (`app/mailer.py`). People can export their data, delete their account, and sign out everywhere. Tokens are HS256 JWTs (30 days for the app, 12 hours for staff) with separate audiences, and carry a version so a reset or sign-out-everywhere ends old sessions.
+- **Accounts.** Email and password, agreement to the terms and privacy policy at sign-up (versioned consent records), and a 6-digit email code to verify the address or reset the password. Every email is written to an outbox table and, when `SMTP_HOST` is set, sent once the transaction commits; the jobs retry failures up to five times (`app/mailer.py`). People can export their data, delete their account, and sign out everywhere. Tokens are HS256 JWTs (30 days for the app, 12 hours for staff) with separate audiences, and carry a version so a reset or sign-out-everywhere ends old sessions.
 - **The conversation** (`app/engine/chat.py`). Rules, in Thai and English, pick up the worry (pain, a loved one, the funeral, assets, a will, the house, online accounts, a last message), fill the plan's slots, ask one follow-up at a time and choose the cards. The plan always comes from `app/engine/preparation.py`. When the patient types in their own words and `ANTHROPIC_API_KEY` is set, `app/engine/rewrite.py` asks Claude to reword that turn's replies to answer what they said. Claude cannot change what is offered or asked, and any error or odd answer keeps the rule text.
 - **Funeral** (`app/engine/funeral.py`). Shops are sorted nearest the chosen area. With wishes, places of worship of another faith are left out, halal food comes first for a Muslim funeral, and a low budget favours `budget` shops. The package endpoint picks the best fit per kind, preferring shops within 15 km, then the cheapest.
 - **Therapists.** Matched by the recipient's age group (child up to 12, teen up to 19, adult, elderly 60+), language and distance from the hospital, with grief specialists first. Sessions booked "after passing" wait until a family member reports the passing, then become active.
@@ -81,13 +85,12 @@ Display text that staff enter is stored as `{"th": ..., "en": ...}`. The app get
 ## Before launch
 
 - Legal review before real users: the OIC (insurance brokerage and advice rules) for the marketplace, insurer portal, protection review and assistant wording; PDPA for consents, sharing, export and deletion.
-- Choose an email provider and send the outbox through it; until then codes and notices only reach the outbox.
+- Choose an SMTP provider and set up SPF, DKIM and DMARC for the sending domain.
 - Replace the mock insurer directory, catalogue and continue link with real partners, and review the article library with them.
-- Run `app.jobs` from a scheduler.
 
 - When turning payments on: get 2C2P sandbox keys and run one card and one PromptPay payment end to end. The paymentToken and paymentInquiry request fields follow 2C2P's v4.3 docs but have not been run against 2C2P yet.
 - Set `ENVIRONMENT=production`, a random `JWT_SECRET`, an https `PUBLIC_BASE_URL`, and the real `CORS_ORIGINS`.
 - Rate limits are in-process; repeat them at the proxy when running more than one API process.
-- Move files to object storage with encryption at rest, and take database backups.
+- Take database backups (Fly Postgres snapshots, plus an off-site copy).
 - The console's live updates work within one API process. For more processes, put Postgres LISTEN/NOTIFY or Redis behind `Hub` in `app/routers/admin.py`.
 - Shops cannot reply in the console chat yet; that needs a channel (LINE, SMS or a shop app).

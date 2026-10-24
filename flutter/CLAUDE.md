@@ -18,7 +18,7 @@ The app is now **Mitr — Plan Ahead with Care**: end-of-life and after-death pr
 
 Features that remain (team spec):
 - Onboarding: patient or family member; patient sees a "we respect your choice" note, then backend-driven questions (RAG on the backend; `lib/data/mock/preparation_flow.dart` is the local stand-in) ending in a plan that puts the Living Will and the funeral first.
-- Sign up (email, password, security question) to keep the plan; the plan shows under sign-up/sign-in. Sign in, forgot password (email + security question). Family members sign up with an invitation code.
+- Sign up (email, password, an emailed 6-digit code) to keep the plan; the plan shows under sign-up/sign-in. Sign in, forgot password (an emailed code). The security question in the original spec was never built. Family members sign up with an invitation code.
 - Patient tabs Home / Plan / Settings. Living Will info + official e-Living Will link. Funeral: area, nearest-first temple, coffin & body care, flowers, food with prices, total, replacement notice, payment via 2C2P (card or PromptPay). Documents: file upload and messages. Settings: sign out, language, family invitations. Plan review every 5 years.
 - Family app: only the funeral venue and the body-care company, plus a button to tell the team the patient has passed away.
 

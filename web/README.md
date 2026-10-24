@@ -16,6 +16,7 @@ Environment (`.env.local`):
 | Variable | Default | Meaning |
 |---|---|---|
 | `VITE_API_BASE_URL` | `http://localhost:8000` | FastAPI base URL |
+| `VITE_SENTRY_DSN` | empty | Sentry project for console errors. Off while empty. Reports keep the stack and the page path only. |
 
 Staff sign in with their own account (create one with `uv run python -m app.cli create-admin` in `../backend`); the session lasts 12 hours and stays in the browser tab.
 
@@ -30,7 +31,7 @@ Staff sign in with their own account (create one with `uv run python -m app.cli 
 - **Organisations** (`/organizations`): insurers, hospitals, employers and care organisations, each with a join code, an API key shown once (and re-issued on demand), and aggregate counts.
 - **Partner logins**: in the Directory, a shop or therapist entry can get logins for the partner portal.
 - **Partner portal** (`/partner`): a shop or therapist signs in, sees its jobs (first name and relevant wishes only), accepts or declines with a note, edits its profile and price list, and chats with the team.
-- **Team** (`/team`, admins only): staff and their roles (admin or agent), the audit log, and the email outbox.
+- **Team** (`/team`, admins only): staff and their roles (admin or agent), the audit log, and the email outbox with each message's delivery status.
 - **Insurer portal** (`/partner`, signed in as an insurer): consented leads with only the contact details the person agreed to share, status (contacted, applying, issued, declined, withdrawn) with a note the person sees, and pilot counts. Issuing records the policy number and cover, which reach the person's vault for review.
 - **Therapy bookings** can be confirmed by the therapist in the portal (choosing the first session) or by staff on the request.
 - **Memorial pages** (`/memorial/<link>`): public pages a family chose to share.
