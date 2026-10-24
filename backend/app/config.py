@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     clamav_port: int = 3310
     allow_unscanned_uploads: bool = False
 
+    # Empty: errors go to the logs only.
+    sentry_dsn: str | None = None
+
     # Empty: email stays in the outbox table only.
     smtp_host: str | None = None
     smtp_port: int = 587

@@ -16,6 +16,7 @@ dependencies = [
     "pydantic[email]>=2.14.1",
     "pyjwt>=2.10",
     "python-multipart>=0.0.20",
+    "sentry-sdk[fastapi]>=2.73.0",
     "sqlalchemy>=2.0.40",
     "uvicorn[standard]>=0.35",
 ]
