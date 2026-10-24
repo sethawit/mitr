@@ -20,10 +20,12 @@ Future<void> runReportingCrashes(
   }, appRunner: app);
 }
 
-/// Mitr holds health and end-of-life records, so a report carries no
-/// request (its body and headers, including the bearer token) and no email.
+/// Mitr holds health and end-of-life records, so a report carries only the
+/// stack: no request (its body and headers, including the bearer token), no
+/// user, and no breadcrumbs, whose routes and URLs name people and records.
 SentryEvent scrubEvent(SentryEvent event, Hint hint) {
   event.request = null;
-  event.user?.email = null;
+  event.user = null;
+  event.breadcrumbs = null;
   return event;
 }

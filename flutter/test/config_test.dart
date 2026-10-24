@@ -82,11 +82,12 @@ void main() {
           headers: {'Authorization': 'Bearer secret'},
         ),
         user: SentryUser(id: 'acc_1', email: 'mali@example.com'),
+        breadcrumbs: [Breadcrumb(message: '/family/per_mali/vault')],
       ),
       Hint(),
     );
     expect(event.request, isNull);
-    expect(event.user?.email, isNull);
-    expect(event.user?.id, 'acc_1');
+    expect(event.user, isNull);
+    expect(event.breadcrumbs, isNull);
   });
 }
