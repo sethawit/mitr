@@ -27,6 +27,7 @@ class AppConfig {
     this.teamLine = '',
     this.memorialBaseUrl = defaultMemorialBaseUrl,
     this.circleNav = false,
+    this.sentryDsn,
   });
 
   /// Official Thai e-Living Will service (National Health Commission Office).
@@ -55,6 +56,9 @@ class AppConfig {
   /// in place of the three planning steps. `--dart-define=CIRCLE_NAV=true`.
   final bool circleNav;
 
+  /// Crash reports go to Sentry only when set: `--dart-define=SENTRY_DSN=`.
+  final String? sentryDsn;
+
   bool get useMock => environment == AppEnvironment.demo;
 
   factory AppConfig.fromEnvironment() => AppConfig.parse(
@@ -77,6 +81,7 @@ class AppConfig {
       defaultValue: defaultMemorialBaseUrl,
     ),
     circleNav: const bool.fromEnvironment('CIRCLE_NAV'),
+    sentryDsn: const String.fromEnvironment('SENTRY_DSN'),
   );
 
   /// Resolves the build's defines. Without `APP_ENV`, older builds keep
@@ -92,6 +97,7 @@ class AppConfig {
     String teamLine = '',
     String memorialBaseUrl = defaultMemorialBaseUrl,
     bool circleNav = false,
+    String sentryDsn = '',
   }) {
     final environment = switch (appEnv) {
       '' when mock ?? apiBaseUrl == null => AppEnvironment.demo,
@@ -123,6 +129,7 @@ class AppConfig {
       teamLine: teamLine,
       memorialBaseUrl: memorialBaseUrl,
       circleNav: circleNav,
+      sentryDsn: sentryDsn.isEmpty ? null : sentryDsn,
     );
   }
 }

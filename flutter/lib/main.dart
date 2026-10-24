@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'core/crash_reporting.dart';
 import 'data/mock/mock_store.dart';
 import 'core/providers.dart';
 import 'core/session/session.dart';
@@ -20,6 +21,10 @@ Future<void> main() async {
     runApp(_MisconfiguredApp(e.message));
     return;
   }
+  await runReportingCrashes(config, () => _start(config));
+}
+
+Future<void> _start(AppConfig config) async {
   final prefs = await SharedPreferences.getInstance();
   final tokens = await SecureTokenStore.open();
   // Only demo builds read the recorded snapshot; the others need the API.

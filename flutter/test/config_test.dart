@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mitr/core/config/app_config.dart';
+import 'package:mitr/core/crash_reporting.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 void main() {
   test('a build with no defines is the demo', () {
@@ -61,5 +63,30 @@ void main() {
       throwsA(isA<ConfigError>()),
     );
     expect(() => AppConfig.parse(appEnv: 'prod'), throwsA(isA<ConfigError>()));
+  });
+
+  test('crash reporting stays off without a Sentry DSN', () {
+    expect(AppConfig.parse().sentryDsn, isNull);
+    expect(
+      AppConfig.parse(sentryDsn: 'https://k@o1.ingest.sentry.io/2').sentryDsn,
+      'https://k@o1.ingest.sentry.io/2',
+    );
+  });
+
+  test('a crash report carries no request and no email', () {
+    final event = scrubEvent(
+      SentryEvent(
+        request: SentryRequest(
+          url: 'https://api.mitr.example/api/v1/me/wishes',
+          data: {'text': 'ไม่ต้องการใส่ท่อช่วยหายใจ'},
+          headers: {'Authorization': 'Bearer secret'},
+        ),
+        user: SentryUser(id: 'acc_1', email: 'mali@example.com'),
+      ),
+      Hint(),
+    );
+    expect(event.request, isNull);
+    expect(event.user?.email, isNull);
+    expect(event.user?.id, 'acc_1');
   });
 }
