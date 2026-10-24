@@ -17,7 +17,7 @@ from ..access import (
     current_owner,
     current_viewer,
     in_audience,
-    manager,
+    may,
     shares_between,
 )
 from ..config import get_settings
@@ -91,7 +91,7 @@ async def upload_file(
     file: UploadFile,
     category: str = Form("other"),
     release: str = Form("after_passing"),
-    viewer: Viewer = Depends(manager),
+    viewer: Viewer = Depends(may("documents")),
     db: Session = Depends(get_db),
 ):
     if category not in FILE_CATEGORIES or release not in RELEASES:
@@ -181,7 +181,7 @@ def _reach(db: Session, f: VaultFile) -> set[str]:
 def update_file(
     file_id: str,
     body: FilePatch,
-    viewer: Viewer = Depends(manager),
+    viewer: Viewer = Depends(may("documents")),
     reauth: str | None = Header(default=None, alias="X-Reauth"),
     db: Session = Depends(get_db),
 ):
@@ -243,7 +243,9 @@ def _set_audience(db: Session, f: VaultFile, viewer: Viewer, body: FilePatch) ->
 
 
 @router.delete("/files/{file_id}", status_code=204)
-def delete_file(file_id: str, viewer: Viewer = Depends(manager), db: Session = Depends(get_db)):
+def delete_file(
+    file_id: str, viewer: Viewer = Depends(may("documents")), db: Session = Depends(get_db)
+):
     f = _file(db, file_id, viewer)
     storage.delete(f.storage_key)
     db.delete(f)

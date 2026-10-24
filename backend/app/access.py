@@ -1,14 +1,15 @@
-"""Who may see what.
+"""Who may see what, and who may change it.
 
 Every request acts on a subject: the caller's own records, or with
 `?for=<personId>` someone else's. The caller always sees their own records.
 Someone else's records are visible only through a share (owner -> viewer,
-one category). The organiser of the owner's family circle (role
-`coordinator`) may also manage the family's work: tasks, the memorial, the
-after-loss checklist.
+one category). Every write to a person's records names an action in
+`ACTIONS`, which says whether the coordinator of the owner's family circle
+(role `coordinator`) may take it for them, or only the owner.
 """
 
 from dataclasses import dataclass, field
+from enum import Enum
 
 from fastapi import Depends, HTTPException, Query
 from sqlalchemy import select
@@ -29,6 +30,9 @@ class Viewer:
     # The caller's membership in the subject's family circle, if any.
     member: FamilyMember | None = None
     shares: set[str] = field(default_factory=set)
+    # Whether the subject has an account of their own. Only the owner grants
+    # the coordinator role, so once they have joined the coordinator is theirs.
+    subject_joined: bool = True
 
     @property
     def person_id(self) -> str:
@@ -52,6 +56,53 @@ class Viewer:
 
     def can(self, category: str) -> bool:
         return self.is_self or category in self.shares
+
+
+class Who(Enum):
+    COORDINATOR = "the owner or their coordinator"
+    JOINED = "the owner, or their coordinator once the owner has joined"
+    OWNER = "the owner only"
+
+
+# Every write to a person's records, and who may make it.
+ACTIONS: dict[str, Who] = {
+    "plan": Who.COORDINATOR,
+    "wishes_draft": Who.COORDINATOR,
+    "funeral": Who.COORDINATOR,
+    "therapy": Who.COORDINATOR,
+    "documents": Who.COORDINATOR,
+    "vault": Who.COORDINATOR,
+    "members": Who.COORDINATOR,
+    "tasks": Who.COORDINATOR,
+    "memorial": Who.COORDINATOR,
+    "funeral_pay": Who.JOINED,
+    "therapy_pay": Who.JOINED,
+    "invite": Who.JOINED,
+    "wishes_approve": Who.OWNER,
+    "living_will": Who.OWNER,
+    "messages": Who.OWNER,
+    "sharing": Who.OWNER,
+    "roles": Who.OWNER,
+}
+
+
+def refusal(viewer: Viewer, action: str) -> str | None:
+    """Why [viewer] may not take [action] on the subject's records, or None."""
+    who = ACTIONS[action]
+    if viewer.is_self:
+        return None
+    if who is Who.OWNER:
+        return "patient_only"
+    if not viewer.is_coordinator:
+        return "owner_or_coordinator_only"
+    if who is Who.JOINED and not viewer.subject_joined:
+        return "patient_not_joined"
+    return None
+
+
+def require(viewer: Viewer, action: str) -> None:
+    if code := refusal(viewer, action):
+        raise HTTPException(403, code)
 
 
 def in_audience(viewer: Viewer, f: VaultFile) -> bool:
@@ -106,7 +157,8 @@ def current_viewer(
     shares = shares_between(db, subject, account.person_id)
     if member is None and not shares:
         raise HTTPException(403, "no_access")
-    return Viewer(account, subject, member, shares)
+    joined = db.scalar(select(Account.id).where(Account.patient_id == subject).limit(1))
+    return Viewer(account, subject, member, shares, joined is not None)
 
 
 def can_see(category: str):
@@ -118,18 +170,23 @@ def can_see(category: str):
     return dep
 
 
-def manager(viewer: Viewer = Depends(current_viewer)) -> Viewer:
-    """The owner, or the organiser of the owner's family."""
-    if not viewer.manages:
-        raise HTTPException(403, "owner_or_coordinator_only")
-    return viewer
+def may(action: str):
+    """The viewer, if they may take [action] on the subject's records."""
+    if action not in ACTIONS:
+        raise KeyError(action)
+
+    def dep(viewer: Viewer = Depends(current_viewer)) -> Viewer:
+        require(viewer, action)
+        return viewer
+
+    return dep
 
 
 def current_owner(
     subject: str | None = Query(default=None, alias="for"),
     account: Account = Depends(current_account),
 ) -> Account:
-    """Writes that only the owner may make act on the caller's own records."""
+    """Requests about the caller alone, never anyone else's records."""
     if subject and subject != account.person_id:
         raise HTTPException(403, "own_records_only")
     return account

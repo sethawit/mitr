@@ -11,7 +11,7 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 from .. import journal, metrics, serialize
-from ..access import Viewer, can_see, current_owner, current_viewer, manager
+from ..access import Viewer, can_see, current_owner, current_viewer, may
 from ..db import get_db
 from ..engine import coordinator
 from ..i18n import lang_of
@@ -374,14 +374,16 @@ def release_task(
 
 
 @router.delete("/tasks/{task_id}", status_code=204)
-def delete_task(task_id: str, viewer: Viewer = Depends(manager), db: Session = Depends(get_db)):
+def delete_task(
+    task_id: str, viewer: Viewer = Depends(may("tasks")), db: Session = Depends(get_db)
+):
     db.delete(_task(db, task_id, viewer.subject_id))
     db.commit()
 
 
 @router.post("/tasks/after-loss")
 def add_after_loss(
-    viewer: Viewer = Depends(manager), db: Session = Depends(get_db), lang=Depends(lang_of)
+    viewer: Viewer = Depends(may("tasks")), db: Session = Depends(get_db), lang=Depends(lang_of)
 ):
     """Adds the after-loss checklist (only the steps not there yet)."""
     added = create_after_loss_tasks(db, viewer.subject_id, viewer.name)

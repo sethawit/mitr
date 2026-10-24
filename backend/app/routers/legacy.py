@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import journal, serialize
-from ..access import Viewer, can_see, current_viewer, manager
+from ..access import Viewer, can_see, current_viewer, may
 from ..db import get_db
 from ..models import LastMessage, Memorial, Memory, Person, new_id, now
 from ..schemas import CamelModel
@@ -85,7 +85,7 @@ def get_memorial(viewer: Viewer = Depends(can_see("legacy")), db: Session = Depe
 
 @router.put("/me/memorial")
 def update_memorial(
-    body: MemorialBody, viewer: Viewer = Depends(manager), db: Session = Depends(get_db)
+    body: MemorialBody, viewer: Viewer = Depends(may("memorial")), db: Session = Depends(get_db)
 ):
     m = _memorial(db, viewer.subject_id)
     if body.published and db.get(Person, viewer.subject_id).passing_status != "verified":
