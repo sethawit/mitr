@@ -236,6 +236,10 @@ def test_payment_waits_for_the_patient_to_join(client, directory, db):
         client.post(f"{API}/me/therapy-plans/{plan['id']}/confirm", **as_(coord, mom.id)),
     ):
         assert (r.status_code, r.json()["detail"]) == (403, "patient_not_joined")
+    r = client.post(
+        f"{API}/me/family", json={"name": "Ton", "relation": "son"}, **as_(coord, mom.id)
+    )
+    assert (r.status_code, r.json()["detail"]) == (403, "patient_not_joined")
 
     db.add(
         Account(
@@ -249,3 +253,58 @@ def test_payment_waits_for_the_patient_to_join(client, directory, db):
     )
     db.commit()
     assert client.post(f"{API}/me/funeral-order/confirm", **as_(coord, mom.id)).status_code == 200
+
+
+def test_the_patient_takes_the_coordinator_role_back(client, circle):
+    patient, coord, _ = circle
+    assert plan_answers(client, patient, coord).status_code == 200
+    fah = next(
+        m
+        for m in client.get(f"{API}/me/family", headers=auth(patient)).json()
+        if m["role"] == "coordinator"
+    )
+    r = client.patch(f"{API}/me/family/{fah['id']}", json={"role": "member"}, **as_(coord, patient))
+    assert (r.status_code, r.json()["detail"]) == (403, "patient_only")
+
+    r = client.patch(f"{API}/me/family/{fah['id']}", json={"role": "member"}, headers=auth(patient))
+    assert r.json()["role"] == "member"
+    r = funeral_order(client, patient, coord)
+    assert (r.status_code, r.json()["detail"]) == (403, "owner_or_coordinator_only")
+    # Back to the shares an invitation gives by default.
+    assert client.get(f"{API}/me/funeral-order", **as_(coord, patient)).status_code == 200
+    assert client.get(f"{API}/me/plan", **as_(coord, patient)).status_code == 403
+
+
+def test_the_coordinator_invites_family_with_the_default_shares(client, circle):
+    patient, coord, _ = circle
+    invite = {"name": "Ton", "relation": "son"}
+    r = client.post(f"{API}/me/family", json=invite, **as_(coord, patient))
+    assert r.status_code == 200 and r.json()["code"]
+    ton = r.json()
+    assert (
+        client.post(f"{API}/me/family/{ton['id']}/code", **as_(coord, patient)).status_code == 200
+    )
+    listed = client.get(f"{API}/me/family", **as_(coord, patient)).json()
+    assert next(m for m in listed if m["id"] == ton["id"])["code"]
+    r = client.delete(f"{API}/me/family/{ton['id']}/invite", **as_(coord, patient))
+    assert r.status_code == 204
+
+    for body in ({**invite, "role": "coordinator"}, {**invite, "permissions": ["plan"]}):
+        r = client.post(f"{API}/me/family", json=body, **as_(coord, patient))
+        assert (r.status_code, r.json()["detail"]) == (403, "patient_only")
+
+
+def test_only_the_patient_changes_who_sees_what(client, circle):
+    patient, coord, plain = circle
+    listed = client.get(f"{API}/me/family", headers=auth(patient)).json()
+    ploy = next(m for m in listed if m["role"] == "member")
+    body = {"permissions": ["funeral"]}
+    r = client.patch(f"{API}/me/family/{ploy['id']}", json=body, **as_(coord, patient))
+    assert (r.status_code, r.json()["detail"]) == (403, "patient_only")
+    r = client.patch(f"{API}/me/family/{ploy['id']}", json=body, headers=auth(patient))
+    assert r.status_code == 200
+    # A plain member sees who is in the circle but not their codes.
+    seen = client.get(f"{API}/me/family", **as_(plain, patient)).json()
+    assert all(m["code"] == "" for m in seen)
+    r = client.post(f"{API}/me/family", json={"name": "X", "relation": "x"}, **as_(plain, patient))
+    assert (r.status_code, r.json()["detail"]) == (403, "owner_or_coordinator_only")

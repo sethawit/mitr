@@ -14,6 +14,9 @@ from ..access import (
     current_viewer,
     grant,
     in_audience,
+    may,
+    refusal,
+    require,
     shares_between,
 )
 from ..db import get_db
@@ -98,8 +101,8 @@ def _one_coordinator(db: Session, patient_id: str, keep: str) -> None:
 
 @router.get("/family")
 def list_members(viewer: Viewer = Depends(current_viewer), db: Session = Depends(get_db)):
-    """The owner manages the list; family members see who else is in it. The
-    owner also sees, for each joined member, what that member shares back."""
+    """The owner and the coordinator manage the list; family members see who
+    else is in it. The owner also sees what each joined member shares back."""
     rows = db.scalars(
         select(FamilyMember)
         .where(FamilyMember.patient_id == viewer.subject_id, FamilyMember.revoked_at.is_(None))
@@ -107,7 +110,7 @@ def list_members(viewer: Viewer = Depends(current_viewer), db: Session = Depends
     )
     out = []
     for m in rows:
-        data = serialize.member(m, with_code=viewer.is_self)
+        data = serialize.member(m, with_code=refusal(viewer, "members") is None)
         if viewer.is_self:
             data["sharesWithMe"] = (
                 sorted(shares_between(db, m.person_id, viewer.person_id)) if m.person_id else []
@@ -158,17 +161,23 @@ def family_protection(account: Account = Depends(current_owner), db: Session = D
 @router.post("/family")
 def invite(
     body: Invite,
-    me: Account = Depends(current_owner),
+    viewer: Viewer = Depends(may("invite")),
     reauth: str | None = Header(default=None, alias="X-Reauth"),
     db: Session = Depends(get_db),
 ):
+    """The coordinator may invite family with the default shares; naming a
+    coordinator or giving more stays the patient's."""
     _check(body.role, body.permissions)
+    if body.role == "coordinator":
+        require(viewer, "roles")
+    if body.permissions is not None and set(body.permissions) != set(DEFAULT_PERMISSIONS):
+        require(viewer, "sharing")
     if _access(body.role, body.permissions) - set(DEFAULT_PERMISSIONS):
-        require_step_up(me, reauth)
+        require_step_up(viewer.account, reauth)
     for _ in range(5):
         m = FamilyMember(
             id=new_id("fm"),
-            patient_id=me.patient_id,
+            patient_id=viewer.subject_id,
             name=body.name.strip(),
             relation=body.relation.strip(),
             code=invite_code(),
@@ -185,8 +194,8 @@ def invite(
             db.rollback()
             continue
         if m.role == "coordinator":
-            _one_coordinator(db, me.patient_id, m.id)
-        journal.log(db, me.patient_id, me.name, "member_invited", m.name)
+            _one_coordinator(db, viewer.subject_id, m.id)
+        journal.log(db, viewer.subject_id, viewer.name, "member_invited", m.name)
         db.commit()
         return serialize.member(m)
     raise HTTPException(500, "could_not_issue_code")
@@ -194,10 +203,10 @@ def invite(
 
 @router.post("/family/{member_id}/code")
 def new_invite_code(
-    member_id: str, me: Account = Depends(current_owner), db: Session = Depends(get_db)
+    member_id: str, viewer: Viewer = Depends(may("invite")), db: Session = Depends(get_db)
 ):
     """A fresh code for someone who has not joined yet; the old one stops working."""
-    m = _pending(db, me, member_id)
+    m = _pending(db, viewer.subject_id, member_id)
     for _ in range(5):
         m.code = invite_code()
         m.code_expires_at = now() + timedelta(days=INVITE_DAYS)
@@ -211,9 +220,9 @@ def new_invite_code(
     raise HTTPException(500, "could_not_issue_code")
 
 
-def _pending(db: Session, me: Account, member_id: str) -> FamilyMember:
+def _pending(db: Session, patient_id: str, member_id: str) -> FamilyMember:
     m = db.get(FamilyMember, member_id)
-    if m is None or m.patient_id != me.patient_id or m.revoked_at is not None:
+    if m is None or m.patient_id != patient_id or m.revoked_at is not None:
         raise HTTPException(404, "unknown_member")
     if m.joined:
         raise HTTPException(409, "already_joined")
@@ -222,18 +231,20 @@ def _pending(db: Session, me: Account, member_id: str) -> FamilyMember:
 
 @router.delete("/family/{member_id}/invite", status_code=204)
 def revoke_invite(
-    member_id: str, me: Account = Depends(current_owner), db: Session = Depends(get_db)
+    member_id: str, viewer: Viewer = Depends(may("members")), db: Session = Depends(get_db)
 ):
     """Withdraws an invitation nobody has used yet. Revoking it again is
     harmless. Someone who already joined is removed another way."""
     m = db.get(FamilyMember, member_id)
-    if m is not None and m.patient_id == me.patient_id and m.revoked_at is not None:
+    if m is not None and m.patient_id == viewer.subject_id and m.revoked_at is not None:
         return
-    m = _pending(db, me, member_id)
+    m = _pending(db, viewer.subject_id, member_id)
+    if m.role == "coordinator":
+        require(viewer, "roles")
     m.revoked_at = now()
     m.role = "member"
-    journal.log(db, me.patient_id, me.name, "invite_revoked", m.name)
-    audit(db, me.id, "revoke_invite", m.id)
+    journal.log(db, viewer.subject_id, viewer.name, "invite_revoked", m.name)
+    audit(db, viewer.account.id, "revoke_invite", m.id)
     db.commit()
 
 
@@ -241,12 +252,15 @@ def revoke_invite(
 def update_member(
     member_id: str,
     body: MemberPatch,
-    me: Account = Depends(current_owner),
+    viewer: Viewer = Depends(may("sharing")),
     reauth: str | None = Header(default=None, alias="X-Reauth"),
     db: Session = Depends(get_db),
 ):
     """The patient decides who coordinates and who sees what. Giving more
     asks for the password again; taking away never does."""
+    if body.role is not None:
+        require(viewer, "roles")
+    me = viewer.account
     _check(body.role, body.permissions)
     m = db.get(FamilyMember, member_id)
     if m is None or m.patient_id != me.patient_id or m.revoked_at is not None:
