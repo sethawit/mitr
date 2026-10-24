@@ -1,6 +1,6 @@
 # Mitr: what the app does today
 
-Build 0.2.0+13 (commit 9df1671, 21 Oct 2026). The app is in Thai and English and runs on mock data (`assets/demo/snapshot.json`) until the backend reaches production.
+Build 0.2.0+14 (24 Oct 2026). The app is in Thai and English and runs on mock data (`assets/demo/snapshot.json`) until the backend reaches production.
 
 Mitr helps a person with a serious illness plan ahead, and helps their family afterwards. Everything is grouped into three features: **My wishes**, **Funeral** and **Family**.
 
@@ -10,7 +10,7 @@ Mitr helps a person with a serious illness plan ahead, and helps their family af
 
 | Screen | What it does |
 |---|---|
-| Welcome | The person chooses "For myself" or "For my family". They can also enter an invitation code, sign in, or browse first. In demo mode they can pick one of six ready-made people instead. |
+| Welcome | The person chooses "For myself" or "For my family". They can also enter an invitation code, sign in, or look around first, which opens the guide without an account. In demo mode they can pick one of three ready-made people instead. |
 | Sign up | Email and password, then a 6-digit code sent to the address. Agreeing to the terms and privacy policy is required. News from Mitr is optional. |
 | Join as family | Invitation code from the patient, then the same sign-up. |
 | Sign in / Forgot password | Email and password. A reset sends a 6-digit code that works for 10 minutes. |
@@ -123,16 +123,11 @@ Their code and routes still exist, so old notification links still open. Nothing
 |---|---|
 | Mali | Planning ahead: Living Will, funeral and family. This is the main patient story. |
 | Fah | Mali's daughter, who coordinates the family. |
-| Namsai | Lost her mother and is claiming the life insurance. |
-| Alex | Protects their family with policies, beneficiaries and a claim. This is an insurance story. |
-| Ploy | Alex's spouse, who organises the family. |
-| Prasert | Alex's father, with an insurance request waiting for his consent. |
+| Namsai | After her mother's passing: the funeral her mother arranged, her mother's messages and support. |
 
-The demo data is made up and needs no connection. Changes are forgotten when the app closes.
+Alex, Ploy and Prasert, whose stories are about the hidden insurance screens, stay in the demo data but not in the picker. The demo data is made up and needs no connection. Changes are forgotten when the app closes.
 
 ## 6. Known gaps after the scope-down
 
-- **The welcome screen still pitches insurance.** It reads "Protect the people you love… Insurance, family sharing, claims help". "For myself" is described as "Your insurance, beneficiaries…". "Look around first" opens the insurance market. All three should be rewritten for the three-feature story.
-- **Three demo people are insurance stories.** Alex, Ploy and Prasert, and also Namsai's claim, mostly lead to screens that are now hidden.
 - **Payments are mocked.** Real 2C2P runs only once the backend is live.
 - **The AI is a stand-in.** The chat and the AI-drafted wishes use the local mock engine until the backend's RAG is connected.
