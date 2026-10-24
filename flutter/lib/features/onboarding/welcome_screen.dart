@@ -7,7 +7,6 @@ import '../../core/session/session.dart';
 import '../../data/models/account.dart';
 import '../../data/mock/mock_store.dart';
 import '../../core/widgets/common.dart';
-import '../circle/situation_screens.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
@@ -26,42 +25,6 @@ class WelcomeScreen extends ConsumerWidget {
     }
 
     final demo = ref.watch(mockStoreProvider);
-    if (ref.watch(configProvider).circleNav) {
-      return PageScaffold(
-        title: tr.welcomeEyebrow,
-        showLanguage: true,
-        children: [
-          Text(
-            tr.brandName,
-            style: typeStyle(
-              34,
-              500,
-              height: 1.1,
-              letterSpacing: -0.6,
-              color: AppColors.accent,
-            ),
-          ),
-          Text(tr.welcomeHowTitle, style: t.headlineMedium),
-          SituationChoices(onPick: (s) => context.go('/start/${s.name}')),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              TextButton(
-                key: const Key('welcome-join'),
-                onPressed: () => context.go('/join'),
-                child: Text(tr.welcomeHaveCode),
-              ),
-              TextButton(
-                key: const Key('welcome-signin'),
-                onPressed: () => context.go('/signin'),
-                child: Text(tr.signIn),
-              ),
-            ],
-          ),
-          if (demo != null) ..._demoPeople(context, ref, demo),
-        ],
-      );
-    }
     return PageScaffold(
       title: tr.welcomeEyebrow,
       showLanguage: true,

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mitr/app.dart';
-import 'package:mitr/core/config/app_config.dart';
 import 'package:mitr/core/providers.dart';
 import 'package:mitr/core/routing/app_router.dart';
 import 'package:mitr/data/mock/mock_store.dart';
@@ -21,7 +20,6 @@ void main() {
   Future<ProviderContainer> open(
     WidgetTester tester, {
     String? who,
-    bool circleNav = true,
     Map<String, Object> prefs = const {},
   }) async {
     tester.view.physicalSize = const Size(1125, 2436);
@@ -43,13 +41,6 @@ void main() {
         mockStoreProvider.overrideWithValue(
           MockStore(jsonDecode(_snapshot) as Map<String, dynamic>),
         ),
-        configProvider.overrideWithValue(
-          AppConfig(
-            apiBaseUrl: AppConfig.defaultApiBaseUrl,
-            environment: AppEnvironment.demo,
-            circleNav: circleNav,
-          ),
-        ),
       ],
     );
     addTearDown(container.dispose);
@@ -61,67 +52,6 @@ void main() {
   }
 
   String at(ProviderContainer c) => c.read(routerProvider).state.uri.path;
-
-  testWidgets('each welcome situation opens first steps without an account', (
-    tester,
-  ) async {
-    final c = await open(tester);
-    expect(at(c), '/welcome');
-    for (final s in Situation.values) {
-      c.read(routerProvider).go('/welcome');
-      await settle(tester);
-      await tester.tap(find.byKey(Key('situation-${s.name}')));
-      await settle(tester);
-      expect(at(c), '/start/${s.name}');
-      expect(find.byKey(const Key('start-lead')), findsOneWidget);
-      expect(find.byKey(const Key('start-signup')), findsOneWidget);
-      expect(c.read(situationProvider), s);
-    }
-    c.read(routerProvider).go('/start/nonsense');
-    await settle(tester);
-    expect(at(c), '/welcome');
-    c.read(routerProvider).go('/care/vault');
-    await settle(tester);
-    expect(at(c), '/welcome', reason: 'private pages still need sign-in');
-  });
-
-  testWidgets('home suggests at most three steps and no funeral or score', (
-    tester,
-  ) async {
-    final c = await open(
-      tester,
-      who: 'alex@example.com',
-      prefs: {'mitr_guide_seen': false},
-    );
-    expect(at(c), '/home', reason: 'no detour through the old guide');
-    expect(find.byKey(const Key('situation-preparing')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('situation-preparing')));
-    await settle(tester);
-    expect(find.byKey(const Key('next-contact')), findsOneWidget);
-    expect(find.byKey(const Key('next-document')), findsOneWidget);
-    expect(find.byKey(const Key('next-wishes')), findsOneWidget);
-    expect(find.byKey(const Key('start-progress')), findsNothing);
-    expect(find.byKey(const Key('step-funeral')), findsNothing);
-    await tester.ensureVisible(find.byKey(const Key('change-situation')));
-    await settle(tester);
-    await tester.tap(find.byKey(const Key('change-situation')));
-    await settle(tester);
-    expect(c.read(situationProvider), isNull);
-    expect(find.byKey(const Key('situation-bereaved')), findsOneWidget);
-  });
-
-  testWidgets('the tabs set whose records the app reads', (tester) async {
-    final c = await open(tester, who: 'fah@example.com');
-    expect(find.byKey(const Key('nav-/space')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('nav-/family')));
-    await settle(tester);
-    expect(c.read(viewProvider), AppView.family);
-    expect(c.read(subjectProvider), isNotNull, reason: 'the circle she helps');
-    await tester.tap(find.byKey(const Key('nav-/space')));
-    await settle(tester);
-    expect(c.read(viewProvider), AppView.individual);
-    expect(c.read(subjectProvider), isNull, reason: 'My Space is her own');
-  });
 
   testWidgets('old links still open their screens', (tester) async {
     final c = await open(tester, who: 'alex@example.com');
@@ -141,14 +71,13 @@ void main() {
     }
   });
 
-  testWidgets('without the flag the welcome is unchanged', (tester) async {
-    await open(tester, circleNav: false);
-    expect(find.byKey(const Key('situation-preparing')), findsNothing);
+  testWidgets('the welcome offers the demo people', (tester) async {
+    await open(tester);
     expect(find.byKey(const Key('demo-mali@example.com')), findsOneWidget);
   });
 
   testWidgets('the demo offers only the planning stories', (tester) async {
-    await open(tester, circleNav: false);
+    await open(tester);
     final offered = find.byWidgetPredicate(
       (w) =>
           w.key is ValueKey<String> &&
@@ -165,7 +94,7 @@ void main() {
   testWidgets('look around first opens the guide without an account', (
     tester,
   ) async {
-    final c = await open(tester, circleNav: false);
+    final c = await open(tester);
     final explore = find.byKey(const Key('welcome-explore'));
     await tester.ensureVisible(explore);
     await settle(tester);

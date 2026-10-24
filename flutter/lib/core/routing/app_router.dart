@@ -8,7 +8,6 @@ import '../../features/care/legacy_screens.dart';
 import '../../features/care/tasks_screen.dart';
 import '../../features/care/wishes_screen.dart';
 import '../../features/chat/chat_screen.dart';
-import '../../features/circle/situation_screens.dart';
 import '../../features/auth/sign_in_screen.dart';
 import '../../features/auth/sign_up_screen.dart';
 import '../../features/documents/documents_screen.dart';
@@ -52,13 +51,6 @@ final _individualNav = [
 final _familyNav = [
   ShellDestination((l) => l.navHome, Icons.home_outlined, '/family'),
   ShellDestination((l) => l.navFamily, Icons.family_restroom, '/members'),
-];
-
-/// With CIRCLE_NAV: what matters now, the people helping, my own records.
-final _circleNav = [
-  ShellDestination((l) => l.navHome, Icons.home_outlined, '/home'),
-  ShellDestination((l) => l.navCircle, Icons.groups_outlined, '/family'),
-  ShellDestination((l) => l.navSpace, Icons.lock_outline, '/space'),
 ];
 
 /// Paths from before the three tabs, still found in links and notices.
@@ -116,17 +108,15 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final path = state.uri.path;
       final account = ref.read(sessionProvider)?.account;
-      final circleNav = ref.read(configProvider).circleNav;
       if (account == null) {
         // The guide is open signed out but kept out of _publicPaths, which
         // send a signed-in person home; Settings still opens it.
         if (_publicPaths.contains(path) || path == '/guide') return null;
-        if (circleNav && path.startsWith('/start/')) return null;
         return '/welcome';
       }
       if (account.consentNeeded) return path == '/consent' ? null : '/consent';
       if (path == '/consent') return '/';
-      final home = !circleNav && ref.read(viewProvider) == AppView.family
+      final home = ref.read(viewProvider) == AppView.family
           ? '/family'
           : '/home';
       if (path == '/' || _publicPaths.contains(path)) return home;
@@ -135,7 +125,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return to + path.substring(from.length);
         }
       }
-      if (path == '/home' && !circleNav && !ref.read(guideSeenProvider)) {
+      if (path == '/home' && !ref.read(guideSeenProvider)) {
         return '/guide';
       }
       return null;
@@ -151,16 +141,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       _r('/notifications', (_) => const NotificationsScreen()),
       _r('/assistant', (_) => const AssistantScreen()),
       _r('/guide', (_) => const GuideScreen()),
-      GoRoute(
-        path: '/start/:situation',
-        redirect: (_, s) =>
-            Situation.values.asNameMap()[s.pathParameters['situation']] == null
-            ? '/welcome'
-            : null,
-        builder: (_, s) => StartScreen(
-          situation: Situation.values.byName(s.pathParameters['situation']!),
-        ),
-      ),
       ShellRoute(
         builder: (context, state, child) => Consumer(
           builder: (context, wref, _) {
@@ -169,9 +149,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             final account = wref.watch(sessionProvider)?.account;
             if (account == null) return const SizedBox.shrink();
             return AppShell(
-              destinations: wref.watch(configProvider).circleNav
-                  ? _circleNav
-                  : wref.watch(viewProvider) == AppView.family
+              destinations: wref.watch(viewProvider) == AppView.family
                   ? _familyNav
                   : _individualNav,
               location: state.uri.path,
@@ -181,20 +159,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           },
         ),
         routes: [
-          _tab(
-            '/home',
-            (_) => ref.read(configProvider).circleNav
-                ? const TabView(
-                    view: AppView.individual,
-                    child: CircleHomeScreen(),
-                  )
-                : const HomeScreen(),
-          ),
-          _tab(
-            '/space',
-            (_) =>
-                const TabView(view: AppView.individual, child: MySpaceScreen()),
-          ),
+          _tab('/home', (_) => const HomeScreen()),
           _tab('/plan', (_) => const PlanScreen(), [
             _r('talk', (_) => const ChatScreen()),
             _r('living-will', (_) => const LivingWillScreen()),
@@ -204,15 +169,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           _tab('/funeral', (_) => const FuneralScreen(), [
             _r('pay', (_) => const PaymentScreen()),
           ]),
-          _tab(
-            '/family',
-            (_) => ref.read(configProvider).circleNav
-                ? const TabView(
-                    view: AppView.family,
-                    child: FamilyDashboardScreen(),
-                  )
-                : const FamilyDashboardScreen(),
-          ),
+          _tab('/family', (_) => const FamilyDashboardScreen()),
           _tab('/members', (_) => const FamilyScreen()),
           _tab('/family-insurance', (_) => const FamilyInsuranceScreen()),
           _tab('/protection', (_) => const ProtectionScreen(), [

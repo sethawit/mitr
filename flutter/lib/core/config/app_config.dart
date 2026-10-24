@@ -26,7 +26,6 @@ class AppConfig {
     this.teamPhone = '',
     this.teamLine = '',
     this.memorialBaseUrl = defaultMemorialBaseUrl,
-    this.circleNav = false,
     this.sentryDsn,
   });
 
@@ -52,10 +51,6 @@ class AppConfig {
   /// Where published memorial pages live; the slug is appended.
   final String memorialBaseUrl;
 
-  /// The situation-first welcome and the Home, My Circle and My Space tabs,
-  /// in place of the three planning steps. `--dart-define=CIRCLE_NAV=true`.
-  final bool circleNav;
-
   /// Crash reports go to Sentry only when set: `--dart-define=SENTRY_DSN=`.
   final String? sentryDsn;
 
@@ -80,7 +75,6 @@ class AppConfig {
       'MEMORIAL_BASE_URL',
       defaultValue: defaultMemorialBaseUrl,
     ),
-    circleNav: const bool.fromEnvironment('CIRCLE_NAV'),
     sentryDsn: const String.fromEnvironment('SENTRY_DSN'),
   );
 
@@ -96,7 +90,6 @@ class AppConfig {
     String teamPhone = '',
     String teamLine = '',
     String memorialBaseUrl = defaultMemorialBaseUrl,
-    bool circleNav = false,
     String sentryDsn = '',
   }) {
     final environment = switch (appEnv) {
@@ -128,7 +121,6 @@ class AppConfig {
       teamPhone: teamPhone,
       teamLine: teamLine,
       memorialBaseUrl: memorialBaseUrl,
-      circleNav: circleNav,
       sentryDsn: sentryDsn.isEmpty ? null : sentryDsn,
     );
   }

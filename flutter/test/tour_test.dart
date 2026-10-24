@@ -11,7 +11,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mitr/app.dart';
-import 'package:mitr/core/config/app_config.dart';
 import 'package:mitr/core/providers.dart';
 import 'package:mitr/core/routing/app_router.dart';
 import 'package:mitr/data/mock/mock_store.dart';
@@ -36,13 +35,7 @@ String _flutterRoot() =>
     ).parent.parent.parent.parent.parent.parent.path;
 
 /// One screen to visit: who is looking, from which view, at which route.
-typedef Stop = ({
-  String? who,
-  String view,
-  String route,
-  String name,
-  bool circle,
-});
+typedef Stop = ({String? who, String view, String route, String name});
 
 void main() {
   final data = jsonDecode(_snapshot) as Map<String, dynamic>;
@@ -70,7 +63,7 @@ void main() {
       '/forgot',
       '/join',
     ])
-      (who: null, view: 'individual', route: r, name: 'out$r', circle: false),
+      (who: null, view: 'individual', route: r, name: 'out$r'),
     for (final r in [
       '/home',
       '/guide',
@@ -91,15 +84,9 @@ void main() {
       '/settings/privacy',
       '/notifications',
     ])
-      (who: alex, view: 'individual', route: r, name: 'alex$r', circle: false),
+      (who: alex, view: 'individual', route: r, name: 'alex$r'),
     for (final r in ['/family', '/members', '/notifications'])
-      (
-        who: alex,
-        view: 'family',
-        route: r,
-        name: 'alex-family$r',
-        circle: false,
-      ),
+      (who: alex, view: 'family', route: r, name: 'alex-family$r'),
     for (final r in [
       '/home',
       '/plan',
@@ -108,7 +95,7 @@ void main() {
       '/care/therapy',
       '/care/vault',
     ])
-      (who: mali, view: 'individual', route: r, name: 'mali$r', circle: false),
+      (who: mali, view: 'individual', route: r, name: 'mali$r'),
     for (final r in [
       '/family',
       '/care/wishes',
@@ -116,49 +103,9 @@ void main() {
       '/care/tasks',
       '/care/vault',
     ])
-      (
-        who: 'fah@example.com',
-        view: 'family',
-        route: r,
-        name: 'fah$r',
-        circle: false,
-      ),
+      (who: 'fah@example.com', view: 'family', route: r, name: 'fah$r'),
     for (final r in ['/family', '/care/vault'])
-      (
-        who: 'namsai@example.com',
-        view: 'family',
-        route: r,
-        name: 'namsai$r',
-        circle: false,
-      ),
-    // CIRCLE_NAV
-    for (final r in [
-      '/welcome',
-      for (final s in Situation.values) '/start/${s.name}',
-    ])
-      (
-        who: null,
-        view: 'individual',
-        route: r,
-        name: 'circle-out$r',
-        circle: true,
-      ),
-    for (final r in ['/home', '/space', '/start/bereaved'])
-      (
-        who: alex,
-        view: 'individual',
-        route: r,
-        name: 'circle-alex$r',
-        circle: true,
-      ),
-    for (final r in ['/family'])
-      (
-        who: 'fah@example.com',
-        view: 'family',
-        route: r,
-        name: 'circle-fah$r',
-        circle: true,
-      ),
+      (who: 'namsai@example.com', view: 'family', route: r, name: 'namsai$r'),
   ];
 
   setUpAll(() async {
@@ -192,7 +139,6 @@ void main() {
             'mitr_locale': lang,
             'mitr_view': stop.view,
             'mitr_guide_seen': stop.route != '/guide',
-            if (stop.circle) 'mitr_situation': 'bereaved',
             if (who != null) ...{
               'mitr_session': jsonEncode({
                 'account': people[who]['account'],
@@ -219,14 +165,6 @@ void main() {
             overrides: [
               prefsProvider.overrideWithValue(prefs),
               mockStoreProvider.overrideWithValue(store),
-              if (stop.circle)
-                configProvider.overrideWithValue(
-                  const AppConfig(
-                    apiBaseUrl: AppConfig.defaultApiBaseUrl,
-                    environment: AppEnvironment.demo,
-                    circleNav: true,
-                  ),
-                ),
             ],
           );
           addTearDown(container.dispose);

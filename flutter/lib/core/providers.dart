@@ -77,33 +77,6 @@ class ViewNotifier extends Notifier<AppView> {
 
 final viewProvider = NotifierProvider<ViewNotifier, AppView>(ViewNotifier.new);
 
-/// What brings someone to Mitr, picked on the welcome page or on Home.
-/// It shapes Home's suggestions only; it grants and hides nothing, and one
-/// person may be in several of these at once.
-enum Situation { needSupport, supporting, preparing, bereaved }
-
-class SituationNotifier extends Notifier<Situation?> {
-  static const _key = 'mitr_situation';
-
-  @override
-  Situation? build() =>
-      Situation.values.asNameMap()[ref.watch(prefsProvider).getString(_key)];
-
-  void set(Situation s) {
-    ref.read(prefsProvider).setString(_key, s.name);
-    state = s;
-  }
-
-  void clear() {
-    ref.read(prefsProvider).remove(_key);
-    state = null;
-  }
-}
-
-final situationProvider = NotifierProvider<SituationNotifier, Situation?>(
-  SituationNotifier.new,
-);
-
 /// Whether the three-card guide has been seen on this device.
 class GuideSeenNotifier extends Notifier<bool> {
   static const _key = 'mitr_guide_seen';
